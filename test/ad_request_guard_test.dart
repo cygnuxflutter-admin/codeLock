@@ -1,0 +1,259 @@
+import 'package:code_lock/modules/language_select/language_screen.dart';
+import 'package:code_lock/preferences/shared_pref.dart';
+import 'package:code_lock/services/ad_service.dart';
+import 'package:code_lock/services/ad_unit_validator.dart';
+import 'package:code_lock/services/remote_config_service.dart';
+import 'package:code_lock/widget/code_lock_banner_ad.dart';
+import 'package:code_lock/widget/code_lock_native_ad.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _TestEnabledAdService extends GetxService implements AdService {
+  @override
+  bool get isAdsEnabled => true;
+
+  @override
+  bool get isBannerEnabled => true;
+
+  @override
+  bool get isNativeEnabled => true;
+
+  @override
+  bool isScreenAdEnabled(String? screenName, String adType) => true;
+
+  @override
+  String get bannerAdUnitId => RemoteConfigService.testAndroidBanner;
+
+  @override
+  String get nativeAdUnitId => RemoteConfigService.testAndroidNative;
+
+  @override
+  int get bannerTouchGatingSeconds => 1;
+
+  @override
+  int get userTier => 3;
+
+  @override
+  bool get isNativeCircuitBreakerActive => false;
+
+  @override
+  void triggerNativeCircuitBreaker() {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  const adsChannelName = 'plugins.flutter.io/google_mobile_ads';
+  final List<ByteData?> recordedMessages = <ByteData?>[];
+
+  setUp(() async {
+    recordedMessages.clear();
+    SharedPreferences.setMockInitialValues({});
+    await LocalData.init();
+    AdRequestGuard.instance.resetForTesting();
+    AdUnitValidator.releaseModeOverrideForTesting = false;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMessageHandler(adsChannelName, (ByteData? message) async {
+      recordedMessages.add(message);
+      return const StandardMethodCodec().encodeSuccessEnvelope(null);
+    });
+    Get.put<AdService>(_TestEnabledAdService());
+  });
+
+  tearDown(() async {
+    AdRequestGuard.instance.resetForTesting();
+    AdUnitValidator.releaseModeOverrideForTesting = null;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMessageHandler(adsChannelName, null);
+    await Get.deleteAll(force: true);
+  });
+
+  group('AdRequestGuard unit tests', () {
+    test('blocks rapid back-in-back-in requests on the same screen until cooldown expires',
+        () {
+      DateTime fakeNow = DateTime(2026, 12, 7, 16, 35, 0);
+      AdRequestGuard.instance.nowProviderForTesting = () => fakeNow;
+
+      expect(
+        AdRequestGuard.instance.tryConsumeSlot('banner', 'info_add_value_screen'),
+        isTrue,
+      );
+      expect(
+        AdRequestGuard.instance.tryConsumeSlot('banner', 'info_add_value_screen'),
+        isFalse,
+      );
+      expect(
+        AdRequestGuard.instance
+            .remainingCooldownSeconds('banner', 'info_add_value_screen'),
+        15,
+      );
+
+      // Different screen or different ad type stays independent.
+      expect(
+        AdRequestGuard.instance.tryConsumeSlot('banner', 'description_screen'),
+        isTrue,
+      );
+      expect(
+        AdRequestGuard.instance.tryConsumeSlot('native', 'info_add_value_screen'),
+        isTrue,
+      );
+
+      // After 14s still blocked.
+      fakeNow = fakeNow.add(const Duration(seconds: 14));
+      expect(
+        AdRequestGuard.instance.tryConsumeSlot('banner', 'info_add_value_screen'),
+        isFalse,
+      );
+
+      // After 15s cooldown clears.
+      fakeNow = fakeNow.add(const Duration(seconds: 1));
+      expect(
+        AdRequestGuard.instance.tryConsumeSlot('banner', 'info_add_value_screen'),
+        isTrue,
+      );
+    });
+  });
+
+  group('CodeLockBannerAd and CodeLockNativeAd rapid navigation protection', () {
+    testWidgets(
+        'CodeLockBannerAd suppresses duplicate requests when re-entering the same screen rapidly and when keyboard opens',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        const GetMaterialApp(
+          home: Scaffold(
+            bottomNavigationBar: CodeLockBannerAd(
+              screenName: 'info_add_value_screen',
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final firstVisitCalls = recordedMessages.length;
+      expect(firstVisitCalls, greaterThan(0));
+
+      // Opening soft keyboard triggers MediaQuery didChangeDependencies rebuild;
+      // must NOT trigger another banner ad request.
+      await tester.pumpWidget(
+        const GetMaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(
+              size: Size(360, 740),
+              viewInsets: EdgeInsets.only(bottom: 280),
+            ),
+            child: Scaffold(
+              bottomNavigationBar: CodeLockBannerAd(
+                screenName: 'info_add_value_screen',
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(recordedMessages.length, equals(firstVisitCalls));
+
+      // Simulate popping back & re-entering info_add_value_screen 2 more times rapidly.
+      for (int i = 0; i < 2; i++) {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(milliseconds: 250));
+        final countAfterDispose = recordedMessages.length;
+
+        await tester.pumpWidget(
+          GetMaterialApp(
+            home: Scaffold(
+              bottomNavigationBar: CodeLockBannerAd(
+                key: ValueKey('reenter_$i'),
+                screenName: 'info_add_value_screen',
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(recordedMessages.length, equals(countAfterDispose));
+      }
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(milliseconds: 250));
+    });
+
+    testWidgets(
+        'CodeLockNativeAd suppresses rapid back-in-back-in requests and collapses cooldown-skipped slot',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        const GetMaterialApp(
+          home: Scaffold(
+            body: CodeLockNativeAd(
+              screenName: 'information_screen',
+              layoutType: NativeLayout.medium,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final firstNativeCalls = recordedMessages.length;
+      expect(firstNativeCalls, greaterThan(0));
+
+      // Pop and quickly re-enter information_screen within cooldown window.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(milliseconds: 250));
+      final countAfterDispose = recordedMessages.length;
+
+      await tester.pumpWidget(
+        const GetMaterialApp(
+          home: Scaffold(
+            body: CodeLockNativeAd(
+              key: ValueKey('native_reenter'),
+              screenName: 'information_screen',
+              layoutType: NativeLayout.medium,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      // No additional platform channel call was made, and skipped widget collapses cleanly.
+      expect(recordedMessages.length, equals(countAfterDispose));
+      expect(tester.getSize(find.byType(CodeLockNativeAd)), equals(Size.zero));
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(milliseconds: 250));
+    });
+
+    testWidgets(
+        'Languagescreen places Native Ad inside scrollable ListView instead of fixing it at bottom',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        const GetMaterialApp(
+          home: Languagescreen(),
+        ),
+      );
+      await tester.pump();
+
+      final listFinder = find.byType(ListView);
+      expect(listFinder, findsOneWidget);
+
+      // Scroll until Deutsch and the Native Ad item at the end are built
+      await tester.drag(listFinder, const Offset(0, -400));
+      await tester.pump();
+
+      expect(find.text('Deutsch'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: listFinder,
+          matching: find.byType(CodeLockNativeAd),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(milliseconds: 250));
+    });
+  });
+}

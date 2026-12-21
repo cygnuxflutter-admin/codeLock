@@ -25,10 +25,8 @@ class TitleData {
     };
   }
 
-  void insertTitleData() async {
+  Future<void> insertTitleData() async {
     Map<String, dynamic> data = toMap();
-    await _appDataBase.insert(data, Tables.titles).then((value) {
-      // Data inserted successfully
-    });
+    await _appDataBase.insert(data, Tables.titles);
   }
 }

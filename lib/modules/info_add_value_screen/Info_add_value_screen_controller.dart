@@ -2,19 +2,31 @@ import 'dart:io';
 import 'package:code_lock/app_database/app_database.dart';
 import 'package:code_lock/app_database/database_helper/database_helper.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:code_lock/models/get_database/get_catmain.dart';
 import 'package:code_lock/models/get_database/get_subcat.dart';
 import 'package:get/get.dart';
 
 enum Status { loading, done, error }
 
 class InfoAddValueScreenController extends GetxController {
+  InfoAddValueScreenController({
+    AppDataBase? appDataBase,
+    dynamic initialArgs,
+  })  : _appDataBase = appDataBase ?? AppDataBase(),
+        _initialArgs = initialArgs;
+
   TextEditingController titleController = TextEditingController();
 
-  final AppDataBase _appDataBase = AppDataBase();
+  final AppDataBase _appDataBase;
+  final dynamic _initialArgs;
 
   List<SubCat> subCatTable = [];
 
   String? catIdData;
+
+  final RxString catName = ''.obs;
+
+  final RxnString catImgId = RxnString();
 
   RxBool canInsert = RxBool(true);
 
@@ -26,6 +38,50 @@ class InfoAddValueScreenController extends GetxController {
 
   String? imgName;
 
+  String resolveHeaderTitle({String fallback = 'Add Value'}) {
+    final name = catName.value.trim();
+    return name.isNotEmpty ? name : fallback;
+  }
+
+  void _resolveRouteArguments() {
+    final rawArgs = _initialArgs ?? Get.arguments;
+    if (rawArgs is Map) {
+      catIdData = rawArgs['catId']?.toString();
+      final argCatName = rawArgs['catName']?.toString().trim() ?? '';
+      if (argCatName.isNotEmpty) {
+        catName.value = argCatName;
+      }
+      final argImgId = rawArgs['imgId']?.toString().trim() ?? '';
+      if (argImgId.isNotEmpty) {
+        catImgId.value = argImgId;
+      }
+    } else if (rawArgs != null) {
+      catIdData = rawArgs.toString();
+    } else {
+      catIdData = null;
+    }
+  }
+
+  Future<void> _loadCategoryNameFromDb(String categoryId) async {
+    try {
+      final rows = await _appDataBase.query(Tables.catMain);
+      for (final row in rows) {
+        final model = CatMainModel.fromMap(row);
+        if (model.catId == categoryId) {
+          final resolved = model.catName?.trim() ?? '';
+          if (catName.value.trim().isEmpty && resolved.isNotEmpty) {
+            catName.value = resolved;
+          }
+          if (catImgId.value == null && (model.imgId?.isNotEmpty ?? false)) {
+            catImgId.value = model.imgId;
+          }
+          break;
+        }
+      }
+    } catch (_) {
+      // Keep fallback title if category lookup fails.
+    }
+  }
 
   @override
   void onInit() {
@@ -34,10 +90,15 @@ class InfoAddValueScreenController extends GetxController {
   }
 
   void getsubCatData() {
-    catIdData = Get.arguments;
+    _resolveRouteArguments();
     _changeStatus(Status.loading);
-    _appDataBase.query(Tables.subCat).then((value) {
+    _appDataBase.query(Tables.subCat).then((value) async {
       subCatTable = value.map((map) => SubCat.fromMap(map)).toList();
+      if ((catName.value.trim().isEmpty || catImgId.value == null) &&
+          catIdData != null &&
+          catIdData!.isNotEmpty) {
+        await _loadCategoryNameFromDb(catIdData!);
+      }
       getsubDataContain();
       _changeStatus(Status.done);
     }).onError((error, stackTrace) => _changeStatus(Status.error));
@@ -90,6 +151,8 @@ keyboardType(index) {
       return TextInputType.url;
     case '10':
       return TextInputType.multiline;
+    case '11':
+      return 'TOTP';
   }
 }
 
@@ -116,6 +179,8 @@ keyboardObSecure(index) {
     case '9':
       return false;
     case '10':
+      return false;
+    case '11':
       return false;
   }
 }

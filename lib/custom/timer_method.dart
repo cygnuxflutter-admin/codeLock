@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:code_lock/app_routes.dart';
+import 'package:code_lock/modules/master_password/master_password_screen.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
+import 'package:code_lock/services/biometric_service.dart';
 import 'package:get/get.dart';
 
 class SingletonTimer {
@@ -14,18 +16,40 @@ class SingletonTimer {
 
   Timer? _timer;
 
+  void _lockAppIfNeeded() {
+    if (!LocalData.getIsAutoLockEnabled) {
+      stopTimer();
+      return;
+    }
+    if (BiometricService.instance.isAuthenticating) {
+      resetTimer(LocalData.getIsSec.toInt());
+      return;
+    }
+    if (MasterPassword.isLockVisible ||
+        Get.currentRoute == AppRoutes.MasterPassword ||
+        Get.currentRoute == AppRoutes.StartScreen ||
+        Get.currentRoute == AppRoutes.SplashScreen ||
+        Get.currentRoute == AppRoutes.LoadingScreen ||
+        AppRoutes.isOnboardingRoute(Get.currentRoute)) {
+      return;
+    }
+    Get.toNamed(
+      AppRoutes.MasterPassword,
+      arguments: const {'returnOnUnlock': true},
+    );
+  }
+
   void startTimer() {
     _timer?.cancel();
-    _timer = Timer(Duration(seconds: LocalData.getIsSec.toInt()), () {
-      Get.offAllNamed(AppRoutes.MasterPassword);
-    });
+    if (!LocalData.getIsAutoLockEnabled) return;
+    _timer =
+        Timer(Duration(seconds: LocalData.getIsSec.toInt()), _lockAppIfNeeded);
   }
 
   void resetTimer(int value) {
     _timer?.cancel();
-    _timer = Timer(Duration(seconds: value), () {
-      Get.offAllNamed(AppRoutes.MasterPassword);
-    });
+    if (!LocalData.getIsAutoLockEnabled) return;
+    _timer = Timer(Duration(seconds: value), _lockAppIfNeeded);
   }
 
   void stopTimer() {

@@ -2,6 +2,7 @@ import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/modules/language_select/language_screen_controller.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/Image/code_lock_image.dart';
+import 'package:code_lock/widget/code_lock_native_ad.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -49,19 +50,30 @@ class DisclaimerScreen extends GetView {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0.0,
-        leading: GestureDetector(
-          onTap: () {
-            Get.back();
-          },
-          child: Container(
-            color: Colors.transparent, // Increases touch area
-            width: 48,
-            height: 48,
-            alignment: Alignment.center,
-            child: ImageIcon(
-              const AssetImage(CodeLockImages.back),
-              size: 24,
-              color: CodeLockColor.white,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 16.0),
+          child: Center(
+            child: InkWell(
+              onTap: () {
+                Get.back();
+              },
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: CodeLockColor.glassBg,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: CodeLockColor.glassBorder,
+                    width: 1.2,
+                  ),
+                ),
+                child: Icon(
+                  Icons.arrow_back_ios_new_rounded,
+                  size: 18,
+                  color: CodeLockColor.white,
+                ),
+              ),
             ),
           ),
         ),
@@ -120,8 +132,18 @@ class DisclaimerScreen extends GetView {
                 Expanded(
                   child: ListView.builder(
                     padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 10.0),
-                    itemCount: disclaimerPoints.length,
+                    itemCount: disclaimerPoints.length + 1,
                     itemBuilder: (context, index) {
+                      if (index == disclaimerPoints.length) {
+                        return const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 12),
+                          child: CodeLockNativeAd(
+                            screenName: 'disclaimer_screen',
+                            layoutType: NativeLayout.large,
+                          ),
+                        );
+                      }
+
                       String pointText = disclaimerPoints[index];
                       // Remove numbering prefix (e.g., "1. ") if present for cleaner UI
                       pointText = pointText.replaceFirst(RegExp(r'^\d+\.\s*'), '');

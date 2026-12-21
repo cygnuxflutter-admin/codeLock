@@ -24,17 +24,13 @@ class CatMainData {
     };
   }
 
-  void insertCatMainData() async {
+  Future<void> insertCatMainData() async {
     Map<String, dynamic> data = toMap();
-    await _appDataBase.insert(data, Tables.catMain).then((value) {
-      // data inserted
-    });
+    await _appDataBase.insert(data, Tables.catMain);
   }
 
-  void updateCatMainData() async {
+  Future<void> updateCatMainData() async {
     Map<String, dynamic> data = toMap();
-    await _appDataBase.updateCatMain(data, Tables.catMain, catId).then((value) {
-      // data updated
-    });
+    await _appDataBase.updateCatMain(data, Tables.catMain, catId);
   }
 }

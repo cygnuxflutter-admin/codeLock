@@ -24,6 +24,7 @@ class DataBaseHelper {
 
   void close(){
     _database?.close();
+    _database = null;
   }
 
   Future<Database> _initDataBase() async {

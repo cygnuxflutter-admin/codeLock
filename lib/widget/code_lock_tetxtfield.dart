@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/extension/extension.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class codeLockTextfield extends StatefulWidget {
   const codeLockTextfield({
@@ -19,6 +20,8 @@ class codeLockTextfield extends StatefulWidget {
     this.validator,
     this.textColor,
     this.isPassword = false,
+    this.textCapitalization = TextCapitalization.none,
+    this.inputFormatters,
   }) : super(key: key);
 
   final TextEditingController? controller;
@@ -34,6 +37,8 @@ class codeLockTextfield extends StatefulWidget {
   final String? Function(String?)? validator;
   final Color? textColor;
   final bool isPassword;
+  final TextCapitalization textCapitalization;
+  final List<TextInputFormatter>? inputFormatters;
 
   @override
   State<codeLockTextfield> createState() => _codeLockTextfieldState();
@@ -99,6 +104,8 @@ class _codeLockTextfieldState extends State<codeLockTextfield> {
                           textAlignVertical: TextAlignVertical.center,
                           controller: widget.controller,
                           keyboardType: widget.keyboardType,
+                          textCapitalization: widget.textCapitalization,
+                          inputFormatters: widget.inputFormatters,
                           cursorColor: widget.cursorColor ?? CodeLockColor.accentVibrant,
                           onChanged: (val) {
                             state.didChange(val);
@@ -107,16 +114,14 @@ class _codeLockTextfieldState extends State<codeLockTextfield> {
                           obscureText: _obscureText,
                           style: TextStyle(
                               color: widget.textColor ?? CodeLockColor.white,
-                              fontSize: 16.0,
-                              fontFamily: "Inter"),
+                              fontSize: 16.0),
                           decoration: InputDecoration(
                             contentPadding: const EdgeInsets.symmetric(vertical: 20),
                             border: InputBorder.none,
                             hintText: widget.hintText,
                             hintStyle: TextStyle(
                                 color: widget.HinttextColor.withOpacity(0.5),
-                                fontSize: 16.0,
-                                fontFamily: "Inter"),
+                                fontSize: 16.0),
                             suffixIcon: widget.isPassword
                                 ? IconButton(
                                     icon: Icon(

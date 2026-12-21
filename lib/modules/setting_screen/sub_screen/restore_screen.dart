@@ -8,8 +8,11 @@ import 'package:googleapis/drive/v3.dart';
 import 'package:code_lock/widget/code_lock_alertdialogbox.dart';
 import 'package:code_lock/custom/string/code_lock_string.dart';
 import 'package:code_lock/modules/language_select/language_screen_controller.dart';
+import 'package:code_lock/services/ad_service.dart';
 import 'package:code_lock/widget/code_lock_empty_state.dart';
+import 'package:code_lock/widget/code_lock_native_ad.dart';
 import 'package:code_lock/widget/code_lock_toast.dart';
+
 class RestoreScreen extends StatefulWidget {
   const RestoreScreen({Key? key}) : super(key: key);
 
@@ -41,17 +44,43 @@ class _RestoreScreenState extends State<RestoreScreen> {
         elevation: 0,
         backgroundColor: Colors.transparent,
         leading: Padding(
-          padding: const EdgeInsets.all(10.0),
-          child: GestureDetector(
-            child: ImageIcon(const AssetImage(CodeLockImages.back), size: 10, color: CodeLockColor.white),
-            onTap: () {
-              detectOnTap();
-              Get.back();
-            },
+          padding: const EdgeInsets.only(left: 16.0),
+          child: Center(
+            child: InkWell(
+              onTap: () {
+                detectOnTap();
+                Get.back();
+              },
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: CodeLockColor.glassBg,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: CodeLockColor.glassBorder,
+                    width: 1.2,
+                  ),
+                ),
+                child: Icon(
+                  Icons.arrow_back_ios_new_rounded,
+                  size: 18,
+                  color: CodeLockColor.white,
+                ),
+              ),
+            ),
           ),
         ),
         centerTitle: true,
-        title: ImageIcon(const AssetImage(CodeLockImages.names), size: 120, color: CodeLockColor.white),
+        title: Text(
+          allLanguages!.restore,
+          style: TextStyle(
+            color: CodeLockColor.white,
+            fontWeight: FontWeight.w700,
+            fontSize: 20,
+            letterSpacing: 0.5,
+          ),
+        ),
       ),
       body: Container(
         width: double.infinity,
@@ -208,7 +237,32 @@ class _RestoreScreenState extends State<RestoreScreen> {
                                               YesOnPressed: () {
                                                 detectOnTap();
                                                 Get.back();
-                                                controller.restore(element.id.toString());
+                                                if (AdService
+                                                        .isRewardedAdActiveFor(
+                                                            'restore_screen') &&
+                                                    Get.isRegistered<
+                                                        AdService>()) {
+                                                  AdService.to.showRewardedAd(
+                                                    screenName:
+                                                        'restore_screen',
+                                                    context: context,
+                                                    loadingMessage:
+                                                        "Loading secure ad to unlock backup restore...",
+                                                    onRewardEarned: () {
+                                                      controller.restore(element
+                                                          .id
+                                                          .toString());
+                                                    },
+                                                    onFailed: () {
+                                                      controller.restore(element
+                                                          .id
+                                                          .toString());
+                                                    },
+                                                  );
+                                                } else {
+                                                  controller.restore(
+                                                      element.id.toString());
+                                                }
                                               },
                                             );
                                           },
@@ -228,7 +282,16 @@ class _RestoreScreenState extends State<RestoreScreen> {
                               ),
                             );
                           })
-                      .toList(),
+                      .toList()
+                        ..add(
+                          const Padding(
+                            padding: EdgeInsets.only(top: 10, bottom: 20),
+                            child: CodeLockNativeAd(
+                              screenName: 'restore_screen',
+                              layoutType: NativeLayout.large,
+                            ),
+                          ),
+                        ),
                 );
               }
               return Center(

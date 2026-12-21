@@ -13,28 +13,35 @@ import 'lifecycle.dart';
 import 'modules/language_select/language_screen_controller.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/services/ad_service.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:code_lock/services/analytics_service.dart';
+import 'package:code_lock/services/security_service.dart';
+import 'package:code_lock/services/shortcut_service.dart';
+import 'package:code_lock/services/theme_controller.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   Intl.defaultLocale = 'en_US';
-  WidgetsFlutterBinding.ensureInitialized();
   final observer = AppLifecycleObserver();
   WidgetsBinding.instance.addObserver(observer);
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-  await MobileAds.instance.initialize();
-  
-  RequestConfiguration configuration = RequestConfiguration(
-    testDeviceIds: ["0A179F1EC44A88F71FAE4DE71E5217D0"],
-  );
-  MobileAds.instance.updateRequestConfiguration(configuration);
+  try {
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+    }
+  } catch (e) {
+    debugPrint('[Firebase] Already initialized: $e');
+  }
 
-  Get.put(AdService());
   await LocalData.init();
-  CodeLockColor.isDark = LocalData.getIsDarkMode ?? true;
-  
+  await AnalyticsService.instance.init();
+  if (!Get.isRegistered<AdService>()) {
+    Get.put(AdService());
+  }
+  await SecurityService.instance.init();
+  await ShortcutService.instance.init();
+  ThemeController.instance.init();
+
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp])
       .then((_) {
     runApp(MyApp());
@@ -44,7 +51,9 @@ void main() async {
     FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
   };
   LanguageScreenController languageScreenController =
-      Get.put(LanguageScreenController());
+      Get.isRegistered<LanguageScreenController>()
+          ? Get.find<LanguageScreenController>()
+          : Get.put(LanguageScreenController());
   await languageScreenController.getLanguages();
 }
 
@@ -53,30 +62,60 @@ class MyApp extends StatelessWidget {
 
   final SingletonTimer time = SingletonTimer();
 
+  static ThemeData buildTheme() {
+    return ThemeController.instance.buildThemeData(
+      brightnessOverride: Brightness.light,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final ThemeController themeController = ThemeController.instance;
+
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: (_) => detectOnTap(),
       onPointerMove: (_) => detectOnTap(),
       onPointerUp: (_) => detectOnTap(),
-      child: GetMaterialApp(
-        debugShowCheckedModeBanner: false,
-        title: 'Code Lock',
-        theme: ThemeData(
-          scaffoldBackgroundColor: CodeLockColor.bgGradientStart,
-          brightness: Brightness.light,
-        ),
-        darkTheme: ThemeData(
-          scaffoldBackgroundColor: CodeLockColor.bgGradientStart,
-          brightness: Brightness.dark,
-        ),
-        themeMode: (LocalData.getIsDarkMode ?? false) ? ThemeMode.dark : ThemeMode.light,
-        getPages: getpages,
-        initialBinding: BindingsBuilder(() => {
-              Get.lazyPut(() => LanguageScreenController()),
-            }),
-      ),
+      child: Obx(() {
+        themeController.themeVersion.value;
+        final ThemeData activeTheme = themeController.buildThemeData();
+        return GetMaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: 'Code Lock',
+          navigatorObservers: [
+            AnalyticsService.routeObserver,
+          ],
+          theme: themeController.buildThemeData(
+            brightnessOverride: Brightness.light,
+          ),
+          darkTheme: themeController.buildThemeData(
+            brightnessOverride: Brightness.dark,
+          ),
+          themeMode: themeController.flutterThemeMode,
+          builder: (context, child) {
+            final mediaQuery = MediaQuery.of(context);
+            return MediaQuery(
+              data: mediaQuery.copyWith(
+                textScaler: TextScaler.linear(themeController.textScale.value),
+              ),
+              child: AnnotatedRegion<SystemUiOverlayStyle>(
+                sized: false,
+                value: CodeLockColor.currentSystemUiOverlayStyle,
+                child: AnimatedTheme(
+                  data: activeTheme,
+                  duration: const Duration(milliseconds: 220),
+                  child: child ?? const SizedBox.shrink(),
+                ),
+              ),
+            );
+          },
+          getPages: getpages,
+          initialBinding: BindingsBuilder(() {
+            Get.lazyPut(() => LanguageScreenController());
+          }),
+        );
+      }),
     );
   }
 }

@@ -5,21 +5,18 @@ import 'package:path_provider/path_provider.dart';
 Future<void> createZipFile() async {
   final appDir = await getApplicationDocumentsDirectory();
   final folder1Path = '${appDir.path}/app_data';
-  final file2Path = '${appDir.path}/app_data/Pocket.sqlite';
   final zipFilePath = '${appDir.path}/backup.zip';
 
-
   final archive = Archive();
-
-  await addFilesToArchive(archive, folder1Path);
-  await addFileToArchive(archive, file2Path, 'Pocket.sqlite');
+  final dir = Directory(folder1Path);
+  if (await dir.exists()) {
+    await addFilesToArchive(archive, folder1Path);
+  }
 
   final zipFile = File(zipFilePath);
   final zipFileBytes = ZipEncoder().encode(archive);
 
   await zipFile.writeAsBytes(zipFileBytes!);
-
-  print('Zip file created successfully.');
 }
 
 Future<void> addFilesToArchive(Archive archive, String sourceDir) async {

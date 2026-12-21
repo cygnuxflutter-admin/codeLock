@@ -3,6 +3,7 @@ import 'package:code_lock/custom/string/code_lock_string.dart';
 import 'package:code_lock/custom/timer_method.dart';
 import 'package:code_lock/modules/language_select/language_screen_controller.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
+import 'package:code_lock/services/ad_service.dart';
 import 'package:code_lock/widget/code_lock_tost.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
@@ -25,6 +26,28 @@ class StartScreenController extends GetxController {
   RxString passcodeText = ''.obs;
   RxString confirmPasscodeText = ''.obs;
 
+  void clearAllFields() {
+    otp1.clear();
+    otp2.clear();
+    CodeLockString.pas = "";
+    CodeLockString.pas2 = "";
+    passcodeText.value = '';
+    confirmPasscodeText.value = '';
+    try {
+      otpController1.clear();
+    } catch (_) {}
+    try {
+      otpController2.clear();
+    } catch (_) {}
+  }
+
+  @override
+  void onClose() {
+    otp1.dispose();
+    otp2.dispose();
+    super.onClose();
+  }
+
   password(BuildContext context) {
     if (otp1.text.length < 6 || otp2.text.length < 6) {
       CodeLockToast(context, text: CodeLockString.passLength6);
@@ -32,8 +55,13 @@ class StartScreenController extends GetxController {
       LocalData.setPasswordData(otp2.text);
       LocalData.setIsLogin(true);
       LocalData.setIsPass(true);
-      Get.offAllNamed(AppRoutes.HomeScreen);
-      time.startTimer();
+      AdService.to.showDirectInterstitial(
+        screenName: 'start_screen',
+        onProceed: () {
+          Get.offAllNamed(AppRoutes.HomeScreen);
+          time.startTimer();
+        },
+      );
       CodeLockToast(context, text: allLanguages!.login_successfully);
     } else {
       CodeLockToast(context, text: allLanguages!.passwordNotMatch);
@@ -52,13 +80,26 @@ class StartScreenController extends GetxController {
       LocalData.setPasswordData(CodeLockString.pas2);
       LocalData.setIsLogin(true);
       LocalData.setIsPass(false);
-      Get.offAllNamed(AppRoutes.HomeScreen);
-      time.startTimer();
+      AdService.to.showDirectInterstitial(
+        screenName: 'start_screen',
+        onProceed: () {
+          Get.offAllNamed(AppRoutes.HomeScreen);
+          time.startTimer();
+        },
+      );
       CodeLockToast(context, text: allLanguages!.login_successfully);
     } else {
       CodeLockToast(context, text: allLanguages!.passwordNotMatch);
-      otpController1.clear();
-      otpController2.clear();
+      try {
+        otpController1.clear();
+      } catch (_) {}
+      try {
+        otpController2.clear();
+      } catch (_) {}
+      CodeLockString.pas = "";
+      CodeLockString.pas2 = "";
+      passcodeText.value = '';
+      confirmPasscodeText.value = '';
     }
   }
 }

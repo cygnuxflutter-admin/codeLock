@@ -52,6 +52,7 @@ class EditFieldScreenController extends GetxController {
     "📧  Email",
     "🌐  URL / Website",
     "📄  Notes (Multi-line)",
+    "🔐  2FA / Authenticator",
   ];
 
   @override

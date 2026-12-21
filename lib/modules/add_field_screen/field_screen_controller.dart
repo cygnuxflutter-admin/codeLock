@@ -43,6 +43,7 @@ class FieldScreenController extends GetxController {
     "📧  Email",
     "🌐  URL / Website",
     "📄  Notes (Multi-line)",
+    "🔐  2FA / Authenticator",
   ];
 
   String getReturnValue(index) {

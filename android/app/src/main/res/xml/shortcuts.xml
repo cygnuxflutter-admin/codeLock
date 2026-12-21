@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="quick_add"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_add"
+        android:shortcutShortLabel="@string/shortcut_quick_add_short"
+        android:shortcutLongLabel="@string/shortcut_quick_add_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="codelock://shortcut/quick_add"
+            android:targetClass="com.neev.codelock.MainActivity"
+            android:targetPackage="com.neev.codelock" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="live_2fa"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_2fa"
+        android:shortcutShortLabel="@string/shortcut_2fa_short"
+        android:shortcutLongLabel="@string/shortcut_2fa_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="codelock://shortcut/live_2fa"
+            android:targetClass="com.neev.codelock.MainActivity"
+            android:targetPackage="com.neev.codelock" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="quick_ids"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_id"
+        android:shortcutShortLabel="@string/shortcut_quick_ids_short"
+        android:shortcutLongLabel="@string/shortcut_quick_ids_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="codelock://shortcut/quick_ids"
+            android:targetClass="com.neev.codelock.MainActivity"
+            android:targetPackage="com.neev.codelock" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="password_gen"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_key"
+        android:shortcutShortLabel="@string/shortcut_passgen_short"
+        android:shortcutLongLabel="@string/shortcut_passgen_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="codelock://shortcut/password_gen"
+            android:targetClass="com.neev.codelock.MainActivity"
+            android:targetPackage="com.neev.codelock" />
+    </shortcut>
+</shortcuts>

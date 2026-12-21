@@ -27,17 +27,13 @@ class SubCategoryData {
     };
   }
 
-  void insertSubCatData() async {
+  Future<void> insertSubCatData() async {
     Map<String, dynamic> data = toMap();
-    await _appDataBase.insert(data, Tables.subCat).then((value) {
-      // Data inserted
-    });
+    await _appDataBase.insert(data, Tables.subCat);
   }
 
-  void updateSubCatData() async {
+  Future<void> updateSubCatData() async {
     Map<String, dynamic> data = toMap();
-    await _appDataBase.updateSubCat(data, Tables.subCat, subId).then((value) {
-      // Data updated
-    });
+    await _appDataBase.updateSubCat(data, Tables.subCat, subId);
   }
 }

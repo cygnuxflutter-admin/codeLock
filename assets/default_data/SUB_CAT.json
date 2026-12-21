@@ -2,14 +2,14 @@
     {
         "CAT_ID": "F_1504088514835950",
         "IS_MANDATORY": "0",
-        "SUB_FIELD_TYPE": "1",
+        "SUB_FIELD_TYPE": "0",
         "SUB_ID": "F_1504088515616951",
         "SUB_NAME": "Account Number"
     },
     {
         "CAT_ID": "F_1504088514835950",
         "IS_MANDATORY": "0",
-        "SUB_FIELD_TYPE": "4",
+        "SUB_FIELD_TYPE": "0",
         "SUB_ID": "F_1504088515935998",
         "SUB_NAME": "Branch Number"
     },
@@ -44,7 +44,7 @@
     {
         "CAT_ID": "F_1504088810112482",
         "IS_MANDATORY": "0",
-        "SUB_FIELD_TYPE": "4",
+        "SUB_FIELD_TYPE": "0",
         "SUB_ID": "F_1504088810395864",
         "SUB_NAME": "Card Number"
     },
@@ -58,7 +58,7 @@
     {
         "CAT_ID": "F_1504088810112482",
         "IS_MANDATORY": "0",
-        "SUB_FIELD_TYPE": "7",
+        "SUB_FIELD_TYPE": "6",
         "SUB_ID": "F_1504088810876153",
         "SUB_NAME": "Issue Date"
     },
@@ -72,7 +72,7 @@
     {
         "CAT_ID": "F_1504088810112482",
         "IS_MANDATORY": "0",
-        "SUB_FIELD_TYPE": "4",
+        "SUB_FIELD_TYPE": "0",
         "SUB_ID": "F_1504088811355883",
         "SUB_NAME": "Security Code"
     },

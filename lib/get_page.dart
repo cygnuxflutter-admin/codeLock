@@ -1,5 +1,11 @@
+import 'package:code_lock/modules/onboarding/onboarding_binding.dart';
+import 'package:code_lock/modules/onboarding/onboarding_screen.dart';
+import 'package:code_lock/modules/onboarding/onboarding_screen_2.dart';
+import 'package:code_lock/modules/onboarding/onboarding_screen_3.dart';
+import 'package:code_lock/modules/onboarding/onboarding_screen_4.dart';
 import 'package:code_lock/modules/setting_screen/sub_screen/restore_screen.dart';
 import 'package:code_lock/modules/splash_screen.dart';
+import 'package:code_lock/modules/loading_screen/loading_screen.dart';
 import 'package:get/get.dart';
 import 'app_routes.dart';
 import 'modules/description_detail/Description_screen.dart';
@@ -24,6 +30,7 @@ import 'modules/master_password/master_passsword_screen_binding.dart';
 import 'modules/master_password/master_password_screen.dart';
 import 'modules/setting_screen/Setting_screen.dart';
 import 'modules/setting_screen/setting_screen_binding.dart';
+import 'modules/theme_screen/theme_screen.dart';
 import 'modules/start_screen/Start_Screen.dart';
 import 'modules/start_screen/start_screen_binding.dart';
 
@@ -31,6 +38,30 @@ List<GetPage> getpages = [
   GetPage(
     name: AppRoutes.SplashScreen,
     page: () => const SplashScreen(),
+  ),
+  GetPage(
+    name: AppRoutes.LoadingScreen,
+    page: () => const LoadingScreen(),
+  ),
+  GetPage(
+    name: AppRoutes.OnboardingScreen,
+    page: () => const OnboardingScreen(),
+    binding: OnboardingBinding(),
+  ),
+  GetPage(
+    name: AppRoutes.OnboardingScreen2,
+    page: () => const OnboardingScreen2(),
+    transition: Transition.rightToLeft,
+  ),
+  GetPage(
+    name: AppRoutes.OnboardingScreen3,
+    page: () => const OnboardingScreen3(),
+    transition: Transition.rightToLeft,
+  ),
+  GetPage(
+    name: AppRoutes.OnboardingScreen4,
+    page: () => const OnboardingScreen4(),
+    transition: Transition.rightToLeft,
   ),
   GetPage(
     name: AppRoutes.HomeScreen,
@@ -51,6 +82,10 @@ List<GetPage> getpages = [
     name: AppRoutes.SettingScreen,
     page: () => Settingscreen(),
     binding: SettingScreenBinding(),
+  ),
+  GetPage(
+    name: AppRoutes.ThemeScreen,
+    page: () => const ThemeScreen(),
   ),
   GetPage(
     name: AppRoutes.LanguageScreen,

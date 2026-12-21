@@ -92,7 +92,7 @@ class _DatePickerState extends State<DatePicker> {
                           focusedBorder: InputBorder.none,
                           contentPadding: const EdgeInsets.symmetric(vertical: 16),
                         ),
-                        onChanged: detectOnTap(),
+                        onChanged: (_) => detectOnTap(),
                         readOnly: true,
                         onTap: () async {
                           detectOnTap();

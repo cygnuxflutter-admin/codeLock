@@ -50,11 +50,11 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyC-2bribjsiKf9nrn8_Y_tmvJQ2IjZn3yE',
-    appId: '1:72875354354:android:f8c9ded2106091627a086b',
-    messagingSenderId: '72875354354',
-    projectId: 'codeblock-fbba5',
-    storageBucket: 'codeblock-fbba5.appspot.com',
+    apiKey: 'AIzaSyCKHk2ha02rw-5Sx68D2CK6i7Q7TYvzOR4',
+    appId: '1:938034752911:android:69015b62dfb9c51aa92ffa',
+    messagingSenderId: '938034752911',
+    projectId: 'poster-maker-neev',
+    storageBucket: 'poster-maker-neev.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
@@ -64,6 +64,6 @@ class DefaultFirebaseOptions {
     projectId: 'codeblock-fbba5',
     storageBucket: 'codeblock-fbba5.appspot.com',
     iosClientId: '72875354354-1e4aiuion9f09mbriv79haa60e9jb5ia.apps.googleusercontent.com',
-    iosBundleId: 'com.codelock.codeLock',
+    iosBundleId: 'com.neev.codelock',
   );
 }

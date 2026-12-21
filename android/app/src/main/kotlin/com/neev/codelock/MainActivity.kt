@@ -1,0 +1,189 @@
+package com.neev.codelock
+
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import android.view.WindowManager
+import android.view.autofill.AutofillManager
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import io.flutter.embedding.android.FlutterFragmentActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+import io.flutter.plugins.googlemobileads.GoogleMobileAdsPlugin
+
+class MainActivity: FlutterFragmentActivity() {
+    companion object {
+        const val EXTRA_SHORTCUT_ACTION = "extra_shortcut_action"
+    }
+
+    private val SECURITY_CHANNEL = "com.neev.codelock/security"
+    private val SHORTCUTS_CHANNEL = "com.neev.codelock/shortcuts"
+    private val AUTOFILL_CHANNEL = "com.neev.codelock/autofill"
+
+    private var pendingShortcutAction: String? = null
+    private var shortcutsMethodChannel: MethodChannel? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        extractShortcutAction(intent)?.let { pendingShortcutAction = it }
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = true
+            isAppearanceLightNavigationBars = true
+        }
+        restoreSystemBarsAndInsets()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        restoreSystemBarsAndInsets()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            restoreSystemBarsAndInsets()
+        }
+    }
+
+    private fun restoreSystemBarsAndInsets() {
+        WindowCompat.getInsetsController(window, window.decorView).show(
+            WindowInsetsCompat.Type.systemBars()
+        )
+        ViewCompat.requestApplyInsets(window.decorView)
+        window.decorView.post {
+            if (!isFinishing && !isDestroyed) {
+                ViewCompat.requestApplyInsets(window.decorView)
+            }
+        }
+        window.decorView.postDelayed({
+            if (!isFinishing && !isDestroyed) {
+                ViewCompat.requestApplyInsets(window.decorView)
+            }
+        }, 180)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        extractShortcutAction(intent)?.let { action ->
+            if (shortcutsMethodChannel != null) {
+                shortcutsMethodChannel?.invokeMethod("onShortcutAction", action)
+            } else {
+                pendingShortcutAction = action
+            }
+        }
+    }
+
+    private fun extractShortcutAction(intent: Intent?): String? {
+        if (intent == null) return null
+        val fromExtra = intent.getStringExtra(EXTRA_SHORTCUT_ACTION)?.trim()
+        if (!fromExtra.isNullOrEmpty()) return fromExtra
+        val uri = intent.data ?: return null
+        if (uri.scheme == "codelock" && uri.host == "shortcut") {
+            return uri.lastPathSegment?.trim()?.takeIf { it.isNotEmpty() }
+        }
+        return null
+    }
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        GoogleMobileAdsPlugin.registerNativeAdFactory(
+            flutterEngine, 
+            "listNativeAd", 
+            CodeLockNativeAdFactory(this, R.layout.list_native_ad)
+        )
+        GoogleMobileAdsPlugin.registerNativeAdFactory(
+            flutterEngine, 
+            "largeNativeAd", 
+            CodeLockNativeAdFactory(this, R.layout.large_native_ad)
+        )
+        GoogleMobileAdsPlugin.registerNativeAdFactory(
+            flutterEngine,
+            "compactNativeAd",
+            CodeLockNativeAdFactory(this, R.layout.compact_native_ad)
+        )
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SECURITY_CHANNEL).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "enableSecureScreen" -> {
+                    window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+                    result.success(true)
+                }
+                "disableSecureScreen" -> {
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                    result.success(true)
+                }
+                else -> result.notImplemented()
+            }
+        }
+
+        val shortcutChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SHORTCUTS_CHANNEL)
+        shortcutsMethodChannel = shortcutChannel
+        shortcutChannel.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "getInitialShortcutAction" -> {
+                    val action = pendingShortcutAction
+                    pendingShortcutAction = null
+                    result.success(action)
+                }
+                "updateWidgetStats" -> {
+                    val records = (call.argument<Number>("totalRecords"))?.toInt() ?: 0
+                    val health = (call.argument<Number>("healthScore"))?.toInt() ?: 0
+                    val totp = (call.argument<Number>("totpCount"))?.toInt() ?: 0
+                    CodeLockWidgetProvider.saveStatsAndRefresh(this, records, health, totp)
+                    result.success(true)
+                }
+                else -> result.notImplemented()
+            }
+        }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, AUTOFILL_CHANNEL).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "isAutofillSupported" -> {
+                    val supported = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        getSystemService(AutofillManager::class.java)?.isAutofillSupported == true
+                    } else {
+                        false
+                    }
+                    result.success(supported)
+                }
+                "isAutofillEnabled" -> {
+                    val enabled = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        getSystemService(AutofillManager::class.java)?.hasEnabledAutofillServices() == true
+                    } else {
+                        false
+                    }
+                    result.success(enabled)
+                }
+                "openAutofillSettings" -> {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        try {
+                            val intent = Intent(Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE).apply {
+                                data = Uri.parse("package:$packageName")
+                            }
+                            startActivity(intent)
+                            result.success(true)
+                        } catch (_: Exception) {
+                            result.success(false)
+                        }
+                    } else {
+                        result.success(false)
+                    }
+                }
+                else -> result.notImplemented()
+            }
+        }
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        shortcutsMethodChannel = null
+        super.cleanUpFlutterEngine(flutterEngine)
+        GoogleMobileAdsPlugin.unregisterNativeAdFactory(flutterEngine, "listNativeAd")
+        GoogleMobileAdsPlugin.unregisterNativeAdFactory(flutterEngine, "largeNativeAd")
+        GoogleMobileAdsPlugin.unregisterNativeAdFactory(flutterEngine, "compactNativeAd")
+    }
+}

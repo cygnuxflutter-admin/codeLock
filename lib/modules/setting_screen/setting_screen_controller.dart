@@ -2,11 +2,14 @@ import 'dart:async';
 import 'dart:io';
 
 import 'dart:ui';
+import 'package:code_lock/app_database/database_helper/database_helper.dart';
+import 'package:code_lock/app_routes.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
+import 'package:code_lock/modules/home_screen/home_screen_controller.dart';
+import 'package:code_lock/preferences/shared_pref.dart';
 import 'package:flutter/material.dart';
 import 'package:code_lock/backup/google_drive_back_up.dart';
 import 'package:code_lock/custom/timer_method.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:logger/logger.dart';
 import 'package:googleapis/drive/v3.dart';
@@ -45,7 +48,7 @@ class SettingScreenController extends GetxController {
                   const SizedBox(height: 20),
                   Text(
                     message,
-                    style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w500),
+                    style: TextStyle(color: CodeLockColor.white, fontSize: 16, fontWeight: FontWeight.w500),
                     textAlign: TextAlign.center,
                   ),
                 ],
@@ -60,16 +63,29 @@ class SettingScreenController extends GetxController {
   void backUp() {
     _showLoadingDialog("Backing up your data...\nPlease wait.");
     drive.backup(
-      done: () {
+      done: () async {
         Logger().i("================ BACKUP SUCCESSFUL ================");
+        await LocalData.setLastBackupTimestamp(
+          DateTime.now().millisecondsSinceEpoch,
+        );
+        if (Get.isRegistered<HomeScreenController>()) {
+          Get.find<HomeScreenController>().refreshVaultInsights();
+        }
         Get.back(); // close loading dialog
-        Get.snackbar("Backup", "Success", colorText: Colors.white, backgroundColor: CodeLockColor.green.withOpacity(0.8));
+        Get.snackbar("Backup", "Success", colorText: Colors.white, backgroundColor: CodeLockColor.green.withValues(alpha: 0.8));
         getAllBackUp();
       },
       error: (err) {
         Logger().e("================ BACKUP FAILED: $err ================");
         Get.back(); // close loading dialog
-        Get.snackbar("Backup Failed", "$err", colorText: Colors.white, backgroundColor: Colors.redAccent.withOpacity(0.8));
+        String message = "$err";
+        if (message.contains("ApiException: 10")) {
+          message = "Google Sign-In Error: Please ensure Keystore/CodeLock.jks is used or add your Debug SHA-1 to Firebase.";
+        }
+        Get.snackbar("Backup Failed", message,
+            colorText: Colors.white,
+            backgroundColor: Colors.redAccent.withValues(alpha: 0.9),
+            duration: const Duration(seconds: 4));
       },
     );
   }
@@ -78,16 +94,23 @@ class SettingScreenController extends GetxController {
     _showLoadingDialog("Restoring your data...\nPlease wait.");
     drive.restore(
       id: id,
-      done: () {
+      done: () async {
         Logger().i("================ RESTORE SUCCESSFUL ================");
+        DataBaseHelper().close();
+        await DataBaseHelper().dataBase;
+        if (Get.isRegistered<HomeScreenController>()) {
+          final homeCtrl = Get.find<HomeScreenController>();
+          await homeCtrl.getCatMainData();
+          await homeCtrl.getTitleData();
+        }
         Get.back(); // close loading dialog
-        Get.snackbar("Restore", "Success", colorText: Colors.white, backgroundColor: CodeLockColor.green.withOpacity(0.8));
-        Future.delayed(const Duration(seconds: 1), () {
-          SystemNavigator.pop();
-          Future.delayed(const Duration(seconds: 1), () {
-            exit(0);
-          });
-        });
+        Get.snackbar("Restore", "Vault restored successfully", colorText: Colors.white, backgroundColor: CodeLockColor.green.withValues(alpha: 0.8));
+        Get.until((route) => route.settings.name == AppRoutes.HomeScreen);
+      },
+      error: (err) {
+        Logger().e("================ RESTORE FAILED: $err ================");
+        Get.back();
+        Get.snackbar("Restore Failed", "$err", colorText: Colors.white, backgroundColor: Colors.redAccent.withValues(alpha: 0.9));
       },
     );
   }

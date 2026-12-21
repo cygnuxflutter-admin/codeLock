@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:code_lock/custom/Image/code_lock_image.dart';
 import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/custom/extension/extension.dart';
@@ -6,6 +7,7 @@ import 'package:code_lock/modules/language_select/language_screen_controller.dar
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
 import 'package:code_lock/widget/code_lock_button.dart';
+import 'package:code_lock/widget/code_lock_native_ad.dart';
 import 'package:code_lock/widget/code_lock_tetxtfield.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -25,24 +27,40 @@ class ChangeCodeLockScreen extends GetView<ChangeCodeLockScreenController> {
         backgroundColor: Colors.transparent,
         elevation: 0.0,
         centerTitle: true,
-        title: ImageIcon(
-          const AssetImage(CodeLockImages.names), 
-          size: 120,
-          color: CodeLockColor.white,
+        title: Text(
+          allLanguages!.changeCodelock,
+          style: TextStyle(
+            color: CodeLockColor.white,
+            fontWeight: FontWeight.w700,
+            fontSize: 20,
+            letterSpacing: 0.5,
+          ),
         ),
-        leading: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () {
-            Get.back();
-          },
-          child: Container(
-            width: 48,
-            height: 48,
-            alignment: Alignment.center,
-            child: ImageIcon(
-              const AssetImage(CodeLockImages.back),
-              size: 24,
-              color: CodeLockColor.white,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 16.0),
+          child: Center(
+            child: InkWell(
+              onTap: () {
+                detectOnTap();
+                Get.back();
+              },
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: CodeLockColor.glassBg,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: CodeLockColor.glassBorder,
+                    width: 1.2,
+                  ),
+                ),
+                child: Icon(
+                  Icons.arrow_back_ios_new_rounded,
+                  size: 18,
+                  color: CodeLockColor.white,
+                ),
+              ),
             ),
           ),
         ),
@@ -63,15 +81,18 @@ class ChangeCodeLockScreen extends GetView<ChangeCodeLockScreenController> {
         child: SafeArea(
           child: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0),
-              child: Column(
-                children: [
-                  const SizedBox(height: 10),
-                  Image(
-                    image: const AssetImage(CodeLockImages.change_lock),
-                    width: context.getWidth * 0.32, // Reduced by 20%
-                  ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 10),
+                      Image(
+                        image: const AssetImage(CodeLockImages.change_lock),
+                        width: math.min(context.getWidth * 0.32, 130.0),
+                      ),
                   const SizedBox(height: 24),
                   RichText(
                     text: TextSpan(
@@ -123,7 +144,7 @@ class ChangeCodeLockScreen extends GetView<ChangeCodeLockScreenController> {
                                   SecondColor: CodeLockColor.gray,
                                   HinttextColor: CodeLockColor.hinttext,
                                   cursorColor: CodeLockColor.white,
-                                  onChanged: detectOnTap(),
+                                  onChanged: (_) => detectOnTap(),
                                   validator: (value) {
                                     if (value == null || value.isEmpty) {
                                       return allLanguages!.entersomething;
@@ -146,10 +167,13 @@ class ChangeCodeLockScreen extends GetView<ChangeCodeLockScreenController> {
                                   SecondColor: CodeLockColor.gray,
                                   HinttextColor: CodeLockColor.hinttext,
                                   cursorColor: CodeLockColor.white,
-                                  onChanged: detectOnTap(),
+                                  onChanged: (_) => detectOnTap(),
                                   validator: (value) {
                                     if (value == null || value.isEmpty) {
                                       return allLanguages!.entersomething;
+                                    }
+                                    if (value.length < 6) {
+                                      return CodeLockString.passLength6;
                                     }
                                     return null;
                                   },
@@ -166,7 +190,7 @@ class ChangeCodeLockScreen extends GetView<ChangeCodeLockScreenController> {
                                   SecondColor: CodeLockColor.gray,
                                   HinttextColor: CodeLockColor.hinttext,
                                   cursorColor: CodeLockColor.white,
-                                  onChanged: detectOnTap(),
+                                  onChanged: (_) => detectOnTap(),
                                   validator: (value) {
                                     if (value == null || value.isEmpty) {
                                       return allLanguages!.entersomething;
@@ -262,11 +286,19 @@ class ChangeCodeLockScreen extends GetView<ChangeCodeLockScreenController> {
                                     builder: (FormFieldState<String> state) {
                                       return Column(
                                         children: [
-                                                                                    OTPTextField(
+                                          OTPTextField(
                                               length: 4,
-                                              width: MediaQuery.of(context).size.width,
+                                              width: ResponsiveLayout
+                                                  .otpContainerWidth(
+                                                context.getWidth,
+                                                maxWidth: 340,
+                                              ),
                                               textFieldAlignment: MainAxisAlignment.spaceEvenly,
-                                              fieldWidth: 64,
+                                              fieldWidth: ResponsiveLayout
+                                                  .otpBoxWidth(
+                                                context.getWidth,
+                                                maxContainerWidth: 340,
+                                              ),
                                               fieldStyle: FieldStyle.box,
                                               outlineBorderRadius: 16,
                                               style: TextStyle(fontSize: 22, color: CodeLockColor.white, fontWeight: FontWeight.bold),
@@ -332,11 +364,19 @@ class ChangeCodeLockScreen extends GetView<ChangeCodeLockScreenController> {
                                     builder: (FormFieldState<String> state) {
                                       return Column(
                                         children: [
-                                                                                    OTPTextField(
+                                          OTPTextField(
                                               length: 4,
-                                              width: MediaQuery.of(context).size.width,
+                                              width: ResponsiveLayout
+                                                  .otpContainerWidth(
+                                                context.getWidth,
+                                                maxWidth: 340,
+                                              ),
                                               textFieldAlignment: MainAxisAlignment.spaceEvenly,
-                                              fieldWidth: 64,
+                                              fieldWidth: ResponsiveLayout
+                                                  .otpBoxWidth(
+                                                context.getWidth,
+                                                maxContainerWidth: 340,
+                                              ),
                                               fieldStyle: FieldStyle.box,
                                               outlineBorderRadius: 16,
                                               style: TextStyle(fontSize: 22, color: CodeLockColor.white, fontWeight: FontWeight.bold),
@@ -402,11 +442,19 @@ class ChangeCodeLockScreen extends GetView<ChangeCodeLockScreenController> {
                                     builder: (FormFieldState<String> state) {
                                       return Column(
                                         children: [
-                                                                                    OTPTextField(
+                                          OTPTextField(
                                               length: 4,
-                                              width: MediaQuery.of(context).size.width,
+                                              width: ResponsiveLayout
+                                                  .otpContainerWidth(
+                                                context.getWidth,
+                                                maxWidth: 340,
+                                              ),
                                               textFieldAlignment: MainAxisAlignment.spaceEvenly,
-                                              fieldWidth: 64,
+                                              fieldWidth: ResponsiveLayout
+                                                  .otpBoxWidth(
+                                                context.getWidth,
+                                                maxContainerWidth: 340,
+                                              ),
                                               fieldStyle: FieldStyle.box,
                                               outlineBorderRadius: 16,
                                               style: TextStyle(fontSize: 22, color: CodeLockColor.white, fontWeight: FontWeight.bold),
@@ -488,8 +536,15 @@ class ChangeCodeLockScreen extends GetView<ChangeCodeLockScreenController> {
                           ),
                         )
                       : const SizedBox(),
+                  const SizedBox(height: 16),
+                  const CodeLockNativeAd(
+                    screenName: 'change_codelock_screen',
+                    layoutType: NativeLayout.large,
+                  ),
                   const SizedBox(height: 24),
                 ],
+                  ),
+                ),
               ),
             ),
           ),

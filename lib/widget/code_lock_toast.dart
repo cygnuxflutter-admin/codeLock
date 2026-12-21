@@ -25,9 +25,10 @@ SnackBar snackBar({
       ? Icons.error_outline_rounded
       : (isSuccess ? Icons.check_circle_outline_rounded : Icons.info_outline_rounded);
 
-  final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
-  final Color bgColor = isDarkMode ? const Color(0xff3C4253) : const Color(0xffFFFFFF);
-  final Color textColor = isDarkMode ? Colors.white : const Color(0xff1A1C29);
+  final Color bgColor = CodeLockColor.isDark
+      ? const Color(0xFF1A233A)
+      : const Color(0xffFFFFFF);
+  final Color textColor = CodeLockColor.white;
 
   return SnackBar(
     behavior: SnackBarBehavior.floating,

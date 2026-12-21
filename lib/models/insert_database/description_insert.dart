@@ -38,10 +38,8 @@ class DescriptionData {
     };
   }
 
-  void insertDescriptionData() async {
+  Future<void> insertDescriptionData() async {
     Map<String, dynamic> data = toMap();
-    await _appDataBase.insert(data, Tables.descriptions).then((value) {
-      // data inserted
-    });
+    await _appDataBase.insert(data, Tables.descriptions);
   }
 }

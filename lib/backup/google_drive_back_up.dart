@@ -1,9 +1,8 @@
-import 'dart:io' as io;
 import 'dart:io';
+import 'package:code_lock/services/ad_service.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:googleapis/drive/v3.dart' as drive;
 import 'package:http/http.dart' as http;
-import 'package:path/path.dart' as path;
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -21,32 +20,51 @@ class DriveBackUP {
     required void Function() done,
     required void Function(Object err) error,
   }) async {
-    GoogleSignInAccount? account = await _signInGoogle();
-    if (account == null) return;
-    await createZipFile();
-    drive.DriveApi? driveApi = await _getDriveApi(account);
-    if (driveApi == null) return;
-    Directory directory = await getApplicationDocumentsDirectory();
-    String file = join(directory.path, 'backup.zip');
     try {
+      GoogleSignInAccount? account = await _signInGoogle();
+      if (account == null) {
+        error("Sign-in cancelled or failed");
+        return;
+      }
+      await createZipFile();
+      drive.DriveApi? driveApi = await _getDriveApi(account);
+      if (driveApi == null) {
+        error("Failed to connect to Google Drive");
+        return;
+      }
+      Directory directory = await getApplicationDocumentsDirectory();
+      String file = join(directory.path, 'backup.zip');
       await _uploadDriveFile(
         driveApi: driveApi,
         file: File(file),
       );
       done();
-    } catch (exception, stack) {
+    } catch (exception) {
       error(exception);
-      throw [exception, stack];
     }
   }
 
-  void restore({required void Function() done,required String id}) async {
-    GoogleSignInAccount? account = await _signInGoogle();
-    if (account == null) return;
-    drive.DriveApi? driveApi = await _getDriveApi(account);
-    if (driveApi == null) return;
-    await _getDriveFile(driveApi, id).then((value) async {
-      if (value == null) return;
+  void restore({
+    required void Function() done,
+    required String id,
+    void Function(Object err)? error,
+  }) async {
+    try {
+      GoogleSignInAccount? account = await _signInGoogle();
+      if (account == null) {
+        if (error != null) error("Sign-in cancelled or failed");
+        return;
+      }
+      drive.DriveApi? driveApi = await _getDriveApi(account);
+      if (driveApi == null) {
+        if (error != null) error("Failed to connect to Google Drive");
+        return;
+      }
+      final value = await _getDriveFile(driveApi, id);
+      if (value == null) {
+        if (error != null) error("File not found on Google Drive");
+        return;
+      }
       Directory directory = await getApplicationDocumentsDirectory();
       String file = join(directory.path, 'restore.zip');
       File fileExist = File(file);
@@ -60,33 +78,40 @@ class DriveBackUP {
       );
       await extractZipFile();
       done();
-    });
+    } catch (exception) {
+      if (error != null) error(exception);
+    }
   }
 
   Future<List<drive.File>> getAll() async {
-    GoogleSignInAccount? account = await _signInGoogle();
-    if (account == null) return [];
-    drive.DriveApi? driveApi = await _getDriveApi(account);
-    if (driveApi == null) return [];
-    List<drive.File>? files = await _getAllDriveBackup(driveApi);
-    if (files == null) return [];
-    return files;
+    try {
+      GoogleSignInAccount? account = await _signInGoogle();
+      if (account == null) return [];
+      drive.DriveApi? driveApi = await _getDriveApi(account);
+      if (driveApi == null) return [];
+      List<drive.File>? files = await _getAllDriveBackup(driveApi);
+      if (files == null) return [];
+      return files;
+    } catch (e) {
+      return [];
+    }
   }
 
   Future<void> deleteFile(String id) async {
-    GoogleSignInAccount? account = await _signInGoogle();
-    if (account == null) return;
-    drive.DriveApi? driveApi = await _getDriveApi(account);
-    if (driveApi == null) return;
-    await _deleteDriveFile(driveApi, id);
+    try {
+      GoogleSignInAccount? account = await _signInGoogle();
+      if (account == null) return;
+      drive.DriveApi? driveApi = await _getDriveApi(account);
+      if (driveApi == null) return;
+      await _deleteDriveFile(driveApi, id);
+    } catch (_) {}
   }
 
   void signOut() async => await _signOut();
 
   /// sign in with google
   Future<GoogleSignInAccount?> _signInGoogle() async {
-    GoogleSignInAccount? googleUser;
-
+    AdService.to.isIntentSuppressed = true;
     try {
       GoogleSignIn googleSignIn = GoogleSignIn(
         scopes: [
@@ -94,21 +119,23 @@ class DriveBackUP {
         ],
       );
 
-      googleUser =
-          await googleSignIn.signInSilently() ?? await googleSignIn.signIn();
-      if (googleUser != null) {
-        ///loginCallBack?.loginDone(googleUser);
-      }
-    } catch (exception, stack) {
-      throw [exception, stack];
+      return await googleSignIn.signInSilently() ??
+          await googleSignIn.signIn();
+    } catch (exception) {
+      rethrow;
+    } finally {
+      Future.delayed(const Duration(seconds: 2), () {
+        AdService.to.isIntentSuppressed = false;
+      });
     }
-    return googleUser;
   }
 
   ///sign out from google
   Future<void> _signOut() async {
-    GoogleSignIn googleSignIn = GoogleSignIn();
-    await googleSignIn.signOut();
+    try {
+      GoogleSignIn googleSignIn = GoogleSignIn();
+      await googleSignIn.signOut();
+    } catch (_) {}
   }
 
   ///get google drive client
@@ -124,95 +151,81 @@ class DriveBackUP {
     return driveApi;
   }
 
-  /// upload file to google drive
-  Future<drive.File?> _uploadDriveFile({
+  ///get all drive backups
+  Future<List<drive.File>?> _getAllDriveBackup(drive.DriveApi driveApi) async {
+    drive.FileList? fileList;
+    try {
+      fileList = await driveApi.files.list(
+        spaces: 'appDataFolder',
+        $fields: 'files(id, name, modifiedTime, size)',
+      );
+    } catch (exception, stack) {
+      throw [exception, stack];
+    }
+    return fileList.files;
+  }
+
+  ///upload drive file
+  Future<void> _uploadDriveFile({
     required drive.DriveApi driveApi,
-    required io.File file,
-    String? driveFileId,
+    required File file,
   }) async {
     try {
-      drive.File fileMetadata = drive.File();
-      fileMetadata.name = path.basename(file.absolute.path);
-
-      late drive.File response;
-      if (driveFileId != null) {
-        /// [driveFileId] not null means we want to update existing file
-        response = await driveApi.files.update(
-          fileMetadata,
-          driveFileId,
-          uploadMedia: drive.Media(file.openRead(), file.lengthSync()),
-        );
-      } else {
-        /// [driveFileId] is null means we want to create new file
-        fileMetadata.parents = ['appDataFolder'];
-        response = await driveApi.files.create(
-          fileMetadata,
-          uploadMedia: drive.Media(file.openRead(), file.lengthSync()),
-        );
-      }
-      return response;
+      drive.File fileToUpload = drive.File();
+      var fileData = file.openRead();
+      var media = drive.Media(fileData, await file.length());
+      fileToUpload.parents = ["appDataFolder"];
+      fileToUpload.name = "backup.zip";
+      await driveApi.files.create(
+        fileToUpload,
+        uploadMedia: media,
+      );
     } catch (exception, stack) {
       throw [exception, stack];
     }
   }
 
-  /// download file from google drive
-  Future<io.File?> _restoreDriveFile({
+  ///get drive file
+  Future<drive.File?> _getDriveFile(
+      drive.DriveApi driveApi, String fileId) async {
+    drive.File? driveFile;
+    try {
+      driveFile = await driveApi.files.get(
+        fileId,
+        $fields: 'id, name, modifiedTime, size',
+      ) as drive.File;
+    } catch (exception, stack) {
+      throw [exception, stack];
+    }
+    return driveFile;
+  }
+
+  ///restore drive file
+  Future<void> _restoreDriveFile({
     required drive.DriveApi driveApi,
     required drive.File driveFile,
     required String targetLocalPath,
   }) async {
     try {
-      drive.Media media = await driveApi.files.get(driveFile.id!,
-          downloadOptions: drive.DownloadOptions.fullMedia) as drive.Media;
-
-      List<int> dataStore = <int>[];
-
-      await media.stream.forEach((element) {
-        dataStore.addAll(element);
-      });
-
-      io.File file = io.File(targetLocalPath);
-      file.writeAsBytesSync(dataStore);
-
-      return file;
+      drive.Media media = await driveApi.files.get(
+        driveFile.id!,
+        downloadOptions: drive.DownloadOptions.fullMedia,
+      ) as drive.Media;
+      List<int> dataStore = [];
+      await media.stream.listen((data) {
+        dataStore.insertAll(dataStore.length, data);
+      }).asFuture();
+      File targetFile = File(targetLocalPath);
+      await targetFile.writeAsBytes(dataStore);
     } catch (exception, stack) {
       throw [exception, stack];
     }
   }
 
-  /// get drive file info
-  Future<drive.File?> _getDriveFile(
-      drive.DriveApi driveApi, String id) async {
+  ///delete drive file
+  Future<void> _deleteDriveFile(drive.DriveApi driveApi, String fileId) async {
     try {
-      drive.FileList fileList = await driveApi.files.list(
-          spaces: 'appDataFolder', $fields: 'files(id, name, modifiedTime)');
-      List<drive.File>? files = fileList.files;
-      drive.File? driveFile =
-          files?.firstWhere((element) => element.id == id);
-      return driveFile;
-    } catch (exception, stack) {
-      throw [exception, stack];
-    }
-  }
-
-  /// get drive backup File info
-  Future<List<drive.File>?> _getAllDriveBackup(drive.DriveApi driveApi) async {
-    try {
-      drive.FileList fileList = await driveApi.files.list(
-          spaces: 'appDataFolder',
-          $fields:
-              'files(id, name, modifiedTime,mimeType,isAppAuthorized,fileExtension,md5Checksum,owners,permissions,createdTime,size)');
-      List<drive.File>? files = fileList.files;
-      return files;
-    } catch (exception, stack) {
-      throw [exception, stack];
-    }
-  }
-
-  Future<void> _deleteDriveFile(drive.DriveApi driveApi, String id) async {
-    try {
-      await driveApi.files.delete(id);
+      await driveApi.files.delete(fileId);
     } catch (exception, stack) {
       throw [exception, stack];
     }
@@ -221,13 +234,12 @@ class DriveBackUP {
 
 class GoogleAuthClient extends http.BaseClient {
   final Map<String, String> _headers;
-  final _client = http.Client();
+  final http.Client _client = http.Client();
 
   GoogleAuthClient(this._headers);
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) {
-    request.headers.addAll(_headers);
-    return _client.send(request);
+    return _client.send(request..headers.addAll(_headers));
   }
 }

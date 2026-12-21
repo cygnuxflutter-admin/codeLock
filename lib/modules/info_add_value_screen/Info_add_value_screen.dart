@@ -1,33 +1,28 @@
 import 'dart:io';
-import 'package:code_lock/app_database/app_database.dart';
 import 'package:code_lock/widget/code_lock_toast.dart';
-import 'package:code_lock/app_routes.dart';
 import 'package:code_lock/modules/home_screen/home_screen_controller.dart' hide Status;
 import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/custom/extension/extension.dart';
-import 'package:code_lock/custom/image/code_lock_image.dart';
 import 'package:code_lock/custom/string/code_lock_string.dart';
 import 'package:code_lock/modules/language_select/language_screen_controller.dart';
+import 'package:code_lock/services/ad_service.dart';
+import 'package:code_lock/widget/code_lock_banner_ad.dart';
+import 'package:code_lock/custom/field_validation_helper.dart';
 import 'package:code_lock/models/get_database/get_subcat.dart';
 import 'package:code_lock/models/insert_database/description_insert.dart';
 import 'package:code_lock/models/insert_database/title_insert.dart';
-import 'package:code_lock/widget/code_lock_button.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/widget/code_lock_checkbox.dart';
+import 'package:code_lock/widget/code_lock_container.dart';
 import 'package:code_lock/widget/code_lock_datepicker.dart';
 import 'package:code_lock/widget/code_lock_imagepicker.dart';
 import 'package:code_lock/widget/code_lock_infoTextfield.dart';
 import 'package:code_lock/widget/code_lock_passtextfield.dart';
 import 'package:code_lock/widget/code_lock_timepicker.dart';
-import 'package:code_lock/widget/code_lock_toast.dart';
+import 'package:code_lock/widget/code_lock_totp_field.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:code_lock/widget/code_lock_banner_ad.dart';
-import 'package:code_lock/services/ad_service.dart';
 import 'Info_add_value_screen_controller.dart';
-
-import 'package:code_lock/services/ad_service.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 class Infoaddvalue extends GetView<InfoAddValueScreenController> {
   Infoaddvalue({Key? key}) : super(key: key);
@@ -36,32 +31,60 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      extendBodyBehindAppBar: true, // Allow gradient behind AppBar
+      extendBodyBehindAppBar: true,
+      bottomNavigationBar: const SafeArea(
+        top: false,
+        child: CodeLockBannerAd(screenName: 'info_add_value_screen'),
+      ),
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        backgroundColor: Colors.transparent, // Transparent AppBar
+        backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: GestureDetector(
-          onTap: () {
-            Get.back();
-            detectOnTap();
-            controller.titleController.clear();
-            FocusScope.of(context).unfocus();
-          },
-          child: Padding(
-            padding: const EdgeInsets.all(15.0),
-            child: ImageIcon(
-              const AssetImage(CodeLockImages.back),
-              color: CodeLockColor.white, // light icon
-              size: 10,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 16.0),
+          child: Center(
+            child: InkWell(
+              onTap: () {
+                Get.back();
+                detectOnTap();
+                controller.titleController.clear();
+                FocusScope.of(context).unfocus();
+              },
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: CodeLockColor.glassBg,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: CodeLockColor.glassBorder,
+                    width: 1.2,
+                  ),
+                ),
+                child: Icon(
+                  Icons.arrow_back_ios_new_rounded,
+                  color: CodeLockColor.white,
+                  size: 18,
+                ),
+              ),
             ),
           ),
         ),
         centerTitle: true,
-        title: Text(
-          allLanguages!.addValue,
-          style: TextStyle(color: CodeLockColor.white, fontWeight: FontWeight.bold),
-        ),
+        title: Obx(() {
+          final fallback = allLanguages?.addValue ?? 'Add Value';
+          return Text(
+            controller.resolveHeaderTitle(fallback: fallback),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: CodeLockColor.white,
+              fontWeight: FontWeight.w700,
+              fontSize: 20,
+              letterSpacing: 0.5,
+            ),
+          );
+        }),
       ),
       body: Container(
         width: double.infinity,
@@ -78,9 +101,11 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
         ),
         child: SafeArea(
           child: SingleChildScrollView(
-            child: Column(
-              children: [
-
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 760),
+                child: Column(
+                  children: [
                 Obx(
                   () {
                     switch (controller.status.value) {
@@ -95,15 +120,41 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                         return Center(child: Text(CodeLockString.error, style: TextStyle(color: CodeLockColor.white)));
 
                       case Status.done:
+                        final categorySpec = CategoryVisualSpec.resolve(
+                          controller.catName.value.isNotEmpty
+                              ? controller.catName.value
+                              : (controller.catIdData ?? ''),
+                          imgId: controller.catImgId.value,
+                        );
                         return Form(
                           key: _formKey,
                           child: Column(
                           children: [
-                        SizedBox(height: context.getWidth * 0.04),
+                        CategoryHeroCard(
+                          categoryLabel: controller.catName.value.isNotEmpty
+                              ? controller.catName.value
+                              : (controller.catIdData ?? ''),
+                          imgId: controller.catImgId.value,
+                          title: categorySpec.entryLabel,
+                          subtitle: "Fields encrypted with AES-256",
+                          margin: const EdgeInsets.only(
+                            left: 20,
+                            right: 20,
+                            top: 10,
+                            bottom: 4,
+                          ),
+                          padding: const EdgeInsets.all(15),
+                          titleFontSize: 16.5,
+                        ),
+                        const SizedBox(height: 14),
                         Info_textField(
                           controller: controller.titleController,
                           hintText: CodeLockString.title,
                           keyboardType: TextInputType.text,
+                          textCapitalization: TextCapitalization.words,
+                          inputFormatters: [
+                            TitleCaseTextInputFormatter(),
+                          ],
                           titleText: CodeLockString.title,
                           obscureText: false,
                           validator: (value) {
@@ -113,13 +164,13 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                             return null;
                           },
                         ),
-                        SizedBox(height: context.getWidth * 0.03),
+                        const SizedBox(height: 14),
                         ListView.separated(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           itemCount: controller.dataIn.length,
                           separatorBuilder: (BuildContext context, int index) =>
-                              SizedBox(height: context.getWidth * 0.03),
+                              const SizedBox(height: 14),
                           itemBuilder: (context, index) {
                             SubCat data = controller.dataIn[index];
 
@@ -155,14 +206,31 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                                                     .dataIn[index].controller,
                                                 titleText: data.subName.toString(),
                                                 hintText: data.subName.toString(),
-                                                keyboardType: TextInputType.text,
+                                                keyboardType: FieldValidationHelper.getKeyboardType(
+                                                    data.subFieldType,
+                                                    fieldName: data.subName),
                                                 obscureText: true,
-                                                validator: (value) {
-                                                  if (value == null || value.trim().isEmpty) {
-                                                    return "ENTER ${data.subName.toString().toUpperCase()}";
-                                                  }
-                                                  return null;
-                                                },
+                                                inputFormatters: FieldValidationHelper.getInputFormatters(
+                                                    data.subFieldType,
+                                                    fieldName: data.subName),
+                                                maxLength: FieldValidationHelper.getMaxLength(
+                                                    data.subFieldType,
+                                                    fieldName: data.subName),
+                                                validator: FieldValidationHelper.getValidator(
+                                                    data.subFieldType,
+                                                    fieldName: data.subName,
+                                                    isMandatory: false),
+                                              )
+                                        : keyboardType(data.subFieldType) ==
+                                                'TOTP'
+                                            ? TotpFieldCard(
+                                                controller: controller
+                                                    .dataIn[index].controller,
+                                                titleText:
+                                                    data.subName.toString(),
+                                                hintText:
+                                                    'Paste Base32 key or otpauth:// URI',
+                                                enabled: true,
                                               )
                                         : keyboardType(data.subFieldType) ==
                                                 'DatePicker'
@@ -173,12 +241,6 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                                                     data.subName.toString(),
                                                 controller: controller
                                                     .dataIn[index].controller,
-                                                validator: (value) {
-                                                  if (value == null || value.trim().isEmpty) {
-                                                    return "ENTER ${data.subName.toString().toUpperCase()}";
-                                                  }
-                                                  return null;
-                                                },
                                               )
                                             : keyboardType(data.subFieldType) ==
                                                     'TimePicker'
@@ -190,12 +252,6 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                                                     controller: controller
                                                         .dataIn[index]
                                                         .controller,
-                                                    validator: (value) {
-                                                      if (value == null || value.trim().isEmpty) {
-                                                        return "ENTER ${data.subName.toString().toUpperCase()}";
-                                                      }
-                                                      return null;
-                                                    },
                                                   )
                                                 : Info_textField(
                                                     key: Key("${data.subId}"),
@@ -206,52 +262,63 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                                                         data.subName.toString(),
                                                     titleText:
                                                         data.subName.toString(),
-                                                    keyboardType: keyboardType(
-                                                        data.subFieldType),
+                                                    keyboardType: FieldValidationHelper.getKeyboardType(
+                                                        data.subFieldType,
+                                                        fieldName: data.subName),
+                                                    textCapitalization: FieldValidationHelper.getTextCapitalization(
+                                                        data.subFieldType,
+                                                        fieldName: data.subName),
                                                     obscureText:
                                                         keyboardObSecure(
                                                             data.subFieldType),
-                                                    validator: (value) {
-                                                      if (value == null || value.isEmpty) {
-                                                        return "ENTER ${data.subName.toString().toUpperCase()}";
-                                                      }
-                                                      return null;
-                                                    },
+                                                    inputFormatters: FieldValidationHelper.getInputFormatters(
+                                                        data.subFieldType,
+                                                        fieldName: data.subName),
+                                                    maxLength: FieldValidationHelper.getMaxLength(
+                                                        data.subFieldType,
+                                                        fieldName: data.subName),
+                                                    validator: FieldValidationHelper.getValidator(
+                                                        data.subFieldType,
+                                                        fieldName: data.subName,
+                                                        isMandatory: false),
                                                   );
                           },
                         ),
-                        SizedBox(height: context.getWidth * 0.05),
-                        GestureDetector(
+                        const SizedBox(height: 22),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          child: GestureDetector(
                           onTap: () async {
                             detectOnTap();
-                            _formKey.currentState?.validate();
-                            
-                            if (controller.titleController.text.isEmpty) {
-                              // Inline validator already shows the error text
+                            final isValid = _formKey.currentState?.validate() ?? false;
+                            if (!isValid) {
+                              return;
+                            }
+
+                            if (controller.titleController.text.trim().isEmpty) {
+                              return;
                             } else {
                               List<SubCat> subData = controller.dataIn;
 
-                              for (int i = 0; i < subData.length; i++) {
-                                if (subData[i].controller!.text.isEmpty) {
-                                  controller.canInsert.value = false;
-                                  break;
-                                } else {
-                                  controller.canInsert.value = true;
-                                }
-                              }
+                              final hasAtLeastOneField = subData.isEmpty ||
+                                  subData.any((item) =>
+                                      (item.controller?.text.trim() ?? '')
+                                          .isNotEmpty);
+                              controller.canInsert.value = hasAtLeastOneField;
 
                               if (controller.canInsert.value) {
-                                String catID = Get.arguments;
+                                String catID = controller.catIdData ?? '';
+                                final baseMicros =
+                                    DateTime.now().microsecondsSinceEpoch;
 
                                 //insert title
                                 TitleData titleData = TitleData(
                                   catId: catID,
-                                  titleId:
-                                      'F_${DateTime.now().microsecondsSinceEpoch}',
-                                  titleName: controller.titleController.text,
+                                  titleId: 'F_$baseMicros',
+                                  titleName: controller.titleController.text.trim(),
                                   openedCount: 0,
                                 );
-                                titleData.insertTitleData();
+                                await titleData.insertTitleData();
 
                                 // insert description
                                 for (int i = 0; i < subData.length; i++) {
@@ -264,59 +331,70 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                                         subData[i].subFieldType.toString(),
                                     titleId: titleData.titleId,
                                     titleName: titleData.titleName,
-                                    valueId:
-                                        'F_${DateTime.now().microsecondsSinceEpoch}',
+                                    valueId: 'F_${baseMicros}_$i',
                                     value:
-                                        subData[i].controller!.text.toString(),
+                                        subData[i].controller?.text.toString() ?? '',
                                   );
 
-                                  descriptionData.insertDescriptionData();
+                                  await descriptionData.insertDescriptionData();
                                 }
 
                                 // save image in aap directory
-                                if (controller.newFileName != null) {
+                                if (controller.newFileName != null &&
+                                    controller.imgName != null) {
                                   List<int> imageBytes = await controller
                                       .newFileName!
                                       .readAsBytes();
-                                  saveImageToAppDir(imageBytes,
+                                  await saveImageToAppDir(imageBytes,
                                       controller.imgName.toString());
                                 }
 
                                 // after completing inserting database and save image
                                 if (Get.isRegistered<HomeScreenController>()) {
-                                  Get.find<HomeScreenController>().getCatMainData();
-                                  Get.find<HomeScreenController>().getTitleData();
+                                  final homeCtrl = Get.find<HomeScreenController>();
+                                  await homeCtrl.getCatMainData();
+                                  await homeCtrl.getTitleData();
                                 }
-                                
-                                // Show Interstitial Ad after saving
-                                AdService.to.showInterstitialAd();
 
+                                if (!context.mounted) return;
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   snackBar(
                                     context: context,
                                     msg: "Saved Successfully",
                                   ),
                                 );
-                                Get.until((route) => route.settings.name == AppRoutes.HomeScreen);
+                                AdService.to.onActionClick(
+                                  screenName: 'info_add_value_screen',
+                                  onProceed: () {
+                                    Get.back();
+                                  },
+                                );
                               } else {
-                                // Inline validator already shows the error text
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  snackBar(
+                                    context: context,
+                                    msg: allLanguages?.atLeastOneFieldFill ??
+                                        "Please fill at least one field",
+                                  ),
+                                );
                               }
                             }
                           },
                           child: Container(
-                            width: context.getWidth * 0.9,
-                            height: context.getHeight * 0.065,
+                            width: double.infinity,
+                            height: 54,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(16),
                               gradient: LinearGradient(
                                 colors: [
-                                  CodeLockColor.accentVibrant,
-                                  CodeLockColor.accentVibrant.withOpacity(0.8),
+                                  categorySpec.primary,
+                                  categorySpec.secondary,
                                 ],
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: CodeLockColor.accentVibrant.withOpacity(0.4),
+                                  color: categorySpec.primary
+                                      .withValues(alpha: 0.35),
                                   blurRadius: 15,
                                   offset: const Offset(0, 5),
                                 ),
@@ -324,10 +402,10 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                             ),
                             child: Center(
                               child: Text(
-                                allLanguages!.saveSubValue,
+                                allLanguages?.saveSubValue ?? 'Save Value',
                                 style: const TextStyle(
                                   color: Colors.white,
-                                  fontSize: 20,
+                                  fontSize: 19,
                                   fontWeight: FontWeight.bold,
                                   letterSpacing: 1.0,
                                 ),
@@ -335,17 +413,20 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                             ),
                           ),
                         ),
-                        SizedBox(height: context.getWidth * 0.1),
+                        ),
+                        const SizedBox(height: 36),
                       ],
                     ),
                   );
                 }
               },
             ),
-          ],
-        ),
-      ),
-    ), // closes SafeArea
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ), // closes SafeArea
   ), // closes Container
 ); // closes Scaffold
   }

@@ -80,14 +80,28 @@ class _CustomCheckboxState extends State<CustomCheckbox> {
                             Text(
                               "No",
                               style: TextStyle(
-                                color: CodeLockColor.white,
+                                color: widget.colorValue == 1
+                                    ? (ThemeData.estimateBrightnessForColor(
+                                                CodeLockColor.accentVibrant) ==
+                                            Brightness.dark
+                                        ? Colors.white
+                                        : const Color(0xFF0F172A))
+                                    : CodeLockColor.white,
                                 fontSize: 16,
                                 fontWeight: widget.colorValue == 1 ? FontWeight.bold : FontWeight.w500,
                               ),
                             ),
                             if (widget.colorValue == 1) ...[
                               const SizedBox(width: 8),
-                              Icon(Icons.check_circle, color: CodeLockColor.white, size: 20),
+                              Icon(
+                                Icons.check_circle,
+                                color: ThemeData.estimateBrightnessForColor(
+                                            CodeLockColor.accentVibrant) ==
+                                        Brightness.dark
+                                    ? Colors.white
+                                    : const Color(0xFF0F172A),
+                                size: 20,
+                              ),
                             ]
                           ],
                         ),
@@ -119,14 +133,28 @@ class _CustomCheckboxState extends State<CustomCheckbox> {
                             Text(
                               "Yes",
                               style: TextStyle(
-                                color: CodeLockColor.white,
+                                color: widget.colorValue == 0
+                                    ? (ThemeData.estimateBrightnessForColor(
+                                                CodeLockColor.accentVibrant) ==
+                                            Brightness.dark
+                                        ? Colors.white
+                                        : const Color(0xFF0F172A))
+                                    : CodeLockColor.white,
                                 fontSize: 16,
                                 fontWeight: widget.colorValue == 0 ? FontWeight.bold : FontWeight.w500,
                               ),
                             ),
                             if (widget.colorValue == 0) ...[
                               const SizedBox(width: 8),
-                              Icon(Icons.check_circle, color: CodeLockColor.white, size: 20),
+                              Icon(
+                                Icons.check_circle,
+                                color: ThemeData.estimateBrightnessForColor(
+                                            CodeLockColor.accentVibrant) ==
+                                        Brightness.dark
+                                    ? Colors.white
+                                    : const Color(0xFF0F172A),
+                                size: 20,
+                              ),
                             ]
                           ],
                         ),
