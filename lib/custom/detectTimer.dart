@@ -8,7 +8,4 @@ detectOnTap() {
   if (LocalData.getIsAutoLockEnabled) {
     time.resetTimer(LocalData.getIsSec.toInt());
   }
-  print("-------------------------------------");
-  print("clicked by user");
-  print("-------------------------------------");
 }
