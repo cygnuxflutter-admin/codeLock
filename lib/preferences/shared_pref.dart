@@ -65,6 +65,24 @@ class LocalData {
     await _sharedPreferences.setInt(SharedKey.acceptedPolicyVersion, version);
   }
 
+  /// Small texts and settings of the safety tools, stored under a [SharedKey].
+  static String getText(String key) =>
+      _isInitialized ? (_sharedPreferences.getString(key) ?? '') : '';
+
+  static Future<void> setText(String key, String value) async {
+    if (!_isInitialized) return;
+    await _sharedPreferences.setString(key, value);
+  }
+
+  static bool getFlag(String key, {bool orElse = false}) => _isInitialized
+      ? (_sharedPreferences.getBool(key) ?? orElse)
+      : orElse;
+
+  static Future<void> setFlag(String key, bool value) async {
+    if (!_isInitialized) return;
+    await _sharedPreferences.setBool(key, value);
+  }
+
   static bool get getIsHomeCoachDone =>
       _sharedPreferences.getBool(SharedKey.isHomeCoachDone) ?? false;
 
@@ -403,6 +421,14 @@ class SharedKey {
   static String isOnboardingDone = 'isOnboardingDone';
   static String acceptedPolicyVersion = 'acceptedPolicyVersion';
   static String isHomeCoachDone = 'isHomeCoachDone';
+  static String lastBackupTest = 'lastBackupTest';
+  static String lostPhonePlan = 'lostPhonePlan';
+  static String numberChange = 'numberChange';
+  static String networkLog = 'networkLog';
+  static String simpleMode = 'simpleMode';
+  static String simpleVeryBig = 'simpleVeryBig';
+  static String simpleHideEdit = 'simpleHideEdit';
+  static String simpleScamWarning = 'simpleScamWarning';
   static String isQuickGuideDismissed = 'isQuickGuideDismissed';
   static String failedPinAttempts = 'failedPinAttempts';
   static String lockoutUntilTimestamp = 'lockoutUntilTimestamp';

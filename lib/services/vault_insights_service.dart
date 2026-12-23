@@ -181,6 +181,10 @@ class VaultInsightsService {
   static const int expiredLookbackDays = 90;
   static const int backupStaleDays = 30;
 
+  /// Field holding a day of the month, for dates that repeat every month.
+  static const String monthlyDueDayField = 'Monthly Due Day';
+  static const int monthlyLookaheadDays = 7;
+
   static const List<QuickTemplatePreset> quickTemplates = [
     QuickTemplatePreset(
       id: 'bank_upi',
@@ -451,6 +455,22 @@ class VaultInsightsService {
     return null;
   }
 
+  /// The next time day [raw] of a month comes, counting [today]. A day the
+  /// month does not have becomes its last day.
+  static DateTime? nextMonthlyDate(String raw, DateTime today) {
+    final day = int.tryParse(raw.trim());
+    if (day == null || day < 1 || day > 31) return null;
+    DateTime inMonth(int offset) {
+      final lastDay = DateTime(today.year, today.month + offset + 1, 0).day;
+      return DateTime(
+          today.year, today.month + offset, day > lastDay ? lastDay : day);
+    }
+
+    final current = DateTime(today.year, today.month, today.day);
+    final thisMonth = inMonth(0);
+    return thisMonth.isBefore(current) ? inMonth(1) : thisMonth;
+  }
+
   static int? _monthIndex(String abbr) {
     const months = <String, int>{
       'jan': 1,
@@ -496,6 +516,7 @@ class VaultInsightsService {
     for (final item in descriptions) {
       final name = (item.subName ?? '').trim().toLowerCase();
       final type = (item.subFieldType ?? '').trim();
+      final isMonthly = name == monthlyDueDayField.toLowerCase();
       final looksLikeExpiry = name.contains('expir') ||
           name.contains('valid') ||
           name.contains('renew') ||
@@ -511,10 +532,12 @@ class VaultInsightsService {
       final raw = item.value?.text.trim() ?? '';
       if (raw.isEmpty) continue;
 
-      final parsed = parseFlexibleDate(raw);
+      final parsed =
+          isMonthly ? nextMonthlyDate(raw, today) : parseFlexibleDate(raw);
       if (parsed == null) continue;
 
       final diffDays = parsed.difference(today).inDays;
+      if (isMonthly && diffDays > monthlyLookaheadDays) continue;
       if (diffDays < -expiredLookbackDays || diffDays > expiryLookaheadDays) {
         continue;
       }

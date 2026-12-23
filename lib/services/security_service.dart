@@ -33,6 +33,16 @@ class SecurityService {
     } catch (_) {}
   }
 
+  /// Bytes CodeLock sent and received in the last [days] days, as counted by
+  /// Android. Null when the phone does not report it.
+  Future<int?> ownDataUsage({int days = 7}) async {
+    try {
+      return await _channel.invokeMethod<int>('ownDataUsage', {'days': days});
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<void> setSecureScreen(bool enabled) async {
     await LocalData.setIsScreenSecurity(enabled);
     if (enabled) {

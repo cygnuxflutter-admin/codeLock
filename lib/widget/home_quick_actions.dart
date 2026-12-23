@@ -76,11 +76,16 @@ class HomeQuickActions extends StatelessWidget {
   }
 }
 
-/// Opens the offline assistant from the home screen.
+/// Opens the offline assistant and the safety tools from the home screen.
 class HomeAssistantCard extends StatelessWidget {
-  const HomeAssistantCard({Key? key, required this.onTap}) : super(key: key);
+  const HomeAssistantCard({
+    Key? key,
+    required this.onTap,
+    required this.onSafetyTap,
+  }) : super(key: key);
 
   final VoidCallback onTap;
+  final VoidCallback onSafetyTap;
 
   @override
   Widget build(BuildContext context) {
@@ -91,40 +96,62 @@ class HomeAssistantCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(color: CodeLockColor.glassBorder),
       ),
-      child: InkWell(
-        key: const Key('home_assistant_card'),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Row(
-            children: [
-              Icon(Icons.chat_bubble_outline_rounded,
-                  size: 22, color: CodeLockColor.accentVibrant),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Ask Vault Assistant',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: CodeLockColor.white,
-                      ),
-                    ),
-                    Text(
-                      'Find a password or check your security, offline',
-                      style: TextStyle(
-                          fontSize: 12.5, color: CodeLockColor.infoText),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right_rounded,
-                  size: 22, color: CodeLockColor.white.withValues(alpha: 0.4)),
-            ],
+      child: Column(
+        children: [
+          _row(
+            'home_assistant_card',
+            Icons.chat_bubble_outline_rounded,
+            'Ask Vault Assistant',
+            'Find a password or check your security, offline',
+            onTap,
           ),
+          Divider(height: 1, indent: 48, color: CodeLockColor.glassBorder),
+          _row(
+            'home_safety_card',
+            Icons.health_and_safety_outlined,
+            'Safety tools',
+            'Scam guard, backup test, lost phone plan and more',
+            onSafetyTap,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _row(String key, IconData icon, String title, String subtitle,
+      VoidCallback onTap) {
+    return InkWell(
+      key: Key(key),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(
+          children: [
+            Icon(icon, size: 22, color: CodeLockColor.accentVibrant),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: CodeLockColor.white,
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                        fontSize: 12.5, color: CodeLockColor.infoText),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded,
+                size: 22, color: CodeLockColor.white.withValues(alpha: 0.4)),
+          ],
         ),
       ),
     );

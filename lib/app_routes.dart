@@ -29,6 +29,7 @@ class AppRoutes {
   /// The same text to read again from Help & About.
   static String PolicyInfoScreen = '/PolicyInfoScreen';
   static String VaultAssistantScreen = '/VaultAssistantScreen';
+  static String SafetyToolsScreen = '/SafetyToolsScreen';
   static String ThemeScreen = '/ThemeScreen';
   static String LanguageScreen = '/LanguageScreen';
   static String FieldScreen = '/FieldScreen';

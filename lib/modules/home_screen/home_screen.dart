@@ -23,6 +23,7 @@ import 'package:code_lock/widget/code_lock_empty_state.dart';
 import 'package:code_lock/widget/code_lock_alertdialogbox.dart';
 import 'package:code_lock/widget/code_lock_native_ad.dart';
 import 'package:code_lock/widget/code_lock_exit_dialog.dart';
+import 'package:code_lock/modules/safety/simple_mode.dart';
 import 'package:code_lock/services/analytics_service.dart';
 import 'package:code_lock/services/biometric_service.dart';
 import 'package:code_lock/services/shortcut_service.dart';
@@ -422,7 +423,7 @@ class _HomeScreenState extends State<HomeScreen> {
           final shouldExit = await CodeLockExitDialog.show(context);
           return shouldExit ?? false;
         },
-        child: Scaffold(
+        child: SimpleMode.isOn ? const SimpleHomeScreen() : Scaffold(
           extendBodyBehindAppBar: true,
           appBar: AppBar(
             backgroundColor: Colors.transparent,
@@ -896,6 +897,13 @@ class CatMainDashboard extends GetView<HomeScreenController> {
                                 padding: EdgeInsets.fromLTRB(
                                     horizontalPad, 0, horizontalPad, 18),
                                 child: HomeAssistantCard(
+                                  onSafetyTap: () async {
+                                    detectOnTap();
+                                    await Get.toNamed(
+                                        AppRoutes.SafetyToolsScreen);
+                                    await controller.getCatMainData();
+                                    await controller.getTitleData();
+                                  },
                                   onTap: () async {
                                     detectOnTap();
                                     await Get.toNamed(

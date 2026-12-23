@@ -1,3 +1,4 @@
+import 'package:code_lock/services/network_log.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
@@ -209,6 +210,7 @@ class RemoteConfigService {
         minimumFetchInterval: kDebugMode ? Duration.zero : const Duration(hours: 1),
       ));
 
+      NetworkLog.record(NetworkUse.appSettings);
       await _remoteConfig.fetchAndActivate();
       _parseFallbackJsonConfig();
       _parseScreenAdsConfig();

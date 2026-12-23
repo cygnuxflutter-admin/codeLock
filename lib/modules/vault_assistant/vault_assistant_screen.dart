@@ -3,7 +3,7 @@ import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/models/get_database/get_titles.dart';
 import 'package:code_lock/modules/home_screen/home_screen_controller.dart';
-import 'package:code_lock/services/clipboard_service.dart';
+import 'package:code_lock/modules/safety/scam_guard.dart';
 import 'package:code_lock/services/theme_controller.dart';
 import 'package:code_lock/services/vault_assistant_service.dart';
 import 'package:code_lock/services/vault_insights_service.dart';
@@ -525,7 +525,7 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
             tooltip: 'Copy ${field.name}',
             onPressed: () {
               detectOnTap();
-              ClipboardService.instance.copyWithAutoClear(
+              ScamGuard.copy(
                 context,
                 text: field.value,
                 label: field.name,

@@ -7,6 +7,7 @@ import 'package:code_lock/modules/setting_screen/sub_screen/backup_settings_scre
 import 'package:code_lock/modules/setting_screen/sub_screen/help_about_screen.dart';
 import 'package:code_lock/modules/setting_screen/sub_screen/restore_screen.dart';
 import 'package:code_lock/modules/policy/policy_screen.dart';
+import 'package:code_lock/modules/safety/safety_tools_screen.dart';
 import 'package:code_lock/modules/splash_screen.dart';
 import 'package:code_lock/modules/vault_assistant/vault_assistant_screen.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
@@ -108,6 +109,10 @@ List<GetPage> getpages = [
   GetPage(
     name: AppRoutes.VaultAssistantScreen,
     page: () => const VaultAssistantScreen(),
+  ),
+  GetPage(
+    name: AppRoutes.SafetyToolsScreen,
+    page: () => const SafetyToolsScreen(),
   ),
   GetPage(
     name: AppRoutes.HelpAboutScreen,

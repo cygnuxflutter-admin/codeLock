@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:code_lock/services/ad_service.dart';
+import 'package:code_lock/services/network_log.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:googleapis/drive/v3.dart' as drive;
 import 'package:http/http.dart' as http;
@@ -97,6 +98,26 @@ class DriveBackUP {
     }
   }
 
+  /// Saves the newest Drive backup to [path] without touching the vault.
+  /// Returns null when there is no backup or sign-in was cancelled.
+  Future<drive.File?> downloadLatestTo(String path) async {
+    final account = await _signInGoogle();
+    if (account == null) return null;
+    final driveApi = await _getDriveApi(account);
+    if (driveApi == null) return null;
+    final files = await _getAllDriveBackup(driveApi) ?? [];
+    if (files.isEmpty) return null;
+    final oldest = DateTime.fromMillisecondsSinceEpoch(0);
+    files.sort((a, b) =>
+        (b.modifiedTime ?? oldest).compareTo(a.modifiedTime ?? oldest));
+    await _restoreDriveFile(
+      driveApi: driveApi,
+      driveFile: files.first,
+      targetLocalPath: path,
+    );
+    return files.first;
+  }
+
   Future<void> deleteFile(String id) async {
     try {
       GoogleSignInAccount? account = await _signInGoogle();
@@ -141,6 +162,7 @@ class DriveBackUP {
   ///get google drive client
   Future<drive.DriveApi?> _getDriveApi(GoogleSignInAccount googleUser) async {
     drive.DriveApi? driveApi;
+    NetworkLog.record(NetworkUse.drive);
     try {
       Map<String, String> headers = await googleUser.authHeaders;
       GoogleAuthClient client = GoogleAuthClient(headers);

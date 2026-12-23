@@ -1,9 +1,13 @@
 package com.neev.codelock
 
+import android.app.usage.NetworkStats
+import android.app.usage.NetworkStatsManager
 import android.content.Intent
+import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Process
 import android.provider.Settings
 import android.view.WindowManager
 import android.view.autofill.AutofillManager
@@ -117,6 +121,13 @@ class MainActivity: FlutterFragmentActivity() {
                     window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
                     result.success(true)
                 }
+                "ownDataUsage" -> {
+                    val days = call.argument<Number>("days")?.toLong() ?: 7L
+                    Thread {
+                        val bytes = ownDataUsage(days)
+                        runOnUiThread { result.success(bytes) }
+                    }.start()
+                }
                 else -> result.notImplemented()
             }
         }
@@ -177,6 +188,32 @@ class MainActivity: FlutterFragmentActivity() {
                 else -> result.notImplemented()
             }
         }
+    }
+
+    /** This app's own traffic. Android lets an app read this without a permission. */
+    private fun ownDataUsage(days: Long): Long? {
+        val manager = getSystemService(NetworkStatsManager::class.java) ?: return null
+        val end = System.currentTimeMillis()
+        val start = end - days * 24 * 60 * 60 * 1000
+        var total = 0L
+        var isRead = false
+        @Suppress("DEPRECATION")
+        val networks = intArrayOf(ConnectivityManager.TYPE_WIFI, ConnectivityManager.TYPE_MOBILE)
+        for (network in networks) {
+            try {
+                val stats = manager.queryDetailsForUid(network, null, start, end, Process.myUid())
+                val bucket = NetworkStats.Bucket()
+                while (stats.hasNextBucket()) {
+                    stats.getNextBucket(bucket)
+                    total += bucket.rxBytes + bucket.txBytes
+                }
+                stats.close()
+                isRead = true
+            } catch (_: Exception) {
+                // This network type is not reported on this phone.
+            }
+        }
+        return if (isRead) total else null
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {

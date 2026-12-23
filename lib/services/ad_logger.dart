@@ -1,3 +1,4 @@
+import 'package:code_lock/services/network_log.dart';
 import 'package:logger/logger.dart';
 
 /// Centralized Logger for Google Mobile Ads
@@ -33,6 +34,7 @@ class AdLogger {
     required String unitId,
     String? details,
   }) {
+    NetworkLog.record(NetworkUse.ads);
     final detailStr = details != null ? " | $details" : "";
     _logger.d(
       "🚀 [ADS] [$format] [REQUEST STARTED]\n"

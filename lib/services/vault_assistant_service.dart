@@ -444,13 +444,15 @@ class VaultAssistantService {
           AssistantRecord(
             title: title,
             note: categoryNameFor(title.catId),
-            fields: _fieldsOf(title.titleId),
+            fields: fieldsOf(title.titleId, descriptions),
           ),
       ],
     );
   }
 
-  List<AssistantField> _fieldsOf(String? titleId) {
+  /// The filled-in values of a record, with secrets marked as sensitive.
+  static List<AssistantField> fieldsOf(
+      String? titleId, List<DescriptionModel> descriptions) {
     if (titleId == null) return const [];
     final fields = <AssistantField>[];
     for (final item in descriptions) {
@@ -468,8 +470,9 @@ class VaultAssistantService {
         name: name.isEmpty ? 'Value' : name,
         value: value,
         isSensitive: VaultInsightsService.isPasswordField(item) ||
-            const ['cvv', 'cvc', 'secret', 'key', 'number', 'otp', 'code']
-                .any(lower.contains),
+            (type != '4' &&
+                const ['cvv', 'cvc', 'secret', 'key', 'number', 'otp', 'code']
+                    .any(lower.contains)),
       ));
     }
     return fields;

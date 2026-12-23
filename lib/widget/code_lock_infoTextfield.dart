@@ -1,6 +1,6 @@
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
-import 'package:code_lock/services/clipboard_service.dart';
+import 'package:code_lock/modules/safety/scam_guard.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -171,7 +171,7 @@ class _Info_textFieldState extends State<Info_textField> {
                             tooltip: "Copy",
                             onPressed: () {
                               detectOnTap();
-                              ClipboardService.instance.copyWithAutoClear(
+                              ScamGuard.copy(
                                 context,
                                 text: currentText,
                                 label: widget.titleText,

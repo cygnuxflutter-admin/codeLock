@@ -1,7 +1,7 @@
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/custom/password_strength_helper.dart';
-import 'package:code_lock/services/clipboard_service.dart';
+import 'package:code_lock/modules/safety/scam_guard.dart';
 import 'package:code_lock/widget/password_generator_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -188,7 +188,7 @@ class _PassTextFieldState extends State<PassTextField> {
                           tooltip: "Copy Password",
                           onPressed: () {
                             detectOnTap();
-                            ClipboardService.instance.copyWithAutoClear(
+                            ScamGuard.copy(
                               context,
                               text: currentText,
                               label: widget.titleText,
