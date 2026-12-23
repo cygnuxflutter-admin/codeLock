@@ -142,7 +142,7 @@ class DisclaimerScreen extends GetView {
                           padding: EdgeInsets.symmetric(vertical: 12),
                           child: CodeLockNativeAd(
                             screenName: 'disclaimer_screen',
-                            layoutType: NativeLayout.large,
+                            layoutType: NativeLayout.compact,
                           ),
                         );
                       }

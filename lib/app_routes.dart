@@ -20,6 +20,8 @@ class AppRoutes {
   static String HomeScreen = '/Home_Screen';
   static String MasterPassword = '/MasterPassword';
   static String SettingScreen = '/SettingScreen';
+  static String BackupSettingsScreen = '/BackupSettingsScreen';
+  static String HelpAboutScreen = '/HelpAboutScreen';
   static String ThemeScreen = '/ThemeScreen';
   static String LanguageScreen = '/LanguageScreen';
   static String FieldScreen = '/FieldScreen';

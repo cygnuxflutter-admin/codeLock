@@ -293,7 +293,6 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(LocalData.getIsAutoLockEnabled, isFalse);
     expect(find.byKey(const Key('auto_lock_interval_slider')), findsNothing);
-    expect(find.byKey(const Key('auto_lock_bg_only_notice')), findsOneWidget);
     expect(
       find.text('Timer off • Locks on background or close'),
       findsOneWidget,

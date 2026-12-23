@@ -1,6 +1,7 @@
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:flutter/material.dart';
 
+/// One compact settings row. Rows sit together inside a `SettingsGroup`.
 class SettingButton extends StatelessWidget {
   const SettingButton({
     Key? key,
@@ -9,7 +10,6 @@ class SettingButton extends StatelessWidget {
     this.iconData,
     required this.text,
     required this.iconcolor,
-    required this.iconsize,
     this.trailingWidget,
     this.subtitle,
     this.badgeText,
@@ -21,152 +21,113 @@ class SettingButton extends StatelessWidget {
   final IconData? iconData;
   final String text;
   final Color iconcolor;
-  final double iconsize;
-  final VoidCallback onTap;
+
+  /// Null for a row whose only control is its [trailingWidget].
+  final VoidCallback? onTap;
   final Widget? trailingWidget;
   final String? subtitle;
   final String? badgeText;
   final Color? badgeColor;
   final Key? badgeKey;
 
+  Widget _buildBadge() {
+    final color = badgeColor ?? iconcolor;
+    return Container(
+      key: badgeKey ?? const Key('setting_button_badge'),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        badgeText!,
+        style: TextStyle(
+          fontSize: 10.5,
+          fontWeight: FontWeight.w700,
+          color: color,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6.0),
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  CodeLockColor.cardGradientStart,
-                  CodeLockColor.cardGradientEnd,
-                ],
+    return InkWell(
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 52),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 7, 12, 7),
+          child: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: iconcolor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: icons != null
+                    ? Image(
+                        image: icons!, color: iconcolor, height: 20, width: 20)
+                    : Icon(iconData ?? Icons.settings_rounded,
+                        color: iconcolor, size: 20),
               ),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: CodeLockColor.glassBorder,
-                width: 1.2,
-              ),
-            ),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: onTap,
-                borderRadius: BorderRadius.circular(16),
-                child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  child: Row(
-                    children: [
-                      // Icon Box with subtle color accent
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: iconcolor.withOpacity(0.12),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: iconcolor.withOpacity(0.25),
-                            width: 1,
-                          ),
-                        ),
-                        child: icons != null
-                            ? Image(
-                                image: icons!,
-                                color: iconcolor,
-                                height: iconsize > 24 ? 24 : iconsize,
-                                width: iconsize > 24 ? 24 : iconsize,
-                              )
-                            : Icon(
-                                iconData ?? Icons.settings_rounded,
-                                color: iconcolor,
-                                size: iconsize > 24 ? 24 : iconsize,
-                              ),
-                      ),
-                      const SizedBox(width: 16),
-                      // Label & optional Subtitle
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    text,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
-                                      color: CodeLockColor.white,
-                                      letterSpacing: 0.3,
-                                    ),
-                                  ),
-                                ),
-                                if (badgeText != null) ...[
-                                  const SizedBox(width: 8),
-                                  Container(
-                                    key: badgeKey ??
-                                        const Key('setting_button_badge'),
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 7, vertical: 2),
-                                    decoration: BoxDecoration(
-                                      color: (badgeColor ?? iconcolor)
-                                          .withValues(alpha: 0.16),
-                                      borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(
-                                        color: (badgeColor ?? iconcolor)
-                                            .withValues(alpha: 0.42),
-                                        width: 0.9,
-                                      ),
-                                    ),
-                                    child: Text(
-                                      badgeText!,
-                                      style: TextStyle(
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w800,
-                                        color: badgeColor ?? iconcolor,
-                                        letterSpacing: 0.2,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ],
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            text,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: CodeLockColor.white,
                             ),
-                            if (subtitle != null) ...[
-                              const SizedBox(height: 2),
-                              Text(
-                                subtitle!,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                  color: CodeLockColor.white.withOpacity(0.5),
-                                ),
-                              ),
-                            ],
-                          ],
+                          ),
+                        ),
+                        if (badgeText != null && trailingWidget != null) ...[
+                          const SizedBox(width: 8),
+                          _buildBadge(),
+                        ],
+                      ],
+                    ),
+                    if (subtitle != null)
+                      Text(
+                        subtitle!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: CodeLockColor.infoText,
                         ),
                       ),
-                      trailingWidget ??
-                          Icon(
-                            Icons.chevron_right_rounded,
-                            color: CodeLockColor.white.withOpacity(0.4),
-                            size: 22,
-                          ),
-                    ],
-                  ),
+                  ],
                 ),
               ),
-            ),
+              const SizedBox(width: 8),
+              if (trailingWidget != null)
+                trailingWidget!
+              else ...[
+                if (badgeText != null) ...[
+                  _buildBadge(),
+                  const SizedBox(width: 4),
+                ],
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: CodeLockColor.white.withValues(alpha: 0.4),
+                  size: 22,
+                ),
+              ],
+            ],
           ),
         ),
       ),

@@ -33,7 +33,7 @@ class CodeLockNativeAd extends StatefulWidget {
   static double heightForLayout(NativeLayout layout) {
     switch (layout) {
       case NativeLayout.compact:
-        return 136.0;
+        return 140.0;
       case NativeLayout.medium:
       case NativeLayout.large:
         return 320.0;
@@ -409,7 +409,45 @@ class _CodeLockNativeAdState extends State<CodeLockNativeAd>
     );
   }
 
+  /// Matches the compact Android layout: media on the left, text beside it.
+  Widget _buildCompactSkeleton() {
+    Widget block(double height, {double? width, Color? color}) => Container(
+          width: width ?? double.infinity,
+          height: height,
+          decoration: BoxDecoration(
+            color: color ?? const Color(0xFFE2E8F0),
+            borderRadius: BorderRadius.circular(6),
+          ),
+        );
+    return Padding(
+      padding: const EdgeInsets.all(8),
+      child: Row(
+        children: [
+          block(120, width: 120),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 6),
+                block(14, width: 110),
+                const SizedBox(height: 10),
+                block(10),
+                const Spacer(),
+                block(40,
+                    color: const Color(0xFF00D285).withValues(alpha: 0.25)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildSkeletonLayout() {
+    if (widget.layoutType == NativeLayout.compact) {
+      return _buildCompactSkeleton();
+    }
     return Padding(
       padding: const EdgeInsets.all(14.0),
       child: Column(
@@ -452,21 +490,17 @@ class _CodeLockNativeAdState extends State<CodeLockNativeAd>
               ),
             ],
           ),
-          if (widget.layoutType != NativeLayout.compact) ...[
-            const SizedBox(height: 12),
-            Expanded(
-              child: Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF1F5F9),
-                  borderRadius: BorderRadius.circular(12),
-                ),
+          const SizedBox(height: 12),
+          Expanded(
+            child: Container(
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: const Color(0xFFF1F5F9),
+                borderRadius: BorderRadius.circular(12),
               ),
             ),
-            const SizedBox(height: 10),
-          ] else ...[
-            const Spacer(),
-          ],
+          ),
+          const SizedBox(height: 10),
           Container(
             width: double.infinity,
             height: 44,

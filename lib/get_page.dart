@@ -3,6 +3,8 @@ import 'package:code_lock/modules/onboarding/onboarding_screen.dart';
 import 'package:code_lock/modules/onboarding/onboarding_screen_2.dart';
 import 'package:code_lock/modules/onboarding/onboarding_screen_3.dart';
 import 'package:code_lock/modules/onboarding/onboarding_screen_4.dart';
+import 'package:code_lock/modules/setting_screen/sub_screen/backup_settings_screen.dart';
+import 'package:code_lock/modules/setting_screen/sub_screen/help_about_screen.dart';
 import 'package:code_lock/modules/setting_screen/sub_screen/restore_screen.dart';
 import 'package:code_lock/modules/splash_screen.dart';
 import 'package:code_lock/modules/loading_screen/loading_screen.dart';
@@ -82,6 +84,14 @@ List<GetPage> getpages = [
     name: AppRoutes.SettingScreen,
     page: () => Settingscreen(),
     binding: SettingScreenBinding(),
+  ),
+  GetPage(
+    name: AppRoutes.BackupSettingsScreen,
+    page: () => BackupSettingsScreen(),
+  ),
+  GetPage(
+    name: AppRoutes.HelpAboutScreen,
+    page: () => const HelpAboutScreen(),
   ),
   GetPage(
     name: AppRoutes.ThemeScreen,

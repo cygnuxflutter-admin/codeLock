@@ -132,7 +132,7 @@ class _LanguagescreenState extends State<Languagescreen> {
                         padding: EdgeInsets.only(top: 4, bottom: 12),
                         child: CodeLockNativeAd(
                           screenName: 'language_screen',
-                          layoutType: NativeLayout.large,
+                          layoutType: NativeLayout.compact,
                           margin: EdgeInsets.zero,
                         ),
                       );

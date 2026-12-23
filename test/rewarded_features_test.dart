@@ -1,6 +1,6 @@
 import 'package:code_lock/custom/timer_method.dart';
 import 'package:code_lock/modules/language_select/language_screen_controller.dart';
-import 'package:code_lock/modules/setting_screen/Setting_screen.dart';
+import 'package:code_lock/modules/setting_screen/sub_screen/backup_settings_screen.dart';
 import 'package:code_lock/modules/theme_screen/theme_screen.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
 import 'package:code_lock/services/ad_service.dart';
@@ -174,7 +174,7 @@ void main() {
     });
 
     testWidgets(
-        'Settingscreen exports a backup without asking for an ad',
+        'BackupSettingsScreen exports a backup without asking for an ad',
         (WidgetTester tester) async {
       final spyAds = _SpyRewardedAdService();
       Get.put<AdService>(spyAds);
@@ -186,7 +186,7 @@ void main() {
 
       await tester.pumpWidget(
         GetMaterialApp(
-          home: Settingscreen(),
+          home: BackupSettingsScreen(),
         ),
       );
       await tester.pump();
@@ -256,7 +256,7 @@ void main() {
     });
 
     testWidgets(
-        'Settingscreen exports encrypted .cdlk backup without rewarded ad when export_backup is stopped in JSON',
+        'BackupSettingsScreen exports encrypted .cdlk backup without rewarded ad when export_backup is stopped in JSON',
         (WidgetTester tester) async {
       RemoteConfigService.instance.setFallbackJsonForTesting('''
 {
@@ -281,7 +281,7 @@ void main() {
 
       await tester.pumpWidget(
         GetMaterialApp(
-          home: Settingscreen(),
+          home: BackupSettingsScreen(),
         ),
       );
       await tester.pump();

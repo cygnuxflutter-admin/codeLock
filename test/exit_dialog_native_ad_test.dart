@@ -52,7 +52,7 @@ void main() {
 
   group('CodeLockNativeAd layout sizing and factory mapping', () {
     test('maps compact, medium, and large layouts to matching heights and factories', () {
-      expect(CodeLockNativeAd.heightForLayout(NativeLayout.compact), 136.0);
+      expect(CodeLockNativeAd.heightForLayout(NativeLayout.compact), 140.0);
       expect(CodeLockNativeAd.heightForLayout(NativeLayout.medium), 320.0);
       expect(CodeLockNativeAd.heightForLayout(NativeLayout.large), 320.0);
 
