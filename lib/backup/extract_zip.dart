@@ -5,6 +5,7 @@ import 'package:code_lock/app_database/database_helper/database_helper.dart';
 import 'package:code_lock/backup/backup_zip.dart';
 import 'package:code_lock/custom/encryption_helper.dart';
 import 'package:code_lock/services/vault_key_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
@@ -25,7 +26,8 @@ class RestoreProblem implements Exception {
 ///
 /// The backup is unpacked and checked next to the vault first. The vault is
 /// swapped only when the backup opens, and comes back if the swap fails.
-Future<void> extractZipFile() async {
+/// Returns what to tell the user.
+Future<String> extractZipFile() async {
   final appDir = await getApplicationDocumentsDirectory();
   final source = File('${appDir.path}/restore.zip');
   final ready = Directory('${appDir.path}/restore_new');
@@ -35,7 +37,8 @@ Future<void> extractZipFile() async {
     }
     if (await ready.exists()) await ready.delete(recursive: true);
     await unpackBackup(await source.readAsBytes(), ready);
-    await _checkDatabase(File('${ready.path}/$_databaseName'));
+    final isComplete =
+        await _checkDatabase(File('${ready.path}/$_databaseName'));
 
     await DataBaseHelper().close();
     swapInVault(appDir);
@@ -48,6 +51,10 @@ Future<void> extractZipFile() async {
     }
     final old = Directory('${appDir.path}/app_data_old');
     if (await old.exists()) await old.delete(recursive: true);
+    return isComplete
+        ? 'Backup restored.'
+        : 'Backup restored, but its newest records could not be read and may '
+            'be missing. Check your records and keep the backup file.';
   } finally {
     if (await ready.exists()) await ready.delete(recursive: true);
     if (await source.exists()) await source.delete();
@@ -114,20 +121,92 @@ bool isSafeBackupName(String name) {
 }
 
 /// Opens the unpacked database, checks it, and gives it this phone's key.
-Future<void> _checkDatabase(File file) async {
+/// False when the file with the newest records had to be left out.
+Future<bool> _checkDatabase(File file) async {
   final newest = File('${file.path}-wal');
-  if (!await newest.exists()) return _openAndCheck(file);
+  if (!await newest.exists()) {
+    await _openAndCheck(file);
+    return true;
+  }
+  // SQLite skips the damaged part of this file without an error.
+  final isWhole = isWholeLog(await newest.readAsBytes());
   final original = await file.copy('${file.path}.original');
   try {
     await _openAndCheck(file);
+    return isWhole;
+  } on _NoRoomToCheck {
+    rethrow;
   } on RestoreProblem {
     // The two files do not fit together. The database alone may still open.
     if (await newest.exists()) await newest.delete();
     await original.copy(file.path);
     await _openAndCheck(file);
+    return false;
   } finally {
     await original.delete();
   }
+}
+
+/// The phone failed, not the backup, so nothing may be left out.
+class _NoRoomToCheck extends RestoreProblem {
+  const _NoRoomToCheck()
+      : super('Your phone could not write the backup. Free some storage and '
+            'try again. Your vault was not changed.');
+}
+
+bool _isStorageError(Object error) {
+  if (error is FileSystemException) return true;
+  if (error is! DatabaseException) return false;
+  const full = 13, readOrWrite = 10;
+  final code = (error.getResultCode() ?? 0) & 0xff;
+  final text = '$error'.toLowerCase();
+  return code == full ||
+      code == readOrWrite ||
+      text.contains('disk is full') ||
+      text.contains('disk i/o error');
+}
+
+/// Whether every record change in a SQLite write-ahead log can be read.
+/// Format: https://www.sqlite.org/fileformat2.html#the_write_ahead_log
+@visibleForTesting
+bool isWholeLog(Uint8List log) {
+  const headerSize = 32, frameHeaderSize = 24;
+  if (log.isEmpty) return true;
+  if (log.length < headerSize) return false;
+  final data = ByteData.sublistView(log);
+  final magic = data.getUint32(0);
+  if (magic & 0xfffffffe != 0x377f0682) return false;
+  final endian = magic & 1 == 1 ? Endian.big : Endian.little;
+
+  var first = 0, second = 0;
+  void add(int from, int to) {
+    for (var at = from; at < to; at += 8) {
+      first = (first + data.getUint32(at, endian) + second) & 0xffffffff;
+      second = (second + data.getUint32(at + 4, endian) + first) & 0xffffffff;
+    }
+  }
+
+  bool matches(int at) =>
+      data.getUint32(at) == first && data.getUint32(at + 4) == second;
+
+  add(0, 24);
+  if (!matches(24)) return false;
+  final pageSize = data.getUint32(8);
+  if (pageSize < 512 || pageSize % 8 != 0) return false;
+  final frameSize = frameHeaderSize + pageSize;
+  for (var at = headerSize; at < log.length; at += frameSize) {
+    if (at + frameHeaderSize > log.length) return false;
+    // Frames left from before the last checkpoint carry another salt.
+    if (data.getUint32(at + 8) != data.getUint32(16) ||
+        data.getUint32(at + 12) != data.getUint32(20)) {
+      return true;
+    }
+    if (at + frameSize > log.length) return false;
+    add(at, at + 8);
+    add(at + frameHeaderSize, at + frameSize);
+    if (!matches(at + 16)) return false;
+  }
+  return true;
 }
 
 Future<void> _openAndCheck(File file) async {
@@ -150,7 +229,8 @@ Future<void> _openAndCheck(File file) async {
       await VaultKeyService.upgradeVault(database);
     }
     await intoOneFile(database);
-  } catch (_) {
+  } catch (error) {
+    if (_isStorageError(error)) throw const _NoRoomToCheck();
     throw const RestoreProblem(
         'This backup is damaged. Your vault was not changed.');
   } finally {

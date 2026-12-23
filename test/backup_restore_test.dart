@@ -137,7 +137,8 @@ void main() {
   }
 
   /// A backup as older versions made it: every file of the vault as it was.
-  Future<List<int>> oldBackup({bool breakLog = false}) async {
+  Future<List<int>> oldBackup(
+      {bool breakLog = false, bool cutLog = false}) async {
     final database = await vault();
     await add(database, '1', 'first');
     await useWal(database);
@@ -148,6 +149,9 @@ void main() {
       var bytes = await file('app_data/$name').readAsBytes();
       if (breakLog && name.endsWith('-wal')) {
         bytes = Uint8List.fromList(List.filled(bytes.length, 65));
+      }
+      if (cutLog && name.endsWith('-wal')) {
+        bytes = bytes.sublist(0, bytes.length - 100);
       }
       archive.addFile(ArchiveFile(name, bytes.length, bytes));
     }
@@ -161,14 +165,21 @@ void main() {
     expect(result.records, 2);
     EncryptionHelper.useVaultKey(phoneA);
     await file('restore.zip').writeAsBytes(bytes);
-    await extractZipFile();
+    expect(await extractZipFile(), 'Backup restored.');
     expect(await secrets(await vault()), {'1': 'first', '2': 'newest'});
+  });
+
+  test('a cut write-ahead log is reported', () async {
+    final bytes = await oldBackup(cutLog: true);
+    await file('restore.zip').writeAsBytes(bytes);
+    expect(await extractZipFile(), contains('may be missing'));
+    expect((await secrets(await vault()))['1'], 'first');
   });
 
   test('an unreadable write-ahead log does not stop a restore', () async {
     final bytes = await oldBackup(breakLog: true);
     await file('restore.zip').writeAsBytes(bytes);
-    await extractZipFile();
+    expect(await extractZipFile(), contains('may be missing'));
     expect(await secrets(await vault()), {'1': 'first'});
   });
 

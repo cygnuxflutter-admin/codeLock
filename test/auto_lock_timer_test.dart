@@ -240,49 +240,55 @@ void main() {
     await tester.pump(const Duration(seconds: 10));
   });
 
-  testWidgets('locks when the phone was left during an ad that has closed',
-      (WidgetTester tester) async {
-    Get.put<AdService>(_SilentAdService());
-    await LocalData.setIsLogin(true);
-    await LocalData.setIsAutoLockEnabled(false);
-    int millisAway = 300;
-    const channel = MethodChannel('com.neev.codelock/security');
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(channel,
-        (call) async => call.method == 'takeTimeAway' ? millisAway : null);
-    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+  for (final isFreshStart in [false, true]) {
+    testWidgets(
+        'locks when the phone was left during an ad that has closed'
+        '${isFreshStart ? ', right after a fresh start' : ''}',
+        (WidgetTester tester) async {
+      Get.put<AdService>(_SilentAdService());
+      await LocalData.setIsLogin(true);
+      await LocalData.setIsAutoLockEnabled(false);
+      int millisAway = 300;
+      const channel = MethodChannel('com.neev.codelock/security');
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel,
+          (call) async => call.method == 'takeTimeAway' ? millisAway : null);
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
-    await tester.pumpWidget(GetMaterialApp(
-      initialRoute: AppRoutes.HomeScreen,
-      getPages: [
-        GetPage(
-          name: AppRoutes.HomeScreen,
-          page: () => const Scaffold(body: Text('Inside Vault')),
-        ),
-        GetPage(
-          name: AppRoutes.MasterPassword,
-          page: () => const Scaffold(body: Text('Locked')),
-        ),
-      ],
-    ));
-    await tester.pump();
-    // The app was locked and opened before, and the pause came during the ad,
-    // so it was not noted.
-    final observer = AppLifecycleObserver()..isFirstTime = false;
-    isAdShown = true;
-    observer.didChangeAppLifecycleState(AppLifecycleState.resumed);
-    await tester.pumpAndSettle();
-    expect(find.text('Inside Vault'), findsOneWidget);
+      await tester.pumpWidget(GetMaterialApp(
+        initialRoute: AppRoutes.HomeScreen,
+        getPages: [
+          GetPage(
+            name: AppRoutes.HomeScreen,
+            page: () => const Scaffold(body: Text('Inside Vault')),
+          ),
+          GetPage(
+            name: AppRoutes.MasterPassword,
+            page: () => const Scaffold(body: Text('Locked')),
+          ),
+        ],
+      ));
+      await tester.pump();
+      // The app was locked and opened before, and the pause came during the ad,
+      // so it was not noted.
+      final observer = AppLifecycleObserver()..isFirstTime = isFreshStart;
+      isAdShown = !isFreshStart;
+      if (!isFreshStart) {
+        observer.didChangeAppLifecycleState(AppLifecycleState.resumed);
+        await tester.pumpAndSettle();
+        expect(find.text('Inside Vault'), findsOneWidget);
+      }
 
-    millisAway = 5000;
-    observer.didChangeAppLifecycleState(AppLifecycleState.resumed);
-    await tester.pumpAndSettle();
-    expect(find.text('Locked'), findsOneWidget);
+      millisAway = 5000;
+      observer.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(find.text('Locked'), findsOneWidget);
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(const Duration(seconds: 10));
-  });
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 10));
+    });
+  }
 
   testWidgets(
       'Settingscreen toggles auto-lock timer OFF and ON cleanly without overflow',

@@ -146,7 +146,7 @@ class OfflineBackupService {
       await pickedFile.copy(restoreTarget.path);
 
       // Extract zip
-      await extractZipFile();
+      final message = await extractZipFile();
 
       if (Get.isRegistered<HomeScreenController>()) {
         final homeCtrl = Get.find<HomeScreenController>();
@@ -162,9 +162,11 @@ class OfflineBackupService {
             behavior: SnackBarBehavior.floating,
             backgroundColor: CodeLockColor.accentGradientEnd,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            content: const Text(
-              "Backup Restored Successfully!",
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            duration: const Duration(seconds: 6),
+            content: Text(
+              message,
+              style: const TextStyle(
+                  color: Colors.white, fontWeight: FontWeight.bold),
             ),
           ),
         );

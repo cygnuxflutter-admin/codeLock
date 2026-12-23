@@ -129,3 +129,4 @@ app.*.symbols
 *.jks
 *.keystore
 /android/key.properties
+/android/app/release/

@@ -71,7 +71,7 @@ class SettingScreenController extends GetxController {
     _showLoadingDialog("Restoring your data...\nPlease wait.");
     drive.restore(
       id: id,
-      done: () async {
+      done: (message) async {
         Logger().i("================ RESTORE SUCCESSFUL ================");
         if (Get.isRegistered<HomeScreenController>()) {
           final homeCtrl = Get.find<HomeScreenController>();
@@ -79,8 +79,9 @@ class SettingScreenController extends GetxController {
           await homeCtrl.getTitleData();
         }
         _closeLoadingDialog();
-        Get.snackbar("Restore", "Vault restored successfully",
+        Get.snackbar("Restore", message,
             colorText: Colors.white,
+            duration: const Duration(seconds: 6),
             backgroundColor: CodeLockColor.green.withValues(alpha: 0.8));
         // The lock screen may be on top by now, and must stay there.
         if (!MasterPassword.isLockVisible) {

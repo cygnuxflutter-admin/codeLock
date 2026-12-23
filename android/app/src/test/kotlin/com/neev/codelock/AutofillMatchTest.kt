@@ -67,6 +67,17 @@ class AutofillMatchTest {
     }
 
     @Test
+    fun `an app never replaces the password of another app`() {
+        val shop = "com.shop.mobile"
+        val bank = "com.bank.mobile"
+        val title = AutofillMatch.titleFor(null, bank)
+        assertEquals(title, AutofillMatch.titleFor(null, shop))
+        val logins = listOf(login("asha", website = "", title = title))
+        assertNull(saved(logins, "asha", website = null, app = bank, title = title))
+        assertEquals("asha", saved(logins, "asha", "old", null, bank, title)?.username)
+    }
+
+    @Test
     fun `an app cannot replace the login of a website`() {
         val logins = listOf(login("asha"))
         assertNull(saved(logins, "asha", app = "com.evil.app"))

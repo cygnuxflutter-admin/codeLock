@@ -51,10 +51,11 @@ class AppLifecycleObserver extends WidgetsBindingObserver {
   }
 
   /// The phone may have been left while an ad or prompt was open, and come back
-  /// after it closed. Then nothing reset [isAdShown], so the time away decides.
+  /// after it closed. Then nothing reset the flags below, so the time away decides.
   Future<void> _resume() async {
     final timeAway = SecurityService.instance.takeTimeAway();
-    if (isAdShown && mustLockAfter(await timeAway, isPrompt: false)) {
+    if ((isAdShown || isFirstTime) &&
+        mustLockAfter(await timeAway, isPrompt: false)) {
       isAdShown = false;
       isFirstTime = false;
     }

@@ -80,10 +80,16 @@ object AutofillMatch {
                     it.website.isNotBlank() && hostOf(it.website) == hostOf(website)
                 }
         }
-        // The page did not show whose password this is. It may belong to another
-        // account, so nothing is replaced.
-        if (username.isBlank()) return sameSite.firstOrNull { it.password == password }
-        return sameSite.firstOrNull { it.username.equals(username.trim(), ignoreCase = true) }
+        val sameUser = sameSite.filter {
+            username.isBlank() || it.username.equals(username.trim(), ignoreCase = true)
+        }
+        // Without a username the password may belong to another account. Without
+        // a page address it may belong to another app: com.shop.mobile and
+        // com.bank.mobile are both "mobile" here. Then nothing is replaced.
+        if (username.isBlank() || website.isNullOrBlank()) {
+            return sameUser.firstOrNull { it.password == password }
+        }
+        return sameUser.firstOrNull()
     }
 
     /** The name a login saved from this page or app gets. */

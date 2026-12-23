@@ -49,7 +49,7 @@ class DriveBackUP {
   }
 
   void restore({
-    required void Function() done,
+    required void Function(String message) done,
     required String id,
     void Function(Object err)? error,
   }) async {
@@ -80,8 +80,7 @@ class DriveBackUP {
         driveFile: value,
         targetLocalPath: file,
       );
-      await extractZipFile();
-      done();
+      done(await extractZipFile());
     } catch (exception) {
       if (error != null) error(exception);
     }
