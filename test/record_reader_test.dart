@@ -2,6 +2,7 @@ import 'package:code_lock/models/get_database/get_catmain.dart';
 import 'package:code_lock/models/get_database/get_subcat.dart';
 import 'package:code_lock/services/record_drafter.dart';
 import 'package:code_lock/services/record_reader.dart';
+import 'package:code_lock/services/secret_words.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // All names and numbers here are invented or are public test numbers.
@@ -124,8 +125,9 @@ void main() {
       final request = RecordRequest.parse(
           'Add Netflix, username asha@example.com, password Tiger#42,x')!;
       expect(request.title, 'Netflix');
-      expect(_read(request.lines, {'UserName': '1', 'Password': '2'}),
-          {'UserName': 'asha@example.com', 'Password': 'Tiger#42,x'});
+      expect(_read(request.lines, {'UserName': '1'}),
+          {'UserName': 'asha@example.com'});
+      expect(request.secrets, {SecretKind.password: 'Tiger#42,x'});
     });
 
     test('are understood in other forms', () {
@@ -134,6 +136,150 @@ void main() {
       expect(title('create a new login for Gmail'), 'Gmail');
       expect(title('Netflix no password add karo'), 'Netflix');
       expect(title('save my SBI account number 123456789'), 'SBI');
+    });
+
+    test('no secret reaches the name or a field that is not for it', () {
+      const requests = {
+        'Add Netflix, passcode 4821': 'Netflix',
+        'Add SBI mpin 4821': 'SBI',
+        'Add SBI mpin4821': 'SBI',
+        'Add SBI ATM, cvv 4821': 'SBI ATM',
+        'Add SBI cvc: 4821': 'SBI',
+        'Add SBI card security code 4821': 'SBI card',
+        'Add Netflix username asha pw Tiger4821': 'Netflix',
+        'Add Netflix, username asha, pasword Tiger4821': 'Netflix',
+        'Add Netflix passward Tiger4821': 'Netflix',
+        'Add Netflix password-Tiger4821': 'Netflix',
+        'Add Netflix password4821': 'Netflix',
+        'Add Netflix (password Tiger4821)': 'Netflix',
+        'Add Netflix otp 4821': 'Netflix',
+        'Add Netflix P@ssword Tiger4821': 'Netflix',
+        'Add Netflix p/w Tiger4821': 'Netflix',
+        'Add SBI ccv 4821': 'SBI',
+        'Add SBI m pin 4821': 'SBI',
+        'Add Home Wifi key Tiger4821': 'Home Wifi',
+        'Add Home Wifi psk Tiger4821': 'Home Wifi',
+        'Add Netflix user asha pass Tiger4821': 'Netflix',
+        'Add locker combination 4821': 'locker',
+        'Add Google recovery code 4821': 'Google',
+        'Add locker key 4821': 'locker',
+        'Add Netflix पासवर्ड Tiger4821': 'Netflix',
+        'Add SBI पिन 4821': 'SBI',
+        'Add Netflix પાસવર્ડ Tiger4821': 'Netflix',
+        'Add SBI પિન 4821': 'SBI',
+        'Netflix password Tiger4821 add karo': 'Netflix',
+        'Can you add Netflix password Tiger4821': 'Netflix',
+        'Could you please save Netflix password Tiger4821?': 'Netflix',
+        'I want to add Netflix password Tiger4821': 'Netflix',
+        'Add password Tiger4821 for Netflix': '',
+        'Add password for Netflix: Tiger4821': 'Netflix',
+        'Add password for Netflix is Tiger4821': 'Netflix',
+        'Add password for Netflix Tiger4821': 'Netflix',
+        'Add Netflix Tiger4821 password': 'Netflix',
+        'Add Netflix, Tiger4821 is the password': 'Netflix',
+        'Add Netflix username password Tiger4821': 'Netflix',
+        'Add Netflix password one Tiger4821': 'Netflix',
+      };
+      for (final isSpoken in [false, true]) {
+        requests.forEach((text, title) {
+          final request = RecordRequest.parse(text, isSpoken: isSpoken);
+          expect(request, isNotNull, reason: text);
+          expect(request!.title, title, reason: text);
+          expect(request.lines.map((line) => line.text).join('\n'),
+              isNot(contains('4821')),
+              reason: text);
+          expect(
+              request.secrets.isNotEmpty ||
+                  request.isSecretUnclear ||
+                  request.leftOutSecret,
+              isTrue,
+              reason: text);
+          if (isSpoken) expect(request.secrets, isEmpty, reason: text);
+        });
+      }
+    });
+
+    test('a password is kept exactly as typed', () {
+      for (final password in [
+        'Tiger42', '-Tiger42', 'Tiger42;', 'Tiger42,', 'Tiger42.', 'Tiger42?',
+        '/=.Tiger', '--', 'mypass1', 'number7', 'xpasswordx', 'pin', 'a:b=c',
+        '"Tiger"', 'and42', "it'sMe!", 'પાસ42', 'password', '1234', //
+      ]) {
+        for (final text in [
+          'Add Netflix password $password',
+          'Add Netflix, username asha, password: $password',
+          'Add Netflix password $password username asha',
+        ]) {
+          final request = RecordRequest.parse(text)!;
+          final kept = request.secrets[SecretKind.password];
+          if (kept == null) {
+            // Only allowed where a comma may belong to the sentence.
+            expect(request.isSecretUnclear, isTrue, reason: text);
+            expect(text, contains(RegExp(r'[,;] username asha$')),
+                reason: text);
+          } else {
+            expect(kept, password, reason: text);
+          }
+          expect(request.title, 'Netflix', reason: text);
+        }
+      }
+    });
+
+    test('a password is left empty when its end is not clear', () {
+      for (final text in [
+        'Add Netflix password blue tiger',
+        'Add Netflix password blue note book',
+        'Add Netflix password my number 7',
+        'Add Netflix password Tiger pin 1234',
+        'Add Netflix password Tiger42, username asha',
+        'Add Netflix password :Tiger42',
+        'Can you add Netflix password Tiger42?',
+        'Add Netflix password please',
+        'Add Netflix password one password two',
+      ]) {
+        final request = RecordRequest.parse(text)!;
+        expect(request.secrets, isEmpty, reason: text);
+        expect(request.isSecretUnclear, isTrue, reason: text);
+        expect(request.title, 'Netflix', reason: text);
+      }
+    });
+
+    test('codes go only to their own field', () {
+      final request = RecordRequest.parse('Add SBI card cvv 123, pin 4821')!;
+      expect(request.secrets,
+          {SecretKind.cardCode: '123', SecretKind.pin: '4821'});
+      final fields = [
+        SubCat(subName: 'Number', subFieldType: '0'),
+        SubCat(subName: 'PIN', subFieldType: '2'),
+        SubCat(subName: 'CVV', subFieldType: '0'),
+        SubCat(subName: 'Password', subFieldType: '2'),
+      ];
+      expect(
+          RecordReader(request.lines, secrets: request.secrets)
+              .valuesFor(fields),
+          {1: '4821', 2: '123'});
+      // Too long for the field: left empty, never shortened.
+      expect(
+          RecordReader(const [], secrets: const {SecretKind.pin: '123456789'})
+              .valuesFor(fields),
+          isEmpty);
+    });
+
+    test('ordinary names stay whole', () {
+      String? title(String text) => RecordRequest.parse(text)?.title;
+      for (final name in [
+        'house key', 'SBI pin', 'Passport', 'Phone Pe', 'Home Wifi 5G',
+        'Bank passbook', 'QR code scanner', 'Password', //
+      ]) {
+        expect(title('Add $name'), name == 'Password' ? '' : name,
+            reason: name);
+      }
+    });
+
+    test('a password on a photo keeps its symbols', () {
+      expect(_read(_card(['Password: -Tiger42;']), {'Password': '2'}),
+          {'Password': '-Tiger42;'});
+      expect(_read(_card(['Password123']), {'Password': '2'}), isEmpty);
     });
 
     test('questions are not requests', () {

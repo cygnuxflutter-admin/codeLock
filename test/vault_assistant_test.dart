@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:code_lock/models/get_database/get_catmain.dart';
 import 'package:code_lock/modules/master_password/master_password_screen.dart';
 import 'package:code_lock/services/record_drafter.dart';
+import 'package:code_lock/services/secret_words.dart';
 import 'package:code_lock/app_database/app_database.dart';
 import 'package:code_lock/app_routes.dart';
 import 'package:code_lock/custom/timer_method.dart';
@@ -135,6 +136,29 @@ void main() {
     });
   });
 
+  group('what the chat shows of a question', () {
+    String shown(String question) => _service().shown(question);
+
+    test('hides what can be a password or code', () {
+      expect(shown('update Netflix password Tiger 42'),
+          'update Netflix password ••••');
+      expect(shown('set SBI mpin 4821 please'), 'set SBI mpin ••••');
+      expect(shown('password=Tiger42'), isNot(contains('Tiger')));
+      expect(shown('Tiger#42 is my password'), '•••• is my password');
+    });
+
+    test('keeps ordinary questions readable', () {
+      for (final question in [
+        'show my weak passwords',
+        'How do I make a strong password?',
+        'I forgot my passcode',
+        'where is Netflix',
+      ]) {
+        expect(shown(question), question);
+      }
+    });
+  });
+
   group('security questions', () {
     test('weak and reused lists hold the right records', () {
       expect(_names(_service().answer('show my weak passwords')),
@@ -186,6 +210,7 @@ void main() {
       'lib/modules/info_add_value_screen/fill_from_photo.dart',
       'lib/services/record_reader.dart',
       'lib/services/record_drafter.dart',
+      'lib/services/secret_words.dart',
     ]) {
       final source = File(path).readAsStringSync();
       for (final banned in [
@@ -278,7 +303,31 @@ void main() {
     final prefill = (opened! as Map)['prefill'] as RecordPrefill;
     expect((opened! as Map)['catId'], '3');
     expect(prefill.title, 'Netflix');
-    expect(prefill.lines.last.text, 'password: Tiger42x');
+    expect(prefill.lines.map((line) => line.text), ['username: asha']);
+    expect(prefill.secrets, {SecretKind.password: 'Tiger42x'});
+    SingletonTimer().stopTimer();
+  });
+
+  testWidgets('a secret in a question is not shown in the chat', (tester) async {
+    Get.put<HomeScreenController>(
+        HomeScreenController(appDataBase: _EmptyDb()));
+    await tester.pumpWidget(
+        GetMaterialApp(home: VaultAssistantScreen(appDataBase: _EmptyDb())));
+    await tester.pump(const Duration(milliseconds: 50));
+    for (final question in [
+      'update Netflix password Tiger4821',
+      'Can you add Netflix password Tiger4821',
+      'Add SBI mpin 4821',
+      'my Netflix pasword: Tiger4821',
+      'Tiger4821 is my Netflix password',
+      'change SBI પિન 4821',
+    ]) {
+      await tester.enterText(
+          find.byKey(const Key('assistant_input')), question);
+      await tester.tap(find.byKey(const Key('assistant_send')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('4821'), findsNothing, reason: question);
+    }
     SingletonTimer().stopTimer();
   });
 

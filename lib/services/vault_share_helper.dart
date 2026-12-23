@@ -57,8 +57,9 @@ class VaultShareHelper {
         n.contains('2fa') ||
         n.contains('authenticator') ||
         n.contains('private key') ||
-        n.contains('recovery code') ||
-        n.contains('seed phrase');
+        n.contains('recovery') ||
+        n.contains('mnemonic') ||
+        n.contains('seed');
   }
 
   /// Converts raw [DescriptionModel] rows (such as from HomeScreenController)

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:code_lock/models/get_database/get_description.dart';
 import 'package:code_lock/models/get_database/get_titles.dart';
+import 'package:code_lock/services/secret_words.dart';
 import 'package:code_lock/services/vault_insights_service.dart';
 
 /// What a question is about. Suggestions carry their topic directly.
@@ -221,6 +222,53 @@ class VaultAssistantService {
     return answerTopic(suggestion.topic);
   }
 
+  /// [question] for the chat, without anything that can be a password or code.
+  ///
+  /// After a word such as "password" only words the app knows are shown: record
+  /// names, topics and small words. Before it, words with digits or symbols are
+  /// hidden too, as in "Tiger#42 is my password".
+  String shown(String question) {
+    final secrets = SecretWords.find(question);
+    if (secrets.isEmpty) return question;
+    final known = {
+      ..._fillerWords,
+      ..._everydayWords,
+      for (final words in _topicWords.values) ...words,
+      for (final title in titles) ...[
+        ..._words(title.titleName ?? ''),
+        ..._words(categoryNameFor(title.catId)),
+      ],
+    };
+    bool isKnown(String token) =>
+        RegExp(r"^[\p{L}\p{M}\p{N}&'/-]*[?.,!]*$", unicode: true)
+            .hasMatch(token) &&
+        _words(token).every(known.contains);
+    // The words themselves, as in "wifi key" or "security code".
+    bool isSecretWord(Match token) => secrets.any((secret) =>
+        token.start >= secret.start &&
+        question
+            .substring(secret.end, token.end < secret.end ? secret.end : token.end)
+            .replaceAll(RegExp(r'[?.,!:]'), '')
+            .isEmpty);
+
+    final text = StringBuffer();
+    var at = 0;
+    for (final token in RegExp(r'\S+').allMatches(question)) {
+      final word = token.group(0)!;
+      final isAfter = token.end > secrets.first.end;
+      final isHidden = !isSecretWord(token) &&
+          !isKnown(word) &&
+          (isAfter ||
+              RegExp(r"[^\p{L}\p{M}.,!?'-]", unicode: true).hasMatch(word));
+      text.write(question.substring(at, token.start));
+      text.write(isHidden ? '••••' : word);
+      // A password can have spaces.
+      if (isHidden && isAfter) return text.toString();
+      at = token.end;
+    }
+    return text.toString();
+  }
+
   /// Answers typed text: a record that is named wins over a general topic.
   AssistantReply answer(String question) {
     final words = _words(question);
@@ -244,8 +292,13 @@ class VaultAssistantService {
 
     if (topic != null) return answerTopic(topic);
     if (meaningful.isEmpty) return answerTopic(AssistantTopic.findRecord);
+    // Never repeats what the chat hides.
+    final name = _words(shown(question))
+        .where((w) => !_fillerWords.contains(w))
+        .join(' ');
+    if (name.isEmpty) return answerTopic(AssistantTopic.findRecord);
     return AssistantReply(
-      'I could not find a record named "${meaningful.join(' ')}". Check the '
+      'I could not find a record named "$name". Check the '
       'spelling, or type part of the name you saved it under.',
     );
   }
@@ -547,26 +600,10 @@ class VaultAssistantService {
     if (allowed > 0 &&
         name.length >= 4 &&
         (typed.length - name.length).abs() <= allowed &&
-        _editDistance(typed, name) <= allowed) {
+        SecretWords.editDistance(typed, name) <= allowed) {
       return 1;
     }
     return 0;
-  }
-
-  static int _editDistance(String a, String b) {
-    var previous = List<int>.generate(b.length + 1, (i) => i);
-    for (int i = 1; i <= a.length; i++) {
-      final current = List<int>.filled(b.length + 1, i);
-      for (int j = 1; j <= b.length; j++) {
-        final cost = a[i - 1] == b[j - 1] ? 0 : 1;
-        current[j] = math.min(
-          math.min(current[j - 1] + 1, previous[j] + 1),
-          previous[j - 1] + cost,
-        );
-      }
-      previous = current;
-    }
-    return previous[b.length];
   }
 
   static String _plural(int count, String noun) =>

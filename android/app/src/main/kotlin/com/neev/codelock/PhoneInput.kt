@@ -3,14 +3,18 @@ package com.neev.codelock
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.net.Uri
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.media.ExifInterface
 import android.speech.RecognizerIntent
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.devanagari.DevanagariTextRecognizerOptions
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
-import java.io.File
+import kotlin.concurrent.thread
+import kotlin.math.max
 
 /**
  * Reads the text on a photo with a model inside the app, and asks the phone's own
@@ -29,15 +33,63 @@ class PhoneInput(private val activity: Activity) : MethodChannel.MethodCallHandl
     }
 
     private fun readPhoto(path: String, result: MethodChannel.Result) {
-        val image = try {
-            InputImage.fromFilePath(activity, Uri.fromFile(File(path)))
-        } catch (_: Exception) {
-            result.error("BAD_PHOTO", "The photo could not be opened", null)
-            return
+        // Opening a large photo takes a while, so the screen must not wait for it.
+        thread {
+            val photo = openPhoto(path)
+            activity.runOnUiThread {
+                if (photo == null) {
+                    result.error("BAD_PHOTO", "The photo could not be opened", null)
+                } else {
+                    readText(photo, result)
+                }
+            }
         }
+    }
+
+    /** The photo the right way up, made smaller until it fits in memory. */
+    private fun openPhoto(path: String): Bitmap? {
+        val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(path, size)
+        val longSide = max(size.outWidth, size.outHeight)
+        if (longSide <= 0) return null
+        var shrink = 1
+        while (longSide / shrink > MAX_SIDE) shrink *= 2
+        while (longSide / shrink >= MIN_SIDE || shrink == 1) {
+            try {
+                val options = BitmapFactory.Options().apply { inSampleSize = shrink }
+                val photo = BitmapFactory.decodeFile(path, options) ?: return null
+                val angle = angleOf(path)
+                if (angle == 0f) return photo
+                val turned = Bitmap.createBitmap(
+                    photo, 0, 0, photo.width, photo.height,
+                    Matrix().apply { postRotate(angle) }, true
+                )
+                if (turned !== photo) photo.recycle()
+                return turned
+            } catch (_: OutOfMemoryError) {
+                shrink *= 2
+            } catch (_: Exception) {
+                return null
+            }
+        }
+        return null
+    }
+
+    private fun angleOf(path: String): Float = try {
+        when (ExifInterface(path).getAttributeInt(ExifInterface.TAG_ORIENTATION, 0)) {
+            ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+            ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+            ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+            else -> 0f
+        }
+    } catch (_: Exception) {
+        0f
+    }
+
+    private fun readText(photo: Bitmap, result: MethodChannel.Result) {
         // This model reads both Hindi and English letters.
         val reader = TextRecognition.getClient(DevanagariTextRecognizerOptions.Builder().build())
-        reader.process(image)
+        reader.process(InputImage.fromBitmap(photo, 0))
             .addOnSuccessListener { text ->
                 result.success(text.textBlocks.flatMap { it.lines }.map { line ->
                     val box = line.boundingBox
@@ -53,7 +105,10 @@ class PhoneInput(private val activity: Activity) : MethodChannel.MethodCallHandl
             .addOnFailureListener {
                 result.error("NOT_READ", "The photo could not be read", null)
             }
-            .addOnCompleteListener { reader.close() }
+            .addOnCompleteListener {
+                reader.close()
+                photo.recycle()
+            }
     }
 
     private fun listen(result: MethodChannel.Result) {
@@ -93,5 +148,9 @@ class PhoneInput(private val activity: Activity) : MethodChannel.MethodCallHandl
 
     private companion object {
         const val REQUEST_SPEECH = 7301
+
+        // Enough for the small print of a whole page.
+        const val MAX_SIDE = 4096
+        const val MIN_SIDE = 500
     }
 }

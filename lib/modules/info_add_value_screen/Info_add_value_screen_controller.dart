@@ -4,6 +4,7 @@ import 'package:code_lock/app_database/database_helper/database_helper.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:code_lock/models/get_database/get_catmain.dart';
 import 'package:code_lock/models/get_database/get_subcat.dart';
+import 'package:code_lock/modules/master_password/master_password_screen.dart';
 import 'package:code_lock/services/record_drafter.dart';
 import 'package:code_lock/services/record_reader.dart';
 import 'package:get/get.dart';
@@ -45,9 +46,6 @@ class InfoAddValueScreenController extends GetxController {
   /// Fields the last photo or request filled. Null before the first one.
   final RxnInt filledCount = RxnInt();
 
-  /// Changes with every fill, so the form shows the new values.
-  final RxInt fills = 0.obs;
-
   RecordPrefill? _prefill;
 
   /// Fills empty fields only: what the user typed stays.
@@ -56,7 +54,9 @@ class InfoAddValueScreenController extends GetxController {
       titleController.text = prefill.title;
     }
     int filled = 0;
-    RecordReader(prefill.lines).valuesFor(dataIn).forEach((index, value) {
+    RecordReader(prefill.lines, secrets: prefill.secrets)
+        .valuesFor(dataIn)
+        .forEach((index, value) {
       final field = dataIn[index];
       if ((field.controller?.text ?? '').trim().isNotEmpty) return;
       (field.controller ??= TextEditingController()).text = value;
@@ -64,9 +64,12 @@ class InfoAddValueScreenController extends GetxController {
     });
     photoText.assignAll(prefill.isPhoto ? prefill.lines : const []);
     filledCount.value = filled;
-    fills.value++;
+    // Draws the form again. Its widgets stay, with what the user chose in them.
+    status.refresh();
   }
 
+  /// The lock is on screen: the text of a private document must not wait there.
+  void _forgetPhotoText() => photoText.clear();
 
   String resolveHeaderTitle({String fallback = 'Add Value'}) {
     final name = catName.value.trim();
@@ -118,7 +121,14 @@ class InfoAddValueScreenController extends GetxController {
   @override
   void onInit() {
     getsubCatData();
+    MasterPassword.timesShown.addListener(_forgetPhotoText);
     super.onInit();
+  }
+
+  @override
+  void onClose() {
+    MasterPassword.timesShown.removeListener(_forgetPhotoText);
+    super.onClose();
   }
 
   void getsubCatData() {

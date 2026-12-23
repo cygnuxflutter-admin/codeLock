@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:io';
 
+import 'package:code_lock/modules/master_password/master_password_screen.dart';
 import 'package:code_lock/services/ad_service.dart';
 import 'package:code_lock/services/record_reader.dart';
 import 'package:flutter/services.dart';
@@ -24,29 +26,48 @@ class PhoneInputService {
     final photo = await _outsideTheApp(() => ImagePicker().pickImage(
         source: fromCamera ? ImageSource.camera : ImageSource.gallery));
     if (photo == null) return null;
+    final List<Map>? lines;
     try {
-      final lines = await _channel
+      lines = await _channel
           .invokeListMethod<Map>('readPhoto', {'path': photo.path});
-      return [
-        for (final line in lines ?? const <Map>[])
-          TextLine(
-            line['text'] as String,
-            left: (line['left'] as num).toDouble(),
-            top: (line['top'] as num).toDouble(),
-            right: (line['right'] as num).toDouble(),
-            bottom: (line['bottom'] as num).toDouble(),
-          ),
-      ];
     } finally {
       try {
         await File(photo.path).delete();
       } catch (_) {}
     }
+    if (!await _isUnlocked()) return null;
+    return [
+      for (final line in lines ?? const <Map>[])
+        TextLine(
+          line['text'] as String,
+          left: (line['left'] as num).toDouble(),
+          top: (line['top'] as num).toDouble(),
+          right: (line['right'] as num).toDouble(),
+          bottom: (line['bottom'] as num).toDouble(),
+        ),
+    ];
   }
 
   /// What the user said, or null when they cancelled or nothing was heard.
-  Future<String?> listen() =>
-      _outsideTheApp(() => _channel.invokeMethod<String>('listen'));
+  Future<String?> listen() async {
+    final words =
+        await _outsideTheApp(() => _channel.invokeMethod<String>('listen'));
+    return words != null && await _isUnlocked() ? words : null;
+  }
+
+  /// The vault often locks while the camera is open. The result then waits here,
+  /// off every screen, until the user unlocks. After two minutes it is dropped.
+  Future<bool> _isUnlocked() async {
+    // The lock appears a moment after the app comes back.
+    await Future.delayed(const Duration(milliseconds: 400));
+    try {
+      await MasterPassword.waitUntilUnlocked()
+          .timeout(const Duration(minutes: 2));
+      return true;
+    } on TimeoutException {
+      return false;
+    }
+  }
 
   /// The camera and speech windows belong to the user's task, so coming back
   /// from them does not lock the vault, unless it took long.

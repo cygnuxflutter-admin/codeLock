@@ -169,7 +169,6 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                                   ),
                                   const SizedBox(height: 14),
                                   ListView.separated(
-                                    key: ValueKey(controller.fills.value),
                                     shrinkWrap: true,
                                     physics:
                                         const NeverScrollableScrollPhysics(),
@@ -192,10 +191,13 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                                                         text: checkValue
                                                             .toString());
                                               },
-                                              colorValue: int.tryParse(data
-                                                          .isMandatory
-                                                          ?.toString() ??
-                                                      '2') ??
+                                              // What will be saved, so a
+                                              // redrawn form shows the same.
+                                              colorValue: const {
+                                                    'yes': 0,
+                                                    'no': 1
+                                                  }[data.controller?.text
+                                                      .toLowerCase()] ??
                                                   2,
                                               enable: true.obs,
                                             )

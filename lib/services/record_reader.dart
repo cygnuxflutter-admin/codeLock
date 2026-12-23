@@ -1,5 +1,6 @@
 import 'package:code_lock/custom/field_validation_helper.dart';
 import 'package:code_lock/models/get_database/get_subcat.dart';
+import 'package:code_lock/services/secret_words.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
@@ -42,10 +43,10 @@ class DocumentKind {
 /// Finds the values of a record in text from a photo or a typed request.
 ///
 /// Works with fixed rules on the phone and never saves anything: the user checks
-/// the filled form and saves it. PINs and card security codes are left to the
-/// user, because a wrong guess there is worse than an empty field.
+/// the filled form and saves it. PINs and card security codes on a photo are left
+/// to the user, because a wrong guess there is worse than an empty field.
 class RecordReader {
-  RecordReader(List<TextLine> lines)
+  RecordReader(List<TextLine> lines, {this.secrets = const {}})
       : lines = lines
             .map((line) => TextLine(line.text.trim(),
                 left: line.left,
@@ -56,6 +57,9 @@ class RecordReader {
             .toList();
 
   final List<TextLine> lines;
+
+  /// Secrets the user typed, exactly as typed.
+  final Map<SecretKind, String> secrets;
 
   late final String _all = lines.map((line) => line.text).join('\n');
   late final String _upper = _all.toUpperCase();
@@ -123,8 +127,12 @@ class RecordReader {
   /// The value for each of [fields], by position. Fields without a sure value
   /// are left out.
   Map<int, String> valuesFor(List<SubCat> fields) {
-    final values = <int, String>{};
+    final values = <int, String>{
+      for (final entry in secretPlaces(fields).entries)
+        entry.value: secrets[entry.key]!,
+    };
     for (var i = 0; i < fields.length; i++) {
+      if (values.containsKey(i)) continue;
       final name = fields[i].subName?.trim() ?? '';
       final type = fields[i].subFieldType;
       final raw = _valueOf(name, type);
@@ -135,6 +143,38 @@ class RecordReader {
       if (value.isNotEmpty && problem == null) values[i] = value;
     }
     return values;
+  }
+
+  /// The field for each typed secret, by position. A field that would change the
+  /// secret, for example because it is too short, does not get it.
+  Map<SecretKind, int> secretPlaces(List<SubCat> fields) {
+    final places = <SecretKind, int>{};
+    for (final secret in secrets.entries) {
+      for (var i = 0; i < fields.length; i++) {
+        final name = fields[i].subName?.trim() ?? '';
+        final type = fields[i].subFieldType;
+        if (_kindOf(name, type) != secret.key) continue;
+        if (_formatted(secret.value, name, type) == secret.value &&
+            FieldValidationHelper.getValidator(type,
+                    fieldName: name, isMandatory: false)(secret.value) ==
+                null) {
+          places[secret.key] = i;
+        }
+        break;
+      }
+    }
+    return places;
+  }
+
+  static SecretKind? _kindOf(String name, String? type) {
+    if (const {'3', '5', '6', '7', '11'}.contains(type)) return null;
+    if (FieldValidationHelper.isPinField(name)) return SecretKind.pin;
+    if (FieldValidationHelper.isCvvField(name)) return SecretKind.cardCode;
+    final words = SecretWords.find(name);
+    if (words.isNotEmpty) {
+      return words.first.kind == SecretKind.other ? null : words.first.kind;
+    }
+    return type == '2' ? SecretKind.password : null;
   }
 
   String? _valueOf(String name, String? type) {
@@ -219,21 +259,26 @@ class RecordReader {
         if (group.contains(wanted)) ...group,
     }.toList()
       ..sort((a, b) => b.length.compareTo(a.length));
+    // Every symbol of a password counts.
+    final isExact = _kindOf(name, null) == SecretKind.password;
     for (final label in names) {
       final words = label.split(RegExp(r'[\s_-]+')).map(RegExp.escape);
       final value = _labelled(
-          RegExp('^\\W*${words.join(r'[\s_-]*')}(?![A-Za-z])',
+          RegExp('^\\W*${words.join(r'[\s_-]*')}(?![A-Za-z\\d])',
               caseSensitive: false),
-          accept: RegExp(r'.+'));
+          accept: RegExp(r'.+'),
+          isExact: isExact);
       if (value != null) return value;
     }
     return null;
   }
 
   /// The text after [label]: on the same line, else beside it, else below it.
-  String? _labelled(RegExp label, {required RegExp accept}) {
+  String? _labelled(RegExp label,
+      {required RegExp accept, bool isExact = false}) {
+    final gap = RegExp(isExact ? r'^\s*[:=]?\s*' : r'^[\s:=.\-–/]+');
     String? taken(String text) {
-      final clean = text.replaceFirst(RegExp(r'^[\s:=.\-–/]+'), '').trim();
+      final clean = text.replaceFirst(gap, '').trim();
       return accept.firstMatch(clean)?.group(0)?.trim();
     }
 
@@ -386,15 +431,17 @@ class RecordReader {
   }
 
   /// The form checks only what is typed, so its limits are applied here.
-  static String _asTyped(String value, String name, String? type) {
-    if (type == '6') return value;
-    var typed = TextEditingValue(text: value.trim());
+  static String _asTyped(String value, String name, String? type) =>
+      type == '6' ? value : _formatted(value.trim(), name, type).trim();
+
+  static String _formatted(String value, String name, String? type) {
+    var typed = TextEditingValue(text: value);
     for (final formatter
         in FieldValidationHelper.getInputFormatters(type, fieldName: name) ??
             const <TextInputFormatter>[]) {
       typed = formatter.formatEditUpdate(TextEditingValue.empty, typed);
     }
-    return typed.text.trim();
+    return typed.text;
   }
 
   /// The record type that fits best, or null when the user has to choose.
@@ -413,18 +460,37 @@ class RecordReader {
   }
 }
 
-/// "Add Netflix, username asha, password abc" as a title and labelled lines.
+/// "Add Netflix, username asha, password abc" as a title, labelled lines and
+/// secrets.
+///
+/// The title is stored without encryption and shown in the chat, so nothing that
+/// follows a secret word may end up in it. A secret is taken only when it is clear
+/// where it ends, and then letter for letter.
 class RecordRequest {
   final String title;
   final List<TextLine> lines;
+  final Map<SecretKind, String> secrets;
 
   /// A password or PIN was said aloud and left out.
   final bool leftOutSecret;
 
-  const RecordRequest(this.title, this.lines, {this.leftOutSecret = false});
+  /// A password or code was typed, but not where it starts or ends.
+  final bool isSecretUnclear;
+
+  const RecordRequest(this.title, this.lines,
+      {this.secrets = const {},
+      this.leftOutSecret = false,
+      this.isSecretUnclear = false});
+
+  static final _polite = RegExp(
+      r'^\s*(?:(?:hey|hi|hello|ok|okay|please)[\s,]+)*'
+      r'(?:(?:(?:can|could|will|would)\s+(?:you|u)|'
+      r'i\s+(?:want|need|have|would\s+like)\s+(?:you\s+)?to)\s+)?'
+      r'(?:(?:please|kindly)\s+)?',
+      caseSensitive: false);
 
   static final _start = RegExp(
-      r'^\s*(?:please\s+)?(?:add|save|store|remember|'
+      r'^(?:add|save|store|remember|'
       r'(?:create|make|new)(?=\s+(?:a\s+|an\s+|new\s+)*(?:record|login|account|entry)\b))\b',
       caseSensitive: false);
 
@@ -437,68 +503,296 @@ class RecordRequest {
       r'^\s*(?:how|what|where|why|when|who|which|can|could|do|does|is|kem|kevi|kaise|shu)\b',
       caseSensitive: false);
 
-  static final _labels = RegExp(
-      r'\b(user\s?name|user\s?id|login\s?id|e-?mail(?:\s+(?:id|address))?|'
-      r'password|pwd|pass|pin|website|url|phone(?:\s+number)?|'
-      r'mobile(?:\s+number)?|account\s+number|card\s+number|policy\s+number|'
-      r'passport\s+number|number|expiry(?:\s+date)?|note)\b\s*(?:is\b|:|=)?',
+  static final _articles =
+      RegExp(r'^\s*(?:(?:a|an|the|my|new|another)\s+)+', caseSensitive: false);
+
+  /// "password for Netflix" names the record, it does not give the password.
+  static final _namedBy = RegExp(
+      r'^\s*(?:(?:password|passcode|pass|pin|mpin|login|account|record|entry|details?)\s+)+(?:for|of|named|called)\s+',
       caseSensitive: false);
 
-  static final _secret =
-      RegExp(r'^(?:password|pwd|pass|pin)$', caseSensitive: false);
+  static final _plainLabels = RegExp(
+      r'(?<![\p{L}\p{M}\p{N}])(user\s?name|user\s?id|user|login\s?id|'
+      r'e-?mail(?:\s+(?:id|address))?|website|url|phone(?:\s+number)?|'
+      r'mobile(?:\s+number)?|account\s+number|card\s+number|policy\s+number|'
+      r'passport\s+number|number|expiry(?:\s+date)?|note)(?![\p{L}\p{M}\p{N}])',
+      caseSensitive: false,
+      unicode: true);
+
+  /// What stands between a label and its value.
+  static final _separator = RegExp(
+      r'^(?:\s+(?:is|[:=])\s+|\s*[:=]\s+|[:=]|\s+)',
+      caseSensitive: false);
+
+  static const _titleJunk =
+      'with|record|login|account|entry|details?|and|for|of|is|no|nu|ni|na|ka|ki';
 
   /// Null when [text] does not ask to add a record.
   static RecordRequest? parse(String text, {bool isSpoken = false}) {
-    if (_question.hasMatch(text)) return null;
+    final asked = text.replaceFirst(_polite, '');
+    final start = _start.firstMatch(asked);
     final String rest;
-    final start = _start.firstMatch(text);
     if (start != null) {
-      rest = text.substring(start.end);
+      rest = asked.substring(start.end);
     } else {
-      final end = _end.firstMatch(text);
+      final end = _question.hasMatch(text) ? null : _end.firstMatch(text);
       if (end == null) return null;
       rest = text.substring(0, end.start);
     }
+    return _RequestParser(
+      rest.trimLeft(),
+      isSpoken: isSpoken,
+      isQuestion: _question.hasMatch(text),
+    ).parse();
+  }
+}
 
-    // "password for Netflix" names the record, it does not give the password.
-    final body = rest
-        .replaceFirst(
-            RegExp(
-                r'^\s*(?:(?:a|an|the|my|new|another)\s+)*(?:(?:password|login|account|record|entry|details?)\s+)+(?:for|of|named|called)\s+',
-                caseSensitive: false),
-            '')
-        .replaceFirst(
-            RegExp(r'^\s*(?:(?:a|an|the|my|new|another)\s+)+',
-                caseSensitive: false),
-            '')
-        .trim();
+class _Label {
+  /// Null for a label that is no secret.
+  final SecretKind? kind;
+  final String name;
+  final int start, end;
 
-    final matches = _labels.allMatches(body).toList();
-    final lines = <TextLine>[];
-    var leftOut = false;
-    for (var i = 0; i < matches.length; i++) {
-      final end = i + 1 < matches.length ? matches[i + 1].start : body.length;
-      final label = matches[i].group(1)!;
-      final value = body
-          .substring(matches[i].end, end)
-          .replaceFirst(RegExp(r'[\s,;]*(?:\band\b)?[\s,;]*$'), '')
-          .trim();
-      if (value.isEmpty) continue;
-      if (isSpoken && _secret.hasMatch(label)) {
-        leftOut = true;
-        continue;
-      }
-      lines.add(TextLine('$label: $value'));
+  const _Label(this.kind, this.name, this.start, this.end);
+}
+
+class _RequestParser {
+  _RequestParser(String rest,
+      {required this.isSpoken, required this.isQuestion}) {
+    var text = rest.replaceFirst(RecordRequest._articles, '');
+    final named = RecordRequest._namedBy.firstMatch(text);
+    if (named != null) {
+      _isNamedBySecret = SecretWords.find(named.group(0)!).isNotEmpty;
+      text =
+          text.substring(named.end).replaceFirst(RecordRequest._articles, '');
     }
-    final title = (matches.isEmpty
-            ? body
-            : body.substring(0, matches.first.start))
-        .replaceAll(
-            RegExp(
-                r'[\s,;:]*\b(?:with|record|login|account|entry|details?|and|no|nu|ni|na|ka|ki)\b[\s,;:]*$',
-                caseSensitive: false),
-            '')
-        .replaceAll(RegExp(r'^[\s,;:.]+|[\s,;:.]+$'), '');
-    return RecordRequest(title, lines, leftOutSecret: leftOut);
+    body = text;
+    final secrets = SecretWords.find(body);
+    labels = [
+      for (final word in secrets) _Label(word.kind, '', word.start, word.end),
+      for (final match in RecordRequest._plainLabels.allMatches(body))
+        if (!secrets
+            .any((word) => match.start < word.end && word.start < match.end))
+          _Label(null, match.group(1)!, match.start, match.end),
+    ]..sort((a, b) => a.start.compareTo(b.start));
+  }
+
+  final bool isSpoken;
+  final bool isQuestion;
+  late final String body;
+  late final List<_Label> labels;
+  bool _isNamedBySecret = false;
+
+  final lines = <TextLine>[];
+  final secrets = <SecretKind, String>{};
+  bool _leftOut = false;
+  bool _isUnclear = false;
+
+  /// Where the name of the record ends.
+  int? _titleEnd;
+
+  /// Where the value after [label] starts, or null when nothing divides them.
+  int? _valueStart(_Label label) {
+    final match =
+        RecordRequest._separator.firstMatch(body.substring(label.end));
+    return match == null ? null : label.end + match.end;
+  }
+
+  static int _firstSpace(String text, int from) {
+    final at = text.indexOf(RegExp(r'\s'), from);
+    return at < 0 ? text.length : at;
+  }
+
+  /// Whether what follows fits the label, so "Phone Pe" stays a name.
+  bool _hasValue(_Label label) {
+    if (label.kind != null) return true;
+    final start = _valueStart(label);
+    if (start == null || body.substring(start).trim().isEmpty) return false;
+    final value = body.substring(start);
+    final first = body.substring(start, _firstSpace(body, start));
+    final name = label.name.toLowerCase();
+    if (name == 'note') return label.start > 0;
+    if (name.contains('mail')) return first.contains('@');
+    if (name == 'website' || name == 'url') return first.contains('.');
+    if (name.startsWith('user') || name.startsWith('login')) return true;
+    if (name.startsWith('expiry')) {
+      return RegExp(r'^\S*\d|^[a-z]{3,9}[\s,]+\d', caseSensitive: false)
+          .hasMatch(value);
+    }
+    return RegExp(r'\d').hasMatch(first);
+  }
+
+  /// Labels that nobody has inside a password, so they end one.
+  static bool _endsSecret(_Label label) =>
+      label.kind == null &&
+      !RegExp(r'^(?:note|number|phone|mobile)', caseSensitive: false)
+          .hasMatch(label.name);
+
+  RecordRequest parse() {
+    var at = 0;
+    for (final label in labels) {
+      if (label.start < at || !_hasValue(label)) continue;
+      at = label.kind == null ? _readPlain(label) : _readSecret(label);
+    }
+    return RecordRequest(_title(), lines,
+        secrets: secrets, leftOutSecret: _leftOut, isSecretUnclear: _isUnclear);
+  }
+
+  int _readPlain(_Label label) {
+    final start = _valueStart(label)!;
+    _titleEnd ??= label.start;
+    // "username password abc": the name was left out.
+    final firstEnd = _firstSpace(body, start);
+    var end = body.length;
+    for (final next in labels) {
+      final isFirst = next.start == start && next.end <= firstEnd;
+      if ((isFirst || next.start >= firstEnd) && _hasValue(next)) {
+        end = next.start;
+        break;
+      }
+    }
+    final value = body
+        .substring(start, end)
+        .replaceFirst(
+            RegExp(r'[\s,;]*(?:\band\b)?[\s,;(]*$', caseSensitive: false), '')
+        .replaceFirst(isQuestion ? RegExp(r'\s*\?+$') : RegExp(r'$^'), '')
+        .trim();
+    if (value.isNotEmpty) lines.add(TextLine('${label.name}: $value'));
+    return end;
+  }
+
+  /// Returns where reading goes on.
+  int _readSecret(_Label label) {
+    final after = body.substring(label.end);
+    final isDigits =
+        label.kind == SecretKind.pin || label.kind == SecretKind.cardCode;
+    var start = _valueStart(label);
+    // "mpin4821".
+    if (start == null && isDigits && RegExp(r'^\d').hasMatch(after)) {
+      start = label.end;
+    }
+    if (start == null) {
+      // "password?" and "password, username asha" give no password.
+      final gap = RegExp(r'^[,;.!?]*\s*').firstMatch(after)!.end;
+      final next = label.end + gap;
+      final isLabelNext = gap > 0 &&
+          labels.any((other) => other.start == next && _hasValue(other));
+      if (next >= body.length || isLabelNext) return label.end;
+      return _leaveOut(label, label.end);
+    }
+    if (body.substring(start).trim().isEmpty) return label.end;
+    if (isSpoken) return _leaveOut(label, start);
+
+    if (isDigits) {
+      final digits = RegExp(r'^(\d{3,12})(?=[,;.?!)]*(?:\s+(?!\d)|$))')
+          .firstMatch(body.substring(start));
+      return digits == null
+          ? _leaveOut(label, start)
+          : _take(label, digits.group(1)!, start + digits.end);
+    }
+
+    final end = _secretEnd(start);
+    final isLast = end == body.length;
+    var value = body.substring(start, end);
+    if (!isLast) {
+      value = value
+          .trimRight()
+          .replaceFirst(RegExp(r'\s+and$', caseSensitive: false), '');
+    }
+    final isClear = label.kind == SecretKind.password &&
+        value.isNotEmpty &&
+        !value.contains(RegExp(r'\s')) &&
+        !value.startsWith(RegExp('[:=]')) &&
+        (isLast || !value.endsWith(',') && !value.endsWith(';')) &&
+        !(isQuestion && value.endsWith('?')) &&
+        !_isEverydayWord(value);
+    return isClear ? _take(label, value, end) : _leaveOut(label, start);
+  }
+
+  /// "Add Netflix password please".
+  static bool _isEverydayWord(String value) => RegExp(
+          r'^(?:please|too|also|field|login|account|details?|record|entry|and|for|of|to|as|here|now|manager)[.!?]*$',
+          caseSensitive: false)
+      .hasMatch(value);
+
+  int _secretEnd(int start) {
+    final firstEnd = _firstSpace(body, start);
+    for (final next in labels) {
+      if (next.start >= firstEnd && _endsSecret(next) && _hasValue(next)) {
+        return next.start;
+      }
+    }
+    return body.length;
+  }
+
+  int _take(_Label label, String value, int end) {
+    _titleEnd ??= label.start;
+    if (secrets.containsKey(label.kind)) {
+      // Two passwords: the form has one place, and either could be meant.
+      secrets.remove(label.kind);
+      _isUnclear = true;
+    } else {
+      secrets[label.kind!] = value;
+    }
+    return end;
+  }
+
+  int _leaveOut(_Label label, int start) {
+    _titleEnd ??= label.start;
+    if (isSpoken) {
+      _leftOut = true;
+    } else {
+      _isUnclear = true;
+    }
+    return _secretEnd(start);
+  }
+
+  String _title() {
+    var title = body.substring(0, _titleEnd ?? body.length);
+    final hasSecret = labels.any((label) => label.kind != null);
+    if (_isNamedBySecret || hasSecret) {
+      // "Tiger42 is the password", "password for Netflix: Tiger42".
+      title = _cut(
+          title,
+          _isNamedBySecret
+              ? RegExp(r'\s+(?:is|to|as)\s.*$|\s*[:=].*$', caseSensitive: false)
+              : RegExp(r'\S+\s+(?:is|as)(?:\s.*)?$', caseSensitive: false));
+    }
+    if (_isNamedBySecret || hasSecret && secrets.isEmpty) {
+      // "Netflix Tiger42 password": a word with a digit or symbol can be it.
+      title = _cut(
+          title,
+          RegExp(r"(?<=\S\s+)[^\s]*[^\p{L}\p{M}\s&.,;:'()/-].*$",
+              unicode: true));
+    }
+    String before;
+    do {
+      before = title;
+      title = title
+          .replaceAll(RegExp(r'^[\s,;:.(]+|[\s,;:.(!?]+$'), '')
+          .replaceAll(
+              RegExp('(?:^|[\\s,;:]+)(?:${RecordRequest._titleJunk})\$',
+                  caseSensitive: false),
+              '');
+      final words = SecretWords.find(title);
+      if (words.isNotEmpty &&
+          words.last.kind == SecretKind.password &&
+          words.last.end == title.length) {
+        title = title.substring(0, words.last.start);
+      }
+    } while (title != before);
+    return title;
+  }
+
+  String _cut(String title, RegExp pattern) {
+    final cut = title.replaceFirst(pattern, '');
+    if (cut != title) {
+      if (isSpoken) {
+        _leftOut = true;
+      } else {
+        _isUnclear = true;
+      }
+    }
+    return cut;
   }
 }

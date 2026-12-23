@@ -15,6 +15,7 @@ import 'package:code_lock/modules/vault_assistant/voice_notice.dart';
 import 'package:code_lock/services/phone_input_service.dart';
 import 'package:code_lock/services/record_drafter.dart';
 import 'package:code_lock/services/record_reader.dart';
+import 'package:code_lock/services/secret_words.dart';
 import 'package:code_lock/services/theme_controller.dart';
 import 'package:code_lock/services/vault_assistant_service.dart';
 import 'package:code_lock/services/vault_insights_service.dart';
@@ -161,14 +162,20 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
   Future<void> _ask(String question, {bool isSpoken = false}) async {
     final request = RecordRequest.parse(question, isSpoken: isSpoken);
     if (request == null) {
-      _add(question, _assistant.answer(question));
+      final assistant = _assistant;
+      _add(assistant.shown(question), assistant.answer(question));
       return;
     }
     final name = request.title;
     // The title can tell the type too, as in "add home wifi".
     final kind = RecordReader([TextLine(name), ...request.lines]).kind ??
-        DocumentKind.login;
-    final place = (await _drafter()).placeFor(kind, request.lines);
+        (request.secrets.containsKey(SecretKind.cardCode)
+            ? DocumentKind.card
+            : DocumentKind.login);
+    final place = (await _drafter())
+        .placeFor(kind, request.lines, secrets: request.secrets);
+    final hasNoField = place != null &&
+        request.secrets.keys.any((kind) => !place.heldSecrets.contains(kind));
     if (!mounted) return;
     // The typed text may hold a password, so the chat shows only the name.
     _add(
@@ -176,10 +183,17 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
       AssistantReply([
         _placeText(place),
         if (request.leftOutSecret)
-          'I did not take the password by voice. Type it yourself.',
-        'Nothing is saved until you check it and tap Save.',
+          'I did not take the password or code by voice. Type it yourself.',
+        if (request.isSecretUnclear)
+          'I could not tell where the password or code starts or ends, so I '
+              'left it empty. Type it yourself.',
+        if (hasNoField)
+          'The password or code does not fit a field of this type, so I left '
+              'it out.',
+        _savedWhen(place),
       ].join(' ')),
-      draft: _Draft(RecordPrefill(name, request.lines), place),
+      draft: _Draft(
+          RecordPrefill(name, request.lines, secrets: request.secrets), place),
     );
   }
 
@@ -200,7 +214,7 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
               ? 'I read the text, but I am not sure what this is. Choose the '
                   'type of record.'
               : _placeText(place),
-          'Nothing is saved until you check it and tap Save.',
+          _savedWhen(place),
         ].join(' ')),
         draft: _Draft(
             RecordPrefill(kind?.name ?? '', lines, isPhoto: true), place),
@@ -238,6 +252,12 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
         ? target
         : '$target Filled in: ${place.filledFields.join(', ')}.';
   }
+
+  /// "Check and save" has to make a new type before it can open its form.
+  static String _savedWhen(RecordPlace? place) => place?.newType == null
+      ? 'Nothing is saved until you check it and tap Save.'
+      : '"Check and save" first adds the empty type ${place!.name}, which stays '
+          'if you cancel. The record is saved only when you tap Save.';
 
   Future<RecordDrafter> _drafter() async {
     var fields = <SubCat>[];
@@ -302,7 +322,8 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
                   contentPadding: const EdgeInsets.symmetric(horizontal: 4),
                   title: Text(
                     type.catName ?? '',
-                    style: TextStyle(fontSize: 15.5, color: CodeLockColor.white),
+                    style:
+                        TextStyle(fontSize: 15.5, color: CodeLockColor.white),
                   ),
                   trailing: Icon(Icons.chevron_right_rounded,
                       color: CodeLockColor.infoText),
