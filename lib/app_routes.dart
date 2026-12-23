@@ -22,6 +22,13 @@ class AppRoutes {
   static String SettingScreen = '/SettingScreen';
   static String BackupSettingsScreen = '/BackupSettingsScreen';
   static String HelpAboutScreen = '/HelpAboutScreen';
+
+  /// First-open step that has to be accepted. Comes before setup and unlock.
+  static String PolicyScreen = '/PolicyScreen';
+
+  /// The same text to read again from Help & About.
+  static String PolicyInfoScreen = '/PolicyInfoScreen';
+  static String VaultAssistantScreen = '/VaultAssistantScreen';
   static String ThemeScreen = '/ThemeScreen';
   static String LanguageScreen = '/LanguageScreen';
   static String FieldScreen = '/FieldScreen';

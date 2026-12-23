@@ -100,6 +100,7 @@ class AppLifecycleObserver extends WidgetsBindingObserver {
       final currentRoute = Get.currentRoute;
       if (currentRoute == AppRoutes.SplashScreen ||
           currentRoute == AppRoutes.LoadingScreen ||
+          currentRoute == AppRoutes.PolicyScreen ||
           currentRoute == AppRoutes.MasterPassword ||
           MasterPassword.isLockVisible) {
         return;

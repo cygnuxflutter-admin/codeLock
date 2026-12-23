@@ -1,6 +1,7 @@
 import 'package:code_lock/app_routes.dart';
 import 'package:code_lock/custom/timer_method.dart';
 import 'package:code_lock/modules/loading_screen/loading_screen.dart';
+import 'package:code_lock/modules/policy/policy_screen.dart';
 import 'package:code_lock/modules/master_password/master_password_screen.dart';
 import 'package:code_lock/modules/master_password/master_password_screen_controller.dart';
 import 'package:code_lock/modules/splash_screen.dart';
@@ -139,6 +140,7 @@ void main() {
 
   testWidgets('LoadingScreen shows the brand and moves on without a fake wait',
       (WidgetTester tester) async {
+    await LocalData.setAcceptedPolicyVersion(PolicyScreen.version);
     Get.put<AdService>(_FakeAdService());
 
     await tester.pumpWidget(

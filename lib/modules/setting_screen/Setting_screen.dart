@@ -490,6 +490,16 @@ class _SettingscreenState extends State<Settingscreen> {
             title: "Vault",
             children: [
               SettingButton(
+                key: const Key('vault_assistant_setting'),
+                onTap: () {
+                  detectOnTap();
+                  Get.toNamed(AppRoutes.VaultAssistantScreen);
+                },
+                iconData: Icons.chat_bubble_outline_rounded,
+                text: "Vault Assistant",
+                iconcolor: CodeLockColor.accentVibrant,
+              ),
+              SettingButton(
                 key: const Key('backup_data_setting'),
                 onTap: () async {
                   detectOnTap();

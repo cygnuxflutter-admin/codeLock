@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../app_routes.dart';
+import 'policy/policy_screen.dart';
 import '../services/ad_service.dart';
 import '../services/app_open_manager.dart';
 import '../services/network_security_service.dart';
@@ -61,6 +62,12 @@ class _SplashScreenState extends State<SplashScreen> {
         // Optional flexible update available: present update dialog with 'Maybe Later' option
         await CodeLockForceUpdateDialog.show(context, details: updateDetails);
         if (!mounted) return;
+        _navigateToNextScreen();
+        return;
+      }
+
+      // No ad before the privacy terms are accepted.
+      if (!PolicyScreen.isAccepted) {
         _navigateToNextScreen();
         return;
       }

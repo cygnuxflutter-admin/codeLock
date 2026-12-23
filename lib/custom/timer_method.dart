@@ -30,6 +30,7 @@ class SingletonTimer {
         Get.currentRoute == AppRoutes.StartScreen ||
         Get.currentRoute == AppRoutes.SplashScreen ||
         Get.currentRoute == AppRoutes.LoadingScreen ||
+        Get.currentRoute == AppRoutes.PolicyScreen ||
         AppRoutes.isOnboardingRoute(Get.currentRoute)) {
       return;
     }

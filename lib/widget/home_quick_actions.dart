@@ -75,3 +75,58 @@ class HomeQuickActions extends StatelessWidget {
     );
   }
 }
+
+/// Opens the offline assistant from the home screen.
+class HomeAssistantCard extends StatelessWidget {
+  const HomeAssistantCard({Key? key, required this.onTap}) : super(key: key);
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: CodeLockColor.cardGradientStart,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: CodeLockColor.glassBorder),
+      ),
+      child: InkWell(
+        key: const Key('home_assistant_card'),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            children: [
+              Icon(Icons.chat_bubble_outline_rounded,
+                  size: 22, color: CodeLockColor.accentVibrant),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Ask Vault Assistant',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: CodeLockColor.white,
+                      ),
+                    ),
+                    Text(
+                      'Find a password or check your security, offline',
+                      style: TextStyle(
+                          fontSize: 12.5, color: CodeLockColor.infoText),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded,
+                  size: 22, color: CodeLockColor.white.withValues(alpha: 0.4)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

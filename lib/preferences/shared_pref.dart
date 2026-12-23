@@ -57,6 +57,14 @@ class LocalData {
     await _sharedPreferences.setBool(SharedKey.isOnboardingDone, done);
   }
 
+  static int get getAcceptedPolicyVersion => _isInitialized
+      ? (_sharedPreferences.getInt(SharedKey.acceptedPolicyVersion) ?? 0)
+      : 0;
+
+  static Future<void> setAcceptedPolicyVersion(int version) async {
+    await _sharedPreferences.setInt(SharedKey.acceptedPolicyVersion, version);
+  }
+
   static bool get getIsHomeCoachDone =>
       _sharedPreferences.getBool(SharedKey.isHomeCoachDone) ?? false;
 
@@ -393,6 +401,7 @@ class SharedKey {
   static String autoClearSec = 'autoClearSec';
   static String appLaunchCount = 'appLaunchCount';
   static String isOnboardingDone = 'isOnboardingDone';
+  static String acceptedPolicyVersion = 'acceptedPolicyVersion';
   static String isHomeCoachDone = 'isHomeCoachDone';
   static String isQuickGuideDismissed = 'isQuickGuideDismissed';
   static String failedPinAttempts = 'failedPinAttempts';

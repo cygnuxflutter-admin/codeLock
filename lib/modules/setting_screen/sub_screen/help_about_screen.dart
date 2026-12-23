@@ -116,13 +116,23 @@ class _HelpAboutScreenState extends State<HelpAboutScreen> {
                 iconcolor: CodeLockColor.accentVibrant,
               ),
               SettingButton(
+                key: const Key('policy_setting'),
+                onTap: () {
+                  detectOnTap();
+                  Get.toNamed(AppRoutes.PolicyInfoScreen);
+                },
+                iconData: Icons.policy_outlined,
+                text: "Privacy and Terms",
+                subtitle: "What stays on your phone and what does not",
+                iconcolor: CodeLockColor.accentVibrant,
+              ),
+              SettingButton(
                 onTap: () {
                   detectOnTap();
                   Get.toNamed(AppRoutes.DisclaimerScreen);
                 },
                 icons: const AssetImage(CodeLockImages.disclaimer),
                 text: allLanguages!.desclaimer,
-                subtitle: "Terms and privacy information",
                 iconcolor: CodeLockColor.gray,
               ),
               if (_isAdPrivacyRequired)

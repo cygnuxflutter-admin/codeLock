@@ -891,6 +891,20 @@ class CatMainDashboard extends GetView<HomeScreenController> {
                                     HomeQuickActions(onAction: onQuickAction),
                               ),
                             ),
+                            SliverToBoxAdapter(
+                              child: Padding(
+                                padding: EdgeInsets.fromLTRB(
+                                    horizontalPad, 0, horizontalPad, 18),
+                                child: HomeAssistantCard(
+                                  onTap: () async {
+                                    detectOnTap();
+                                    await Get.toNamed(
+                                        AppRoutes.VaultAssistantScreen);
+                                    controller.refreshVaultInsights();
+                                  },
+                                ),
+                              ),
+                            ),
                             if (summary != null &&
                                 summary.expiringItems.isNotEmpty)
                               SliverToBoxAdapter(

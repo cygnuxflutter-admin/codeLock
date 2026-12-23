@@ -1,5 +1,6 @@
 import 'package:code_lock/app_routes.dart';
 import 'package:code_lock/custom/enums.dart';
+import 'package:code_lock/modules/policy/policy_screen.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
 import 'package:code_lock/services/network_security_service.dart';
 import 'package:code_lock/widget/brand_launch_view.dart';
@@ -27,6 +28,11 @@ class _LoadingScreenState extends State<LoadingScreen> {
     await NetworkSecurityService.instance
         .ensureConnectionAndNoAdBlocker(context);
     if (!mounted) return;
+
+    if (!PolicyScreen.isAccepted) {
+      Get.offAndToNamed(AppRoutes.PolicyScreen);
+      return;
+    }
 
     if (LocalData.getIsLogin == true) {
       dashBoardMenu.value = DashBoardMenu.masterPassword;
