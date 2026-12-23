@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:archive/archive.dart';
 import 'package:code_lock/app_database/database_helper/database_helper.dart';
+import 'package:code_lock/backup/backup_zip.dart';
 import 'package:code_lock/custom/encryption_helper.dart';
 import 'package:code_lock/services/vault_key_service.dart';
 import 'package:path/path.dart' as path;
@@ -54,7 +55,8 @@ Future<void> extractZipFile() async {
 }
 
 /// Writes the files of a backup to [target]. Names that point outside the
-/// vault folder, and SQLite's own working files, are left out.
+/// vault folder are left out. Backups of older versions can hold their newest
+/// records in "Pocket.sqlite-wal", so that file is kept.
 Future<void> unpackBackup(List<int> bytes, Directory target) async {
   const damaged =
       RestoreProblem('This backup is damaged. Your vault was not changed.');
@@ -107,11 +109,28 @@ bool isSafeBackupName(String name) {
       !clean.contains(':') &&
       !clean.contains('\u0000') &&
       !clean.split('/').contains('..') &&
-      !path.posix.basename(clean).startsWith('$_databaseName-');
+      (clean == '$_databaseName-wal' ||
+          !path.posix.basename(clean).startsWith('$_databaseName-'));
 }
 
 /// Opens the unpacked database, checks it, and gives it this phone's key.
 Future<void> _checkDatabase(File file) async {
+  final newest = File('${file.path}-wal');
+  if (!await newest.exists()) return _openAndCheck(file);
+  final original = await file.copy('${file.path}.original');
+  try {
+    await _openAndCheck(file);
+  } on RestoreProblem {
+    // The two files do not fit together. The database alone may still open.
+    if (await newest.exists()) await newest.delete();
+    await original.copy(file.path);
+    await _openAndCheck(file);
+  } finally {
+    await original.delete();
+  }
+}
+
+Future<void> _openAndCheck(File file) async {
   Database? database;
   try {
     database = await openDatabase(file.path, singleInstance: false);
@@ -130,6 +149,7 @@ Future<void> _checkDatabase(File file) async {
     if (EncryptionHelper.hasVaultKey) {
       await VaultKeyService.upgradeVault(database);
     }
+    await intoOneFile(database);
   } catch (_) {
     throw const RestoreProblem(
         'This backup is damaged. Your vault was not changed.');

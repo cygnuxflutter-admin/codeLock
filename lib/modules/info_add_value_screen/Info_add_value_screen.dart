@@ -136,7 +136,7 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                                             : (controller.catIdData ?? ''),
                                     imgId: controller.catImgId.value,
                                     title: categorySpec.entryLabel,
-                                    subtitle: "Encrypted when you save",
+                                    subtitle: "Passwords are encrypted when you save",
                                     margin: const EdgeInsets.only(
                                       left: 20,
                                       right: 20,

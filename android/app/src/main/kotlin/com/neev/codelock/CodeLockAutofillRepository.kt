@@ -142,10 +142,14 @@ object CodeLockAutofillRepository {
     ): Boolean {
         if (username.isBlank() && password.isBlank()) return false
         val dbFile = resolveDbFile(context) ?: return false
-        val saved = findSaved(context, title, username, website, packageName)
-        if (saved != null && password.isNotBlank()) {
-            if (saved.password == password) return true
-            return updatePassword(context, dbFile, saved, password)
+        if (password.isNotBlank()) {
+            val saved = AutofillMatch.savedLogin(
+                loadLogins(context), title, username, password, website, packageName
+            )
+            if (saved != null) {
+                if (saved.password == password) return true
+                return updatePassword(context, dbFile, saved, password)
+            }
         }
 
         val db = try {
@@ -247,31 +251,6 @@ object CodeLockAutofillRepository {
             } catch (_: Exception) {
             }
         }
-    }
-
-    /** The saved login this one replaces, or null when it is a new login. */
-    private fun findSaved(
-        context: Context,
-        title: String,
-        username: String,
-        website: String?,
-        packageName: String?
-    ): AutofillCredential? {
-        // Any app can claim a page address, so only a browser may change the
-        // login of a website.
-        if (!website.isNullOrBlank() && !AutofillMatch.isBrowser(packageName)) return null
-        val sameSite = loadLogins(context).filter {
-            it.passwordValueId != null &&
-                if (website.isNullOrBlank()) {
-                    it.website.isBlank() && it.title.trim().equals(title.trim(), ignoreCase = true)
-                } else {
-                    AutofillMatch.hostOf(it.website) == AutofillMatch.hostOf(website) &&
-                        it.website.isNotBlank()
-                }
-        }
-        // A sign-in split over two pages has no username on the second one.
-        if (username.isBlank()) return sameSite.singleOrNull()
-        return sameSite.firstOrNull { it.username.equals(username.trim(), ignoreCase = true) }
     }
 
     private fun updatePassword(

@@ -316,7 +316,7 @@
   <div class="container">
     <header class="header">
       <div class="badge">
-        <span>🛡️</span> Zero-Knowledge & Local-First (Android)
+        <span>🛡️</span> Local-First (Android)
       </div>
       <h1>Privacy Policy for CodeLock</h1>
       <div class="meta">
@@ -331,13 +331,13 @@
     <div class="highlights-grid">
       <div class="highlight-card">
         <span class="highlight-icon">🔒</span>
-        <span class="highlight-title">Zero-Knowledge</span>
-        <span class="highlight-desc">Your passwords and personal data never leave your device. We cannot view or access your vault.</span>
+        <span class="highlight-title">Stored On Your Phone</span>
+        <span class="highlight-desc">Your vault stays on your device unless you make a backup or share a record. We do not receive it.</span>
       </div>
       <div class="highlight-card">
         <span class="highlight-icon">🛡️</span>
-        <span class="highlight-title">AES-256 Bit Encryption</span>
-        <span class="highlight-desc">Your credentials and confidential entries are encrypted locally with industry-standard cryptography.</span>
+        <span class="highlight-title">Encrypted Values</span>
+        <span class="highlight-desc">The values you save, such as passwords, are encrypted on your device with AES-256.</span>
       </div>
       <div class="highlight-card">
         <span class="highlight-icon">☁️</span>
@@ -376,13 +376,13 @@
         Welcome to <strong>CodeLock</strong> ("we", "our", or "us"). We recognize that your passwords, financial records, credit cards, bank credentials, identity documents, and personal notes represent your most sensitive information.
       </p>
       <p>
-        CodeLock is an Android application designed strictly around the principle of <strong>Zero-Knowledge Architecture</strong> and <strong>Local-First Storage</strong>. This means:
+        CodeLock is an Android application designed strictly around the principle of <strong>Local-First Storage</strong>. This means:
       </p>
       <ul>
         <li>All vault data you create or enter is saved directly on your local Android device.</li>
         <li>We <strong>do not operate</strong> any backend web servers that store, view, or process your vault contents.</li>
         <li>We <strong>never sell, lease, or monetize</strong> your personal information or vault data to anyone.</li>
-        <li>We cannot reset your Master Password or recover your data if you forget your credentials, as we have zero access to your encryption keys.</li>
+        <li>We cannot reset your Master Password or recover your data if you forget your credentials, as we never receive them.</li>
       </ul>
     </section>
 
@@ -402,7 +402,7 @@
         <li><strong>Custom Categories & Fields:</strong> Custom labels, values, and notes configured by you.</li>
       </ul>
       <div class="notice">
-        <strong>Important:</strong> All textual vault data is encrypted using <strong>AES-256 CBC</strong> encryption before being saved to the local SQLite database on your device.
+        <strong>Important:</strong> The values you save in a record are encrypted using <strong>AES-256</strong> with a key made on your device. Record names, category names and photos are not encrypted. They are kept in the application's private storage.
       </div>
 
       <h3>B. Automatically Collected Technical Data</h3>
@@ -472,13 +472,13 @@
       <ul>
         <li><strong>Restricted Scope:</strong> CodeLock uses the <code>drive.appdata</code> scope. This is a special, hidden application data folder reserved exclusively for CodeLock on your personal Google Drive account.</li>
         <li><strong>No Access to Personal Files:</strong> CodeLock <strong>cannot</strong> read, access, modify, or delete any other files, photos, or documents stored in your Google Drive.</li>
-        <li><strong>Encrypted Payload:</strong> Vault databases are zipped and encrypted before upload.</li>
+        <li><strong>No Backup Password:</strong> A backup contains your records and photos and is not protected by a password. Anyone who can open your Google account may be able to read it.</li>
         <li><strong>Full User Control:</strong> You can view, restore, or permanently delete your backup files directly from within CodeLock or via your Google Account settings.</li>
       </ul>
 
       <h3>B. Local / Offline Backup (.cdlk / .zip)</h3>
       <p>
-        You can also generate an encrypted offline backup file (<code>.cdlk</code>) and store it on your device storage, SD card, computer, or external media. Restoring requires the master key or passcode under which it was encrypted.
+        You can also generate an offline backup file (<code>.cdlk</code>) and store it on your device storage, SD card, computer, or external media. This file is not protected by a password, so keep it private.
       </p>
     </section>
 
@@ -517,12 +517,12 @@
         We have designed CodeLock with multiple layers of defense:
       </p>
       <ul>
-        <li><strong>AES-256 Encryption:</strong> Database records are encrypted at rest with AES-256 CBC.</li>
+        <li><strong>AES-256 Encryption:</strong> The values in your records are encrypted at rest with AES-256.</li>
         <li><strong>Master PIN & Password Authentication:</strong> Vault access is strictly gated behind your custom PIN or master password.</li>
         <li><strong>Screen Security (FLAG_SECURE):</strong> Prevents unauthorized screenshots, screen recording, and conceals vault data in the Android recent applications switcher.</li>
         <li><strong>Auto-Clear Clipboard:</strong> Sensitive passwords copied to your device's clipboard are automatically cleared after your chosen timeout (15s, 30s, or 60s) to prevent other apps from reading them.</li>
         <li><strong>Inactivity Auto-Lock:</strong> Locks your vault automatically after a configurable period of inactivity (10s to 60s).</li>
-        <li><strong>Brute-Force Lockout:</strong> Implements progressive time delays after repeated invalid PIN/password attempts.</li>
+        <li><strong>Brute-Force Lockout:</strong> Locks the app for 2 minutes after 3 wrong PIN/password attempts.</li>
       </ul>
     </section>
 
@@ -554,7 +554,7 @@
         Depending on your jurisdiction, you may have specific privacy rights:
       </p>
       <ul>
-        <li><strong>Right to Access / Data Portability:</strong> You can access and export your encrypted data at any time through our offline export feature.</li>
+        <li><strong>Right to Access / Data Portability:</strong> You can access and export your data at any time through our offline export feature.</li>
         <li><strong>Right to Rectification & Erasure:</strong> You can edit or permanently delete any entry directly inside the app, or wipe the entire vault via "Reset All Data".</li>
         <li><strong>No Sale of Personal Data:</strong> We do not "sell" personal information as defined by the California Consumer Privacy Act (CCPA/CPRA).</li>
         <li><strong>Ad Preferences:</strong> You can reset or opt out of personalized ads at any time via your Android settings: <em>Settings &gt; Google &gt; Ads &gt; Delete Advertising ID</em>.</li>

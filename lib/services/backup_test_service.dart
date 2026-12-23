@@ -72,6 +72,11 @@ class BackupTestService {
           .createTemp('backup_test');
       final copy = File(path.join(folder.path, 'test.sqlite'));
       await copy.writeAsBytes(database.content as List<int>, flush: true);
+      final newest = files['Pocket.sqlite-wal'];
+      if (newest != null) {
+        await File('${copy.path}-wal')
+            .writeAsBytes(newest.content as List<int>, flush: true);
+      }
       final rows = await readRows(copy.path);
 
       final backupIds = {
@@ -116,7 +121,7 @@ class BackupTestService {
 
   static Future<BackupRows> _readDatabase(String databasePath) async {
     final database =
-        await openDatabase(databasePath, readOnly: true, singleInstance: false);
+        await openDatabase(databasePath, singleInstance: false);
     try {
       final check = await database.rawQuery('PRAGMA quick_check(1)');
       if (check.isEmpty || check.first.values.first != 'ok') {

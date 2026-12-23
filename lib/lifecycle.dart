@@ -50,6 +50,17 @@ class AppLifecycleObserver extends WidgetsBindingObserver {
     onResume();
   }
 
+  /// The phone may have been left while an ad or prompt was open, and come back
+  /// after it closed. Then nothing reset [isAdShown], so the time away decides.
+  Future<void> _resume() async {
+    final timeAway = SecurityService.instance.takeTimeAway();
+    if (isAdShown && mustLockAfter(await timeAway, isPrompt: false)) {
+      isAdShown = false;
+      isFirstTime = false;
+    }
+    onResume();
+  }
+
   bool get _isPromptOpen =>
       BiometricService.instance.isAuthenticating ||
       BiometricService.instance.wasRecentlyAuthenticating ||
@@ -102,8 +113,7 @@ class AppLifecycleObserver extends WidgetsBindingObserver {
           AnalyticsService.instance.currentScreen,
           previousScreen: 'app_resumed',
         );
-        SecurityService.instance.takeTimeAway();
-        onResume();
+        _resume();
         break;
       case AppLifecycleState.detached:
         AnalyticsService.instance.onScreenExited(

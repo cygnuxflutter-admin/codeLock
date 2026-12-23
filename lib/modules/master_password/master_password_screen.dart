@@ -741,7 +741,7 @@ class _MasterPasswordState extends State<MasterPassword>
                               ),
                             ),
                             Text(
-                              "Decrypt local database keys",
+                              "Unlocks your vault",
                               style: TextStyle(
                                 fontSize: 11.5,
                                 color: CodeLockColor.infoText,

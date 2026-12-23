@@ -133,7 +133,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 700));
 
     expect(find.text('Master Password'), findsOneWidget);
-    expect(find.text('Decrypt local database keys'), findsOneWidget);
+    expect(find.text('Unlocks your vault'), findsOneWidget);
     expect(find.text('Unlock Vault'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

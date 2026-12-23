@@ -60,6 +60,32 @@ object AutofillMatch {
             (website.isBlank() && title.trim().equals(appTitle.trim(), ignoreCase = true))
     }
 
+    /** The saved login that a new one replaces, or null when it is a new login. */
+    fun savedLogin(
+        logins: List<AutofillCredential>,
+        title: String,
+        username: String,
+        password: String,
+        website: String?,
+        packageName: String?
+    ): AutofillCredential? {
+        // Any app can claim a page address, so only a browser may change the
+        // login of a website.
+        if (!website.isNullOrBlank() && !isBrowser(packageName)) return null
+        val sameSite = logins.filter {
+            it.passwordValueId != null &&
+                if (website.isNullOrBlank()) {
+                    it.website.isBlank() && it.title.trim().equals(title.trim(), ignoreCase = true)
+                } else {
+                    it.website.isNotBlank() && hostOf(it.website) == hostOf(website)
+                }
+        }
+        // The page did not show whose password this is. It may belong to another
+        // account, so nothing is replaced.
+        if (username.isBlank()) return sameSite.firstOrNull { it.password == password }
+        return sameSite.firstOrNull { it.username.equals(username.trim(), ignoreCase = true) }
+    }
+
     /** The name a login saved from this page or app gets. */
     fun titleFor(webDomain: String?, packageName: String?): String {
         if (!webDomain.isNullOrBlank()) {

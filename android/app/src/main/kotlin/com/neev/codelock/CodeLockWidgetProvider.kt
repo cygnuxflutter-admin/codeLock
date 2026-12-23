@@ -62,7 +62,7 @@ class CodeLockWidgetProvider : AppWidgetProvider() {
             val statsLabel = if (records >= 0 && health >= 0) {
                 if (totp > 0) "$records Saved • $totp 2FA • $health%" else "$records Saved • $health% Health"
             } else {
-                "AES-256 Encrypted"
+                "Stored on this phone"
             }
             views.setTextViewText(R.id.widget_stats_text, statsLabel)
 
