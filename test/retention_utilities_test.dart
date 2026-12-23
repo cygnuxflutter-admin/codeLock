@@ -219,7 +219,7 @@ void main() {
     testWidgets(
         'DescriptionScreen View Mode provides 1-tap Copy Details & Share Summary excluding secrets',
         (WidgetTester tester) async {
-      tester.view.physicalSize = const Size(420, 900);
+      tester.view.physicalSize = const Size(420, 1100);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -403,7 +403,7 @@ void main() {
     testWidgets(
         'HomeScreen displays Live 2FA strip with 1-tap OTP copy and handles queued app shortcut',
         (WidgetTester tester) async {
-      tester.view.physicalSize = const Size(420, 900);
+      tester.view.physicalSize = const Size(420, 1100);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);

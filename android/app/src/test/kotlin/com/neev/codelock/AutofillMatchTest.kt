@@ -67,6 +67,11 @@ class AutofillMatchTest {
     }
 
     @Test
+    fun `addresses without a dot are not the same site`() {
+        assertNull(saved(listOf(login("admin", website = "router")), "admin", website = "nas"))
+    }
+
+    @Test
     fun `an app never replaces the password of another app`() {
         val shop = "com.shop.mobile"
         val bank = "com.bank.mobile"

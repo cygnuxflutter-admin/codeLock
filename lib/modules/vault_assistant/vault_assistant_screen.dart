@@ -54,6 +54,11 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    final question = Get.arguments;
+    if (question is AssistantSuggestion) {
+      _chat.add(
+          _ChatEntry(question.label, _assistant.answerSuggestion(question)));
+    }
   }
 
   @override

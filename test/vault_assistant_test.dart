@@ -11,6 +11,7 @@ import 'package:code_lock/modules/policy/policy_screen.dart';
 import 'package:code_lock/modules/vault_assistant/vault_assistant_screen.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
 import 'package:code_lock/services/vault_assistant_service.dart';
+import 'package:code_lock/widget/home_quick_actions.dart';
 import 'package:code_lock/services/vault_insights_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -222,6 +223,39 @@ void main() {
     await tester.pump();
     expect(find.text('12345'), findsNothing);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    SingletonTimer().stopTimer();
+  });
+
+  testWidgets('a question on the home card is answered at once',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    Get.put<HomeScreenController>(
+        HomeScreenController(appDataBase: _EmptyDb()));
+    final asked = <AssistantSuggestion?>[];
+    await tester.pumpWidget(GetMaterialApp(
+      home: Scaffold(
+        body: HomeAssistantCard(onAsk: (question) {
+          asked.add(question);
+          Get.to(() => const VaultAssistantScreen(), arguments: question);
+        }),
+      ),
+    ));
+    await tester.tap(find.text('How safe is my vault?'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(asked.single?.topic, AssistantTopic.health);
+    expect(find.byType(ActionChip), findsWidgets,
+        reason: 'the questions move to the strip once a chat has started');
+
+    Get.back();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Vault Assistant'));
+    await tester.pumpAndSettle();
+    expect(asked.last, isNull);
+    expect(find.byType(ActionChip), findsNothing);
     SingletonTimer().stopTimer();
   });
 

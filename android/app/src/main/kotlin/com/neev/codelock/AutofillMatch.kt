@@ -77,7 +77,7 @@ object AutofillMatch {
                 if (website.isNullOrBlank()) {
                     it.website.isBlank() && it.title.trim().equals(title.trim(), ignoreCase = true)
                 } else {
-                    it.website.isNotBlank() && hostOf(it.website) == hostOf(website)
+                    hostOf(website).isNotEmpty() && hostOf(it.website) == hostOf(website)
                 }
         }
         val sameUser = sameSite.filter {

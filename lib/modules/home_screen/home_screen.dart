@@ -897,18 +897,27 @@ class CatMainDashboard extends GetView<HomeScreenController> {
                                 padding: EdgeInsets.fromLTRB(
                                     horizontalPad, 0, horizontalPad, 18),
                                 child: HomeAssistantCard(
-                                  onSafetyTap: () async {
+                                  onAsk: (question) async {
+                                    detectOnTap();
+                                    await Get.toNamed(
+                                        AppRoutes.VaultAssistantScreen,
+                                        arguments: question);
+                                    controller.refreshVaultInsights();
+                                  },
+                                ),
+                              ),
+                            ),
+                            SliverToBoxAdapter(
+                              child: Padding(
+                                padding: EdgeInsets.fromLTRB(
+                                    horizontalPad, 0, horizontalPad, 18),
+                                child: HomeSafetyCard(
+                                  onTap: () async {
                                     detectOnTap();
                                     await Get.toNamed(
                                         AppRoutes.SafetyToolsScreen);
                                     await controller.getCatMainData();
                                     await controller.getTitleData();
-                                  },
-                                  onTap: () async {
-                                    detectOnTap();
-                                    await Get.toNamed(
-                                        AppRoutes.VaultAssistantScreen);
-                                    controller.refreshVaultInsights();
                                   },
                                 ),
                               ),

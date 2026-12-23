@@ -359,6 +359,9 @@ void main() {
       );
 
       Get.put(HomeScreenController(appDataBase: fakeDb));
+      tester.view.physicalSize = const Size(800, 1200);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
 
       await tester.pumpWidget(
         const GetMaterialApp(
