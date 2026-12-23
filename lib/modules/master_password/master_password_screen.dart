@@ -280,15 +280,20 @@ class _MasterPasswordState extends State<MasterPassword>
                                             isLocked: isLocked),
                                         const SizedBox(height: 14),
 
-                                        // Only shown when something needs attention
-                                        if (isLocked || failed > 0) ...[
-                                          _buildStatusPill(
+                                        // Only shown when something needs attention. Its space is
+// reserved so the keypad never moves while someone types.
+                                        Visibility(
+                                          visible: isLocked || failed > 0,
+                                          maintainSize: true,
+                                          maintainAnimation: true,
+                                          maintainState: true,
+                                          child: _buildStatusPill(
                                             isLocked: isLocked,
                                             failed: failed,
                                             statusColor: statusColor,
                                           ),
-                                          const SizedBox(height: 10),
-                                        ],
+                                        ),
+                                        const SizedBox(height: 10),
 
                                         // App Title
                                         const CodeLockAppTitle(

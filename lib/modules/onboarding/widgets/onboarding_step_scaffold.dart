@@ -121,6 +121,7 @@ class _OnboardingStepScaffoldState extends State<OnboardingStepScaffold> {
                     ),
                     child: Icon(
                       Icons.arrow_back_ios_new_rounded,
+                      semanticLabel: 'Back',
                       size: 16,
                       color: CodeLockColor.white,
                     ),

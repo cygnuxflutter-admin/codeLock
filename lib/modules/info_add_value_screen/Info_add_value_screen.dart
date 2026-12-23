@@ -58,6 +58,7 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                 ),
                 child: Icon(
                   Icons.arrow_back_ios_new_rounded,
+                  semanticLabel: 'Back',
                   color: CodeLockColor.white,
                   size: 18,
                 ),

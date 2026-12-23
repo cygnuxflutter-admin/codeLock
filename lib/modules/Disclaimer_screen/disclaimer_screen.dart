@@ -70,6 +70,7 @@ class DisclaimerScreen extends GetView {
                 ),
                 child: Icon(
                   Icons.arrow_back_ios_new_rounded,
+                  semanticLabel: 'Back',
                   size: 18,
                   color: CodeLockColor.white,
                 ),

@@ -1378,7 +1378,9 @@ class CatMainDashboard extends GetView<HomeScreenController> {
                             ),
                           ],
 
-                          // One compact native ad, clear of every vault control
+                          // One compact native ad, clear of every vault control. It waits
+                          // for the guide to finish so it is never shown under a dim layer.
+                          if (LocalData.getIsHomeCoachDone || totalItems > 0)
                           SliverToBoxAdapter(
                             child: Padding(
                               padding: const EdgeInsets.only(top: 8, bottom: 4),

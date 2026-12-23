@@ -145,6 +145,7 @@ class _InformationScreenState extends State<InformationScreen> {
                   ),
                   child: Icon(
                     Icons.arrow_back_ios_new_rounded,
+                    semanticLabel: 'Back',
                     color: CodeLockColor.white,
                     size: 18,
                   ),
@@ -181,6 +182,7 @@ class _InformationScreenState extends State<InformationScreen> {
                     ),
                     child: Icon(
                       Icons.add_rounded,
+                      semanticLabel: 'Add record',
                       color: CodeLockColor.accentVibrant,
                       size: 20,
                     ),
@@ -212,6 +214,7 @@ class _InformationScreenState extends State<InformationScreen> {
                     ),
                     child: Icon(
                       Icons.edit_outlined,
+                      semanticLabel: 'Edit category',
                       color: CodeLockColor.white,
                       size: 20,
                     ),
@@ -517,83 +520,92 @@ class _InformationScreenState extends State<InformationScreen> {
                                       return Column(
                                         children: [
                                           Padding(
-                                            padding: EdgeInsets.symmetric(
-                                                horizontal: horizontalPad,
-                                                vertical: 6),
-                                            child: GestureDetector(
-                                              onTap: () async {
-                                                detectOnTap();
+                                              padding: EdgeInsets.symmetric(
+                                                  horizontal: horizontalPad,
+                                                  vertical: 6),
+                                              child: Semantics(
+                                                container: true,
+                                                child: GestureDetector(
+                                                  onTap: () async {
+                                                    detectOnTap();
 
-                                                final updateCount = TitleModel(
-                                                  catId: data.catId,
-                                                  titleId: data.titleId,
-                                                  titleName: data.titleName,
-                                                  openedCount: (int.parse(
-                                                              data.openedCount ??
-                                                                  '0') +
-                                                          1)
-                                                      .toString(),
-                                                );
+                                                    final updateCount =
+                                                        TitleModel(
+                                                      catId: data.catId,
+                                                      titleId: data.titleId,
+                                                      titleName: data.titleName,
+                                                      openedCount: (int.parse(
+                                                                  data.openedCount ??
+                                                                      '0') +
+                                                              1)
+                                                          .toString(),
+                                                    );
 
-                                                _appDataBase.updateTitleCount(
-                                                    updateCount.toMap(),
-                                                    Tables.titles,
-                                                    data.titleId.toString());
+                                                    _appDataBase
+                                                        .updateTitleCount(
+                                                            updateCount.toMap(),
+                                                            Tables.titles,
+                                                            data.titleId
+                                                                .toString());
 
-                                                await Get.toNamed(
-                                                  AppRoutes.DescriptionScreen,
-                                                  arguments: {
-                                                    'titleId': data.titleId,
-                                                    'titleName': data.titleName,
-                                                    'catName': catName,
-                                                    'imgId': imgId,
-                                                    'isEditMode': false
+                                                    await Get.toNamed(
+                                                      AppRoutes
+                                                          .DescriptionScreen,
+                                                      arguments: {
+                                                        'titleId': data.titleId,
+                                                        'titleName':
+                                                            data.titleName,
+                                                        'catName': catName,
+                                                        'imgId': imgId,
+                                                        'isEditMode': false
+                                                      },
+                                                    );
+                                                    controller.getTitleData(
+                                                        catId: args['catId']
+                                                            ?.toString());
                                                   },
-                                                );
-                                                controller.getTitleData(
-                                                    catId: args['catId']
-                                                        ?.toString());
-                                              },
-                                              child: InfoCell(
-                                                TitleName:
-                                                    data.titleName.toString(),
-                                                categoryName: catName,
-                                                imgId: imgId,
-                                                isFavorite:
-                                                    LocalData.isTitleFavorite(
-                                                        data.titleId),
-                                                onToggleFavorite: () async {
-                                                  detectOnTap();
-                                                  await LocalData
-                                                      .toggleFavoriteTitle(
-                                                          data.titleId);
-                                                  setState(() {});
-                                                },
-                                                onEdit: () async {
-                                                  detectOnTap();
-                                                  await Get.toNamed(
-                                                    AppRoutes.DescriptionScreen,
-                                                    arguments: {
-                                                      'titleId': data.titleId,
-                                                      'titleName':
-                                                          data.titleName,
-                                                      'catName': catName,
-                                                      'imgId': imgId,
-                                                      'isEditMode': true
+                                                  child: InfoCell(
+                                                    TitleName: data.titleName
+                                                        .toString(),
+                                                    categoryName: catName,
+                                                    imgId: imgId,
+                                                    isFavorite: LocalData
+                                                        .isTitleFavorite(
+                                                            data.titleId),
+                                                    onToggleFavorite: () async {
+                                                      detectOnTap();
+                                                      await LocalData
+                                                          .toggleFavoriteTitle(
+                                                              data.titleId);
+                                                      setState(() {});
                                                     },
-                                                  );
-                                                  controller.getTitleData(
-                                                      catId: args['catId']
-                                                          ?.toString());
-                                                },
-                                                onDelete: () {
-                                                  detectOnTap();
-                                                  _showDeleteConfirmationDialog(
-                                                      context, data);
-                                                },
-                                              ),
-                                            ),
-                                          ),
+                                                    onEdit: () async {
+                                                      detectOnTap();
+                                                      await Get.toNamed(
+                                                        AppRoutes
+                                                            .DescriptionScreen,
+                                                        arguments: {
+                                                          'titleId':
+                                                              data.titleId,
+                                                          'titleName':
+                                                              data.titleName,
+                                                          'catName': catName,
+                                                          'imgId': imgId,
+                                                          'isEditMode': true
+                                                        },
+                                                      );
+                                                      controller.getTitleData(
+                                                          catId: args['catId']
+                                                              ?.toString());
+                                                    },
+                                                    onDelete: () {
+                                                      detectOnTap();
+                                                      _showDeleteConfirmationDialog(
+                                                          context, data);
+                                                    },
+                                                  ),
+                                                ),
+                                              )),
                                           if (AdPlacementPolicy
                                               .showsListAdAfter(
                                             index,
@@ -606,9 +618,13 @@ class _InformationScreenState extends State<InformationScreen> {
                                               screenName: 'information_screen',
                                               slot: index,
                                               layoutType: NativeLayout.compact,
-                                              margin: EdgeInsets.symmetric(
-                                                  horizontal: horizontalPad,
-                                                  vertical: 8),
+                                              // Clear of the record above, so a tap meant for it
+// cannot land on the ad.
+                                              margin: EdgeInsets.fromLTRB(
+                                                  horizontalPad,
+                                                  24,
+                                                  horizontalPad,
+                                                  16),
                                             ),
                                         ],
                                       );

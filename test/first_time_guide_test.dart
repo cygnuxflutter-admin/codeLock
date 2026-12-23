@@ -276,6 +276,52 @@ void main() {
     expect(secondaryTapped, isTrue);
   });
 
+  testWidgets('HomeCoachTourOverlay steps aside when another screen covers it',
+      (WidgetTester tester) async {
+    final key = GlobalKey();
+    final navigatorKey = GlobalKey<NavigatorState>();
+    bool completed = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: navigatorKey,
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => ElevatedButton(
+              key: key,
+              onPressed: () => HomeCoachTourOverlay.show(
+                context,
+                steps: [
+                  CoachStepData(
+                    targetKey: key,
+                    title: "Covered Step",
+                    description: "Shown over home.",
+                    icon: Icons.shield_rounded,
+                    accentColor: CodeLockColor.accentVibrant,
+                  ),
+                ],
+                onComplete: () => completed = true,
+              ),
+              child: const Text("Launch Tour"),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text("Launch Tour"));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text("Covered Step"), findsOneWidget);
+
+    navigatorKey.currentState!.push(
+      MaterialPageRoute<void>(builder: (_) => const Text("Lock")),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text("Lock"), findsOneWidget);
+    expect(find.text("Covered Step"), findsNothing);
+    expect(completed, isFalse);
+  });
+
   testWidgets('HomeCoachTourOverlay completes cleanly when Skip is tapped',
       (WidgetTester tester) async {
     bool completed = false;

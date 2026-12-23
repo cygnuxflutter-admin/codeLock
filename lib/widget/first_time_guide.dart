@@ -50,6 +50,11 @@ class HomeCoachTourOverlay {
     entry = OverlayEntry(
       builder: (_) => _CoachTourOverlayView(
         steps: steps,
+        onCovered: () {
+          if (entry.mounted) {
+            entry.remove();
+          }
+        },
         onFinish: () {
           if (entry.mounted) {
             entry.remove();
@@ -68,8 +73,12 @@ class _CoachTourOverlayView extends StatefulWidget {
   final List<CoachStepData> steps;
   final VoidCallback onFinish;
 
+  /// Called when another screen, such as the lock screen, covers the page.
+  final VoidCallback onCovered;
+
   const _CoachTourOverlayView({
     required this.steps,
+    required this.onCovered,
     required this.onFinish,
   });
 
@@ -81,6 +90,8 @@ class _CoachTourOverlayViewState extends State<_CoachTourOverlayView>
     with SingleTickerProviderStateMixin {
   int _currentIndex = 0;
   late final AnimationController _pulseController;
+  Offset? _lastTargetPosition;
+  bool _targetMoved = false;
 
   @override
   void initState() {
@@ -88,9 +99,34 @@ class _CoachTourOverlayViewState extends State<_CoachTourOverlayView>
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1400),
-    )..repeat(reverse: true);
+    )
+      ..addListener(_followTarget)
+      ..repeat(reverse: true);
     WidgetsBinding.instance
         .addPostFrameCallback((_) => _ensureCurrentTargetVisible());
+  }
+
+  /// The page can move under the guide, for example when an ad space closes, so
+  /// the highlight follows its target and scrolls it back once it settles.
+  void _followTarget() {
+    final targetContext = widget.steps[_currentIndex].targetKey?.currentContext;
+    if (targetContext == null) return;
+    if (ModalRoute.of(targetContext)?.isCurrent == false) {
+      _pulseController.stop();
+      widget.onCovered();
+      return;
+    }
+    final ro = targetContext.findRenderObject();
+    if (ro is! RenderBox || !ro.hasSize || !ro.attached) return;
+    final position = ro.localToGlobal(Offset.zero);
+    if (_lastTargetPosition != null && position != _lastTargetPosition) {
+      _targetMoved = true;
+      setState(() {});
+    } else if (_targetMoved) {
+      _targetMoved = false;
+      _ensureCurrentTargetVisible();
+    }
+    _lastTargetPosition = position;
   }
 
   void _ensureCurrentTargetVisible() {

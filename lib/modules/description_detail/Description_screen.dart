@@ -286,6 +286,7 @@ class DescriptionScreen extends GetView<DescriptionScreenController> {
                 ),
                 child: Icon(
                   Icons.arrow_back_ios_new_rounded,
+                  semanticLabel: 'Back',
                   color: CodeLockColor.white,
                   size: 18,
                 ),
