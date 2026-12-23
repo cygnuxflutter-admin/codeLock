@@ -200,7 +200,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.text('Export Encrypted Backup'), findsWidgets);
+      expect(find.text('Export Backup File'), findsWidgets);
       expect(find.text('Watch Ad'), findsNothing);
       await tester.tap(find.text('Export'));
       await tester.pump();

@@ -48,61 +48,40 @@ class CodeLockAutofillService : AutofillService() {
         }
 
         val form = parseStructure(structure)
+        // Never offer to fill or save CodeLock's own passcode.
+        if (form.packageName == packageName) {
+            callback.onSuccess(null)
+            return
+        }
         if (form.usernameId == null && form.passwordId == null) {
             callback.onSuccess(null)
             return
         }
 
         val responseBuilder = FillResponse.Builder()
-        val credentials = CodeLockAutofillRepository.findMatchingCredentials(
-            this,
-            form.webDomain,
-            form.packageName
-        )
-
-        var addedDataset = false
-        credentials.forEachIndexed { index, cred ->
-            val canFillUser = form.usernameId != null && cred.username.isNotEmpty()
-            val canFillPass = form.passwordId != null && cred.password.isNotEmpty()
-            if (!canFillUser && !canFillPass) return@forEachIndexed
-
-            val presentation = RemoteViews(packageName, R.layout.autofill_dataset_item).apply {
-                setTextViewText(R.id.autofill_title, cred.title)
-                setTextViewText(
-                    R.id.autofill_subtitle,
-                    cred.username.ifEmpty { "Tap to verify & autofill" }
-                )
-            }
-
-            val authIntent = Intent(this, AutofillAuthActivity::class.java).apply {
-                putExtra(AutofillAuthActivity.EXTRA_TITLE_ID, cred.titleId)
-                putExtra(AutofillAuthActivity.EXTRA_LABEL, cred.title)
-                putExtra(AutofillAuthActivity.EXTRA_SUBTITLE, cred.username)
-                putExtra(AutofillAuthActivity.EXTRA_WEB_DOMAIN, form.webDomain)
-                putExtra(AutofillAuthActivity.EXTRA_PACKAGE_NAME, form.packageName)
-                form.usernameId?.let { putExtra(AutofillAuthActivity.EXTRA_USERNAME_ID, it) }
-                form.passwordId?.let { putExtra(AutofillAuthActivity.EXTRA_PASSWORD_ID, it) }
-            }
-
-            val sender = PendingIntent.getActivity(
-                this,
-                4000 + index,
-                authIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            ).intentSender
-
-            val datasetBuilder = Dataset.Builder(presentation)
-                .setAuthentication(sender)
-            // Placeholder values required so Android knows which fields this Dataset targets.
-            if (canFillUser) {
-                datasetBuilder.setValue(form.usernameId!!, null)
-            }
-            if (canFillPass) {
-                datasetBuilder.setValue(form.passwordId!!, null)
-            }
-            responseBuilder.addDataset(datasetBuilder.build())
-            addedDataset = true
+        // The vault is not read before the user unlocks it, so the screen that
+        // asks learns nothing about what is saved.
+        val presentation = RemoteViews(packageName, R.layout.autofill_dataset_item).apply {
+            setTextViewText(R.id.autofill_title, "Unlock CodeLock")
+            setTextViewText(R.id.autofill_subtitle, "Tap to fill from your vault")
         }
+        val authIntent = Intent(this, AutofillAuthActivity::class.java).apply {
+            putExtra(AutofillAuthActivity.EXTRA_WEB_DOMAIN, form.webDomain)
+            putExtra(AutofillAuthActivity.EXTRA_PACKAGE_NAME, form.packageName)
+            form.usernameId?.let { putExtra(AutofillAuthActivity.EXTRA_USERNAME_ID, it) }
+            form.passwordId?.let { putExtra(AutofillAuthActivity.EXTRA_PASSWORD_ID, it) }
+        }
+        val sender = PendingIntent.getActivity(
+            this,
+            4000,
+            authIntent,
+            PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        ).intentSender
+        val dataset = Dataset.Builder(presentation).setAuthentication(sender)
+        // Empty values tell Android which fields this entry fills.
+        form.usernameId?.let { dataset.setValue(it, null) }
+        form.passwordId?.let { dataset.setValue(it, null) }
+        responseBuilder.addDataset(dataset.build())
 
         val requiredIds = mutableListOf<AutofillId>()
         form.usernameId?.let { requiredIds.add(it) }
@@ -116,10 +95,6 @@ class CodeLockAutofillService : AutofillService() {
             responseBuilder.setSaveInfo(saveInfo)
         }
 
-        if (!addedDataset && requiredIds.isEmpty()) {
-            callback.onSuccess(null)
-            return
-        }
         callback.onSuccess(responseBuilder.build())
     }
 
@@ -136,13 +111,14 @@ class CodeLockAutofillService : AutofillService() {
         }
 
         val form = parseStructure(structure)
-        val title = resolveDisplayTitle(form.webDomain, form.packageName)
+        val title = AutofillMatch.titleFor(form.webDomain, form.packageName)
         val saved = CodeLockAutofillRepository.saveCredential(
             context = this,
             title = title,
             username = form.usernameValue,
             password = form.passwordValue,
-            website = form.webDomain
+            website = form.webDomain,
+            packageName = form.packageName
         )
 
         if (saved) {
@@ -221,19 +197,5 @@ class CodeLockAutofillService : AutofillService() {
         for (i in 0 until node.childCount) {
             traverseNode(node.getChildAt(i), form)
         }
-    }
-
-    private fun resolveDisplayTitle(webDomain: String?, pkgName: String?): String {
-        if (!webDomain.isNullOrBlank()) {
-            val clean = webDomain.removePrefix("www.")
-            val base = clean.substringBefore(".")
-            if (base.isNotBlank()) return base
-        }
-        if (!pkgName.isNullOrBlank()) {
-            val parts = pkgName.split(".")
-            val label = parts.lastOrNull { it != "android" && it != "app" && it != "com" && it.length > 2 }
-            if (!label.isNullOrBlank()) return label
-        }
-        return "Web Login"
     }
 }

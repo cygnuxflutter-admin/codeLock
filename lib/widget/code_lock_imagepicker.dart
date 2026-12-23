@@ -12,13 +12,11 @@ class ImageContainer extends StatefulWidget {
   const ImageContainer({
     Key? key,
     required this.titleText,
-    required this.imageName,
-    required this.imgFile,
+    required this.onPicked,
   }) : super(key: key);
 
   final String titleText;
-  final void Function(String imgName) imageName;
-  final void Function(File filename) imgFile;
+  final void Function(String name, File file) onPicked;
 
   @override
   State<ImageContainer> createState() => _ImageContainerState();
@@ -64,8 +62,7 @@ class _ImageContainerState extends State<ImageContainer> {
                 final String filename_ = image.name;
                 newImageName = generateFilename(filename_);
 
-                widget.imageName(newImageName!);
-                widget.imgFile(feedImageUpload!);
+                widget.onPicked(newImageName!, feedImageUpload!);
               });
             },
             child: ClipRRect(
@@ -154,7 +151,8 @@ Future<void> saveImageToAppDir(List<int> imageBytes, String filename) async {
   final String folderPath = '${appDir.path}/app_data';
   final String filePath = '$folderPath/$filename';
   final File file = File(filePath);
-  await file.writeAsBytes(imageBytes);
+  await file.parent.create(recursive: true);
+  await file.writeAsBytes(imageBytes, flush: true);
 }
 
 Future<String?> getImageAsStringFromAppDir(String filename) async {

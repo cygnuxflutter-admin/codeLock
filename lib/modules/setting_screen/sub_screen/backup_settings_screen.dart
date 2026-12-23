@@ -6,6 +6,7 @@ import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/custom/image/code_lock_image.dart';
 import 'package:code_lock/custom/timer_method.dart';
 import 'package:code_lock/modules/language_select/language_screen_controller.dart';
+import 'package:code_lock/modules/master_password/master_password_screen.dart';
 import 'package:code_lock/modules/setting_screen/setting_screen_controller.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
 import 'package:code_lock/services/offline_backup_service.dart';
@@ -63,7 +64,7 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
     _confirm(
       title: "Back Up Your Data",
       text:
-          "Back up your encrypted data to Google Drive.\n\nYou can restore it anytime on your other devices.",
+          "Save a copy of your vault in your own Google Drive.\n\nYou can restore it anytime on your other devices.",
       confirmLabel: allLanguages!.ok,
       onConfirm: () {
         detectOnTap();
@@ -80,8 +81,8 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
     }
 
     _confirm(
-      title: "Export Encrypted Backup",
-      text: "Save an offline AES-encrypted (.cdlk) copy of your vault.",
+      title: "Export Backup File",
+      text: "Save a copy of your vault as a .cdlk file.\n\nKeep it private. Someone who gets this file could read your records.",
       confirmLabel: "Export",
       onConfirm: () {
         detectOnTap();
@@ -91,20 +92,25 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
     );
   }
 
-  void _resetAllData() {
+  Future<void> _resetAllData() async {
+    detectOnTap();
+    if (!await MasterPassword.ask() || !mounted) return;
     _confirm(
       title: "Reset All Data",
       text:
-          "Are you sure you want to reset all data?\n\nThis will permanently delete all encrypted entries. This action cannot be undone.",
+          "Are you sure you want to reset all data?\n\nThis will permanently delete all your records. This action cannot be undone.",
       confirmLabel: allLanguages!.ok,
       onConfirm: () async {
         SingletonTimer().stopTimer();
+        // Records go first and the passcode last, so a stopped reset never
+        // leaves records without a lock.
+        await AppDataBase().resetDataBase();
+        await clearImageFolder();
+        await deleteFiles();
+        await clearSharedCopies();
+        await clearPickedPhotos();
         await LocalData.clear();
         await ThemeController.instance.resetToDefault();
-        final AppDataBase app = AppDataBase();
-        deleteFiles();
-        await clearImageFolder();
-        await app.resetDataBase();
         Get.offAllNamed(AppRoutes.SplashScreen);
       },
     );
@@ -152,8 +158,8 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
                 key: const Key('export_encrypted_backup_setting'),
                 onTap: _exportBackup,
                 iconData: Icons.file_upload_outlined,
-                text: "Export Encrypted Backup",
-                subtitle: "Save an encrypted .cdlk file offline",
+                text: "Export Backup File",
+                subtitle: "Save a .cdlk file and keep it private",
                 iconcolor: CodeLockColor.accentAmber,
               ),
               SettingButton(
@@ -177,7 +183,7 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
                 onTap: _resetAllData,
                 icons: const AssetImage(CodeLockImages.reset_data),
                 text: allLanguages!.resetData,
-                subtitle: "Permanently delete everything in this vault",
+                subtitle: "Delete everything. Asks for your passcode first.",
                 iconcolor: CodeLockColor.accentRose,
               ),
             ],

@@ -1,3 +1,4 @@
+import 'package:code_lock/custom/field_validation_helper.dart';
 import 'package:code_lock/custom/image/code_lock_image.dart';
 import 'package:code_lock/custom/password_strength_helper.dart';
 import 'package:code_lock/models/get_database/get_catmain.dart';
@@ -334,6 +335,8 @@ class VaultInsightsService {
 
     for (final item in descriptions) {
       if (!isPasswordField(item)) continue;
+      // A bank sets how long a PIN is, so password rules do not fit it.
+      if (FieldValidationHelper.isPinField(item.subName)) continue;
       final value = item.value?.text ?? '';
       if (value.trim().isEmpty) continue;
       frequency[value] = (frequency[value] ?? 0) + 1;
@@ -628,7 +631,7 @@ class VaultInsightsService {
         action: VaultChecklistAction.passwordAudit,
       ),
       VaultChecklistItem(
-        title: 'Encrypted Vault Backup',
+        title: 'Vault Backup',
         subtitle: backupFresh
             ? 'Backed up ${daysSinceBackup == 0 ? 'today' : '${daysSinceBackup}d ago'}'
             : (daysSinceBackup == null

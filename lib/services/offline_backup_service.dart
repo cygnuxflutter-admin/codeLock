@@ -1,12 +1,14 @@
 import 'dart:io';
 import 'package:archive/archive.dart';
-import 'package:code_lock/app_database/database_helper/database_helper.dart';
 import 'package:code_lock/backup/backup_zip.dart';
+import 'package:code_lock/backup/clear_appdirectory.dart';
 import 'package:code_lock/backup/extract_zip.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/modules/home_screen/home_screen_controller.dart';
+import 'package:code_lock/modules/master_password/master_password_screen.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
 import 'package:code_lock/widget/code_lock_alertdialogbox.dart';
+import 'package:code_lock/widget/progress_dialog.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -41,33 +43,9 @@ class OfflineBackupService {
       await exportOverrideForTesting!(context);
       return;
     }
+    final progress =
+        ProgressDialog.show(Navigator.of(context), "Creating backup...");
     try {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => Center(
-          child: Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: CodeLockColor.cardGradientStart,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: CodeLockColor.glassBorder),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CircularProgressIndicator(color: CodeLockColor.accentVibrant),
-                const SizedBox(height: 16),
-                Text(
-                  "Creating encrypted backup...",
-                  style: TextStyle(color: CodeLockColor.white, fontSize: 14),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-
       // Create backup zip
       await createZipFile();
 
@@ -75,7 +53,7 @@ class OfflineBackupService {
       final sourceZip = File('${appDir.path}/backup.zip');
 
       if (!sourceZip.existsSync()) {
-        if (context.mounted) Navigator.pop(context);
+        progress.close();
         if (context.mounted) {
           _showErrorSnackBar(context, "Failed to create backup file.");
         }
@@ -84,7 +62,7 @@ class OfflineBackupService {
 
       final dateStr = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
       final exportPath = '${appDir.path}/CodeLock_Backup_$dateStr.cdlk';
-      final exportFile = await sourceZip.copy(exportPath);
+      final exportFile = await sourceZip.rename(exportPath);
 
       await LocalData.setLastBackupTimestamp(
         DateTime.now().millisecondsSinceEpoch,
@@ -93,21 +71,25 @@ class OfflineBackupService {
         Get.find<HomeScreenController>().refreshVaultInsights();
       }
 
-      if (context.mounted) Navigator.pop(context);
+      progress.close();
 
       // Share or save via share sheet
       await Share.shareXFiles(
         [XFile(exportFile.path)],
-        subject: 'CodeLock Encrypted Backup ($dateStr)',
-        text: 'Encrypted backup of CodeLock vault created on $dateStr.',
+        subject: 'CodeLock Backup ($dateStr)',
+        text: 'CodeLock backup made on $dateStr. Keep this file private.',
       );
     } catch (e) {
-      if (context.mounted && Navigator.canPop(context)) Navigator.pop(context);
+      progress.close();
       if (context.mounted) _showErrorSnackBar(context, "Backup export failed: $e");
+    } finally {
+      // The share window has its own copy. None stays in the app's folder.
+      await deleteFiles();
     }
   }
 
   Future<void> importBackup(BuildContext context) async {
+    ProgressDialog? progress;
     try {
       final result = await FilePicker.platform.pickFiles(
         type: FileType.any,
@@ -116,6 +98,11 @@ class OfflineBackupService {
       if (result == null || result.files.isEmpty || result.files.single.path == null) {
         return; // User canceled
       }
+
+      // Coming back from the file window locks the vault. Questions and errors
+      // must wait for the passcode, not open on top of or under the lock.
+      await Future.delayed(const Duration(milliseconds: 400));
+      await MasterPassword.waitUntilUnlocked();
 
       final pickedFilePath = result.files.single.path!;
       final pickedFile = File(pickedFilePath);
@@ -149,31 +136,8 @@ class OfflineBackupService {
       );
       if (!confirmed || !context.mounted) return;
 
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => Center(
-          child: Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: CodeLockColor.cardGradientStart,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: CodeLockColor.glassBorder),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CircularProgressIndicator(color: CodeLockColor.accentVibrant),
-                const SizedBox(height: 16),
-                Text(
-                  "Restoring encrypted vault...",
-                  style: TextStyle(color: CodeLockColor.white, fontSize: 14),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
+      progress = ProgressDialog.show(
+          Navigator.of(context), "Restoring your vault...");
 
       final appDir = await getApplicationDocumentsDirectory();
       final restoreTarget = File('${appDir.path}/restore.zip');
@@ -184,19 +148,13 @@ class OfflineBackupService {
       // Extract zip
       await extractZipFile();
 
-      // Refresh database
-      DataBaseHelper().close();
-      await DataBaseHelper().dataBase;
-
       if (Get.isRegistered<HomeScreenController>()) {
         final homeCtrl = Get.find<HomeScreenController>();
         await homeCtrl.getCatMainData();
         await homeCtrl.getTitleData();
       }
 
-      if (context.mounted && Navigator.canPop(context)) {
-        Navigator.pop(context);
-      }
+      progress.close();
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -212,8 +170,10 @@ class OfflineBackupService {
         );
       }
     } catch (e) {
-      if (context.mounted && Navigator.canPop(context)) Navigator.pop(context);
+      progress?.close();
       if (context.mounted) _showErrorSnackBar(context, "Restore failed: $e");
+    } finally {
+      await clearSharedCopies();
     }
   }
 

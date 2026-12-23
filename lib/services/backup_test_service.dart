@@ -54,8 +54,6 @@ class BackupTestService {
   final Future<BackupRows> Function(String databasePath) readRows;
   final Directory? temporaryFolder;
 
-  static const String _encryptedPrefix = 'cdlk_enc:';
-
   Future<BackupTestResult> test(
     List<int> bytes, {
     required Set<String> vaultTitleIds,
@@ -83,9 +81,9 @@ class BackupTestService {
       for (final row in rows.values) {
         final stored = row['VALUE']?.toString() ?? '';
         final value = EncryptionHelper.decryptText(stored) ?? '';
-        // Decryption hands back the scrambled text when it fails.
-        if (stored.startsWith(_encryptedPrefix) &&
-            value == stored.substring(_encryptedPrefix.length)) {
+        // A value locked to one phone would not open on another.
+        if (EncryptionHelper.isDamaged(stored) ||
+            EncryptionHelper.isPhoneLocked(stored)) {
           damaged++;
           continue;
         }

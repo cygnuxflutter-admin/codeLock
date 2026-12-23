@@ -17,15 +17,13 @@ class ImageViewer extends StatefulWidget {
     Key? key,
     required this.titleText,
     required this.getDatabaseImage,
-    required this.newImageName,
-    required this.imgFile,
+    required this.onPicked,
     required this.enable,
   }) : super(key: key);
 
   final String titleText;
   final String getDatabaseImage;
-  final void Function(String imgName) newImageName;
-  final void Function(File filename) imgFile;
+  final void Function(String name, File file) onPicked;
   final RxBool enable;
 
   @override
@@ -221,18 +219,13 @@ class _ImageViewerState extends State<ImageViewer> {
     File img = File(image.path);
     feedImageUpload = img;
 
-    if (widget.getDatabaseImage.isNotEmpty &&
-        widget.getDatabaseImage != 'null') {
-      deleteImageFromAppDir(widget.getDatabaseImage);
-    }
-
+    // The old photo is deleted only after Save, so Cancel keeps it.
     setState(() {
       feedImageUpload;
       final String filename_ = image.name;
       newFileName = generateFilename(filename_);
 
-      widget.newImageName(newFileName!);
-      widget.imgFile(feedImageUpload!);
+      widget.onPicked(newFileName!, feedImageUpload!);
     });
   }
 }

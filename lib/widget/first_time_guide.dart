@@ -589,7 +589,7 @@ class QuickStartGuideCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 1),
                       Text(
-                        "Everything stays encrypted on your device",
+                        "Your vault stays on your device",
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
@@ -1197,7 +1197,7 @@ class HowItWorksSheet {
                           color: CodeLockColor.accentVibrant,
                           title: "1. Categories Hold Your Records",
                           subtitle:
-                              "Tap any category (Bank Accounts, Web Logins, Credit Cards) to open it, then tap Add Record to store encrypted entries.",
+                              "Tap any category (Bank Accounts, Web Logins, Credit Cards) to open it, then tap Add Record to store entries.",
                         ),
                         const SizedBox(height: 12),
                         _buildGuideRow(
@@ -1221,7 +1221,7 @@ class HowItWorksSheet {
                           color: CodeLockColor.accentBlue,
                           title: "4. Back Up & Stay Safe",
                           subtitle:
-                              "Open Settings to back up to Google Drive, export an encrypted .cdlk file, generate strong passwords, or audit weak ones.",
+                              "Open Settings to back up to Google Drive, export a .cdlk file, generate strong passwords, or audit weak ones.",
                         ),
                       ],
                     ),

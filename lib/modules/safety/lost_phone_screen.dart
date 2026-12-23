@@ -21,6 +21,7 @@ class LostPhoneScreen extends StatefulWidget {
 class _LostPhoneScreenState extends State<LostPhoneScreen> {
   final LostPhonePlan _plan = LostPhonePlan.load();
   late final List<LostPlanItem> _items;
+  bool _showsOnline = false;
 
   @override
   void initState() {
@@ -71,6 +72,9 @@ class _LostPhoneScreenState extends State<LostPhoneScreen> {
             i.wantsHelpline &&
             _plan.helplineFor(i).isEmpty)
         .length;
+    final hiddenCount = _items
+        .where((i) => i.kind == AccountKind.login && !_plan.includes(i))
+        .length;
     return SettingsScaffold(
       title: 'Lost phone plan',
       onBack: safetyBack,
@@ -86,7 +90,10 @@ class _LostPhoneScreenState extends State<LostPhoneScreen> {
         else
           SettingsGroup(
             children: [
-              for (final item in _items)
+              for (final item in _items.where((i) =>
+                  _showsOnline ||
+                  i.kind != AccountKind.login ||
+                  _plan.includes(i)))
                 SafetyRow(
                   title: item.name,
                   subtitle: _plan.helplineFor(item).isEmpty
@@ -118,6 +125,17 @@ class _LostPhoneScreenState extends State<LostPhoneScreen> {
                                   ? CodeLockColor.accentRose
                                   : CodeLockColor.accentAmber,
                             ),
+                ),
+              if (!_showsOnline && hiddenCount > 0)
+                SafetyRow(
+                  key: const Key('lost_plan_online'),
+                  icon: Icons.add_rounded,
+                  title: 'Add other online accounts',
+                  subtitle: '$hiddenCount more in your vault',
+                  onTap: () {
+                    detectOnTap();
+                    setState(() => _showsOnline = true);
+                  },
                 ),
             ],
           ),

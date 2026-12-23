@@ -225,7 +225,7 @@ class _HomeScreenState extends State<HomeScreen> {
           targetKey: _firstCategoryKey,
           title: "1. Tap Any Category to Save Info",
           description:
-              "Choose Bank Accounts, Web Logins, Credit Cards, or any category to view and store encrypted entries inside.",
+              "Choose Bank Accounts, Web Logins, Credit Cards, or any category to view and store entries inside.",
           icon: Icons.folder_open_rounded,
           accentColor: CodeLockColor.accentVibrant,
           targetBorderRadius: 22,
@@ -252,7 +252,7 @@ class _HomeScreenState extends State<HomeScreen> {
           targetKey: _settingsButtonKey,
           title: "4. Password Tools & Safe Backup",
           description:
-              "Open Settings to generate strong passwords, run a security audit, or back up your encrypted vault.",
+              "Open Settings to generate strong passwords, run a security audit, or back up your vault.",
           icon: Icons.settings_outlined,
           accentColor: CodeLockColor.accentPurple,
           targetBorderRadius: 14,

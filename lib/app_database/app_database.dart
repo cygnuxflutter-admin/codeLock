@@ -158,10 +158,6 @@ class AppDataBase implements DBHelperMethod<Map<String, dynamic>> {
 
   Future<void> resetDataBase() async {
     Database dataBase = await _dataBaseHelper.dataBase;
-    dataBase.delete(Tables.titles);
-    dataBase.delete(Tables.catMain);
-    dataBase.delete(Tables.descriptions);
-    dataBase.delete(Tables.subCat);
     String catMain =
         await rootBundle.loadString("assets/default_data/CAT_MAIN.json");
     String subCait =
@@ -169,12 +165,20 @@ class AppDataBase implements DBHelperMethod<Map<String, dynamic>> {
 
     List<dynamic> catTable = jsonDecode(catMain);
     List<dynamic> subTable = jsonDecode(subCait);
-    for (var element in catTable) {
-      await dataBase.insert(Tables.catMain, element);
-    }
-
-    for (var element in subTable) {
-      await dataBase.insert(Tables.subCat, element);
-    }
+    // All or nothing, so a stopped reset cannot leave half a vault.
+    await dataBase.transaction((txn) async {
+      await txn.delete(Tables.titles);
+      await txn.delete(Tables.catMain);
+      await txn.delete(Tables.descriptions);
+      await txn.delete(Tables.subCat);
+      for (var element in catTable) {
+        await txn.insert(Tables.catMain, element);
+      }
+      for (var element in subTable) {
+        await txn.insert(Tables.subCat, element);
+      }
+    });
+    // Clears the deleted records out of the file itself.
+    await dataBase.execute('VACUUM');
   }
 }

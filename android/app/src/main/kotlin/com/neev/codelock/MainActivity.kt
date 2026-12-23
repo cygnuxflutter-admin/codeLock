@@ -32,6 +32,7 @@ class MainActivity: FlutterFragmentActivity() {
     private var shortcutsMethodChannel: MethodChannel? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        AppVisibility.register(application)
         super.onCreate(savedInstanceState)
         extractShortcutAction(intent)?.let { pendingShortcutAction = it }
         WindowCompat.getInsetsController(window, window.decorView).apply {
@@ -120,6 +121,24 @@ class MainActivity: FlutterFragmentActivity() {
                 "disableSecureScreen" -> {
                     window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
                     result.success(true)
+                }
+                "takeTimeAway" -> result.success(AppVisibility.takeTimeAway())
+                "hasVaultKey" -> result.success(VaultKeyStore.exists(this))
+                "loadVaultKey" -> {
+                    Thread {
+                        val key = try {
+                            VaultKeyStore.loadOrCreate(this)
+                        } catch (_: Exception) {
+                            null
+                        }
+                        runOnUiThread {
+                            if (key != null) {
+                                result.success(key)
+                            } else {
+                                result.error("KEY_UNAVAILABLE", "The vault key could not be opened", null)
+                            }
+                        }
+                    }.start()
                 }
                 "ownDataUsage" -> {
                     val days = call.argument<Number>("days")?.toLong() ?: 7L

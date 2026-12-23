@@ -1,3 +1,4 @@
+import 'package:code_lock/custom/encryption_helper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class LocalData {
@@ -13,7 +14,21 @@ class LocalData {
   }
 
   static setPasswordData(String? value) async =>
-      await _sharedPreferences.setString(SharedKey.password, value ?? '');
+      await _sharedPreferences.setString(
+          SharedKey.password, EncryptionHelper.encryptText(value) ?? '');
+
+  /// Encrypts a passcode that an older version saved as plain text.
+  static Future<void> protectPassword() async {
+    final stored = _sharedPreferences.getString(SharedKey.password) ?? '';
+    if (stored.isEmpty || isPasswordLockedToPhone) return;
+    final password = getPasswordData;
+    final locked = EncryptionHelper.encryptText(password);
+    if (EncryptionHelper.decryptText(locked) != password) return;
+    await _sharedPreferences.setString(SharedKey.password, locked!);
+  }
+
+  static bool get isPasswordLockedToPhone => EncryptionHelper.isPhoneLocked(
+      _sharedPreferences.getString(SharedKey.password));
 
   static setLanguage(String? value) async =>
       await _sharedPreferences.setString(SharedKey.language, value ?? '');
@@ -43,8 +58,14 @@ class LocalData {
   static String? get getLanguage =>
       _sharedPreferences.getString(SharedKey.language) ?? 'English';
 
-  static String? get getPasswordData =>
-      _sharedPreferences.getString(SharedKey.password) ?? '';
+  static String? get getPasswordData {
+    final stored = _sharedPreferences.getString(SharedKey.password) ?? '';
+    // Older versions saved the passcode without encrypting it.
+    return stored.startsWith('cdlk_')
+        ? EncryptionHelper.decryptText(stored)
+        : stored;
+  }
+
   static bool? get getIsLogin =>
       _sharedPreferences.getBool(SharedKey.isLogin) ?? false;
   static bool? get getIsPass =>
@@ -280,6 +301,25 @@ class LocalData {
   static Future<void> clearLockout() async {
     await _sharedPreferences.setInt(SharedKey.failedPinAttempts, 0);
     await _sharedPreferences.setInt(SharedKey.lockoutUntilTimestamp, 0);
+  }
+
+  /// Reads values again that Autofill may have changed outside Flutter.
+  static Future<void> reload() => _sharedPreferences.reload();
+
+  static const int maxFailedAttempts = 3;
+
+  /// Counts a wrong passcode and locks after too many. Every place that asks
+  /// for the passcode shares this count, also Autofill (PasscodeTries.kt).
+  /// Returns how many tries are left.
+  static Future<int> addFailedAttempt() async {
+    final count = getFailedAttempts + 1;
+    await setFailedAttempts(count);
+    if (count >= maxFailedAttempts) {
+      await setLockoutUntil(DateTime.now()
+          .add(const Duration(minutes: 2))
+          .millisecondsSinceEpoch);
+    }
+    return count >= maxFailedAttempts ? 0 : maxFailedAttempts - count;
   }
 
   static int getRemainingLockoutSeconds() {

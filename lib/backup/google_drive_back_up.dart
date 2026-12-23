@@ -8,6 +8,7 @@ import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'backup_zip.dart';
+import 'clear_appdirectory.dart';
 import 'extract_zip.dart';
 
 abstract class LoginCallBack {
@@ -42,6 +43,8 @@ class DriveBackUP {
       done();
     } catch (exception) {
       error(exception);
+    } finally {
+      await deleteFiles();
     }
   }
 

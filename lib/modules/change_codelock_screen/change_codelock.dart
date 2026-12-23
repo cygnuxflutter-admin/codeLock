@@ -18,6 +18,95 @@ import 'change_codelock_controller.dart';
 class ChangeCodeLockScreen extends GetView<ChangeCodeLockScreenController> {
   const ChangeCodeLockScreen({Key? key}) : super(key: key);
 
+  String? _lengthProblem(String pin) {
+    if (pin.isEmpty) return allLanguages!.entersomething;
+    return pin.length < 4
+        ? allLanguages!.passcodelenghthshouldbe4digit
+        : null;
+  }
+
+  Widget _passcodeField(
+    BuildContext context, {
+    required String label,
+    required ValueChanged<String> onChanged,
+    required FormFieldValidator<String> validator,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+      child: Column(
+        children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              label,
+              style: TextStyle(
+                color: CodeLockColor.white,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          FormField<String>(
+            validator: validator,
+            builder: (state) {
+              void changed(String pin) {
+                detectOnTap();
+                onChanged(pin);
+                state.didChange(pin);
+              }
+
+              return Column(
+                children: [
+                  Obx(() => OTPTextField(
+                        length: 4,
+                        obscureText: controller.isHidden.value,
+                        width: ResponsiveLayout.otpContainerWidth(
+                          context.getWidth,
+                          maxWidth: 340,
+                        ),
+                        textFieldAlignment: MainAxisAlignment.spaceEvenly,
+                        fieldWidth: ResponsiveLayout.otpBoxWidth(
+                          context.getWidth,
+                          maxContainerWidth: 340,
+                        ),
+                        fieldStyle: FieldStyle.box,
+                        outlineBorderRadius: 16,
+                        style: TextStyle(
+                          fontSize: 22,
+                          color: CodeLockColor.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        otpFieldStyle: OtpFieldStyle(
+                          disabledBorderColor: CodeLockColor.glassBorder,
+                          focusBorderColor: CodeLockColor.accentVibrant,
+                          errorBorderColor: state.hasError
+                              ? CodeLockColor.red
+                              : CodeLockColor.accentVibrant,
+                          backgroundColor: CodeLockColor.glassBg,
+                          borderColor: CodeLockColor.glassBorder,
+                        ),
+                        onChanged: changed,
+                        onCompleted: changed,
+                      )),
+                  if (state.hasError)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8.0),
+                      child: Text(
+                        state.errorText!,
+                        style:
+                            const TextStyle(color: Colors.red, fontSize: 12),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -143,6 +232,7 @@ class ChangeCodeLockScreen extends GetView<ChangeCodeLockScreenController> {
                                         horizontal: 8),
                                     child: codeLockTextfield(
                                       controller: controller.otp3,
+                                      isPassword: true,
                                       keyboardType: TextInputType.text,
                                       hintText: allLanguages!.OldPassword,
                                       firstColor: CodeLockColor.white,
@@ -154,10 +244,6 @@ class ChangeCodeLockScreen extends GetView<ChangeCodeLockScreenController> {
                                         if (value == null || value.isEmpty) {
                                           return allLanguages!.entersomething;
                                         }
-                                        if (value !=
-                                            LocalData.getPasswordData) {
-                                          return allLanguages!.oldpwdiswrong;
-                                        }
                                         return null;
                                       },
                                     ),
@@ -168,6 +254,7 @@ class ChangeCodeLockScreen extends GetView<ChangeCodeLockScreenController> {
                                         horizontal: 8),
                                     child: codeLockTextfield(
                                       controller: controller.otp4,
+                                      isPassword: true,
                                       keyboardType: TextInputType.text,
                                       hintText: allLanguages!.newpassword,
                                       firstColor: CodeLockColor.white,
@@ -192,6 +279,7 @@ class ChangeCodeLockScreen extends GetView<ChangeCodeLockScreenController> {
                                         horizontal: 8),
                                     child: codeLockTextfield(
                                       controller: controller.otp5,
+                                      isPassword: true,
                                       keyboardType: TextInputType.text,
                                       hintText: allLanguages!.confirmPassword,
                                       firstColor: CodeLockColor.white,
@@ -251,323 +339,54 @@ class ChangeCodeLockScreen extends GetView<ChangeCodeLockScreenController> {
                               key: controller.formKeyPasscode,
                               child: Column(
                                 children: [
-                                  Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 16.0),
-                                      child: Text(
-                                        allLanguages!.oldpasscode,
-                                        style: TextStyle(
-                                          color: CodeLockColor.white,
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 16),
-                                  Center(
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 16.0),
-                                      child: FormField<String>(
-                                        validator: (value) {
-                                          if (CodeLockString.pas4.isEmpty) {
-                                            return allLanguages!.entersomething;
-                                          } else if (CodeLockString
-                                                  .pas4.length <
-                                              4) {
-                                            return allLanguages!
-                                                .passcodelenghthshouldbe4digit;
-                                          } else if (CodeLockString.pas4 !=
-                                              LocalData.getPasswordData) {
-                                            return allLanguages!.oldpwdiswrong;
-                                          }
-                                          return null;
-                                        },
-                                        builder:
-                                            (FormFieldState<String> state) {
-                                          return Column(
-                                            children: [
-                                              OTPTextField(
-                                                  length: 4,
-                                                  width: ResponsiveLayout
-                                                      .otpContainerWidth(
-                                                    context.getWidth,
-                                                    maxWidth: 340,
-                                                  ),
-                                                  textFieldAlignment:
-                                                      MainAxisAlignment
-                                                          .spaceEvenly,
-                                                  fieldWidth: ResponsiveLayout
-                                                      .otpBoxWidth(
-                                                    context.getWidth,
-                                                    maxContainerWidth: 340,
-                                                  ),
-                                                  fieldStyle: FieldStyle.box,
-                                                  outlineBorderRadius: 16,
-                                                  style: TextStyle(
-                                                      fontSize: 22,
-                                                      color:
-                                                          CodeLockColor.white,
-                                                      fontWeight:
-                                                          FontWeight.bold),
-                                                  otpFieldStyle: OtpFieldStyle(
-                                                    disabledBorderColor:
-                                                        CodeLockColor
-                                                            .glassBorder,
-                                                    focusBorderColor:
-                                                        CodeLockColor
-                                                            .accentVibrant,
-                                                    errorBorderColor:
-                                                        state.hasError
-                                                            ? CodeLockColor.red
-                                                            : CodeLockColor
-                                                                .accentVibrant,
-                                                    backgroundColor:
-                                                        CodeLockColor.glassBg,
-                                                    borderColor: CodeLockColor
-                                                        .glassBorder,
-                                                  ),
-                                                  onChanged: (pin) {
-                                                    detectOnTap();
-                                                    CodeLockString.pas4 = pin;
-                                                    state.didChange(pin);
-                                                  },
-                                                  onCompleted: (pin) {
-                                                    detectOnTap();
-                                                    CodeLockString.pas4 = pin;
-                                                    state.didChange(pin);
-                                                  }),
-                                              if (state.hasError)
-                                                Padding(
-                                                  padding:
-                                                      const EdgeInsets.only(
-                                                          top: 8.0),
-                                                  child: Text(
-                                                    state.errorText!,
-                                                    style: const TextStyle(
-                                                        color: Colors.red,
-                                                        fontSize: 12),
-                                                  ),
-                                                ),
-                                            ],
-                                          );
-                                        },
-                                      ),
-                                    ),
+                                  _passcodeField(
+                                    context,
+                                    label: allLanguages!.oldpasscode,
+                                    onChanged: (pin) =>
+                                        CodeLockString.pas4 = pin,
+                                    validator: (_) =>
+                                        _lengthProblem(CodeLockString.pas4),
                                   ),
                                   const SizedBox(height: 28),
-                                  Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 16.0),
-                                      child: Text(
-                                        allLanguages!.newpasscode,
-                                        style: TextStyle(
-                                          color: CodeLockColor.white,
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 16),
-                                  Center(
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 16.0),
-                                      child: FormField<String>(
-                                        validator: (value) {
-                                          if (CodeLockString.pas5.isEmpty) {
-                                            return allLanguages!.entersomething;
-                                          } else if (CodeLockString
-                                                  .pas5.length <
-                                              4) {
-                                            return allLanguages!
-                                                .passcodelenghthshouldbe4digit;
-                                          }
-                                          return null;
-                                        },
-                                        builder:
-                                            (FormFieldState<String> state) {
-                                          return Column(
-                                            children: [
-                                              OTPTextField(
-                                                  length: 4,
-                                                  width: ResponsiveLayout
-                                                      .otpContainerWidth(
-                                                    context.getWidth,
-                                                    maxWidth: 340,
-                                                  ),
-                                                  textFieldAlignment:
-                                                      MainAxisAlignment
-                                                          .spaceEvenly,
-                                                  fieldWidth: ResponsiveLayout
-                                                      .otpBoxWidth(
-                                                    context.getWidth,
-                                                    maxContainerWidth: 340,
-                                                  ),
-                                                  fieldStyle: FieldStyle.box,
-                                                  outlineBorderRadius: 16,
-                                                  style: TextStyle(
-                                                      fontSize: 22,
-                                                      color:
-                                                          CodeLockColor.white,
-                                                      fontWeight:
-                                                          FontWeight.bold),
-                                                  otpFieldStyle: OtpFieldStyle(
-                                                    disabledBorderColor:
-                                                        CodeLockColor
-                                                            .glassBorder,
-                                                    focusBorderColor:
-                                                        CodeLockColor
-                                                            .accentVibrant,
-                                                    errorBorderColor:
-                                                        state.hasError
-                                                            ? CodeLockColor.red
-                                                            : CodeLockColor
-                                                                .accentVibrant,
-                                                    backgroundColor:
-                                                        CodeLockColor.glassBg,
-                                                    borderColor: CodeLockColor
-                                                        .glassBorder,
-                                                  ),
-                                                  onChanged: (pin) {
-                                                    detectOnTap();
-                                                    CodeLockString.pas5 = pin;
-                                                    state.didChange(pin);
-                                                  },
-                                                  onCompleted: (pin) {
-                                                    detectOnTap();
-                                                    CodeLockString.pas5 = pin;
-                                                    state.didChange(pin);
-                                                  }),
-                                              if (state.hasError)
-                                                Padding(
-                                                  padding:
-                                                      const EdgeInsets.only(
-                                                          top: 8.0),
-                                                  child: Text(
-                                                    state.errorText!,
-                                                    style: const TextStyle(
-                                                        color: Colors.red,
-                                                        fontSize: 12),
-                                                  ),
-                                                ),
-                                            ],
-                                          );
-                                        },
-                                      ),
-                                    ),
+                                  _passcodeField(
+                                    context,
+                                    label: allLanguages!.newpasscode,
+                                    onChanged: (pin) =>
+                                        CodeLockString.pas5 = pin,
+                                    validator: (_) =>
+                                        _lengthProblem(CodeLockString.pas5),
                                   ),
                                   const SizedBox(height: 28),
-                                  Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 16.0),
-                                      child: Text(
-                                        allLanguages!.confirmPasscode,
-                                        style: TextStyle(
-                                          color: CodeLockColor.white,
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
+                                  _passcodeField(
+                                    context,
+                                    label: allLanguages!.confirmPasscode,
+                                    onChanged: (pin) =>
+                                        CodeLockString.pas6 = pin,
+                                    validator: (_) {
+                                      if (CodeLockString.pas6.isEmpty) {
+                                        return allLanguages!.entersomething;
+                                      }
+                                      return CodeLockString.pas6 ==
+                                              CodeLockString.pas5
+                                          ? null
+                                          : allLanguages!.newpwdisnotmatch;
+                                    },
                                   ),
                                   const SizedBox(height: 16),
-                                  Center(
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 16.0),
-                                      child: FormField<String>(
-                                        validator: (value) {
-                                          if (CodeLockString.pas6.isEmpty) {
-                                            return allLanguages!.entersomething;
-                                          } else if (CodeLockString.pas6 !=
-                                              CodeLockString.pas5) {
-                                            return allLanguages!
-                                                .newpwdisnotmatch;
-                                          }
-                                          return null;
+                                  Obx(() => TextButton.icon(
+                                        key: const Key('show_passcodes'),
+                                        onPressed: () {
+                                          detectOnTap();
+                                          controller.isHidden.toggle();
                                         },
-                                        builder:
-                                            (FormFieldState<String> state) {
-                                          return Column(
-                                            children: [
-                                              OTPTextField(
-                                                  length: 4,
-                                                  width: ResponsiveLayout
-                                                      .otpContainerWidth(
-                                                    context.getWidth,
-                                                    maxWidth: 340,
-                                                  ),
-                                                  textFieldAlignment:
-                                                      MainAxisAlignment
-                                                          .spaceEvenly,
-                                                  fieldWidth: ResponsiveLayout
-                                                      .otpBoxWidth(
-                                                    context.getWidth,
-                                                    maxContainerWidth: 340,
-                                                  ),
-                                                  fieldStyle: FieldStyle.box,
-                                                  outlineBorderRadius: 16,
-                                                  style: TextStyle(
-                                                      fontSize: 22,
-                                                      color:
-                                                          CodeLockColor.white,
-                                                      fontWeight:
-                                                          FontWeight.bold),
-                                                  otpFieldStyle: OtpFieldStyle(
-                                                    disabledBorderColor:
-                                                        CodeLockColor
-                                                            .glassBorder,
-                                                    focusBorderColor:
-                                                        CodeLockColor
-                                                            .accentVibrant,
-                                                    errorBorderColor:
-                                                        state.hasError
-                                                            ? CodeLockColor.red
-                                                            : CodeLockColor
-                                                                .accentVibrant,
-                                                    backgroundColor:
-                                                        CodeLockColor.glassBg,
-                                                    borderColor: CodeLockColor
-                                                        .glassBorder,
-                                                  ),
-                                                  onChanged: (pin) {
-                                                    detectOnTap();
-                                                    CodeLockString.pas6 = pin;
-                                                    state.didChange(pin);
-                                                  },
-                                                  onCompleted: (pin) {
-                                                    detectOnTap();
-                                                    CodeLockString.pas6 = pin;
-                                                    state.didChange(pin);
-                                                  }),
-                                              if (state.hasError)
-                                                Padding(
-                                                  padding:
-                                                      const EdgeInsets.only(
-                                                          top: 8.0),
-                                                  child: Text(
-                                                    state.errorText!,
-                                                    style: const TextStyle(
-                                                        color: Colors.red,
-                                                        fontSize: 12),
-                                                  ),
-                                                ),
-                                            ],
-                                          );
-                                        },
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 40),
+                                        icon: Icon(controller.isHidden.value
+                                            ? Icons.visibility_outlined
+                                            : Icons.visibility_off_outlined),
+                                        label: Text(controller.isHidden.value
+                                            ? 'Show passcodes'
+                                            : 'Hide passcodes'),
+                                      )),
+                                  const SizedBox(height: 24),
                                   Container(
                                     width: double.infinity,
                                     height: 56,

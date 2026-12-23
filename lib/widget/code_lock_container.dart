@@ -356,7 +356,7 @@ class CategoryVisualSpec {
       case CategoryCardKind.login:
         return 'Credentials';
       case CategoryCardKind.general:
-        return 'Encrypted Vault';
+        return 'Private Vault';
     }
   }
 

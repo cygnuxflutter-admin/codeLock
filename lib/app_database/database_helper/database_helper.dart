@@ -22,9 +22,10 @@ class DataBaseHelper {
 
   Future<Database> get dataBase async => _database ??= await _initDataBase();
 
-  void close(){
-    _database?.close();
+  Future<void> close() async {
+    final database = _database;
     _database = null;
+    await database?.close();
   }
 
   Future<Database> _initDataBase() async {

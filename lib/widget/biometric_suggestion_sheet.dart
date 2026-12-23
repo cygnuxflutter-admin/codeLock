@@ -246,7 +246,7 @@ class _BiometricSuggestionSheetState extends State<BiometricSuggestionSheet> {
 
                   // Description
                   Text(
-                    'Your device already has $label turned on. Set it up in CodeLock to unlock your encrypted vault in 1 tap instead of entering your ${isPassMode ? 'master password' : 'passcode'} every time.',
+                    'Your device already has $label turned on. Set it up in CodeLock to unlock your vault in 1 tap instead of entering your ${isPassMode ? 'master password' : 'passcode'} every time.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 13.5,

@@ -34,9 +34,9 @@ class InfoAddValueScreenController extends GetxController {
 
   Rx<Status> status = Status.loading.obs;
 
-  File? newFileName;
+  /// Picked photos, by the name each field will store.
+  final Map<String, File> pickedPhotos = <String, File>{};
 
-  String? imgName;
 
   String resolveHeaderTitle({String fallback = 'Add Value'}) {
     final name = catName.value.trim();

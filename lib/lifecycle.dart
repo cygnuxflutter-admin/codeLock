@@ -6,6 +6,7 @@ import 'package:code_lock/services/ad_service.dart';
 import 'package:code_lock/services/analytics_service.dart';
 import 'package:code_lock/services/biometric_service.dart';
 import 'package:code_lock/services/network_security_service.dart';
+import 'package:code_lock/services/security_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -31,12 +32,38 @@ class AppLifecycleObserver extends WidgetsBindingObserver {
     return false;
   }
 
+  /// Time the user may spend in a sign-in, file or fingerprint window that
+  /// CodeLock opened itself.
+  static const Duration _promptLimit = Duration(minutes: 2);
+
+  /// Whether to lock after [away] although an ad or prompt was open. An ad is
+  /// part of the app, so any time away means the user left.
+  static bool mustLockAfter(Duration? away, {required bool isPrompt}) =>
+      away != null &&
+      away > (isPrompt ? _promptLimit : const Duration(seconds: 1));
+
+  Future<void> _lockIfUserLeft({required bool isPrompt}) async {
+    final away = await SecurityService.instance.takeTimeAway();
+    if (!mustLockAfter(away, isPrompt: isPrompt)) return;
+    isAdShown = false;
+    isFirstTime = false;
+    onResume();
+  }
+
+  bool get _isPromptOpen =>
+      BiometricService.instance.isAuthenticating ||
+      BiometricService.instance.wasRecentlyAuthenticating ||
+      (Get.isRegistered<AdService>() && AdService.to.isIntentSuppressed);
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // If an ad is currently open (e.g. Interstitial, App Open), was recently dismissed,
     // or an in-app biometric/external intent prompt is active, ignore transient
     // pause/resume so it does not trigger app re-lock.
     if (_shouldSuppressRelock) {
+      if (state == AppLifecycleState.resumed) {
+        _lockIfUserLeft(isPrompt: _isPromptOpen);
+      }
       if (state == AppLifecycleState.detached &&
           Get.isRegistered<AdService>() &&
           AdService.to.isShowingAd) {
@@ -75,6 +102,7 @@ class AppLifecycleObserver extends WidgetsBindingObserver {
           AnalyticsService.instance.currentScreen,
           previousScreen: 'app_resumed',
         );
+        SecurityService.instance.takeTimeAway();
         onResume();
         break;
       case AppLifecycleState.detached:

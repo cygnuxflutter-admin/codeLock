@@ -11,7 +11,8 @@ data class AutofillCredential(
     val username: String,
     val password: String,
     val website: String,
-    val matchScore: Int
+    /** The row that holds the password, to update it. */
+    val passwordValueId: String?
 )
 
 /**
@@ -41,18 +42,12 @@ object CodeLockAutofillRepository {
         val prefs = context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
         val isLogin = prefs.getBoolean("flutter.isLogin", false)
         if (!isLogin) return true
-        val lockoutUntil = prefs.getLong("flutter.lockoutUntilTimestamp", 0L)
-        return lockoutUntil > System.currentTimeMillis()
+        return PasscodeTries.isLockedOut(context)
     }
 
-    fun findMatchingCredentials(
-        context: Context,
-        webDomain: String?,
-        packageName: String?
-    ): List<AutofillCredential> {
+    /** Every login in the vault. Call only after the user has unlocked it. */
+    fun loadLogins(context: Context): List<AutofillCredential> {
         val dbFile = resolveDbFile(context) ?: return emptyList()
-        val domainClean = normalizeQuery(webDomain)
-        val pkgClean = normalizePackage(packageName)
 
         val db = try {
             SQLiteDatabase.openDatabase(dbFile.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
@@ -75,12 +70,13 @@ object CodeLockAutofillRepository {
                 var titleName: String,
                 var username: String = "",
                 var password: String = "",
+                var passwordValueId: String? = null,
                 var website: String = ""
             )
 
             val grouped = mutableMapOf<String, MutableFields>()
             db.rawQuery(
-                "SELECT TITLE_ID, TITLE_NAME, SUB_NAME, SUB_FIELD_TYPE, VALUE FROM DESCRIPTIONS",
+                "SELECT TITLE_ID, TITLE_NAME, SUB_NAME, SUB_FIELD_TYPE, VALUE, VALUE_ID FROM DESCRIPTIONS",
                 null
             ).use { cursor ->
                 while (cursor.moveToNext()) {
@@ -88,7 +84,7 @@ object CodeLockAutofillRepository {
                     val rowTitle = cursor.getString(1)
                     val subName = (cursor.getString(2) ?: "").trim().lowercase()
                     val subType = (cursor.getString(3) ?: "").trim()
-                    val decrypted = (CodeLockCrypto.decrypt(cursor.getString(4)) ?: "").trim()
+                    val decrypted = (CodeLockCrypto.decrypt(context, cursor.getString(4)) ?: "").trim()
                     if (decrypted.isEmpty()) continue
 
                     val entry = grouped.getOrPut(titleId) {
@@ -98,7 +94,10 @@ object CodeLockAutofillRepository {
 
                     when {
                         subType == "2" || subName.contains("password") || subName.contains("passcode") -> {
-                            if (entry.password.isEmpty()) entry.password = decrypted
+                            if (entry.password.isEmpty()) {
+                                entry.password = decrypted
+                                entry.passwordValueId = cursor.getString(5)
+                            }
                         }
                         subType == "8" || subName.contains("user") || subName.contains("email") || subName.contains("login") -> {
                             if (entry.username.isEmpty()) entry.username = decrypted
@@ -113,26 +112,16 @@ object CodeLockAutofillRepository {
             grouped.entries
                 .filter { (_, fields) -> fields.username.isNotEmpty() || fields.password.isNotEmpty() }
                 .map { (titleId, fields) ->
-                    val score = computeMatchScore(
-                        title = fields.titleName,
-                        website = fields.website,
-                        domain = domainClean,
-                        pkg = pkgClean
-                    )
                     AutofillCredential(
                         titleId = titleId,
                         title = fields.titleName,
                         username = fields.username,
                         password = fields.password,
                         website = fields.website,
-                        matchScore = score
+                        passwordValueId = fields.passwordValueId
                     )
                 }
-                .sortedWith(
-                    compareByDescending<AutofillCredential> { it.matchScore }
-                        .thenBy { it.title.lowercase() }
-                )
-                .take(8)
+                .sortedBy { it.title.lowercase() }
         } catch (_: Exception) {
             emptyList()
         } finally {
@@ -148,10 +137,16 @@ object CodeLockAutofillRepository {
         title: String,
         username: String,
         password: String,
-        website: String?
+        website: String?,
+        packageName: String?
     ): Boolean {
         if (username.isBlank() && password.isBlank()) return false
         val dbFile = resolveDbFile(context) ?: return false
+        val saved = findSaved(context, title, username, website, packageName)
+        if (saved != null && password.isNotBlank()) {
+            if (saved.password == password) return true
+            return updatePassword(context, dbFile, saved, password)
+        }
 
         val db = try {
             SQLiteDatabase.openDatabase(dbFile.absolutePath, null, SQLiteDatabase.OPEN_READWRITE)
@@ -200,7 +195,7 @@ object CodeLockAutofillRepository {
                         put("TITLE_ID", titleId)
                         put("TITLE_NAME", cleanTitle)
                         put("VALUE_ID", "F_${nowMicros}_${idx++}")
-                        put("VALUE", CodeLockCrypto.encrypt(username.trim()))
+                        put("VALUE", CodeLockCrypto.encrypt(context, username.trim()))
                     }
                     db.insert("DESCRIPTIONS", null, userValues)
                 }
@@ -217,7 +212,7 @@ object CodeLockAutofillRepository {
                         put("TITLE_ID", titleId)
                         put("TITLE_NAME", cleanTitle)
                         put("VALUE_ID", "F_${nowMicros}_${idx++}")
-                        put("VALUE", CodeLockCrypto.encrypt(password))
+                        put("VALUE", CodeLockCrypto.encrypt(context, password))
                     }
                     db.insert("DESCRIPTIONS", null, passValues)
                 }
@@ -234,7 +229,7 @@ object CodeLockAutofillRepository {
                         put("TITLE_ID", titleId)
                         put("TITLE_NAME", cleanTitle)
                         put("VALUE_ID", "F_${nowMicros}_${idx++}")
-                        put("VALUE", CodeLockCrypto.encrypt(website.trim()))
+                        put("VALUE", CodeLockCrypto.encrypt(context, website.trim()))
                     }
                     db.insert("DESCRIPTIONS", null, webValues)
                 }
@@ -254,6 +249,52 @@ object CodeLockAutofillRepository {
         }
     }
 
+    /** The saved login this one replaces, or null when it is a new login. */
+    private fun findSaved(
+        context: Context,
+        title: String,
+        username: String,
+        website: String?,
+        packageName: String?
+    ): AutofillCredential? {
+        // Any app can claim a page address, so only a browser may change the
+        // login of a website.
+        if (!website.isNullOrBlank() && !AutofillMatch.isBrowser(packageName)) return null
+        val sameSite = loadLogins(context).filter {
+            it.passwordValueId != null &&
+                if (website.isNullOrBlank()) {
+                    it.website.isBlank() && it.title.trim().equals(title.trim(), ignoreCase = true)
+                } else {
+                    AutofillMatch.hostOf(it.website) == AutofillMatch.hostOf(website) &&
+                        it.website.isNotBlank()
+                }
+        }
+        // A sign-in split over two pages has no username on the second one.
+        if (username.isBlank()) return sameSite.singleOrNull()
+        return sameSite.firstOrNull { it.username.equals(username.trim(), ignoreCase = true) }
+    }
+
+    private fun updatePassword(
+        context: Context,
+        dbFile: File,
+        saved: AutofillCredential,
+        password: String
+    ): Boolean = try {
+        SQLiteDatabase.openDatabase(dbFile.absolutePath, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+            val values = ContentValues().apply {
+                put("VALUE", CodeLockCrypto.encrypt(context, password))
+            }
+            db.update(
+                "DESCRIPTIONS",
+                values,
+                "VALUE_ID = ? AND TITLE_ID = ?",
+                arrayOf(saved.passwordValueId, saved.titleId)
+            ) == 1
+        }
+    } catch (_: Exception) {
+        false
+    }
+
     private fun resolveLoginCategoryId(db: SQLiteDatabase): String {
         val candidates = listOf(WEB_LOGINS_CAT_ID, LOGINS_CAT_ID)
         for (cid in candidates) {
@@ -268,38 +309,6 @@ object CodeLockAutofillRepository {
             if (c.moveToFirst()) return c.getString(0)
         }
         return WEB_LOGINS_CAT_ID
-    }
-
-    private fun normalizeQuery(domain: String?): String {
-        if (domain.isNullOrBlank()) return ""
-        return domain.trim().lowercase().removePrefix("www.")
-    }
-
-    private fun normalizePackage(pkg: String?): String {
-        if (pkg.isNullOrBlank()) return ""
-        val parts = pkg.trim().lowercase().split(".")
-        return parts.lastOrNull { it != "android" && it != "app" && it != "com" && it.length > 2 }
-            ?: pkg.trim().lowercase()
-    }
-
-    private fun computeMatchScore(
-        title: String,
-        website: String,
-        domain: String,
-        pkg: String
-    ): Int {
-        val t = title.lowercase()
-        val w = website.lowercase()
-        var score = 0
-        if (domain.isNotEmpty()) {
-            val domainBase = domain.substringBefore(".")
-            if (w.contains(domain)) score += 100
-            else if (domainBase.length >= 3 && (w.contains(domainBase) || t.contains(domainBase))) score += 60
-        }
-        if (pkg.isNotEmpty()) {
-            if (t.contains(pkg) || w.contains(pkg)) score += 50
-        }
-        return score
     }
 
     private fun formatTitleCase(raw: String): String {

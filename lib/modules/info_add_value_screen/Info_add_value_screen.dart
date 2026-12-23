@@ -201,18 +201,17 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                                               ? ImageContainer(
                                                   titleText:
                                                       data.subName.toString(),
-                                                  imageName: (String imgName) {
-                                                    controller.imgName =
-                                                        imgName;
-                                                    controller.dataIn[index]
-                                                            .controller =
+                                                  onPicked: (name, file) {
+                                                    final field = controller
+                                                        .dataIn[index];
+                                                    controller.pickedPhotos
+                                                        .remove(field.controller
+                                                            ?.text);
+                                                    controller.pickedPhotos[
+                                                        name] = file;
+                                                    field.controller =
                                                         TextEditingController(
-                                                            text: imgName
-                                                                .toString());
-                                                  },
-                                                  imgFile: (File filename) {
-                                                    controller.newFileName =
-                                                        filename;
+                                                            text: name);
                                                   },
                                                 )
                                               : keyboardType(
@@ -388,6 +387,16 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                                             final baseMicros = DateTime.now()
                                                 .microsecondsSinceEpoch;
 
+                                            // Photos first, so a record never
+                                            // points at a missing file.
+                                            for (final photo in controller
+                                                .pickedPhotos.entries) {
+                                              await saveImageToAppDir(
+                                                  await photo.value
+                                                      .readAsBytes(),
+                                                  photo.key);
+                                            }
+
                                             //insert title
                                             TitleData titleData = TitleData(
                                               catId: catID,
@@ -426,19 +435,6 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
 
                                               await descriptionData
                                                   .insertDescriptionData();
-                                            }
-
-                                            // save image in aap directory
-                                            if (controller.newFileName !=
-                                                    null &&
-                                                controller.imgName != null) {
-                                              List<int> imageBytes =
-                                                  await controller.newFileName!
-                                                      .readAsBytes();
-                                              await saveImageToAppDir(
-                                                  imageBytes,
-                                                  controller.imgName
-                                                      .toString());
                                             }
 
                                             // after completing inserting database and save image

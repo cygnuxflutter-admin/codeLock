@@ -128,13 +128,7 @@ class DescriptionScreen extends GetView<DescriptionScreenController> {
         titleText: fieldName,
         getDatabaseImage: valueText,
         enable: controller.enable,
-        newImageName: (String imgName) {
-          controller.newImageName = imgName;
-          data.value = TextEditingController(text: imgName);
-        },
-        imgFile: (File filename) {
-          controller.newFileName = filename;
-        },
+        onPicked: (name, file) => controller.pickPhoto(data, name, file),
       );
     } else if (fieldType == 'Password') {
       fieldWidget = PassTextField(

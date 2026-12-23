@@ -134,7 +134,7 @@ void main() {
   group('security questions', () {
     test('weak and reused lists hold the right records', () {
       expect(_names(_service().answer('show my weak passwords')),
-          containsAll(['Facebook', 'SBI Bank']));
+          ['Facebook']);
       expect(_names(_service().answer('which passwords are reused')),
           unorderedEquals(['Gmail Work', 'Gmail Personal']));
     });

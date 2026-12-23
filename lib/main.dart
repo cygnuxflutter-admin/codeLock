@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:code_lock/backup/clear_appdirectory.dart';
+import 'package:code_lock/backup/extract_zip.dart';
 import 'package:code_lock/firebase_options.dart';
 import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/get_page.dart';
@@ -11,12 +15,14 @@ import 'package:intl/intl.dart';
 import 'custom/timer_method.dart';
 import 'lifecycle.dart';
 import 'modules/language_select/language_screen_controller.dart';
+import 'modules/vault_key_error_screen.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/services/ad_service.dart';
 import 'package:code_lock/services/analytics_service.dart';
 import 'package:code_lock/services/security_service.dart';
 import 'package:code_lock/services/shortcut_service.dart';
 import 'package:code_lock/services/theme_controller.dart';
+import 'package:code_lock/services/vault_key_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -34,6 +40,14 @@ void main() async {
   }
 
   await LocalData.init();
+  await recoverInterruptedRestore();
+  if (!await VaultKeyService.start()) {
+    runApp(const VaultKeyErrorApp());
+    return;
+  }
+  // Older versions left copies of the vault in the app's folder.
+  unawaited(deleteFiles());
+  unawaited(clearPickedPhotos());
   await AnalyticsService.instance.init();
   if (!Get.isRegistered<AdService>()) {
     Get.put(AdService());

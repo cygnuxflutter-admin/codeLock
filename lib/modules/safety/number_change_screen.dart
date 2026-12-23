@@ -4,6 +4,7 @@ import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/modules/safety/safety_widgets.dart';
 import 'package:code_lock/services/number_change_service.dart';
 import 'package:code_lock/widget/settings_group.dart';
+import 'package:code_lock/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -183,7 +184,7 @@ class _NumberUpdateScreenState extends State<NumberUpdateScreen> {
   bool _isSaving = false;
 
   void _leave() => Get.until((route) =>
-      route.settings.name != null && !route.settings.name!.contains('Number'));
+      route.settings.name == AppRoutes.SafetyToolsScreen || route.isFirst);
 
   Future<void> _apply() async {
     detectOnTap();

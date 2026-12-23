@@ -125,3 +125,7 @@ app.*.symbols
 !/dev/ci/**/Gemfile.lock
 
 .ai
+# Signing files stay on the release computer only
+*.jks
+*.keystore
+/android/key.properties

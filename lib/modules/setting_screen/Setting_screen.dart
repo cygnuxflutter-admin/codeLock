@@ -24,6 +24,8 @@ import 'package:code_lock/widget/code_lock_native_ad.dart';
 import 'package:code_lock/widget/password_generator_dialog.dart';
 import 'package:code_lock/widget/code_lock_tost.dart';
 import 'package:code_lock/widget/settings_group.dart';
+import 'package:code_lock/debug/sample_data.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -404,6 +406,22 @@ class _SettingscreenState extends State<Settingscreen> {
     );
   }
 
+  Future<void> _changeSampleData(
+      Future<int> Function() change, String done) async {
+    detectOnTap();
+    String message;
+    try {
+      message = '${await change()} sample records $done.';
+    } catch (e) {
+      message = 'Sample data could not be changed: $e';
+    }
+    debugPrint('[SampleData] $message');
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
   @override
   Widget build(BuildContext context) {
     final ThemeController themeController = ThemeController.instance;
@@ -416,6 +434,28 @@ class _SettingscreenState extends State<Settingscreen> {
           Get.back();
         },
         children: [
+          if (kDebugMode)
+            SettingsGroup(
+              title: "Test build only",
+              children: [
+                SettingButton(
+                  key: const Key('add_sample_data'),
+                  onTap: () => _changeSampleData(SampleData.add, 'added'),
+                  iconData: Icons.science_outlined,
+                  text: "Add sample data",
+                  subtitle: "14 made-up records. Yours stay as they are.",
+                  iconcolor: CodeLockColor.accentAmber,
+                ),
+                SettingButton(
+                  key: const Key('remove_sample_data'),
+                  onTap: () => _changeSampleData(SampleData.remove, 'removed'),
+                  iconData: Icons.delete_sweep_outlined,
+                  text: "Remove sample data",
+                  subtitle: "Only the made-up records",
+                  iconcolor: CodeLockColor.accentRose,
+                ),
+              ],
+            ),
           _buildProtectionStatus(),
           SettingsGroup(
             title: "Security",
@@ -590,7 +630,7 @@ class _SettingscreenState extends State<Settingscreen> {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              "Your records are encrypted on this device",
+              "Saved values are encrypted on this device",
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,

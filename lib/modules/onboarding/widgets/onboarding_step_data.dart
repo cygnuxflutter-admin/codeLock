@@ -38,10 +38,10 @@ class OnboardingStepData {
       badgeColorBuilder: () => CodeLockColor.accentVibrant,
       title: "One vault for\nwhat matters",
       description:
-          "Keep passwords, cards, codes and documents encrypted on your own device, behind a passcode only you know.",
+          "Keep passwords, cards, codes and documents on your own device, behind a passcode only you know.",
       highlights: const [
         "Stored on device",
-        "Encrypted records",
+        "Encrypted passwords",
         "Auto-Lock Timer",
       ],
     ),
@@ -86,7 +86,7 @@ class OnboardingStepData {
       badgeColorBuilder: () => CodeLockColor.accentBlue,
       title: "Generate, Audit &\nBack Up Safely",
       description:
-          "Create strong random passwords, scan for weak or reused ones, and export encrypted backups to Google Drive or an offline .cdlk file.",
+          "Create strong random passwords, scan for weak or reused ones, and save backups to Google Drive or an offline .cdlk file.",
       highlights: const [
         "Password Generator",
         "Security Audit",

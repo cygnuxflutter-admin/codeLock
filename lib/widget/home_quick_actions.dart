@@ -110,7 +110,7 @@ class HomeAssistantCard extends StatelessWidget {
             'home_safety_card',
             Icons.health_and_safety_outlined,
             'Safety tools',
-            'Scam guard, backup test, lost phone plan and more',
+            'Scam guard, backup test and more',
             onSafetyTap,
           ),
         ],

@@ -88,7 +88,7 @@ class _OnboardingToolsVisualState extends State<OnboardingToolsVisual>
                       child: _buildToolCard(
                         icon: Icons.cloud_upload_rounded,
                         color: CodeLockColor.accentBlue,
-                        title: "Encrypted Backup",
+                        title: "Vault Backup",
                         subtitle: "Google Drive & offline .cdlk file",
                         badgeText: "SAFE",
                       ),

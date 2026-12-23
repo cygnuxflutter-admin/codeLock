@@ -68,9 +68,8 @@ class DescriptionScreenController extends GetxController {
 
   Rx<Status> status = Status.loading.obs;
 
-  File? newFileName;
-
-  String? newImageName;
+  /// Photos picked but not saved yet, by the name each field will store.
+  final Map<String, File> pickedPhotos = <String, File>{};
 
   String _snapshotTitle = '';
   final Map<String, String> _snapshotValues = <String, String>{};
@@ -215,6 +214,24 @@ class DescriptionScreenController extends GetxController {
     enable.value = true;
   }
 
+  void pickPhoto(DescriptionModel field, String name, File file) {
+    pickedPhotos.remove(field.value?.text);
+    pickedPhotos[name] = file;
+    field.value = TextEditingController(text: name);
+  }
+
+  /// Photo names that were saved before this edit and no field uses now.
+  List<String> _replacedPhotos() {
+    final names = <String>[];
+    for (int i = 0; i < dataIn.length; i++) {
+      if (dataIn[i].subFieldType?.toString() != '5') continue;
+      final before = _snapshotValues[_snapshotKey(dataIn[i], i)] ?? '';
+      if (before.isEmpty || before == 'null') continue;
+      if (dataIn.every((item) => item.value?.text != before)) names.add(before);
+    }
+    return names;
+  }
+
   /// Reverts unsaved changes and exits Edit Mode back to Read-Only View.
   void cancelEditMode() {
     titleEdit.text = _snapshotTitle;
@@ -227,8 +244,7 @@ class DescriptionScreenController extends GetxController {
         dataIn[i].value = TextEditingController(text: restored);
       }
     }
-    newFileName = null;
-    newImageName = null;
+    pickedPhotos.clear();
     enable.value = false;
     formVersion.value++;
   }
@@ -240,6 +256,13 @@ class DescriptionScreenController extends GetxController {
     try {
       final String titleId =
           args['titleId']?.toString() ?? titleIdData ?? '';
+
+      // New photos are written first and old ones deleted last, so a failed
+      // save never leaves a record without its photo.
+      for (final photo in pickedPhotos.entries) {
+        await saveImageToAppDir(await photo.value.readAsBytes(), photo.key);
+      }
+      final replacedPhotos = _replacedPhotos();
 
       for (final item in dataIn) {
         final updatedDescription = DescriptionModel(
@@ -273,16 +296,15 @@ class DescriptionScreenController extends GetxController {
         );
       }
 
-      if (newFileName != null && newImageName != null) {
-        final List<int> imageBytes = await newFileName!.readAsBytes();
-        await saveImageToAppDir(imageBytes, newImageName!);
-      }
-
       currentTitle.value = titleEdit.text;
       args['titleName'] = titleEdit.text;
-      newFileName = null;
-      newImageName = null;
+      pickedPhotos.clear();
       captureSnapshot();
+      for (final name in replacedPhotos) {
+        try {
+          await deleteImageFromAppDir(name);
+        } catch (_) {}
+      }
 
       if (Get.isRegistered<HomeScreenController>()) {
         await Get.find<HomeScreenController>().getCatMainData();

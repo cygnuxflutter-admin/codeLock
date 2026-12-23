@@ -87,7 +87,7 @@
             "Back" : "< Back",
             "OldPassword" : "Old Password",
             "newpassword" : "New Password",
-            "oldpwdiswrong" : "Old password is  Wrong",
+            "oldpwdiswrong" : "Old password is wrong",
             "newpwdisnotmatch" : "New password is Not Match",
             "oldpasscode" : "Old Passcode",
             "newpasscode" : "New Passcode",

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui';
+import 'package:code_lock/app_routes.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/string/code_lock_string.dart';
 import 'package:code_lock/modules/language_select/language_screen_controller.dart';
@@ -22,9 +23,46 @@ class MasterPassword extends StatefulWidget {
 
   static bool get isLockVisible => _activeInstanceCount > 0;
 
+  static bool _isUnlocked = false;
+  static Completer<void>? _unlocked;
+
+  /// Called only after the right passcode or fingerprint.
+  static void markUnlocked() => _isUnlocked = true;
+
+  static Future<void> waitUntilUnlocked() async {
+    while (isLockVisible) {
+      await (_unlocked ??= Completer<void>()).future;
+    }
+  }
+
+  /// Shows the lock and returns true once the user has unlocked it.
+  static Future<bool> ask() async =>
+      await Get.toNamed(AppRoutes.MasterPassword,
+          arguments: const {'returnOnUnlock': true}) ==
+      true;
+
+  /// Puts the lock back when something else closed it without a passcode.
+  static void _restoreIfRemoved() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_isUnlocked ||
+          isLockVisible ||
+          LocalData.getIsLogin != true ||
+          Get.key.currentState == null ||
+          Get.currentRoute == AppRoutes.SplashScreen ||
+          Get.currentRoute == AppRoutes.LoadingScreen ||
+          Get.currentRoute == AppRoutes.StartScreen) {
+        return;
+      }
+      ask();
+    });
+    WidgetsBinding.instance.scheduleFrame();
+  }
+
   @visibleForTesting
   static void resetLockVisibilityForTesting() {
     _activeInstanceCount = 0;
+    _isUnlocked = true;
+    _unlocked = null;
   }
 
   @override
@@ -53,6 +91,8 @@ class _MasterPasswordState extends State<MasterPassword>
   void initState() {
     super.initState();
     MasterPassword._activeInstanceCount++;
+    MasterPassword._isUnlocked = false;
+    controller.refreshLockout();
     controller.syncReturnOnUnlockFromArgs();
     _lastFailedCount = controller.failedAttempts.value;
 
@@ -98,6 +138,11 @@ class _MasterPasswordState extends State<MasterPassword>
   void dispose() {
     MasterPassword._activeInstanceCount =
         math.max(0, MasterPassword._activeInstanceCount - 1);
+    if (!MasterPassword.isLockVisible) {
+      if (!MasterPassword._isUnlocked) MasterPassword._restoreIfRemoved();
+      MasterPassword._unlocked?.complete();
+      MasterPassword._unlocked = null;
+    }
     _autoPromptTimer?.cancel();
     _submitTimer?.cancel();
     _failedAttemptsWorker?.dispose();
@@ -190,6 +235,9 @@ class _MasterPasswordState extends State<MasterPassword>
       themeController.themeVersion.value;
       final bool isLocked = controller.isLocked.value;
       final int failed = controller.failedAttempts.value;
+      // Read here, because the LayoutBuilder below hides it from Obx and the
+      // countdown would stand still.
+      controller.remainingLockoutSeconds.value;
       final bool showBiometric = controller.isBiometricEnabled.value &&
           controller.isBiometricAvailable.value;
       final bool canUseBiometric = showBiometric && !isLocked;
@@ -432,7 +480,7 @@ class _MasterPasswordState extends State<MasterPassword>
                                             ),
                                             const SizedBox(width: 7),
                                             Text(
-                                              "Encrypted on this device",
+                                              "Your vault is on this device",
                                               style: TextStyle(
                                                 fontSize: 12.5,
                                                 fontWeight: FontWeight.w500,

@@ -395,7 +395,7 @@ void main() {
 
       expect(find.text('Vault Health Checkup'), findsOneWidget);
       expect(find.text('Biometric Unlock'), findsOneWidget);
-      expect(find.text('Encrypted Vault Backup'), findsOneWidget);
+      expect(find.text('Vault Backup'), findsOneWidget);
 
       SingletonTimer().stopTimer();
     });

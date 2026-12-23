@@ -3,6 +3,7 @@ import 'package:code_lock/app_routes.dart';
 import 'package:code_lock/custom/string/code_lock_string.dart';
 import 'package:code_lock/custom/timer_method.dart';
 import 'package:code_lock/modules/language_select/language_screen_controller.dart';
+import 'package:code_lock/modules/master_password/master_password_screen.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
 import 'package:code_lock/services/analytics_service.dart';
 import 'package:code_lock/services/biometric_service.dart';
@@ -32,7 +33,7 @@ class MasterPasswordScreenController extends GetxController {
   bool _hasAutoPromptedBiometric = false;
   bool _returnOnUnlock = false;
 
-  static const int maxFailedAttempts = 3;
+  static const int maxFailedAttempts = LocalData.maxFailedAttempts;
   static const int lockoutDurationSeconds = 120; // 2 minutes
 
   bool get shouldReturnOnUnlock => _returnOnUnlock;
@@ -167,6 +168,12 @@ class MasterPasswordScreenController extends GetxController {
     }
   }
 
+  /// Picks up wrong tries made in Autofill or on another screen.
+  Future<void> refreshLockout() async {
+    await LocalData.reload();
+    _checkInitialLockout();
+  }
+
   void _checkInitialLockout() {
     int remaining = LocalData.getRemainingLockoutSeconds();
     if (remaining > 0) {
@@ -210,16 +217,12 @@ class MasterPasswordScreenController extends GetxController {
     BuildContext context, {
     bool showToast = true,
   }) async {
-    int current = failedAttempts.value + 1;
+    final int left = await LocalData.addFailedAttempt();
+    final int current = maxFailedAttempts - left;
     failedAttempts.value = current;
-    await LocalData.setFailedAttempts(current);
 
     if (!context.mounted) return;
     if (current >= maxFailedAttempts) {
-      int until = DateTime.now()
-          .add(const Duration(seconds: lockoutDurationSeconds))
-          .millisecondsSinceEpoch;
-      await LocalData.setLockoutUntil(until);
       remainingLockoutSeconds.value = lockoutDurationSeconds;
       isLocked.value = true;
       _startLockoutCountdown();
@@ -247,6 +250,7 @@ class MasterPasswordScreenController extends GetxController {
   }
 
   Future<void> _completeUnlock() async {
+    MasterPassword.markUnlocked();
     await _handleSuccessfulUnlock();
     time.startTimer();
     if (_returnOnUnlock && (Get.key.currentState?.canPop() ?? false)) {
@@ -257,6 +261,8 @@ class MasterPasswordScreenController extends GetxController {
   }
 
   passwordToast(BuildContext context) async {
+    await refreshLockout();
+    if (!context.mounted) return;
     if (isLocked.value) {
       CodeLockToast(
         context,
@@ -275,7 +281,8 @@ class MasterPasswordScreenController extends GetxController {
   }
 
   Future<bool> passCodeToast(BuildContext context) async {
-    if (isLocked.value) {
+    await refreshLockout();
+    if (isLocked.value || !context.mounted) {
       return false;
     }
 

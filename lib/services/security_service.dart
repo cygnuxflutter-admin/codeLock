@@ -33,6 +33,17 @@ class SecurityService {
     } catch (_) {}
   }
 
+  /// How long the whole app, ads included, was off the screen since the last
+  /// call. Null when the phone cannot tell.
+  Future<Duration?> takeTimeAway() async {
+    try {
+      final millis = await _channel.invokeMethod<int>('takeTimeAway');
+      return millis == null ? null : Duration(milliseconds: millis);
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Bytes CodeLock sent and received in the last [days] days, as counted by
   /// Android. Null when the phone does not report it.
   Future<int?> ownDataUsage({int days = 7}) async {

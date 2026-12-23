@@ -82,7 +82,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 700));
 
     expect(find.text('Enter your 4-digit master passcode'), findsOneWidget);
-    expect(find.text('Encrypted on this device'), findsOneWidget);
+    expect(find.text('Your vault is on this device'), findsOneWidget);
     expect(find.text('1'), findsOneWidget);
     expect(find.text('0'), findsOneWidget);
 
@@ -97,7 +97,7 @@ void main() {
       closeTo(screenCenterX, 1.5),
     );
     expect(
-      tester.getCenter(find.text('Encrypted on this device')).dx,
+      tester.getCenter(find.text('Your vault is on this device')).dx,
       closeTo(screenCenterX, 15.0),
     );
 
