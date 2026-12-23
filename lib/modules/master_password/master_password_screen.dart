@@ -8,7 +8,6 @@ import 'package:code_lock/preferences/shared_pref.dart';
 import 'package:code_lock/services/theme_controller.dart';
 import 'package:code_lock/widget/code_lock_app_title.dart';
 import 'package:code_lock/widget/code_lock_exit_dialog.dart';
-import 'package:code_lock/widget/code_lock_native_ad.dart';
 import 'package:code_lock/widget/code_lock_tetxtfield.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -373,11 +372,6 @@ class _MasterPasswordState extends State<MasterPassword>
                                           biometricLabel: biometricLabel,
                                           biometricIcon: biometricIcon,
                                           accent: accent,
-                                        ),
-                                        const SizedBox(height: 16),
-                                        const CodeLockNativeAd(
-                                          screenName: 'master_password_screen',
-                                          layoutType: NativeLayout.large,
                                         ),
                                       ],
 

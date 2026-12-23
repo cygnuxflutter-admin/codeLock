@@ -2,7 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/foundation.dart';
+import 'ad_consent_service.dart';
 import 'ad_logger.dart';
+import 'ad_placement_policy.dart';
 import 'ad_unit_validator.dart';
 
 class RemoteConfigService {
@@ -28,11 +30,18 @@ class RemoteConfigService {
   static const String keySplashTimeoutSec = 'splash_timeout_seconds';
   static const String keyForegroundAppOpen = 'foreground_app_open';
   static const String keySplashScreenAdsManage = 'splash_screen_ads_manage';
-  static const String keyAppOpenFallbackInterstitial = 'app_open_fallback_interstitial';
 
   static const String keyInterTargetTier1 = 'interstitial_target_clicks_tier1';
   static const String keyInterTargetTier2 = 'interstitial_target_clicks_tier2';
   static const String keyInterTargetTier3 = 'interstitial_target_clicks_tier3';
+
+  static const String keyInterMinIntervalSec = 'interstitial_min_interval_seconds';
+  static const String keyInterDailyCap = 'interstitial_daily_cap';
+  static const String keyAppOpenMinIntervalMin = 'app_open_min_interval_minutes';
+
+  /// When true, the app refuses to open without internet or with an ad blocker.
+  /// Off by default: a vault has to open offline.
+  static const String keyRequireInternetAndAds = 'require_internet_and_ads';
 
   static const String keyBannerGateTier1 = 'banner_touch_gate_tier1';
   static const String keyBannerGateTier2 = 'banner_touch_gate_tier2';
@@ -88,88 +97,34 @@ class RemoteConfigService {
     "app_store_url": defaultIosStoreUrl,
   };
 
+  /// Placements that are on by default. Sensitive screens are not listed because
+  /// [AdPlacementPolicy] blocks them whatever Remote Config says.
   static final Map<String, dynamic> defaultScreenAdsConfig = {
     "screens": {
       "splash_screen": {
-        "app_open": {"show": true, "timeout_seconds": 4},
-        "interstitial_fallback": {"show": true}
-      },
-      "loading_screen": {
-        "banner": {"show": true}
-      },
-      "onboarding_screen": {
-        "banner": {"show": true},
-        "interstitial": {"show": true, "click_count": 3}
-      },
-      "onboarding_screen_2": {
-        "banner": {"show": true},
-        "interstitial": {"show": true, "click_count": 3}
-      },
-      "onboarding_screen_3": {
-        "banner": {"show": true},
-        "interstitial": {"show": true, "click_count": 3}
-      },
-      "onboarding_screen_4": {
-        "banner": {"show": true},
-        "interstitial": {"show": true, "click_count": 3}
-      },
-      "start_screen": {
-        "banner": {"show": true},
-        "native": {"show": false},
-        "interstitial": {"show": true, "click_count": 1}
-      },
-      "master_password_screen": {
-        "native": {"show": true},
-        "interstitial": {"show": true, "click_count": 3}
+        "app_open": {"show": true, "timeout_seconds": 4}
       },
       "home_screen": {
         "native": {"show": true},
-        "interstitial": {"show": true, "click_count": 4},
         "banner": {"show": false}
       },
       "information_screen": {
-        "native": {"show": true, "interval_count": 2},
-        "interstitial": {"show": true, "click_count": 4},
+        "native": {"show": true, "interval_count": 6},
+        "interstitial": {"show": true},
         "banner": {"show": false}
       },
-      "description_screen": {
-        "native": {"show": true},
-        "interstitial": {"show": true, "click_count": 3}
-      },
-      "info_add_value_screen": {
-        "banner": {"show": true},
-        "interstitial": {"show": true, "click_count": 3}
-      },
-      "field_screen": {
-        "banner": {"show": true},
-        "interstitial": {"show": true, "click_count": 3}
-      },
-      "edit_field_screen": {
-        "banner": {"show": true},
-        "interstitial": {"show": true, "click_count": 3}
-      },
       "setting_screen": {
-        "native": {"show": true},
-        "rewarded": {"show": true, "backup": true, "export_backup": true}
+        "native": {"show": true}
       },
       "theme_screen": {
+        "banner": {"show": true},
+        "interstitial": {"show": true},
         "rewarded": {"show": true}
-      },
-      "restore_screen": {
-        "native": {"show": true},
-        "rewarded": {"show": true}
-      },
-      "change_codelock_screen": {
-        "native": {"show": true},
-        "interstitial": {"show": true, "click_count": 2}
       },
       "language_screen": {
         "native": {"show": true}
       },
       "disclaimer_screen": {
-        "native": {"show": true}
-      },
-      "exit_dialog": {
         "native": {"show": true}
       }
     }
@@ -207,7 +162,6 @@ class RemoteConfigService {
         keyNativeAdInterval: 2,
         keySplashTimeoutSec: 5,
         keySplashScreenAdsManage: 1,
-        keyAppOpenFallbackInterstitial: 1,
         keyForegroundAppOpen: jsonEncode({
           "enabled": true,
           "app_open_ad": useTestDefaults ? testAndroidAppOpen : '',
@@ -221,6 +175,10 @@ class RemoteConfigService {
         'interstitial_clicks_first_time_user': 8,
         'interstitial_clicks_second_time_user': 5,
         'interstitial_clicks_third_time_user': 3,
+        keyInterMinIntervalSec: 180,
+        keyInterDailyCap: 5,
+        keyAppOpenMinIntervalMin: 30,
+        keyRequireInternetAndAds: false,
         keyBannerGateTier1: 1,
         keyBannerGateTier2: 1,
         keyBannerGateTier3: 1,
@@ -429,6 +387,7 @@ class RemoteConfigService {
 
   // Getters with platform awareness & test fallbacks
   bool get isAdsEnabled {
+    if (!AdConsentService.instance.canRequestAds.value) return false;
     if (Platform.isIOS) {
       final fb = _getFallbackValue(keyIsAdsEnabledIOS);
       if (fb != null) return fb.trim().toLowerCase() == 'true';
@@ -469,7 +428,13 @@ class RemoteConfigService {
   int get nativeAdInterval => _getIntConfig(keyNativeAdInterval, defaultValue: 2);
   int get splashTimeoutSeconds => _getIntConfig(keySplashTimeoutSec, defaultValue: 5);
   int get splashScreenAdsManage => _getIntConfig(keySplashScreenAdsManage, defaultValue: 1);
-  int get appOpenFallbackInterstitial => _getIntConfig(keyAppOpenFallbackInterstitial, defaultValue: 1);
+  int get interstitialMinIntervalSeconds =>
+      _getIntConfig(keyInterMinIntervalSec, defaultValue: 180);
+  int get interstitialDailyCap => _getIntConfig(keyInterDailyCap, defaultValue: 5);
+  int get appOpenMinIntervalMinutes =>
+      _getIntConfig(keyAppOpenMinIntervalMin, defaultValue: 30);
+  bool get requireInternetAndAds =>
+      _getBoolConfig(keyRequireInternetAndAds, defaultValue: false);
 
   int get interstitialTargetTier1 {
     final fb = _getFallbackValue('interstitial_clicks_first_time_user') ??
@@ -597,6 +562,7 @@ class RemoteConfigService {
   /// Check if an ad is enabled for a specific screen and ad type
   bool isScreenAdEnabled(String? screenName, String adType) {
     if (!isAdsEnabled) return false;
+    if (!AdPlacementPolicy.isAllowed(screenName, adType)) return false;
 
     // Check global type flags
     switch (adType.toLowerCase()) {
@@ -651,25 +617,6 @@ class RemoteConfigService {
     return true;
   }
 
-  /// Get custom interstitial target clicks for a screen (if defined in JSON)
-  int getScreenAdClickCount(String? screenName, {int fallback = 3}) {
-    if (screenName != null && screenName.isNotEmpty) {
-      final screen = _screenAdsConfig[screenName];
-      if (screen is Map<String, dynamic>) {
-        final inter = screen['interstitial'];
-        if (inter is Map<String, dynamic> && inter['click_count'] != null) {
-          final count = int.tryParse(inter['click_count'].toString());
-          if (count != null && count > 0) return count;
-        }
-        if (screen['click_count'] != null) {
-          final count = int.tryParse(screen['click_count'].toString());
-          if (count != null && count > 0) return count;
-        }
-      }
-    }
-    return fallback;
-  }
-
   /// Get native ad repeating interval for a screen (e.g. InformationScreen list)
   int getScreenNativeInterval(String? screenName, {int fallback = 2}) {
     if (screenName != null && screenName.isNotEmpty) {
@@ -683,19 +630,6 @@ class RemoteConfigService {
       }
     }
     return nativeAdInterval > 0 ? nativeAdInterval : fallback;
-  }
-
-  /// Get splash screen timeout seconds from JSON
-  int getSplashTimeout({int fallback = 4}) {
-    final splash = _screenAdsConfig['splash_screen'];
-    if (splash is Map<String, dynamic>) {
-      final open = splash['app_open'];
-      if (open is Map<String, dynamic> && open['timeout_seconds'] != null) {
-        final timeout = int.tryParse(open['timeout_seconds'].toString());
-        if (timeout != null && timeout > 0) return timeout;
-      }
-    }
-    return splashTimeoutSeconds > 0 ? splashTimeoutSeconds : fallback;
   }
 
   // ==================== FORCE UPDATE GETTERS ====================

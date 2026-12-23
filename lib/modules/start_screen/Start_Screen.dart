@@ -7,7 +7,6 @@ import 'package:code_lock/modules/language_select/language_screen_controller.dar
 import 'package:code_lock/modules/start_screen/start_screen_controller.dart';
 import 'package:code_lock/widget/code_lock_button.dart';
 import 'package:code_lock/widget/code_lock_exit_dialog.dart';
-import 'package:code_lock/widget/code_lock_banner_ad.dart';
 import 'package:code_lock/widget/code_lock_tetxtfield.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -37,10 +36,6 @@ class StartScreen extends GetView<StartScreenController> {
       },
       child: Scaffold(
         extendBodyBehindAppBar: true,
-        bottomNavigationBar: const SafeArea(
-          top: false,
-          child: CodeLockBannerAd(screenName: 'start_screen'),
-        ),
         body: Obx(
           () => Container(
             width: double.infinity,

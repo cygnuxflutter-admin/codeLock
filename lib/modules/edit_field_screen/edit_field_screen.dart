@@ -12,8 +12,6 @@ import 'package:code_lock/models/insert_database/sub_cat_insert.dart';
 import 'package:code_lock/modules/language_select/language_screen_controller.dart';
 import 'package:code_lock/app_database/database_helper/database_helper.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
-import 'package:code_lock/services/ad_service.dart';
-import 'package:code_lock/widget/code_lock_banner_ad.dart';
 import 'package:code_lock/widget/code_lock_container.dart';
 import 'package:code_lock/widget/code_lock_tetxtfield.dart';
 import 'package:code_lock/widget/code_lock_text.dart';
@@ -37,10 +35,6 @@ class _EditFieldScreenState extends State<EditFieldScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBodyBehindAppBar: true,
-      bottomNavigationBar: const SafeArea(
-        top: false,
-        child: CodeLockBannerAd(screenName: 'edit_field_screen'),
-      ),
       appBar: AppBar(
         elevation: 0,
         automaticallyImplyLeading: false,
@@ -483,12 +477,7 @@ class _EditFieldScreenState extends State<EditFieldScreen> {
                                     msg: "Group Updated Successfully",
                                   ),
                                 );
-                                AdService.to.onActionClick(
-                                  screenName: 'edit_field_screen',
-                                  onProceed: () {
-                                    Get.back();
-                                  },
-                                );
+                                Get.back();
                               }
                             }
                           },

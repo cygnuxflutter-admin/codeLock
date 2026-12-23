@@ -8,9 +8,7 @@ import 'package:googleapis/drive/v3.dart';
 import 'package:code_lock/widget/code_lock_alertdialogbox.dart';
 import 'package:code_lock/custom/string/code_lock_string.dart';
 import 'package:code_lock/modules/language_select/language_screen_controller.dart';
-import 'package:code_lock/services/ad_service.dart';
 import 'package:code_lock/widget/code_lock_empty_state.dart';
-import 'package:code_lock/widget/code_lock_native_ad.dart';
 import 'package:code_lock/widget/code_lock_toast.dart';
 
 class RestoreScreen extends StatefulWidget {
@@ -237,32 +235,8 @@ class _RestoreScreenState extends State<RestoreScreen> {
                                               YesOnPressed: () {
                                                 detectOnTap();
                                                 Get.back();
-                                                if (AdService
-                                                        .isRewardedAdActiveFor(
-                                                            'restore_screen') &&
-                                                    Get.isRegistered<
-                                                        AdService>()) {
-                                                  AdService.to.showRewardedAd(
-                                                    screenName:
-                                                        'restore_screen',
-                                                    context: context,
-                                                    loadingMessage:
-                                                        "Loading secure ad to unlock backup restore...",
-                                                    onRewardEarned: () {
-                                                      controller.restore(element
-                                                          .id
-                                                          .toString());
-                                                    },
-                                                    onFailed: () {
-                                                      controller.restore(element
-                                                          .id
-                                                          .toString());
-                                                    },
-                                                  );
-                                                } else {
-                                                  controller.restore(
-                                                      element.id.toString());
-                                                }
+                                                controller.restore(
+                                                    element.id.toString());
                                               },
                                             );
                                           },
@@ -282,16 +256,7 @@ class _RestoreScreenState extends State<RestoreScreen> {
                               ),
                             );
                           })
-                      .toList()
-                        ..add(
-                          const Padding(
-                            padding: EdgeInsets.only(top: 10, bottom: 20),
-                            child: CodeLockNativeAd(
-                              screenName: 'restore_screen',
-                              layoutType: NativeLayout.large,
-                            ),
-                          ),
-                        ),
+                      .toList(),
                 );
               }
               return Center(

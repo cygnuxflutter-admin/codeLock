@@ -17,8 +17,6 @@ import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeOnboardingAdService extends GetxService implements AdService {
-  final List<String?> actionClickScreens = [];
-
   @override
   bool get isBannerEnabled => false;
 
@@ -30,12 +28,6 @@ class _FakeOnboardingAdService extends GetxService implements AdService {
 
   @override
   String get bannerAdUnitId => '';
-
-  @override
-  void onActionClick({String? screenName, required VoidCallback onProceed}) {
-    actionClickScreens.add(screenName);
-    onProceed();
-  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -56,10 +48,9 @@ void main() {
   });
 
   testWidgets(
-      'Each Next tap opens a new onboarding screen while keeping 1/4-4/4, 4 dots, and ads',
+      'Each Next tap opens a new onboarding screen while keeping 1/4-4/4, 4 dots, and no ads',
       (WidgetTester tester) async {
-    final fakeAds = _FakeOnboardingAdService();
-    Get.put<AdService>(fakeAds);
+    Get.put<AdService>(_FakeOnboardingAdService());
 
     await tester.pumpWidget(
       GetMaterialApp(
@@ -75,10 +66,7 @@ void main() {
     expect(find.text("Next"), findsOneWidget);
     expect(find.text("ZERO-KNOWLEDGE SECURITY"), findsOneWidget);
     expect(find.text("Military-Grade\nAES-256 Vault"), findsOneWidget);
-    expect(
-      tester.widget<CodeLockBannerAd>(find.byType(CodeLockBannerAd)).screenName,
-      'onboarding_screen',
-    );
+    expect(find.byType(CodeLockBannerAd), findsNothing);
     expect(find.textContaining("Biometric"), findsNothing);
     expect(find.textContaining("Fingerprint"), findsNothing);
 
@@ -87,16 +75,12 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(fakeAds.actionClickScreens, ['onboarding_screen']);
     expect(find.byType(OnboardingScreen2), findsOneWidget);
     expect(Get.currentRoute, AppRoutes.OnboardingScreen2);
     expect(find.text("2/4"), findsOneWidget);
     expect(find.text("HOW IT WORKS • 3 STEPS"), findsOneWidget);
     expect(find.text("Pick Category, Save &\nStar Favorites"), findsOneWidget);
-    expect(
-      tester.widget<CodeLockBannerAd>(find.byType(CodeLockBannerAd)).screenName,
-      'onboarding_screen_2',
-    );
+    expect(find.byType(CodeLockBannerAd), findsNothing);
 
     // Interactive workflow tabs inside Screen 2
     await tester.tap(find.text("2. Save"));
@@ -114,38 +98,24 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(
-      fakeAds.actionClickScreens,
-      ['onboarding_screen', 'onboarding_screen_2'],
-    );
     expect(find.byType(OnboardingScreen3), findsOneWidget);
     expect(Get.currentRoute, AppRoutes.OnboardingScreen3);
     expect(find.text("3/4"), findsOneWidget);
     expect(find.text("PIN & PASSWORD LOCK"), findsOneWidget);
-    expect(
-      tester.widget<CodeLockBannerAd>(find.byType(CodeLockBannerAd)).screenName,
-      'onboarding_screen_3',
-    );
+    expect(find.byType(CodeLockBannerAd), findsNothing);
 
     // Next -> opens Screen 4
     await tester.tap(find.text("Next"));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(
-      fakeAds.actionClickScreens,
-      ['onboarding_screen', 'onboarding_screen_2', 'onboarding_screen_3'],
-    );
     expect(find.byType(OnboardingScreen4), findsOneWidget);
     expect(Get.currentRoute, AppRoutes.OnboardingScreen4);
     expect(find.text("4/4"), findsOneWidget);
     expect(find.text("TOOLS & SAFE BACKUP"), findsOneWidget);
     expect(find.text("Generate, Audit &\nBack Up Safely"), findsOneWidget);
     expect(find.text("Get Started • Set Up Vault"), findsOneWidget);
-    expect(
-      tester.widget<CodeLockBannerAd>(find.byType(CodeLockBannerAd)).screenName,
-      'onboarding_screen_4',
-    );
+    expect(find.byType(CodeLockBannerAd), findsNothing);
 
     // Back button pops from Screen 4 -> Screen 3
     await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
@@ -161,8 +131,7 @@ void main() {
     SharedPreferences.setMockInitialValues({'isLogin': true});
     await LocalData.init();
 
-    final fakeAds = _FakeOnboardingAdService();
-    Get.put<AdService>(fakeAds);
+    Get.put<AdService>(_FakeOnboardingAdService());
 
     await tester.pumpWidget(
       GetMaterialApp(
@@ -210,15 +179,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('Open Tour'), findsOneWidget);
-    expect(
-      fakeAds.actionClickScreens,
-      [
-        'onboarding_screen',
-        'onboarding_screen_2',
-        'onboarding_screen_3',
-        'onboarding_screen_4',
-      ],
-    );
   });
 
   testWidgets('OnboardingScreen works cleanly even without AdService registered',
@@ -238,10 +198,9 @@ void main() {
   });
 
   testWidgets(
-      'Get Started completes onboarding, triggers ad click, and opens StartScreen',
+      'Get Started completes onboarding and opens StartScreen',
       (WidgetTester tester) async {
-    final fakeAds = _FakeOnboardingAdService();
-    Get.put<AdService>(fakeAds);
+    Get.put<AdService>(_FakeOnboardingAdService());
 
     await tester.pumpWidget(
       GetMaterialApp(
@@ -260,15 +219,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(LocalData.getIsOnboardingDone, isTrue);
-    expect(fakeAds.actionClickScreens, ['onboarding_screen_4']);
     expect(find.byType(StartScreen), findsOneWidget);
     expect(Get.currentRoute, AppRoutes.StartScreen);
   });
 
   testWidgets('Tapping bottom indicator dots navigates cleanly between screens',
       (WidgetTester tester) async {
-    final fakeAds = _FakeOnboardingAdService();
-    Get.put<AdService>(fakeAds);
+    Get.put<AdService>(_FakeOnboardingAdService());
 
     await tester.pumpWidget(
       GetMaterialApp(
@@ -293,10 +250,6 @@ void main() {
 
     expect(find.byType(OnboardingScreen), findsOneWidget);
     expect(find.text("1/4"), findsOneWidget);
-    expect(
-      fakeAds.actionClickScreens,
-      ['onboarding_screen', 'onboarding_screen_3'],
-    );
   });
 
   testWidgets('All 4 onboarding screens render without overflow on compact screens',
@@ -306,8 +259,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final fakeAds = _FakeOnboardingAdService();
-    Get.put<AdService>(fakeAds);
+    Get.put<AdService>(_FakeOnboardingAdService());
 
     await tester.pumpWidget(
       GetMaterialApp(

@@ -6,7 +6,6 @@ import 'package:code_lock/custom/enums.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
 import 'package:code_lock/services/network_security_service.dart';
 import 'package:code_lock/services/theme_controller.dart';
-import 'package:code_lock/widget/code_lock_banner_ad.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -185,10 +184,6 @@ class _LoadingScreenState extends State<LoadingScreen>
       return PopScope(
         canPop: false,
         child: Scaffold(
-          bottomNavigationBar: const SafeArea(
-            top: false,
-            child: CodeLockBannerAd(screenName: 'loading_screen'),
-          ),
           body: Container(
             width: double.infinity,
             height: double.infinity,

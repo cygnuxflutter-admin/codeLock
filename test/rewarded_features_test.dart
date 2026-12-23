@@ -174,7 +174,7 @@ void main() {
     });
 
     testWidgets(
-        'Settingscreen triggers rewarded ad before exporting encrypted .cdlk backup',
+        'Settingscreen exports a backup without asking for an ad',
         (WidgetTester tester) async {
       final spyAds = _SpyRewardedAdService();
       Get.put<AdService>(spyAds);
@@ -201,16 +201,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(find.text('Export Encrypted Backup'), findsWidgets);
-      await tester.tap(find.text('Watch Ad'));
+      expect(find.text('Watch Ad'), findsNothing);
+      await tester.tap(find.text('Export'));
       await tester.pump();
       await tester.pump(const Duration(seconds: 4));
 
-      expect(spyAds.rewardedCalls, 1);
-      expect(spyAds.lastScreenName, 'setting_screen');
-      expect(
-        spyAds.lastLoadingMessage,
-        contains('.cdlk backup export'),
-      );
+      expect(spyAds.rewardedCalls, 0);
       expect(exportCalls, 1);
       SingletonTimer().stopTimer();
     });

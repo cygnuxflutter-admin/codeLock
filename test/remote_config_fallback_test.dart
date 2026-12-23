@@ -110,20 +110,20 @@ void main() {
       expect(service.interstitialTargetTier3, equals(4));
     });
 
-    test('firebase_remote_config_template.json exposes rewarded controls for all screens and placements', () {
+    test('firebase_remote_config_template.json only offers rewarded video on the theme screen', () {
       final rawTemplate = File('firebase_remote_config_template.json').readAsStringSync();
       service.setFallbackJsonForTesting(rawTemplate);
 
       expect(service.isRewardedEnabled, isTrue);
       expect(service.isRewardedPlacementEnabled('theme_screen'), isTrue);
-      expect(service.isRewardedPlacementEnabled('restore_screen'), isTrue);
+      expect(service.isRewardedPlacementEnabled('restore_screen'), isFalse);
       expect(
         service.isRewardedPlacementEnabled('setting_screen', placement: 'backup'),
-        isTrue,
+        isFalse,
       );
       expect(
         service.isRewardedPlacementEnabled('setting_screen', placement: 'export_backup'),
-        isTrue,
+        isFalse,
       );
 
       final parsed = jsonDecode(rawTemplate) as Map<String, dynamic>;
@@ -132,7 +132,7 @@ void main() {
       expect(params.containsKey('android_rewarded_id'), isTrue);
     });
 
-    test('Supports per-screen and per-placement start/stop of rewarded ads from JSON', () {
+    test('Remote Config cannot put rewarded ads on backup or restore', () {
       const jsonTemplate = '''
 {
   "parameters": {
@@ -150,10 +150,10 @@ void main() {
 
       expect(service.isRewardedEnabled, isTrue);
       expect(service.isRewardedPlacementEnabled('theme_screen'), isFalse);
-      expect(service.isRewardedPlacementEnabled('restore_screen'), isTrue);
+      expect(service.isRewardedPlacementEnabled('restore_screen'), isFalse);
       expect(
         service.isRewardedPlacementEnabled('setting_screen', placement: 'backup'),
-        isTrue,
+        isFalse,
       );
       expect(
         service.isRewardedPlacementEnabled('setting_screen', placement: 'export_backup'),

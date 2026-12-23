@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../custom/colors/code_lock_color.dart';
 import '../preferences/shared_pref.dart';
+import 'ad_consent_service.dart';
 import 'app_open_manager.dart';
 import 'interstitial_ad_manager.dart';
 import 'ad_logger.dart';
@@ -67,10 +68,14 @@ class AdRequestGuard {
   }
 }
 
-class AdService extends GetxService with WidgetsBindingObserver {
+class AdService extends GetxService {
   static AdService get to => Get.find();
 
   final isConfigReady = false.obs;
+  final Completer<void> _ready = Completer<void>();
+
+  /// Completes once consent, the SDK and Remote Config are settled.
+  Future<void> get whenReady => _ready.future;
 
   // Active state trackers
   bool isShowingAd = false;
@@ -142,58 +147,40 @@ class AdService extends GetxService with WidgetsBindingObserver {
   @override
   void onInit() {
     super.onInit();
-    WidgetsBinding.instance.addObserver(this);
     _initServices();
   }
 
   Future<void> _initServices() async {
+    await LocalData.incrementAppLaunchCount();
     try {
-      // 1. Enforce empty testDeviceIds in release builds before initializing SDK
+      // 1. Settle consent and Remote Config together; no ad is requested before both
+      await Future.wait([
+        AdConsentService.instance.gather(),
+        RemoteConfigService.instance.init(),
+      ]);
+      // 2. Enforce empty testDeviceIds in release builds before initializing SDK
       if (AdUnitValidator.isReleaseBuild) {
         await MobileAds.instance.updateRequestConfiguration(
           RequestConfiguration(testDeviceIds: const <String>[]),
         );
       }
-      // 2. Initialize Google Mobile Ads SDK
       await MobileAds.instance.initialize();
-      // 3. Increment App Launch Count for Tier Segmentation
-      await LocalData.incrementAppLaunchCount();
-      // 4. Initialize Remote Config
-      await RemoteConfigService.instance.init();
       isConfigReady.value = true;
 
       AdLogger.logInfo(
         "AdMob SDK initialized | App Launch Count: ${LocalData.getAppLaunchCount} | Tier: $userTier\n"
         "   • AdsEnabled: $isAdsEnabled (AppOpen: $isAppOpenEnabled, Interstitial: $isInterstitialEnabled, Banner: $isBannerEnabled, Native: $isNativeEnabled, Rewarded: $isRewardedEnabled)\n"
-        "   • Target Clicks (Tier $userTier): ${interstitialManager.targetClicks} clicks | Banner Gate: ${bannerTouchGatingSeconds}s",
+        "   • Target Clicks (Tier $userTier): ${interstitialManager.targetClicks} breaks | Banner Gate: ${bannerTouchGatingSeconds}s",
       );
 
-      // 5. Preload App Open and JIT Interstitial if ads enabled and unit IDs are valid for build
-      if (isAdsEnabled) {
-        if (isAppOpenEnabled &&
-            AdUnitValidator.isAllowedAdUnitIdForBuild(
-                appOpenManager.effectiveAdUnitId)) {
-          appOpenManager.initialize();
-        }
-        if (isInterstitialEnabled &&
-            AdUnitValidator.isAllowedAdUnitIdForBuild(interstitialAdUnitId)) {
-          interstitialManager.preloadJit();
-        }
-      }
+      // 3. Only the cold-start ad is loaded up front. Interstitials load one
+      // natural break before they can be shown.
+      appOpenManager.preload();
     } catch (e) {
       debugPrint('[ADS_LOG] [INIT] Init error: $e');
       isConfigReady.value = true;
     }
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    // Handled via AppLifecycleObserver coordinated with MasterPassword lock screen
-  }
-
-  /// App Open Ads only show once on initial app launch / Splash Screen per requirement.
-  void showResumeAppOpenAd({VoidCallback? onProceed}) {
-    onProceed?.call();
+    if (!_ready.isCompleted) _ready.complete();
   }
 
   /// Screen-Level Helpers
@@ -219,20 +206,21 @@ class AdService extends GetxService with WidgetsBindingObserver {
         .isRewardedPlacementEnabled(screenName, placement: placement);
   }
 
-  int getScreenAdClickCount(String? screenName, {int fallback = 3}) =>
-      RemoteConfigService.instance.getScreenAdClickCount(screenName, fallback: fallback);
-
   int getScreenNativeInterval(String? screenName, {int fallback = 2}) =>
       RemoteConfigService.instance.getScreenNativeInterval(screenName, fallback: fallback);
 
-  /// Trigger action click (counts clicks, preloads on N-1, displays on target)
-  void onActionClick({String? screenName, required VoidCallback onProceed}) {
-    interstitialManager.onActionClick(screenName: screenName, onProceed: onProceed);
-  }
-
-  /// Show cached Interstitial immediately without counting (e.g. account created)
-  void showDirectInterstitial({String? screenName, required VoidCallback onProceed}) {
-    interstitialManager.showDirectInterstitial(screenName: screenName, onProceed: onProceed);
+  /// Leaving a non-sensitive screen: may show a preloaded interstitial, then
+  /// runs [onProceed].
+  static void onNaturalBreak({
+    required String screenName,
+    required VoidCallback onProceed,
+  }) {
+    if (!Get.isRegistered<AdService>()) {
+      onProceed();
+      return;
+    }
+    InterstitialAdManager.instance
+        .onNaturalBreak(screenName: screenName, onProceed: onProceed);
   }
 
   /// 100% On-Demand Rewarded Video Ad (0% preload, 8s safety timeout)
@@ -266,14 +254,18 @@ class AdService extends GetxService with WidgetsBindingObserver {
     AdLogger.logRequest("REWARDED", unitId: adUnitId);
 
     bool isFinished = false;
+    bool hasEarnedReward = false;
     bool wasClicked = false;
     DateTime? adShowStartTime;
 
-    // Show Loading Dialog
-    showDialog(
+    // Own the route so closing the loader can never pop a different screen.
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final loaderRoute = DialogRoute<void>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => Dialog(
+      builder: (_) => PopScope(
+        canPop: false,
+        child: Dialog(
         backgroundColor: Colors.transparent,
         elevation: 0,
         child: Container(
@@ -299,7 +291,7 @@ class AdService extends GetxService with WidgetsBindingObserver {
               ),
               const SizedBox(height: 18),
               Text(
-                loadingMessage ?? "Loading secure ad to unlock cloud backup...",
+                loadingMessage ?? "Loading your video...",
                 style: TextStyle(
                   color: CodeLockColor.white,
                   fontSize: 15,
@@ -310,13 +302,13 @@ class AdService extends GetxService with WidgetsBindingObserver {
             ],
           ),
         ),
+        ),
       ),
     );
+    navigator.push(loaderRoute);
 
     void closeDialogSafely() {
-      if (Navigator.of(context, rootNavigator: true).canPop()) {
-        Navigator.of(context, rootNavigator: true).pop();
-      }
+      if (loaderRoute.isActive) navigator.removeRoute(loaderRoute);
     }
 
     // 8-second Safety Timeout
@@ -349,14 +341,14 @@ class AdService extends GetxService with WidgetsBindingObserver {
               adShowStartTime = DateTime.now();
               LocalData.markAdShowing(adType: 'rewarded', screenName: targetScreen, unitId: adUnitId);
               AdLogger.logShow("REWARDED", details: "AdUnit: $adUnitId | Screen: $targetScreen");
+            },
+            onAdImpression: (ad) {
+              AdLogger.logImpression("REWARDED");
               AnalyticsService.instance.logAdImpression(
                 adType: 'rewarded',
                 unitId: adUnitId,
                 screenName: targetScreen,
               );
-            },
-            onAdImpression: (ad) {
-              AdLogger.logImpression("REWARDED");
             },
             onAdClicked: (ad) {
               wasClicked = true;
@@ -382,6 +374,11 @@ class AdService extends GetxService with WidgetsBindingObserver {
                 wasClicked: wasClicked,
               );
               ad.dispose();
+              // Apply the reward once the user is back in the app.
+              if (hasEarnedReward && !isFinished) {
+                isFinished = true;
+                onRewardEarned();
+              }
             },
             onAdFailedToShowFullScreenContent: (ad, err) {
               markAdDismissed();
@@ -408,10 +405,7 @@ class AdService extends GetxService with WidgetsBindingObserver {
               amount: reward.amount.toInt(),
               screenName: targetScreen,
             );
-            if (!isFinished) {
-              isFinished = true;
-              onRewardEarned();
-            }
+            hasEarnedReward = true;
           });
         },
         onAdFailedToLoad: (err) {
@@ -431,11 +425,5 @@ class AdService extends GetxService with WidgetsBindingObserver {
         },
       ),
     );
-  }
-
-  @override
-  void onClose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.onClose();
   }
 }

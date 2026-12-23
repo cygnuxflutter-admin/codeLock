@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import '../services/ad_consent_service.dart';
 import '../services/ad_service.dart';
 import '../services/ad_logger.dart';
 import '../services/ad_unit_validator.dart';
@@ -30,6 +31,23 @@ class _CodeLockBannerAdState extends State<CodeLockBannerAd> {
   Timer? _touchGateTimer;
   Timer? _retryTimer;
   Stopwatch? _loadStopwatch;
+  int _failureCount = 0;
+
+  static const List<Duration> _retryDelays = [
+    Duration(seconds: 30),
+    Duration(minutes: 2),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    AdConsentService.instance.canRequestAds.addListener(_onConsentChanged);
+  }
+
+  void _onConsentChanged() {
+    if (!mounted || !AdConsentService.instance.canRequestAds.value) return;
+    if (_bannerAd == null && !_isLoading) _loadAdaptiveBanner(isRetry: true);
+  }
 
   @override
   void didChangeDependencies() {
@@ -68,7 +86,9 @@ class _CodeLockBannerAdState extends State<CodeLockBannerAd> {
     _isLoading = true;
 
     final width = MediaQuery.of(context).size.width.truncate();
+    // The newer "large" size can take a fifth of the screen; keep the slim one.
     final AdSize? adaptiveSize =
+        // ignore: deprecated_member_use
         await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(width);
 
     if (!mounted) {
@@ -130,7 +150,6 @@ class _CodeLockBannerAdState extends State<CodeLockBannerAd> {
             unitId: unitId,
             loadTime: elapsed,
             error: error,
-            details: "Auto-retrying after cooldown",
           );
           AnalyticsService.instance.logAdFailed(
             adType: 'banner',
@@ -144,13 +163,15 @@ class _CodeLockBannerAdState extends State<CodeLockBannerAd> {
               _isLoaded = false;
               _bannerAd = null;
             });
-            // Auto retry loading banner after cooldown if temporary network failure
-            _retryTimer?.cancel();
-            _retryTimer = Timer(const Duration(seconds: 15), () {
-              if (mounted && _bannerAd == null && !_isLoading) {
-                _loadAdaptiveBanner(isRetry: true);
-              }
-            });
+            if (_failureCount < _retryDelays.length) {
+              _retryTimer?.cancel();
+              _retryTimer = Timer(_retryDelays[_failureCount], () {
+                if (mounted && _bannerAd == null && !_isLoading) {
+                  _loadAdaptiveBanner(isRetry: true);
+                }
+              });
+              _failureCount++;
+            }
           }
         },
         onAdImpression: (ad) {
@@ -186,6 +207,7 @@ class _CodeLockBannerAdState extends State<CodeLockBannerAd> {
 
   @override
   void dispose() {
+    AdConsentService.instance.canRequestAds.removeListener(_onConsentChanged);
     _touchGateTimer?.cancel();
     _retryTimer?.cancel();
     final adToDispose = _bannerAd;

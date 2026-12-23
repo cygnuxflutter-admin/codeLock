@@ -1,6 +1,5 @@
 import 'package:code_lock/custom/string/code_lock_string.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
-import 'package:code_lock/services/ad_service.dart';
 import 'package:code_lock/widget/code_lock_tost.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
@@ -17,12 +16,7 @@ class ChangeCodeLockScreenController extends GetxController {
     if (formKeyPassword.currentState!.validate()) {
       LocalData.setPasswordData(otp5.text);
       CodeLockToast(context, text: "Passcode changed successfully");
-      AdService.to.onActionClick(
-        screenName: 'change_codelock_screen',
-        onProceed: () {
-          Get.back();
-        },
-      );
+      Get.back();
     }
   }
 
@@ -30,12 +24,7 @@ class ChangeCodeLockScreenController extends GetxController {
     if (formKeyPasscode.currentState!.validate()) {
       LocalData.setPasswordData(CodeLockString.pas6);
       CodeLockToast(context, text: "Passcode changed successfully");
-      AdService.to.onActionClick(
-        screenName: 'change_codelock_screen',
-        onProceed: () {
-          Get.back();
-        },
-      );
+      Get.back();
     }
   }
 }

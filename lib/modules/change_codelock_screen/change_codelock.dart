@@ -7,7 +7,6 @@ import 'package:code_lock/modules/language_select/language_screen_controller.dar
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
 import 'package:code_lock/widget/code_lock_button.dart';
-import 'package:code_lock/widget/code_lock_native_ad.dart';
 import 'package:code_lock/widget/code_lock_tetxtfield.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -536,11 +535,6 @@ class ChangeCodeLockScreen extends GetView<ChangeCodeLockScreenController> {
                           ),
                         )
                       : const SizedBox(),
-                  const SizedBox(height: 16),
-                  const CodeLockNativeAd(
-                    screenName: 'change_codelock_screen',
-                    layoutType: NativeLayout.large,
-                  ),
                   const SizedBox(height: 24),
                 ],
                   ),

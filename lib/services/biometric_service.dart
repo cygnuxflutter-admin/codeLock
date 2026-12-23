@@ -7,7 +7,6 @@ import 'package:local_auth/error_codes.dart' as auth_error;
 import 'package:local_auth/local_auth.dart';
 import 'ad_service.dart';
 import 'analytics_service.dart';
-import 'app_open_manager.dart';
 import '../preferences/shared_pref.dart';
 
 enum BiometricAuthStatus {
@@ -334,25 +333,14 @@ class BiometricService {
   }
 
   void _setExternalIntentSuppression(bool suppressed) {
-    if (suppressed) {
-      AppOpenManager.instance.suppressNextAppOpen();
-      if (Get.isRegistered<AdService>()) {
-        AdService.to.isIntentSuppressed = true;
-      }
-    } else {
-      AppOpenManager.instance.clearIntentSuppression();
-      if (Get.isRegistered<AdService>()) {
-        AdService.to.isIntentSuppressed = false;
-      }
+    if (Get.isRegistered<AdService>()) {
+      AdService.to.isIntentSuppressed = suppressed;
     }
   }
 
   void _scheduleSuppressionReset() {
     _suppressionResetTimer?.cancel();
-    if (!Get.isRegistered<AdService>()) {
-      AppOpenManager.instance.clearIntentSuppression();
-      return;
-    }
+    if (!Get.isRegistered<AdService>()) return;
     _suppressionResetTimer = Timer(const Duration(seconds: 2), () {
       if (!_isAuthenticating) {
         _setExternalIntentSuppression(false);

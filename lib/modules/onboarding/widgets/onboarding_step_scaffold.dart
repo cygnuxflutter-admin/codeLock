@@ -1,5 +1,4 @@
 import 'package:code_lock/custom/colors/code_lock_color.dart';
-import 'package:code_lock/widget/code_lock_banner_ad.dart';
 import 'package:code_lock/widget/code_lock_exit_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -90,7 +89,6 @@ class _OnboardingStepScaffoldState extends State<OnboardingStepScaffold> {
                   child: _buildStepBody(step, badgeColor),
                 ),
                 _buildBottomControls(step),
-                CodeLockBannerAd(screenName: step.screenName),
               ],
             ),
           ),

@@ -5,6 +5,8 @@ import 'package:code_lock/modules/language_select/language_screen_controller.dar
 import 'package:code_lock/services/ad_service.dart';
 import 'package:code_lock/services/theme_controller.dart';
 import 'package:code_lock/widget/code_lock_alertdialogbox.dart';
+import 'package:code_lock/widget/code_lock_banner_ad.dart';
+import 'package:code_lock/widget/natural_break_scope.dart';
 import 'package:code_lock/widget/code_lock_color_picker_sheet.dart';
 import 'package:code_lock/widget/code_lock_tost.dart';
 import 'package:flutter/material.dart';
@@ -273,8 +275,14 @@ class _ThemeScreenState extends State<ThemeScreen> {
       final Color accent = CodeLockColor.accentVibrant;
       final Color onAccent = _tc.onAccentColor;
 
-      return Scaffold(
+      return NaturalBreakScope(
+        screenName: 'theme_screen',
+        child: Scaffold(
         extendBodyBehindAppBar: true,
+        bottomNavigationBar: const SafeArea(
+          top: false,
+          child: CodeLockBannerAd(screenName: 'theme_screen'),
+        ),
         appBar: AppBar(
           elevation: 0,
           backgroundColor: Colors.transparent,
@@ -284,7 +292,7 @@ class _ThemeScreenState extends State<ThemeScreen> {
               child: InkWell(
                 onTap: () {
                   detectOnTap();
-                  Get.back();
+                  Navigator.maybePop(context);
                 },
                 borderRadius: BorderRadius.circular(12),
                 child: Container(
@@ -468,6 +476,7 @@ class _ThemeScreenState extends State<ThemeScreen> {
             ),
           ),
         ),
+      ),
       );
     });
   }

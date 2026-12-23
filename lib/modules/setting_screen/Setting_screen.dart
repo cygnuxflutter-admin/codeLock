@@ -14,9 +14,9 @@ import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/services/offline_backup_service.dart';
 import 'package:code_lock/services/vault_insights_service.dart';
 import 'package:code_lock/services/security_service.dart';
+import 'package:code_lock/services/ad_consent_service.dart';
 import 'package:code_lock/services/ad_service.dart';
 import 'package:code_lock/services/analytics_service.dart';
-import 'package:code_lock/services/app_open_manager.dart';
 import 'package:code_lock/services/biometric_service.dart';
 import 'package:code_lock/services/shortcut_service.dart';
 import 'package:code_lock/services/theme_controller.dart';
@@ -50,6 +50,7 @@ class _SettingscreenState extends State<Settingscreen> {
   bool _isTogglingBiometric = false;
   bool _isAutofillSupported = false;
   bool _isAutofillEnabled = false;
+  bool _isAdPrivacyRequired = false;
 
   @override
   void initState() {
@@ -57,6 +58,14 @@ class _SettingscreenState extends State<Settingscreen> {
     _initPackageInfo();
     _loadBiometricAvailability();
     _loadAutofillStatus();
+    _loadAdPrivacyStatus();
+  }
+
+  Future<void> _loadAdPrivacyStatus() async {
+    final required =
+        await AdConsentService.instance.isPrivacyOptionsRequired();
+    if (!mounted || !required) return;
+    setState(() => _isAdPrivacyRequired = true);
   }
 
   Future<void> _loadAutofillStatus() async {
@@ -72,7 +81,6 @@ class _SettingscreenState extends State<Settingscreen> {
 
   Future<void> _openAutofillSettings() async {
     detectOnTap();
-    AppOpenManager.instance.suppressNextAppOpen();
     if (Get.isRegistered<AdService>()) {
       AdService.to.isIntentSuppressed = true;
     }
@@ -1079,26 +1087,7 @@ class _SettingscreenState extends State<Settingscreen> {
                       YesOnPressed: () {
                         detectOnTap();
                         Get.back();
-                        if (AdService.isRewardedAdActiveFor(
-                              'setting_screen',
-                              placement: 'backup',
-                            ) &&
-                            Get.isRegistered<AdService>()) {
-                          AdService.to.showRewardedAd(
-                            screenName: 'setting_screen',
-                            context: context,
-                            loadingMessage:
-                                "Loading secure ad to unlock Google Drive backup...",
-                            onRewardEarned: () {
-                              widget.settingScreenController.backUp();
-                            },
-                            onFailed: () {
-                              widget.settingScreenController.backUp();
-                            },
-                          );
-                        } else {
-                          widget.settingScreenController.backUp();
-                        }
+                        widget.settingScreenController.backUp();
                       },
                     );
                   },
@@ -1128,20 +1117,13 @@ class _SettingscreenState extends State<Settingscreen> {
                       if (mounted) setState(() {});
                     }
 
-                    final bool exportNeedsRewardedAd =
-                        AdService.isRewardedAdActiveFor(
-                      'setting_screen',
-                      placement: 'export_backup',
-                    );
-
                     CodeLockAlertDialogbox(
                       context,
                       titletext: "Export Encrypted Backup",
-                      text: exportNeedsRewardedAd
-                          ? "Save an offline AES-encrypted (.cdlk) copy of your vault.\n\nWatch 1 short rewarded video to unlock export."
-                          : "Save an offline AES-encrypted (.cdlk) copy of your vault.",
+                      text:
+                          "Save an offline AES-encrypted (.cdlk) copy of your vault.",
                       first: allLanguages!.notNow,
-                      second: exportNeedsRewardedAd ? "Watch Ad" : "Export",
+                      second: "Export",
                       NoOnPressed: () {
                         detectOnTap();
                         Get.back();
@@ -1149,19 +1131,7 @@ class _SettingscreenState extends State<Settingscreen> {
                       YesOnPressed: () {
                         detectOnTap();
                         Get.back();
-                        if (exportNeedsRewardedAd &&
-                            Get.isRegistered<AdService>()) {
-                          AdService.to.showRewardedAd(
-                            screenName: 'setting_screen',
-                            context: context,
-                            loadingMessage:
-                                "Loading secure ad to unlock .cdlk backup export...",
-                            onRewardEarned: runExport,
-                            onFailed: runExport,
-                          );
-                        } else {
-                          runExport();
-                        }
+                        runExport();
                       },
                     );
                   },
@@ -1169,12 +1139,7 @@ class _SettingscreenState extends State<Settingscreen> {
                   text: "Export Encrypted Backup",
                   subtitle: LocalData.getLastBackupTimestamp > 0
                       ? "Save .cdlk file • Last backed up ${DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(LocalData.getLastBackupTimestamp)).inDays}d ago"
-                      : (AdService.isRewardedAdActiveFor(
-                          'setting_screen',
-                          placement: 'export_backup',
-                        )
-                          ? "Save encrypted (.cdlk) backup via short ad"
-                          : "Save encrypted (.cdlk) backup offline"),
+                      : "Save encrypted (.cdlk) backup offline",
                   iconcolor: CodeLockColor.accentAmber,
                   iconsize: 24,
                 ),
@@ -1220,14 +1185,6 @@ class _SettingscreenState extends State<Settingscreen> {
                   subtitle: "Wipe all local vault data",
                   iconcolor: CodeLockColor.accentRose,
                   iconsize: 24,
-                ),
-
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8.0),
-                  child: CodeLockNativeAd(
-                    screenName: 'setting_screen',
-                    layoutType: NativeLayout.large,
-                  ),
                 ),
 
                 _buildSectionTitle("Preferences & About"),
@@ -1312,6 +1269,27 @@ class _SettingscreenState extends State<Settingscreen> {
                   iconsize: 24,
                 ),
 
+                if (_isAdPrivacyRequired)
+                  SettingButton(
+                    onTap: () {
+                      detectOnTap();
+                      AdConsentService.instance.showPrivacyOptions();
+                    },
+                    iconData: Icons.privacy_tip_outlined,
+                    text: "Ad Privacy Choices",
+                    subtitle: "Review or change your ad consent",
+                    iconcolor: CodeLockColor.accentSecondary,
+                    iconsize: 24,
+                  ),
+
+                const SizedBox(height: 16),
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8.0),
+                  child: CodeLockNativeAd(
+                    screenName: 'setting_screen',
+                    layoutType: NativeLayout.large,
+                  ),
+                ),
                 const SizedBox(height: 32),
                 if (appVersion.isNotEmpty)
                   Center(

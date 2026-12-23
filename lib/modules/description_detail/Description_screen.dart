@@ -6,14 +6,12 @@ import 'package:code_lock/custom/field_validation_helper.dart';
 import 'package:code_lock/custom/string/code_lock_string.dart';
 import 'package:code_lock/models/get_database/get_description.dart';
 import 'package:code_lock/modules/language_select/language_screen_controller.dart';
-import 'package:code_lock/services/ad_service.dart';
 import 'package:code_lock/services/vault_share_helper.dart';
 import 'package:code_lock/widget/code_lock_checkbox.dart';
 import 'package:code_lock/widget/code_lock_container.dart';
 import 'package:code_lock/widget/code_lock_datepicker.dart';
 import 'package:code_lock/widget/code_lock_imageviewer.dart';
 import 'package:code_lock/widget/code_lock_infoTextfield.dart';
-import 'package:code_lock/widget/code_lock_native_ad.dart';
 import 'package:code_lock/widget/code_lock_passtextfield.dart';
 import 'package:code_lock/widget/code_lock_timepicker.dart';
 import 'package:code_lock/widget/code_lock_toast.dart';
@@ -332,14 +330,7 @@ class DescriptionScreen extends GetView<DescriptionScreenController> {
       }
     }
 
-    if (Get.isRegistered<AdService>()) {
-      AdService.to.onActionClick(
-        screenName: 'description_screen',
-        onProceed: finishAfterSave,
-      );
-    } else {
-      finishAfterSave();
-    }
+    finishAfterSave();
   }
 
   @override
@@ -704,14 +695,6 @@ class DescriptionScreen extends GetView<DescriptionScreenController> {
                                               ),
                                             ],
                                           ),
-                                        ),
-                                      ],
-                                      // Native Ad immediately visible when screen opens in View Mode
-                                      if (!controller.enable.value) ...[
-                                        const SizedBox(height: 12),
-                                        const CodeLockNativeAd(
-                                          screenName: 'description_screen',
-                                          layoutType: NativeLayout.large,
                                         ),
                                       ],
                                       const SizedBox(height: 10),

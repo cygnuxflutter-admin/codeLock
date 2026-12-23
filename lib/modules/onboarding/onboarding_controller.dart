@@ -1,7 +1,6 @@
 import 'package:code_lock/app_routes.dart';
 import 'package:code_lock/custom/enums.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
-import 'package:code_lock/services/ad_service.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
@@ -65,20 +64,6 @@ class OnboardingController extends GetxController {
     return _mountedSteps.any((entry) => entry.stepIndex == stepIndex);
   }
 
-  void _runWithInterstitial({
-    required String screenName,
-    required VoidCallback onProceed,
-  }) {
-    if (Get.isRegistered<AdService>()) {
-      AdService.to.onActionClick(
-        screenName: screenName,
-        onProceed: onProceed,
-      );
-    } else {
-      onProceed();
-    }
-  }
-
   void goToNextScreen(int currentStepIndex, {dynamic arguments}) {
     HapticFeedback.lightImpact();
     final screenName = screenNameForStep(currentStepIndex);
@@ -86,12 +71,7 @@ class OnboardingController extends GetxController {
 
     if (currentStepIndex < totalPages - 1) {
       final nextRoute = routeForStep(currentStepIndex + 1);
-      _runWithInterstitial(
-        screenName: screenName,
-        onProceed: () {
-          Get.toNamed(nextRoute, arguments: resolvedArgs);
-        },
-      );
+      Get.toNamed(nextRoute, arguments: resolvedArgs);
     } else {
       completeOnboarding(screenName: screenName, arguments: resolvedArgs);
     }
@@ -114,23 +94,16 @@ class OnboardingController extends GetxController {
     }
 
     HapticFeedback.selectionClick();
-    final screenName = screenNameForStep(currentStepIndex);
     final resolvedArgs = arguments ?? Get.arguments;
     final targetRoute = routeForStep(targetStepIndex);
 
-    _runWithInterstitial(
-      screenName: screenName,
-      onProceed: () {
-        if (targetStepIndex < currentStepIndex &&
-            _isStepMounted(targetStepIndex)) {
-          Get.until((route) => route.settings.name == targetRoute);
-        } else if (targetStepIndex < currentStepIndex) {
-          Get.offNamed(targetRoute, arguments: resolvedArgs);
-        } else {
-          Get.toNamed(targetRoute, arguments: resolvedArgs);
-        }
-      },
-    );
+    if (targetStepIndex < currentStepIndex && _isStepMounted(targetStepIndex)) {
+      Get.until((route) => route.settings.name == targetRoute);
+    } else if (targetStepIndex < currentStepIndex) {
+      Get.offNamed(targetRoute, arguments: resolvedArgs);
+    } else {
+      Get.toNamed(targetRoute, arguments: resolvedArgs);
+    }
   }
 
   Future<void> completeOnboarding({
@@ -139,24 +112,17 @@ class OnboardingController extends GetxController {
   }) async {
     HapticFeedback.mediumImpact();
     final fromSettings = isFromSettings(arguments: arguments);
-    final resolvedScreenName = screenName ?? stepScreenNames.last;
     await LocalData.setIsOnboardingDone(true);
 
-    _runWithInterstitial(
-      screenName: resolvedScreenName,
-      onProceed: () {
-        if (fromSettings) {
-          Get.until(
-            (route) =>
-                !AppRoutes.isOnboardingRoute(route.settings.name) ||
-                route.isFirst,
-          );
-        } else {
-          dashBoardMenu.value = DashBoardMenu.startScreen;
-          Get.offAllNamed(AppRoutes.StartScreen);
-        }
-      },
-    );
+    if (fromSettings) {
+      Get.until(
+        (route) =>
+            !AppRoutes.isOnboardingRoute(route.settings.name) || route.isFirst,
+      );
+    } else {
+      dashBoardMenu.value = DashBoardMenu.startScreen;
+      Get.offAllNamed(AppRoutes.StartScreen);
+    }
   }
 
   Future<void> skipOnboarding({

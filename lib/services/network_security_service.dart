@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../widget/code_lock_no_internet_dialog.dart';
 import '../widget/code_lock_ad_blocker_dialog.dart';
+import 'remote_config_service.dart';
 
 enum NetworkSecurityStatus {
   ok,
@@ -125,7 +126,11 @@ class NetworkSecurityService {
   /// Ensures user has active internet and no ad blocker before proceeding.
   /// Shows appropriate blocking dialog if any issue is detected.
   /// Returns `true` only when both conditions are satisfied.
+  ///
+  /// Only runs when `require_internet_and_ads` is on in Remote Config. By
+  /// default the vault opens offline and no network checks are made.
   Future<bool> ensureConnectionAndNoAdBlocker(BuildContext context) async {
+    if (!RemoteConfigService.instance.requireInternetAndAds) return true;
     if (_isChecking) return true;
     _isChecking = true;
 

@@ -23,7 +23,6 @@ import 'package:code_lock/widget/code_lock_empty_state.dart';
 import 'package:code_lock/widget/code_lock_alertdialogbox.dart';
 import 'package:code_lock/widget/code_lock_native_ad.dart';
 import 'package:code_lock/widget/code_lock_exit_dialog.dart';
-import 'package:code_lock/services/ad_service.dart';
 import 'package:code_lock/services/analytics_service.dart';
 import 'package:code_lock/services/biometric_service.dart';
 import 'package:code_lock/services/shortcut_service.dart';
@@ -762,7 +761,6 @@ class CatMainDashboard extends GetView<HomeScreenController> {
               msg: "Category Deleted Successfully",
             ),
           );
-          AdService.to.onActionClick(screenName: 'home_screen', onProceed: () {});
         }
       },
     );

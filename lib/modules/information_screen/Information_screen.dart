@@ -10,13 +10,13 @@ import 'package:code_lock/custom/string/code_lock_string.dart';
 import 'package:code_lock/models/get_database/get_titles.dart';
 import 'package:code_lock/modules/language_select/language_screen_controller.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
-import 'package:code_lock/services/ad_service.dart';
-import 'package:code_lock/services/ad_unit_validator.dart';
+import 'package:code_lock/services/ad_placement_policy.dart';
 import 'package:code_lock/services/remote_config_service.dart';
 import 'package:code_lock/widget/code_lock_native_ad.dart';
 import 'package:code_lock/widget/code_lock_container.dart';
 import 'package:code_lock/widget/code_lock_infocell.dart';
 import 'package:code_lock/widget/code_lock_toast.dart';
+import 'package:code_lock/widget/natural_break_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -100,7 +100,6 @@ class _InformationScreenState extends State<InformationScreen> {
               msg: "Record Deleted Successfully",
             ),
           );
-          AdService.to.onActionClick(screenName: 'information_screen', onProceed: () {});
         }
       },
     );
@@ -113,7 +112,9 @@ class _InformationScreenState extends State<InformationScreen> {
     final categorySpec = CategoryVisualSpec.resolve(catName, imgId: imgId);
     final categoryPalette = categorySpec.palette(CodeLockColor.isDark);
 
-    return Scaffold(
+    return NaturalBreakScope(
+      screenName: 'information_screen',
+      child: Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -129,7 +130,7 @@ class _InformationScreenState extends State<InformationScreen> {
                   Get.find<HomeScreenController>().getCatMainData();
                   Get.find<HomeScreenController>().getTitleData();
                 }
-                Get.back();
+                Navigator.maybePop(context);
               },
               borderRadius: BorderRadius.circular(12),
               child: Container(
@@ -541,10 +542,7 @@ class _InformationScreenState extends State<InformationScreen> {
                                               Tables.titles,
                                               data.titleId.toString());
 
-                                          AdService.to.onActionClick(
-                                            screenName: 'information_screen',
-                                            onProceed: () async {
-                                              await Get.toNamed(
+                                          await Get.toNamed(
                                                 AppRoutes.DescriptionScreen,
                                                 arguments: {
                                                   'titleId': data.titleId,
@@ -555,8 +553,6 @@ class _InformationScreenState extends State<InformationScreen> {
                                                 },
                                               );
                                               controller.getTitleData(catId: args['catId']?.toString());
-                                            },
-                                          );
                                         },
                                         child: InfoCell(
                                           TitleName: data.titleName.toString(),
@@ -590,19 +586,20 @@ class _InformationScreenState extends State<InformationScreen> {
                                         ),
                                       ),
                                     ),
-                                    if (RemoteConfigService.instance.isScreenAdEnabled('information_screen', 'native') &&
-                                        AdUnitValidator.isAllowedAdUnitIdForBuild(RemoteConfigService.instance.nativeAdUnitId) &&
-                                        (((index + 1) % RemoteConfigService.instance.getScreenNativeInterval('information_screen') == 0) ||
-                                            (filtered.length == 1 && index == 0)))
-                                      Padding(
-                                        padding: EdgeInsets.symmetric(
+                                    if (AdPlacementPolicy.showsListAdAfter(
+                                      index,
+                                      filtered.length,
+                                      RemoteConfigService.instance
+                                          .getScreenNativeInterval(
+                                              'information_screen'),
+                                    ))
+                                      CodeLockNativeAd(
+                                        screenName: 'information_screen',
+                                        slot: index,
+                                        layoutType: NativeLayout.compact,
+                                        margin: EdgeInsets.symmetric(
                                             horizontal: horizontalPad,
                                             vertical: 8),
-                                        child: const CodeLockNativeAd(
-                                          screenName: 'information_screen',
-                                          layoutType: NativeLayout.large,
-                                          margin: EdgeInsets.zero,
-                                        ),
                                       ),
                                   ],
                                 );
@@ -621,6 +618,7 @@ class _InformationScreenState extends State<InformationScreen> {
             },
           ),
         ),
+      ),
       ),
     );
   }

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import '../custom/colors/code_lock_color.dart';
-import 'code_lock_native_ad.dart';
 
 class CodeLockExitDialog extends StatelessWidget {
   const CodeLockExitDialog({Key? key}) : super(key: key);
@@ -84,13 +83,6 @@ class CodeLockExitDialog extends StatelessWidget {
                       fontSize: 14,
                     ),
                     textAlign: TextAlign.center,
-                  ),
-
-                  // Native Compact Ad inside Dialog (includes top margin only when visible)
-                  const CodeLockNativeAd(
-                    screenName: 'exit_dialog',
-                    layoutType: NativeLayout.compact,
-                    margin: EdgeInsets.only(top: 14),
                   ),
 
                   const SizedBox(height: 16),

@@ -300,6 +300,33 @@ class LocalData {
         SharedKey.premiumThemesUnlockedUntil, timestamp);
   }
 
+  // Full-screen ad frequency limits
+  static int get getLastAppOpenAdTimestamp => _isInitialized
+      ? (_sharedPreferences.getInt(SharedKey.lastAppOpenAdTimestamp) ?? 0)
+      : 0;
+
+  static Future<void> setLastAppOpenAdTimestamp(int timestamp) async {
+    await _sharedPreferences.setInt(
+        SharedKey.lastAppOpenAdTimestamp, timestamp);
+  }
+
+  static String _dayKey(DateTime day) => '${day.year}-${day.month}-${day.day}';
+
+  static int getInterstitialCountFor(DateTime day) {
+    if (!_isInitialized ||
+        _sharedPreferences.getString(SharedKey.interstitialDay) !=
+            _dayKey(day)) {
+      return 0;
+    }
+    return _sharedPreferences.getInt(SharedKey.interstitialDayCount) ?? 0;
+  }
+
+  static Future<void> recordInterstitialShown(DateTime day) async {
+    final count = getInterstitialCountFor(day) + 1;
+    await _sharedPreferences.setString(SharedKey.interstitialDay, _dayKey(day));
+    await _sharedPreferences.setInt(SharedKey.interstitialDayCount, count);
+  }
+
   // Active Ad Showing Tracking (To detect if app was closed/killed while an ad was displayed)
   static bool get getIsActiveAdShowing =>
       _sharedPreferences.getBool(SharedKey.activeAdShowing) ?? false;
@@ -374,6 +401,9 @@ class SharedKey {
   static String lastSessionTimestamp = 'lastSessionTimestamp';
   static String lastBackupTimestamp = 'lastBackupTimestamp';
   static String premiumThemesUnlockedUntil = 'premiumThemesUnlockedUntil';
+  static String lastAppOpenAdTimestamp = 'lastAppOpenAdTimestamp';
+  static String interstitialDay = 'interstitialDay';
+  static String interstitialDayCount = 'interstitialDayCount';
   static String activeAdShowing = 'activeAdShowing';
   static String activeAdType = 'activeAdType';
   static String activeAdScreen = 'activeAdScreen';

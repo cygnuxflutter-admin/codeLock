@@ -1,12 +1,15 @@
 package com.neev.codelock
 
 import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.LayoutRes
+import androidx.core.graphics.ColorUtils
 import com.google.android.gms.ads.nativead.AdChoicesView
 import com.google.android.gms.ads.nativead.MediaView
 import com.google.android.gms.ads.nativead.NativeAd
@@ -79,9 +82,34 @@ class CodeLockNativeAdFactory(
                 this.adChoicesView = adChoicesView
             }
 
+            applyTheme(customOptions, headlineView, bodyView, callToActionView)
+
             setNativeAd(nativeAd)
         }
 
         return nativeAdView
+    }
+
+    /** Matches the app theme. The Flutter card behind the ad draws the background. */
+    private fun NativeAdView.applyTheme(
+        options: Map<String, Any>?,
+        headline: TextView?,
+        body: TextView?,
+        callToAction: Button?
+    ) {
+        fun color(key: String): Int? = (options?.get(key) as? Number)?.toInt()
+        val headlineColor = color("headlineColor") ?: return
+
+        background = null
+        headline?.setTextColor(headlineColor)
+        color("bodyColor")?.let { body?.setTextColor(it) }
+        color("accentColor")?.let { accent ->
+            val tint = ColorStateList.valueOf(accent)
+            callToAction?.backgroundTintList = tint
+            // Readable label on light accents as well as dark ones.
+            callToAction?.setTextColor(
+                if (ColorUtils.calculateLuminance(accent) > 0.45) Color.BLACK else Color.WHITE
+            )
+        }
     }
 }

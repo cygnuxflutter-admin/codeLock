@@ -81,16 +81,16 @@ void main() {
       AdRequestGuard.instance.nowProviderForTesting = () => fakeNow;
 
       expect(
-        AdRequestGuard.instance.tryConsumeSlot('banner', 'info_add_value_screen'),
+        AdRequestGuard.instance.tryConsumeSlot('banner', 'theme_screen'),
         isTrue,
       );
       expect(
-        AdRequestGuard.instance.tryConsumeSlot('banner', 'info_add_value_screen'),
+        AdRequestGuard.instance.tryConsumeSlot('banner', 'theme_screen'),
         isFalse,
       );
       expect(
         AdRequestGuard.instance
-            .remainingCooldownSeconds('banner', 'info_add_value_screen'),
+            .remainingCooldownSeconds('banner', 'theme_screen'),
         15,
       );
 
@@ -100,21 +100,21 @@ void main() {
         isTrue,
       );
       expect(
-        AdRequestGuard.instance.tryConsumeSlot('native', 'info_add_value_screen'),
+        AdRequestGuard.instance.tryConsumeSlot('native', 'theme_screen'),
         isTrue,
       );
 
       // After 14s still blocked.
       fakeNow = fakeNow.add(const Duration(seconds: 14));
       expect(
-        AdRequestGuard.instance.tryConsumeSlot('banner', 'info_add_value_screen'),
+        AdRequestGuard.instance.tryConsumeSlot('banner', 'theme_screen'),
         isFalse,
       );
 
       // After 15s cooldown clears.
       fakeNow = fakeNow.add(const Duration(seconds: 1));
       expect(
-        AdRequestGuard.instance.tryConsumeSlot('banner', 'info_add_value_screen'),
+        AdRequestGuard.instance.tryConsumeSlot('banner', 'theme_screen'),
         isTrue,
       );
     });
@@ -128,7 +128,7 @@ void main() {
         const GetMaterialApp(
           home: Scaffold(
             bottomNavigationBar: CodeLockBannerAd(
-              screenName: 'info_add_value_screen',
+              screenName: 'theme_screen',
             ),
           ),
         ),
@@ -149,7 +149,7 @@ void main() {
             ),
             child: Scaffold(
               bottomNavigationBar: CodeLockBannerAd(
-                screenName: 'info_add_value_screen',
+                screenName: 'theme_screen',
               ),
             ),
           ),
@@ -169,7 +169,7 @@ void main() {
             home: Scaffold(
               bottomNavigationBar: CodeLockBannerAd(
                 key: ValueKey('reenter_$i'),
-                screenName: 'info_add_value_screen',
+                screenName: 'theme_screen',
               ),
             ),
           ),

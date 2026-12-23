@@ -376,7 +376,7 @@ void main() {
           home: Scaffold(
             body: Column(
               children: [
-                CodeLockBannerAd(screenName: 'loading_screen'),
+                CodeLockBannerAd(screenName: 'theme_screen'),
                 CodeLockNativeAd(screenName: 'home_screen'),
               ],
             ),
@@ -403,7 +403,7 @@ void main() {
         const GetMaterialApp(
           home: Scaffold(
             body: CodeLockNativeAd(
-              screenName: 'exit_dialog',
+              screenName: 'home_screen',
               layoutType: NativeLayout.compact,
             ),
           ),
@@ -436,19 +436,11 @@ void main() {
       await tester.pumpWidget(const GetMaterialApp(home: Scaffold(body: SizedBox())));
 
       bool actionProceeded = false;
-      InterstitialAdManager.instance.onActionClick(
-        screenName: 'home_screen',
+      InterstitialAdManager.instance.onNaturalBreak(
+        screenName: 'information_screen',
         onProceed: () => actionProceeded = true,
       );
       expect(actionProceeded, isTrue);
-      expect(Get.isDialogOpen, isFalse);
-
-      bool directProceeded = false;
-      InterstitialAdManager.instance.showDirectInterstitial(
-        screenName: 'start_screen',
-        onProceed: () => directProceeded = true,
-      );
-      expect(directProceeded, isTrue);
       expect(Get.isDialogOpen, isFalse);
       expect(recordedAdMethodCalls, isEmpty);
     });
@@ -491,7 +483,7 @@ void main() {
               body: ElevatedButton(
                 onPressed: () {
                   adService.showRewardedAd(
-                    screenName: 'setting_screen',
+                    screenName: 'theme_screen',
                     context: context,
                     onRewardEarned: () => rewardEarned = true,
                   );

@@ -39,29 +39,57 @@
       "defaultValue": {
         "value": "true"
       },
-      "description": "Global toggle for Rewarded Video Ads (Google Drive Backup, Restore, Offline .cdlk Export, Pro Themes)",
+      "description": "Global toggle for Rewarded Video Ads (Pro Themes only)",
       "valueType": "BOOLEAN"
     },
     "interstitial_clicks_first_time_user": {
       "defaultValue": {
         "value": "8"
       },
-      "description": "Clicks required to trigger Interstitial Ad for 1st Time Users (Launch count = 1)",
+      "description": "Natural breaks before a possible Interstitial Ad for 1st Time Users (Launch count = 1). No interstitial is shown on the first launch.",
       "valueType": "NUMBER"
     },
     "interstitial_clicks_second_time_user": {
       "defaultValue": {
         "value": "5"
       },
-      "description": "Clicks required to trigger Interstitial Ad for 2nd Time Users (Launch count = 2)",
+      "description": "Natural breaks before a possible Interstitial Ad for 2nd Time Users (Launch count = 2)",
       "valueType": "NUMBER"
     },
     "interstitial_clicks_third_time_user": {
       "defaultValue": {
         "value": "3"
       },
-      "description": "Clicks required to trigger Interstitial Ad for 3rd Time & Regular Users (Launch count >= 3)",
+      "description": "Natural breaks before a possible Interstitial Ad for 3rd Time & Regular Users (Launch count >= 3)",
       "valueType": "NUMBER"
+    },
+    "interstitial_min_interval_seconds": {
+      "defaultValue": {
+        "value": "180"
+      },
+      "description": "Minimum seconds between any two full-screen ads",
+      "valueType": "NUMBER"
+    },
+    "interstitial_daily_cap": {
+      "defaultValue": {
+        "value": "5"
+      },
+      "description": "Most interstitials per user per day",
+      "valueType": "NUMBER"
+    },
+    "app_open_min_interval_minutes": {
+      "defaultValue": {
+        "value": "30"
+      },
+      "description": "Minimum minutes between two cold-start app open ads",
+      "valueType": "NUMBER"
+    },
+    "require_internet_and_ads": {
+      "defaultValue": {
+        "value": "false"
+      },
+      "description": "When true, the app refuses to open without internet or with an ad blocker. Keep false so users can always reach their vault.",
+      "valueType": "BOOLEAN"
     },
     "splash_timeout_seconds": {
       "defaultValue": {
@@ -72,9 +100,9 @@
     },
     "native_ad_interval": {
       "defaultValue": {
-        "value": "2"
+        "value": "6"
       },
-      "description": "Number of items between Native Ads in lists",
+      "description": "Records between native ads in lists (the app enforces a minimum of 6)",
       "valueType": "NUMBER"
     },
     "banner_touch_gate_tier1": {
@@ -135,9 +163,9 @@
     },
     "screen_ads_config": {
       "defaultValue": {
-        "value": "{\"screens\":{\"splash_screen\":{\"app_open\":{\"show\":true,\"timeout_seconds\":4},\"interstitial_fallback\":{\"show\":true}},\"loading_screen\":{\"banner\":{\"show\":true}},\"onboarding_screen\":{\"banner\":{\"show\":true},\"interstitial\":{\"show\":true,\"click_count\":3}},\"onboarding_screen_2\":{\"banner\":{\"show\":true},\"interstitial\":{\"show\":true,\"click_count\":3}},\"onboarding_screen_3\":{\"banner\":{\"show\":true},\"interstitial\":{\"show\":true,\"click_count\":3}},\"onboarding_screen_4\":{\"banner\":{\"show\":true},\"interstitial\":{\"show\":true,\"click_count\":3}},\"start_screen\":{\"native\":{\"show\":true},\"interstitial\":{\"show\":true}},\"master_password_screen\":{\"native\":{\"show\":true},\"interstitial\":{\"show\":true}},\"home_screen\":{\"native\":{\"show\":true},\"interstitial\":{\"show\":true},\"banner\":{\"show\":false}},\"information_screen\":{\"native\":{\"show\":true,\"interval_count\":2},\"interstitial\":{\"show\":true},\"banner\":{\"show\":false}},\"description_screen\":{\"native\":{\"show\":true},\"interstitial\":{\"show\":true}},\"info_add_value_screen\":{\"banner\":{\"show\":true},\"interstitial\":{\"show\":true}},\"field_screen\":{\"banner\":{\"show\":true},\"interstitial\":{\"show\":true}},\"edit_field_screen\":{\"banner\":{\"show\":true},\"interstitial\":{\"show\":true}},\"setting_screen\":{\"native\":{\"show\":true},\"rewarded\":{\"show\":true,\"backup\":true,\"export_backup\":true}},\"theme_screen\":{\"rewarded\":{\"show\":true}},\"restore_screen\":{\"native\":{\"show\":true},\"rewarded\":{\"show\":true}},\"change_codelock_screen\":{\"native\":{\"show\":true},\"interstitial\":{\"show\":true}},\"language_screen\":{\"native\":{\"show\":true}},\"disclaimer_screen\":{\"native\":{\"show\":true}},\"exit_dialog\":{\"native\":{\"show\":true}}}}"
+        "value": "{\"screens\":{\"splash_screen\":{\"app_open\":{\"show\":true,\"timeout_seconds\":4}},\"home_screen\":{\"native\":{\"show\":true},\"banner\":{\"show\":false}},\"information_screen\":{\"native\":{\"show\":true,\"interval_count\":6},\"interstitial\":{\"show\":true},\"banner\":{\"show\":false}},\"setting_screen\":{\"native\":{\"show\":true}},\"theme_screen\":{\"banner\":{\"show\":true},\"interstitial\":{\"show\":true},\"rewarded\":{\"show\":true}},\"language_screen\":{\"native\":{\"show\":true}},\"disclaimer_screen\":{\"native\":{\"show\":true}}}}"
       },
-      "description": "Per-screen ad configuration for fine-grained remote control",
+      "description": "Per-screen ad switches. Sensitive screens (unlock, PIN setup, viewing or editing records, backup, restore) are blocked in the app and cannot be enabled here.",
       "valueType": "JSON"
     },
     "force_update_config": {

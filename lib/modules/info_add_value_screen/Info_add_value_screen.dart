@@ -5,8 +5,6 @@ import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/custom/extension/extension.dart';
 import 'package:code_lock/custom/string/code_lock_string.dart';
 import 'package:code_lock/modules/language_select/language_screen_controller.dart';
-import 'package:code_lock/services/ad_service.dart';
-import 'package:code_lock/widget/code_lock_banner_ad.dart';
 import 'package:code_lock/custom/field_validation_helper.dart';
 import 'package:code_lock/models/get_database/get_subcat.dart';
 import 'package:code_lock/models/insert_database/description_insert.dart';
@@ -32,10 +30,6 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBodyBehindAppBar: true,
-      bottomNavigationBar: const SafeArea(
-        top: false,
-        child: CodeLockBannerAd(screenName: 'info_add_value_screen'),
-      ),
       appBar: AppBar(
         automaticallyImplyLeading: false,
         backgroundColor: Colors.transparent,
@@ -363,12 +357,7 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                                     msg: "Saved Successfully",
                                   ),
                                 );
-                                AdService.to.onActionClick(
-                                  screenName: 'info_add_value_screen',
-                                  onProceed: () {
-                                    Get.back();
-                                  },
-                                );
+                                Get.back();
                               } else {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   snackBar(

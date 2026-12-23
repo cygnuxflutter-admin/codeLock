@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../custom/colors/code_lock_color.dart';
+import '../services/ad_consent_service.dart';
 import '../services/ad_service.dart';
 import '../services/ad_logger.dart';
 import '../services/ad_unit_validator.dart';
@@ -16,12 +17,16 @@ class CodeLockNativeAd extends StatefulWidget {
   final String? customFactoryId;
   final String? screenName;
 
+  /// Tells apart several ads on one screen, such as the slots in a list.
+  final int slot;
+
   const CodeLockNativeAd({
     Key? key,
     this.layoutType = NativeLayout.large,
     this.margin,
     this.customFactoryId,
     this.screenName,
+    this.slot = 0,
   }) : super(key: key);
 
   /// Fixed height matching the corresponding Android native layout.
@@ -52,12 +57,25 @@ class CodeLockNativeAd extends StatefulWidget {
 }
 
 class _CodeLockNativeAdState extends State<CodeLockNativeAd>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin {
   NativeAd? _nativeAd;
   bool _isLoaded = false;
   bool _isLoading = false;
   bool _hasFailed = false;
   Timer? _retryTimer;
+  int _failureCount = 0;
+
+  static const List<Duration> _retryDelays = [
+    Duration(seconds: 30),
+    Duration(minutes: 2),
+  ];
+
+  /// A loaded ad survives scrolling out of view instead of being requested again.
+  @override
+  bool get wantKeepAlive => _isLoaded || _isLoading;
+
+  String get _guardKey =>
+      widget.slot == 0 ? (widget.screenName ?? '') : '${widget.screenName}#${widget.slot}';
 
   late AnimationController _shimmerController;
   late Animation<double> _shimmerAnimation;
@@ -72,11 +90,6 @@ class _CodeLockNativeAdState extends State<CodeLockNativeAd>
         AdService.to.isScreenAdEnabled(widget.screenName, 'native') &&
         AdUnitValidator.isAllowedAdUnitIdForBuild(AdService.to.nativeAdUnitId);
   }
-
-  bool get _canFallbackToListFactory =>
-      widget.layoutType != NativeLayout.compact &&
-      widget.customFactoryId == null &&
-      _activeFactoryId != 'listNativeAd';
 
   @override
   void initState() {
@@ -94,12 +107,33 @@ class _CodeLockNativeAdState extends State<CodeLockNativeAd>
       CurvedAnimation(parent: _shimmerController, curve: Curves.easeInOutSine),
     );
 
+    AdConsentService.instance.canRequestAds.addListener(_onConsentChanged);
     _loadAd();
+  }
+
+  void _onConsentChanged() {
+    if (!mounted ||
+        !AdConsentService.instance.canRequestAds.value ||
+        _isLoaded ||
+        _isLoading) {
+      return;
+    }
+    setState(() => _hasFailed = false);
+    _loadAd();
+  }
+
+  void _retryAfter(Duration delay) {
+    _retryTimer?.cancel();
+    _retryTimer = Timer(delay, () {
+      if (!mounted || _isLoaded || _isLoading) return;
+      setState(() => _hasFailed = false);
+      _loadAd();
+    });
   }
 
   Stopwatch? _loadStopwatch;
 
-  void _loadAd({bool isFallbackRetry = false}) async {
+  void _loadAd() async {
     if (_isLoading || _nativeAd != null) return;
 
     // 1. Guard checks
@@ -123,15 +157,15 @@ class _CodeLockNativeAdState extends State<CodeLockNativeAd>
     }
 
     // 3. Per-screen Rapid Back-and-In Cooldown Check
-    if (!isFallbackRetry &&
-        !AdRequestGuard.instance.tryConsumeSlot('native', widget.screenName)) {
+    if (!AdRequestGuard.instance.tryConsumeSlot('native', _guardKey)) {
       final remainingSec = AdRequestGuard.instance
-          .remainingCooldownSeconds('native', widget.screenName);
+          .remainingCooldownSeconds('native', _guardKey);
       AdLogger.logWarning(
         "NATIVE",
-        "Cooldown active for ${widget.screenName ?? 'screen'} (${remainingSec}s left). Skipping rapid re-request.",
+        "Cooldown active for ${widget.screenName ?? 'screen'} (${remainingSec}s left). Waiting before the next request.",
       );
       _hasFailed = true;
+      _retryAfter(Duration(seconds: remainingSec));
       return;
     }
 
@@ -153,6 +187,7 @@ class _CodeLockNativeAdState extends State<CodeLockNativeAd>
         adUnitId: unitId,
         factoryId: _activeFactoryId,
         request: const AdRequest(),
+        customOptions: _themeOptions(),
         listener: NativeAdListener(
           onAdLoaded: (ad) {
             _isLoading = false;
@@ -164,10 +199,12 @@ class _CodeLockNativeAdState extends State<CodeLockNativeAd>
               loadTime: elapsed,
               details: "Factory: $_activeFactoryId | Height: ${adHeight}px",
             );
+            _shimmerController.stop();
             setState(() {
               _isLoaded = true;
               _hasFailed = false;
             });
+            updateKeepAlive();
           },
           onAdFailedToLoad: (ad, error) {
             _isLoading = false;
@@ -187,17 +224,6 @@ class _CodeLockNativeAdState extends State<CodeLockNativeAd>
             );
             ad.dispose();
             _nativeAd = null;
-            if (_canFallbackToListFactory) {
-              AdLogger.logWarning(
-                "NATIVE",
-                "Retrying with fallback factory: listNativeAd",
-              );
-              _activeFactoryId = 'listNativeAd';
-              if (mounted) {
-                _loadAd(isFallbackRetry: true);
-              }
-              return;
-            }
             AdService.to.triggerNativeCircuitBreaker();
             if (mounted) {
               setState(() {
@@ -205,13 +231,10 @@ class _CodeLockNativeAdState extends State<CodeLockNativeAd>
                 _hasFailed = true;
                 _nativeAd = null;
               });
-              // Auto retry loading after cooldown
-              _retryTimer?.cancel();
-              _retryTimer = Timer(const Duration(seconds: 15), () {
-                if (mounted && _nativeAd == null && !_isLoading) {
-                  _loadAd();
-                }
-              });
+              if (_failureCount < _retryDelays.length) {
+                _retryAfter(_retryDelays[_failureCount]);
+                _failureCount++;
+              }
             }
           },
           onAdImpression: (ad) {
@@ -259,13 +282,6 @@ class _CodeLockNativeAdState extends State<CodeLockNativeAd>
         details: "Exception caught",
       );
       _nativeAd = null;
-      if (_canFallbackToListFactory) {
-        _activeFactoryId = 'listNativeAd';
-        if (mounted) {
-          _loadAd(isFallbackRetry: true);
-          return;
-        }
-      }
       if (mounted) {
         setState(() {
           _isLoaded = false;
@@ -276,8 +292,16 @@ class _CodeLockNativeAdState extends State<CodeLockNativeAd>
     }
   }
 
+  /// Colours for the Android layout, so the ad matches the current theme.
+  Map<String, Object> _themeOptions() => {
+        'headlineColor': CodeLockColor.white.toARGB32(),
+        'bodyColor': CodeLockColor.infoText.toARGB32(),
+        'accentColor': CodeLockColor.accentVibrant.toARGB32(),
+      };
+
   @override
   void dispose() {
+    AdConsentService.instance.canRequestAds.removeListener(_onConsentChanged);
     _retryTimer?.cancel();
     _shimmerController.dispose();
     final adToDispose = _nativeAd;
@@ -330,6 +354,7 @@ class _CodeLockNativeAdState extends State<CodeLockNativeAd>
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     if (!_isAdAvailable || _hasFailed) {
       return const SizedBox.shrink();
     }

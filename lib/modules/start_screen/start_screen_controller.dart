@@ -3,7 +3,6 @@ import 'package:code_lock/custom/string/code_lock_string.dart';
 import 'package:code_lock/custom/timer_method.dart';
 import 'package:code_lock/modules/language_select/language_screen_controller.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
-import 'package:code_lock/services/ad_service.dart';
 import 'package:code_lock/widget/code_lock_tost.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
@@ -55,13 +54,8 @@ class StartScreenController extends GetxController {
       LocalData.setPasswordData(otp2.text);
       LocalData.setIsLogin(true);
       LocalData.setIsPass(true);
-      AdService.to.showDirectInterstitial(
-        screenName: 'start_screen',
-        onProceed: () {
-          Get.offAllNamed(AppRoutes.HomeScreen);
-          time.startTimer();
-        },
-      );
+      Get.offAllNamed(AppRoutes.HomeScreen);
+      time.startTimer();
       CodeLockToast(context, text: allLanguages!.login_successfully);
     } else {
       CodeLockToast(context, text: allLanguages!.passwordNotMatch);
@@ -80,13 +74,8 @@ class StartScreenController extends GetxController {
       LocalData.setPasswordData(CodeLockString.pas2);
       LocalData.setIsLogin(true);
       LocalData.setIsPass(false);
-      AdService.to.showDirectInterstitial(
-        screenName: 'start_screen',
-        onProceed: () {
-          Get.offAllNamed(AppRoutes.HomeScreen);
-          time.startTimer();
-        },
-      );
+      Get.offAllNamed(AppRoutes.HomeScreen);
+      time.startTimer();
       CodeLockToast(context, text: allLanguages!.login_successfully);
     } else {
       CodeLockToast(context, text: allLanguages!.passwordNotMatch);

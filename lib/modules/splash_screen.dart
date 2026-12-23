@@ -40,8 +40,6 @@ class _SplashScreenState extends State<SplashScreen>
   void initState() {
     super.initState();
 
-    // Mark splash screen as active in AppOpenManager
-    AppOpenManager.instance.setSplashScreenActive(true);
 
     _setupAnimations();
     _startColdStartFlow();
@@ -133,18 +131,26 @@ class _SplashScreenState extends State<SplashScreen>
           .ensureConnectionAndNoAdBlocker(context);
       if (!mounted) return;
 
+      // Consent, Remote Config and the ad SDK have to be settled before the
+      // cold-start ad can be decided. A slow network must not hold the app up.
+      if (Get.isRegistered<AdService>()) {
+        await AdService.to.whenReady.timeout(
+          const Duration(seconds: 3),
+          onTimeout: () {},
+        );
+        if (!mounted) return;
+      }
+
       // 1. Check for Force Update or Flexible Update from Firebase
       final updateDetails = await UpdateService.instance.checkForUpdate();
       if (!mounted) return;
 
       if (updateDetails.isMandatory) {
         // App version is below minimum required version: halt cold start ads and present non-dismissible dialog
-        AppOpenManager.instance.setSplashScreenActive(false);
         await CodeLockForceUpdateDialog.show(context, details: updateDetails);
         return;
       } else if (updateDetails.hasUpdate) {
         // Optional flexible update available: present update dialog with 'Maybe Later' option
-        AppOpenManager.instance.setSplashScreenActive(false);
         await CodeLockForceUpdateDialog.show(context, details: updateDetails);
         if (!mounted) return;
         _navigateToNextScreen();
@@ -160,24 +166,8 @@ class _SplashScreenState extends State<SplashScreen>
       AppOpenManager.instance.showSplashAdWithTimeout(
         timeout: timeoutDuration,
         onProceed: _navigateToNextScreen,
-        onFallbackInterstitial: _showFallbackInterstitial,
       );
     });
-  }
-
-  /// Fallback handler when App Open Ad is unavailable/timed out
-  void _showFallbackInterstitial() {
-    if (!mounted || _isNavigating) return;
-
-    if (Get.isRegistered<AdService>() &&
-        AdService.to.interstitialManager.isCached) {
-      AdService.to.interstitialManager.showDirectInterstitial(
-        screenName: 'splash_screen',
-        onProceed: _navigateToNextScreen,
-      );
-    } else {
-      _navigateToNextScreen();
-    }
   }
 
   /// Clean navigation away from Splash Screen
@@ -185,8 +175,6 @@ class _SplashScreenState extends State<SplashScreen>
     if (!mounted || _isNavigating) return;
     _isNavigating = true;
 
-    // Conclude cold start status in manager
-    AppOpenManager.instance.setSplashScreenActive(false);
 
     // Navigate to next screen (Loading / Main Screen)
     Get.offAndToNamed(AppRoutes.LoadingScreen);
@@ -194,7 +182,6 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   void dispose() {
-    AppOpenManager.instance.setSplashScreenActive(false);
     _animationController.dispose();
     _orbitController.dispose();
     _pulseController.dispose();
