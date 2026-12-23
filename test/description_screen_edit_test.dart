@@ -153,7 +153,7 @@ void main() {
     final controller = await pumpDescriptionScreen(tester, isEditMode: false);
 
     expect(controller.enable.value, isFalse);
-    expect(find.text('Read-Only Secure View'), findsOneWidget);
+    expect(find.text('Editing'), findsNothing);
     expect(find.byKey(const Key('description_appbar_edit_button')),
         findsOneWidget);
     expect(
@@ -165,7 +165,7 @@ void main() {
     await pumpFrames(tester);
 
     expect(controller.enable.value, isTrue);
-    expect(find.text('Edit Mode Active'), findsOneWidget);
+    expect(find.text('Editing'), findsOneWidget);
     expect(find.byKey(const Key('description_appbar_cancel_button')),
         findsOneWidget);
     expect(find.byKey(const Key('description_card_cancel_button')),
@@ -203,7 +203,7 @@ void main() {
     expect(controller.enable.value, isFalse);
     expect(controller.titleEdit.text, 'HDFC');
     expect(controller.dataIn[0].value?.text, '213567954397');
-    expect(find.text('Read-Only Secure View'), findsOneWidget);
+    expect(find.text('Editing'), findsNothing);
     expect(fakeDb.updatedDescriptions, isEmpty);
     expect(fakeDb.updatedTitles, isEmpty);
 
@@ -246,7 +246,7 @@ void main() {
 
     expect(controller.enable.value, isFalse);
     expect(controller.currentTitle.value, 'HDFC Savings');
-    expect(find.text('Read-Only Secure View'), findsOneWidget);
+    expect(find.text('Editing'), findsNothing);
     expect(find.text('Edited Successfully'), findsOneWidget);
 
     SingletonTimer().stopTimer();
@@ -274,7 +274,7 @@ void main() {
 
     expect(fakeDb.updatedTitles, isEmpty);
     expect(fakeDb.updatedDescriptions, isEmpty);
-    expect(find.text('ENTER TITLE'), findsOneWidget);
+    expect(find.text('Enter a title'), findsOneWidget);
 
     SingletonTimer().stopTimer();
   });
@@ -319,7 +319,7 @@ void main() {
     await tester.tap(find.text('Open'));
     await pumpFrames(tester);
 
-    expect(find.text('Edit Mode Active'), findsOneWidget);
+    expect(find.text('Editing'), findsOneWidget);
 
     await tester.enterText(
       find.widgetWithText(TextField, '213567954397'),

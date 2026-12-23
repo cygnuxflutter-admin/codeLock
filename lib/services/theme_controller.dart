@@ -237,7 +237,14 @@ class ThemeController extends GetxController with WidgetsBindingObserver {
   Color get effectiveTextColor => CodeLockColor.white;
 
   Color get onAccentColor =>
-      ThemeData.estimateBrightnessForColor(accentColor.value) == Brightness.dark
+      ThemeData.estimateBrightnessForColor(CodeLockColor.accentVibrant) ==
+              Brightness.dark
+          ? Colors.white
+          : const Color(0xFF0F172A);
+
+  /// Text colour for surfaces filled with the accent gradient.
+  Color get onAccentGradientColor =>
+      contrastRatio(Colors.white, CodeLockColor.accentGradientEnd) >= 3
           ? Colors.white
           : const Color(0xFF0F172A);
 
@@ -413,11 +420,14 @@ class ThemeController extends GetxController with WidgetsBindingObserver {
         useDark ? Brightness.dark : Brightness.light;
 
     final Color bgColor = customBgColor.value ??
-        (useDark ? const Color(0xFF0B1120) : const Color(0xFFF6F8FC));
+        (useDark ? const Color(0xFF0B1626) : const Color(0xFFF5F7FA));
     final Color cardColor = customCardColor.value ??
-        (useDark ? const Color(0xFF182238) : Colors.white);
+        (useDark ? const Color(0xFF132238) : Colors.white);
     final Color textColor = customTextColor.value ??
         (useDark ? const Color(0xFFF8FAFC) : const Color(0xFF0F172A));
+
+    final Color accent =
+        CodeLockColor.resolveAccent(accentColor.value, dark: useDark);
 
     final baseTheme = useDark ? ThemeData.dark() : ThemeData.light();
     final String? family = resolvedFontFamily;
@@ -434,19 +444,28 @@ class ThemeController extends GetxController with WidgetsBindingObserver {
     return ThemeData(
       brightness: brightness,
       scaffoldBackgroundColor: bgColor,
-      primaryColor: accentColor.value,
+      primaryColor: accent,
       fontFamily: family,
       fontFamilyFallback: fallback,
       textTheme: styledTextTheme,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: accentColor.value,
+        seedColor: accent,
         brightness: brightness,
-        primary: accentColor.value,
+        primary: accent,
         surface: cardColor,
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
-        color: accentColor.value,
+        color: accent,
         linearTrackColor: textColor.withValues(alpha: 0.10),
+      ),
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: accent,
+        selectionHandleColor: accent,
+        selectionColor: accent.withValues(alpha: 0.24),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,

@@ -191,6 +191,11 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 150));
       expect(tester.takeException(), isNull);
+      await tester.scrollUntilVisible(
+        find.text('Bank Accounts'),
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Bank Accounts'), findsOneWidget);
 
       // On wide desktop web, verify cards stay bounded (not edge-to-edge stretched)
@@ -272,7 +277,11 @@ void main() {
       expect(tester.takeException(), isNull);
 
       // 6. LoadingScreen
-      await tester.pumpWidget(const GetMaterialApp(home: LoadingScreen()));
+      await tester.pumpWidget(GetMaterialApp(
+        home: const LoadingScreen(),
+        onGenerateRoute: (_) =>
+            MaterialPageRoute<void>(builder: (_) => const SizedBox()),
+      ));
       await tester.pump(const Duration(milliseconds: 200));
       expect(tester.takeException(), isNull);
 

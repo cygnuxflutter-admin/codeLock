@@ -202,7 +202,7 @@ class OfflineBackupService {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             behavior: SnackBarBehavior.floating,
-            backgroundColor: CodeLockColor.accentVibrant,
+            backgroundColor: CodeLockColor.accentGradientEnd,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             content: const Text(
               "Backup Restored Successfully!",

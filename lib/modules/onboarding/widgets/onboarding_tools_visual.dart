@@ -52,14 +52,6 @@ class _OnboardingToolsVisualState extends State<OnboardingToolsVisual>
                   height: 190,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: CodeLockColor.accentVibrant
-                            .withValues(alpha: 0.18),
-                        blurRadius: 45,
-                        spreadRadius: 12,
-                      ),
-                    ],
                   ),
                 ),
 
@@ -122,19 +114,12 @@ class _OnboardingToolsVisualState extends State<OnboardingToolsVisual>
       width: 280,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: CodeLockColor.cardGradientStart,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: color.withValues(alpha: 0.35),
           width: 1.3,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF0F172A).withValues(alpha: 0.06),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
       ),
       child: Row(
         children: [

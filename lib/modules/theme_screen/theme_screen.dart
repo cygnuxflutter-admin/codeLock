@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/modules/language_select/language_screen_controller.dart';
@@ -36,13 +35,11 @@ class _ThemeScreenState extends State<ThemeScreen> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
-            title.toUpperCase(),
+            title,
             style: TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w700,
-              color: CodeLockColor.accentVibrant,
-              letterSpacing: 1.2,
-            ),
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: CodeLockColor.white),
           ),
           if (trailing != null) trailing,
         ],
@@ -55,39 +52,27 @@ class _ThemeScreenState extends State<ThemeScreen> {
       width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: CodeLockColor.isDark
-                ? Colors.black.withValues(alpha: 0.28)
-                : const Color(0xFF0F172A).withValues(alpha: 0.04),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
-          ),
-        ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: Container(
-            padding: padding ?? const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  CodeLockColor.cardGradientStart,
-                  CodeLockColor.cardGradientEnd,
-                ],
-              ),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: CodeLockColor.glassBorder,
-                width: 1.2,
-              ),
+        child: Container(
+          padding: padding ?? const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                CodeLockColor.cardGradientStart,
+                CodeLockColor.cardGradientEnd,
+              ],
             ),
-            child: child,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: CodeLockColor.glassBorder,
+              width: 1.2,
+            ),
           ),
+          child: child,
         ),
       ),
     );
@@ -244,8 +229,7 @@ class _ThemeScreenState extends State<ThemeScreen> {
             else
               Container(
                 key: const Key('pro_themes_unlocked_badge'),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                 decoration: BoxDecoration(
                   color: accent.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(9),
@@ -278,205 +262,199 @@ class _ThemeScreenState extends State<ThemeScreen> {
       return NaturalBreakScope(
         screenName: 'theme_screen',
         child: Scaffold(
-        extendBodyBehindAppBar: true,
-        bottomNavigationBar: const SafeArea(
-          top: false,
-          child: CodeLockBannerAd(screenName: 'theme_screen'),
-        ),
-        appBar: AppBar(
-          elevation: 0,
-          backgroundColor: Colors.transparent,
-          leading: Padding(
-            padding: const EdgeInsets.only(left: 16.0),
-            child: Center(
-              child: InkWell(
-                onTap: () {
-                  detectOnTap();
-                  Navigator.maybePop(context);
-                },
-                borderRadius: BorderRadius.circular(12),
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: CodeLockColor.glassBg,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: CodeLockColor.glassBorder,
-                      width: 1.2,
+          extendBodyBehindAppBar: true,
+          bottomNavigationBar: const SafeArea(
+            top: false,
+            child: CodeLockBannerAd(screenName: 'theme_screen'),
+          ),
+          appBar: AppBar(
+            elevation: 0,
+            backgroundColor: Colors.transparent,
+            leading: Padding(
+              padding: const EdgeInsets.only(left: 16.0),
+              child: Center(
+                child: InkWell(
+                  onTap: () {
+                    detectOnTap();
+                    Navigator.maybePop(context);
+                  },
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: CodeLockColor.glassBg,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: CodeLockColor.glassBorder,
+                        width: 1.2,
+                      ),
                     ),
-                  ),
-                  child: Icon(
-                    Icons.arrow_back_ios_new_rounded,
-                    size: 18,
-                    color: CodeLockColor.white,
+                    child: Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      size: 18,
+                      color: CodeLockColor.white,
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          centerTitle: true,
-          title: Text(
-            'Appearance & Theme',
-            style: TextStyle(
-              fontSize: 19,
-              fontWeight: FontWeight.w700,
-              color: CodeLockColor.white,
-              letterSpacing: 0.4,
+            centerTitle: true,
+            title: Text(
+              'Appearance & Theme',
+              style: TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.w700,
+                color: CodeLockColor.white,
+                letterSpacing: 0.4,
+              ),
             ),
-          ),
-          actions: [
-            if (_tc.hasCustomOverrides)
-              Padding(
-                padding: const EdgeInsets.only(right: 14.0),
-                child: Center(
-                  child: InkWell(
-                    onTap: _resetTheme,
-                    borderRadius: BorderRadius.circular(12),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 7),
-                      decoration: BoxDecoration(
-                        color: CodeLockColor.glassBg,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: CodeLockColor.glassBorder,
-                          width: 1.2,
+            actions: [
+              if (_tc.hasCustomOverrides)
+                Padding(
+                  padding: const EdgeInsets.only(right: 14.0),
+                  child: Center(
+                    child: InkWell(
+                      onTap: _resetTheme,
+                      borderRadius: BorderRadius.circular(12),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 7),
+                        decoration: BoxDecoration(
+                          color: CodeLockColor.glassBg,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: CodeLockColor.glassBorder,
+                            width: 1.2,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.restart_alt_rounded,
+                              size: 16,
+                              color: CodeLockColor.accentRose,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              'Reset',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: CodeLockColor.accentRose,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.restart_alt_rounded,
-                            size: 16,
-                            color: CodeLockColor.accentRose,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            'Reset',
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          body: AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            width: double.infinity,
+            height: double.infinity,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  CodeLockColor.bgGradientStart,
+                  CodeLockColor.bgGradientEnd,
+                ],
+              ),
+            ),
+            child: SafeArea(
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 40),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 760),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildLivePreviewCard(accent, onAccent),
+                        if (_isRewardedGateEnabled)
+                          _buildProThemeBanner(accent, onAccent),
+                        _buildSectionTitle('Theme Mode'),
+                        _buildThemeModeSelector(accent, onAccent),
+                        _buildSectionTitle(
+                          'Accent Color',
+                          trailing: Text(
+                            ThemeController.colorToHex(accent),
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
-                              color: CodeLockColor.accentRose,
+                              color: CodeLockColor.infoText,
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                        _buildAccentColorCard(accent),
+                        _buildSectionTitle('Background & Card Surface'),
+                        _buildSurfaceCustomizationCard(accent),
+                        _buildSectionTitle(
+                          'Text Size',
+                          trailing: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 9, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: accent.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              _tc.textScalePercentLabel,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: accent,
+                              ),
+                            ),
+                          ),
+                        ),
+                        _buildTextScaleCard(accent, onAccent),
+                        _buildSectionTitle('Font Style'),
+                        _buildFontStyleGrid(accent),
+                        _buildSectionTitle('Text Color & Readability'),
+                        _buildTextColorCard(accent),
+                        const SizedBox(height: 24),
+                        SizedBox(
+                          width: double.infinity,
+                          height: 52,
+                          child: OutlinedButton.icon(
+                            onPressed: _resetTheme,
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: CodeLockColor.accentRose,
+                              side: BorderSide(
+                                color: CodeLockColor.accentRose
+                                    .withValues(alpha: 0.45),
+                                width: 1.3,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                            icon:
+                                const Icon(Icons.restart_alt_rounded, size: 20),
+                            label: const Text(
+                              'Reset to Default Theme',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-              ),
-          ],
-        ),
-        body: AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
-          width: double.infinity,
-          height: double.infinity,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                CodeLockColor.bgGradientStart,
-                CodeLockColor.bgGradientEnd,
-              ],
-            ),
-          ),
-          child: SafeArea(
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 40),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 760),
-                  child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildLivePreviewCard(accent, onAccent),
-                  if (_isRewardedGateEnabled)
-                    _buildProThemeBanner(accent, onAccent),
-
-                  _buildSectionTitle('Theme Mode'),
-                  _buildThemeModeSelector(accent, onAccent),
-
-                  _buildSectionTitle(
-                    'Accent Color',
-                    trailing: Text(
-                      ThemeController.colorToHex(accent),
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: CodeLockColor.infoText,
-                      ),
-                    ),
-                  ),
-                  _buildAccentColorCard(accent),
-
-                  _buildSectionTitle('Background & Card Surface'),
-                  _buildSurfaceCustomizationCard(accent),
-
-                  _buildSectionTitle(
-                    'Text Size',
-                    trailing: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 9, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: accent.withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        _tc.textScalePercentLabel,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: accent,
-                        ),
-                      ),
-                    ),
-                  ),
-                  _buildTextScaleCard(accent, onAccent),
-
-                  _buildSectionTitle('Font Style'),
-                  _buildFontStyleGrid(accent),
-
-                  _buildSectionTitle('Text Color & Readability'),
-                  _buildTextColorCard(accent),
-
-                  const SizedBox(height: 24),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 52,
-                    child: OutlinedButton.icon(
-                      onPressed: _resetTheme,
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: CodeLockColor.accentRose,
-                        side: BorderSide(
-                          color:
-                              CodeLockColor.accentRose.withValues(alpha: 0.45),
-                          width: 1.3,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                      ),
-                      icon: const Icon(Icons.restart_alt_rounded, size: 20),
-                      label: const Text(
-                        'Reset to Default Theme',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
                 ),
               ),
             ),
           ),
         ),
-      ),
       );
     });
   }
@@ -503,13 +481,6 @@ class _ThemeScreenState extends State<ThemeScreen> {
           color: accent.withValues(alpha: 0.35),
           width: 1.4,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: accent.withValues(alpha: 0.14),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -529,7 +500,7 @@ class _ThemeScreenState extends State<ThemeScreen> {
                     Icon(Icons.visibility_rounded, size: 13, color: accent),
                     const SizedBox(width: 5),
                     Text(
-                      'LIVE PREVIEW',
+                      'Live preview',
                       style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w800,
@@ -540,13 +511,18 @@ class _ThemeScreenState extends State<ThemeScreen> {
                   ],
                 ),
               ),
-              const Spacer(),
-              Text(
-                '${_tc.modeSummary} • ${_tc.fontLabel} • ${_tc.textScalePercentLabel}',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: CodeLockColor.infoText,
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  '${_tc.modeSummary} • ${_tc.fontLabel} • ${_tc.textScalePercentLabel}',
+                  textAlign: TextAlign.end,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: CodeLockColor.infoText,
+                  ),
                 ),
               ),
             ],
@@ -584,13 +560,6 @@ class _ThemeScreenState extends State<ThemeScreen> {
                         CodeLockColor.accentGradientEnd,
                       ],
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: accent.withValues(alpha: 0.3),
-                        blurRadius: 8,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
                   ),
                   child: const Icon(
                     Icons.account_balance_rounded,
@@ -617,7 +586,7 @@ class _ThemeScreenState extends State<ThemeScreen> {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        'AES-256 Encrypted • 4 entries',
+                        '4 records',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -651,7 +620,7 @@ class _ThemeScreenState extends State<ThemeScreen> {
                       fontFamilyFallback: fallback,
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: onAccent,
+                      color: _tc.onAccentGradientColor,
                     ),
                   ),
                 ),
@@ -716,7 +685,9 @@ class _ThemeScreenState extends State<ThemeScreen> {
                     Icon(
                       opt.icon,
                       size: 20,
-                      color: selected ? onAccent : CodeLockColor.white,
+                      color: selected
+                          ? _tc.onAccentGradientColor
+                          : CodeLockColor.white,
                     ),
                     const SizedBox(height: 5),
                     Text(
@@ -725,7 +696,9 @@ class _ThemeScreenState extends State<ThemeScreen> {
                         fontSize: 13,
                         fontWeight:
                             selected ? FontWeight.w700 : FontWeight.w600,
-                        color: selected ? onAccent : CodeLockColor.white,
+                        color: selected
+                            ? _tc.onAccentGradientColor
+                            : CodeLockColor.white,
                       ),
                     ),
                   ],
@@ -740,7 +713,7 @@ class _ThemeScreenState extends State<ThemeScreen> {
 
   Widget _buildAccentColorCard(Color activeAccent) {
     final bool isPreset = ThemeController.accentPresets.any(
-      (p) => p.color.toARGB32() == activeAccent.toARGB32(),
+      (p) => p.color.toARGB32() == _tc.accentColor.value.toARGB32(),
     );
 
     return _buildGlassCard(
@@ -766,12 +739,12 @@ class _ThemeScreenState extends State<ThemeScreen> {
                 final bool locked =
                     _isRewardedGateEnabled && _tc.isAccentPresetLocked(idx);
                 final bool selected =
-                    preset.color.toARGB32() == activeAccent.toARGB32();
-                final checkColor = ThemeData.estimateBrightnessForColor(
-                            preset.color) ==
-                        Brightness.dark
-                    ? Colors.white
-                    : const Color(0xFF0F172A);
+                    preset.color.toARGB32() == _tc.accentColor.value.toARGB32();
+                final checkColor =
+                    ThemeData.estimateBrightnessForColor(preset.color) ==
+                            Brightness.dark
+                        ? Colors.white
+                        : const Color(0xFF0F172A);
                 return Tooltip(
                   message: locked ? '${preset.name} (Pro)' : preset.name,
                   child: GestureDetector(
@@ -1017,8 +990,7 @@ class _ThemeScreenState extends State<ThemeScreen> {
                     label: preset.name,
                     color: preset.color,
                     locked: locked,
-                    selected:
-                        activeBg?.toARGB32() == preset.color.toARGB32(),
+                    selected: activeBg?.toARGB32() == preset.color.toARGB32(),
                     accent: accent,
                     onTap: () {
                       if (locked) {
@@ -1035,14 +1007,15 @@ class _ThemeScreenState extends State<ThemeScreen> {
                   accent: accent,
                   locked: _isCustomPickerLocked,
                   selected: activeBg != null &&
-                      !ThemeController.backgroundPresets
-                          .any((p) => p.color.toARGB32() == activeBg.toARGB32()),
+                      !ThemeController.backgroundPresets.any(
+                          (p) => p.color.toARGB32() == activeBg.toARGB32()),
                   onTap: () {
                     if (_isCustomPickerLocked) {
                       _promptProThemeUnlock(
                         afterUnlock: () => _openColorPicker(
                           title: 'Custom Background Color',
-                          initialColor: activeBg ?? CodeLockColor.bgGradientStart,
+                          initialColor:
+                              activeBg ?? CodeLockColor.bgGradientStart,
                           swatches: ThemeController.backgroundPresets
                               .map((e) => e.color)
                               .toList(),
@@ -1118,8 +1091,7 @@ class _ThemeScreenState extends State<ThemeScreen> {
                     label: preset.name,
                     color: preset.color,
                     locked: locked,
-                    selected:
-                        activeCard?.toARGB32() == preset.color.toARGB32(),
+                    selected: activeCard?.toARGB32() == preset.color.toARGB32(),
                     accent: accent,
                     onTap: () {
                       if (locked) {
@@ -1246,14 +1218,11 @@ class _ThemeScreenState extends State<ThemeScreen> {
                     margin: const EdgeInsets.symmetric(horizontal: 3),
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     decoration: BoxDecoration(
-                      color: selected
-                          ? accent
-                          : accent.withValues(alpha: 0.08),
+                      color: selected ? accent : accent.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(11),
                       border: Border.all(
-                        color: selected
-                            ? accent
-                            : accent.withValues(alpha: 0.22),
+                        color:
+                            selected ? accent : accent.withValues(alpha: 0.22),
                       ),
                     ),
                     child: Column(
@@ -1306,105 +1275,107 @@ class _ThemeScreenState extends State<ThemeScreen> {
             mainAxisSpacing: 12,
             mainAxisExtent: 104,
           ),
-      itemBuilder: (context, index) {
-        final option = options[index];
-        final bool selected = _tc.fontStyle.value == option;
-        final String? family = ThemeController.fontFamilyFor(option);
-        final List<String>? fallback = ThemeController.fontFallbackFor(option);
+          itemBuilder: (context, index) {
+            final option = options[index];
+            final bool selected = _tc.fontStyle.value == option;
+            final String? family = ThemeController.fontFamilyFor(option);
+            final List<String>? fallback =
+                ThemeController.fontFallbackFor(option);
 
-        return GestureDetector(
-          onTap: () {
-            detectOnTap();
-            HapticFeedback.selectionClick();
-            _tc.setFontStyle(option);
-          },
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            padding: const EdgeInsets.all(13),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  CodeLockColor.cardGradientStart,
-                  CodeLockColor.cardGradientEnd,
-                ],
-              ),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: selected ? accent : CodeLockColor.glassBorder,
-                width: selected ? 1.8 : 1.2,
-              ),
-              boxShadow: selected
-                  ? [
-                      BoxShadow(
-                        color: accent.withValues(alpha: 0.2),
-                        blurRadius: 10,
-                        offset: const Offset(0, 3),
-                      ),
-                    ]
-                  : [],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
+            return GestureDetector(
+              onTap: () {
+                detectOnTap();
+                HapticFeedback.selectionClick();
+                _tc.setFontStyle(option);
+              },
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                padding: const EdgeInsets.all(13),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      CodeLockColor.cardGradientStart,
+                      CodeLockColor.cardGradientEnd,
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: selected ? accent : CodeLockColor.glassBorder,
+                    width: selected ? 1.8 : 1.2,
+                  ),
+                  boxShadow: selected
+                      ? [
+                          BoxShadow(
+                            color: accent.withValues(alpha: 0.2),
+                            blurRadius: 10,
+                            offset: const Offset(0, 3),
+                          ),
+                        ]
+                      : [],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Flexible(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          'Aa Bb 123',
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              'Aa Bb 123',
+                              style: TextStyle(
+                                fontFamily: family,
+                                fontFamilyFallback: fallback,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                                color: selected ? accent : CodeLockColor.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                        if (selected) ...[
+                          const SizedBox(width: 4),
+                          Icon(Icons.check_circle_rounded,
+                              size: 18, color: accent),
+                        ],
+                      ],
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          ThemeController.fontStyleLabel(option),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontFamily: family,
                             fontFamilyFallback: fallback,
-                            fontSize: 18,
+                            fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: selected ? accent : CodeLockColor.white,
+                            color: CodeLockColor.white,
                           ),
                         ),
-                      ),
-                    ),
-                    if (selected) ...[
-                      const SizedBox(width: 4),
-                      Icon(Icons.check_circle_rounded, size: 18, color: accent),
-                    ],
-                  ],
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      ThemeController.fontStyleLabel(option),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: family,
-                        fontFamilyFallback: fallback,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: CodeLockColor.white,
-                      ),
-                    ),
-                    Text(
-                      ThemeController.fontStyleSubtitle(option),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 10.5,
-                        color: CodeLockColor.infoText,
-                      ),
+                        Text(
+                          ThemeController.fontStyleSubtitle(option),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            color: CodeLockColor.infoText,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
-            ),
-          ),
-        );
-      },
+              ),
+            );
+          },
         );
       },
     );
@@ -1487,8 +1458,7 @@ class _ThemeScreenState extends State<ThemeScreen> {
                     label: preset.name,
                     color: preset.color,
                     locked: locked,
-                    selected:
-                        activeText?.toARGB32() == preset.color.toARGB32(),
+                    selected: activeText?.toARGB32() == preset.color.toARGB32(),
                     accent: accent,
                     onTap: () {
                       if (locked) {
@@ -1661,7 +1631,6 @@ class _ThemeScreenState extends State<ThemeScreen> {
     );
   }
 }
-
 
 class _ThemeModeItem {
   final AppThemeModeOption mode;

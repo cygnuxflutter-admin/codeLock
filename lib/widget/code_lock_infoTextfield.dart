@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/services/clipboard_service.dart';
@@ -77,102 +76,115 @@ class _Info_textFieldState extends State<Info_textField> {
               const SizedBox(height: 8),
               ClipRRect(
                 borderRadius: BorderRadius.circular(16),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    decoration: BoxDecoration(
-                      color: CodeLockColor.glassBg,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: state.hasError
-                            ? CodeLockColor.accentRose
-                            : (_focusNode.hasFocus
-                                ? CodeLockColor.accentVibrant
-                                : CodeLockColor.glassBorder),
-                        width: state.hasError || _focusNode.hasFocus ? 1.5 : 1.2,
-                      ),
-                      boxShadow: _focusNode.hasFocus
-                          ? [
-                              BoxShadow(
-                                color: CodeLockColor.accentVibrant.withOpacity(0.15),
-                                blurRadius: 10,
-                                offset: const Offset(0, 2),
-                              )
-                            ]
-                          : [],
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: CodeLockColor.glassBg,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: state.hasError
+                          ? CodeLockColor.accentRose
+                          : (_focusNode.hasFocus
+                              ? CodeLockColor.accentVibrant
+                              : CodeLockColor.glassBorder),
+                      width: state.hasError || _focusNode.hasFocus ? 1.5 : 1.2,
                     ),
-                    child: Row(
-                      crossAxisAlignment: widget.keyboardType == TextInputType.multiline
-                          ? CrossAxisAlignment.start
-                          : CrossAxisAlignment.center,
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            focusNode: _focusNode,
-                            textAlignVertical: widget.keyboardType == TextInputType.multiline
-                                ? TextAlignVertical.top
-                                : TextAlignVertical.center,
-                            controller: widget.controller,
-                            keyboardType: widget.keyboardType,
-                            textCapitalization: widget.textCapitalization,
-                            inputFormatters: widget.inputFormatters,
-                            maxLength: widget.maxLength,
-                            buildCounter: widget.maxLength != null
-                                ? (context, {required currentLength, required isFocused, maxLength}) => null
-                                : null,
-                            maxLines: widget.keyboardType == TextInputType.multiline ? null : 1,
-                            minLines: widget.keyboardType == TextInputType.multiline ? 3 : 1,
-                            cursorColor: CodeLockColor.accentVibrant,
-                            enabled: widget.enabled,
-                            obscureText: widget.obscureText,
-                            style: TextStyle(
-                              color: CodeLockColor.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
+                    boxShadow: _focusNode.hasFocus
+                        ? [
+                            BoxShadow(
+                              color:
+                                  CodeLockColor.accentVibrant.withOpacity(0.15),
+                              blurRadius: 10,
+                              offset: const Offset(0, 2),
+                            )
+                          ]
+                        : [],
+                  ),
+                  child: Row(
+                    crossAxisAlignment:
+                        widget.keyboardType == TextInputType.multiline
+                            ? CrossAxisAlignment.start
+                            : CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          focusNode: _focusNode,
+                          textAlignVertical:
+                              widget.keyboardType == TextInputType.multiline
+                                  ? TextAlignVertical.top
+                                  : TextAlignVertical.center,
+                          controller: widget.controller,
+                          keyboardType: widget.keyboardType,
+                          textCapitalization: widget.textCapitalization,
+                          inputFormatters: widget.inputFormatters,
+                          maxLength: widget.maxLength,
+                          buildCounter: widget.maxLength != null
+                              ? (context,
+                                      {required currentLength,
+                                      required isFocused,
+                                      maxLength}) =>
+                                  null
+                              : null,
+                          maxLines:
+                              widget.keyboardType == TextInputType.multiline
+                                  ? null
+                                  : 1,
+                          minLines:
+                              widget.keyboardType == TextInputType.multiline
+                                  ? 3
+                                  : 1,
+                          cursorColor: CodeLockColor.accentVibrant,
+                          enabled: widget.enabled,
+                          obscureText: widget.obscureText,
+                          style: TextStyle(
+                            color: CodeLockColor.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          decoration: InputDecoration(
+                            hintText: widget.hintText,
+                            hintStyle: TextStyle(
+                              color: CodeLockColor.white.withOpacity(0.4),
+                              fontSize: 15,
                             ),
-                            decoration: InputDecoration(
-                              hintText: widget.hintText,
-                              hintStyle: TextStyle(
-                                color: CodeLockColor.white.withOpacity(0.4),
-                                fontSize: 15,
-                              ),
-                              border: InputBorder.none,
-                              enabledBorder: InputBorder.none,
-                              focusedBorder: InputBorder.none,
-                              contentPadding: const EdgeInsets.symmetric(vertical: 16),
-                            ),
-                            onChanged: (val) {
-                              state.didChange(val);
-                              setState(() {});
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            contentPadding:
+                                const EdgeInsets.symmetric(vertical: 16),
+                          ),
+                          onChanged: (val) {
+                            state.didChange(val);
+                            setState(() {});
+                            detectOnTap();
+                          },
+                        ),
+                      ),
+                      if (currentText.isNotEmpty)
+                        Padding(
+                          padding: EdgeInsets.only(
+                            top: widget.keyboardType == TextInputType.multiline
+                                ? 8.0
+                                : 0.0,
+                          ),
+                          child: IconButton(
+                            tooltip: "Copy",
+                            onPressed: () {
                               detectOnTap();
+                              ClipboardService.instance.copyWithAutoClear(
+                                context,
+                                text: currentText,
+                                label: widget.titleText,
+                              );
                             },
+                            icon: Icon(
+                              Icons.copy_rounded,
+                              color: CodeLockColor.white.withOpacity(0.65),
+                              size: 18,
+                            ),
                           ),
                         ),
-                        if (currentText.isNotEmpty)
-                          Padding(
-                            padding: EdgeInsets.only(
-                              top: widget.keyboardType == TextInputType.multiline ? 8.0 : 0.0,
-                            ),
-                            child: IconButton(
-                              tooltip: "Copy",
-                              onPressed: () {
-                                detectOnTap();
-                                ClipboardService.instance.copyWithAutoClear(
-                                  context,
-                                  text: currentText,
-                                  label: widget.titleText,
-                                );
-                              },
-                              icon: Icon(
-                                Icons.copy_rounded,
-                                color: CodeLockColor.white.withOpacity(0.65),
-                                size: 18,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
+                    ],
                   ),
                 ),
               ),

@@ -5,272 +5,103 @@ import 'package:code_lock/services/vault_share_helper.dart';
 import 'package:code_lock/widget/code_lock_container.dart';
 import 'package:flutter/material.dart';
 
-/// Compact dashboard bar surfacing Vault Health score, upcoming expiry alerts,
-/// and backup freshness reminders directly on [HomeScreen].
-class VaultRetentionStrip extends StatelessWidget {
-  const VaultRetentionStrip({
+/// Dashboard alert for records that expired recently or expire soon.
+class ExpiryAlertCard extends StatelessWidget {
+  const ExpiryAlertCard({
     Key? key,
-    required this.summary,
-    required this.totalRecords,
-    required this.onTapHealth,
-    required this.onTapExpiry,
-    required this.onTapBackup,
+    required this.items,
+    required this.onTap,
   }) : super(key: key);
 
-  final VaultInsightsSummary summary;
-  final int totalRecords;
-  final VoidCallback onTapHealth;
-  final VoidCallback onTapExpiry;
-  final VoidCallback onTapBackup;
+  final List<ExpiringRecordItem> items;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final score = summary.healthScore;
-    final Color healthColor = score >= 80
-        ? CodeLockColor.accentVibrant
-        : (score >= 50 ? CodeLockColor.accentAmber : CodeLockColor.accentRose);
-
-    final ExpiringRecordItem? topExpiry =
-        summary.expiringItems.isNotEmpty ? summary.expiringItems.first : null;
-
-    return Padding(
-      padding: const EdgeInsets.only(left: 20, right: 20, bottom: 14),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              // Vault Health Score Pill
-              Expanded(
-                child: InkWell(
-                  key: const Key('home_vault_health_chip'),
-                  onTap: onTapHealth,
-                  borderRadius: BorderRadius.circular(14),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: CodeLockColor.glassBg,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: healthColor.withValues(alpha: 0.35),
-                        width: 1.2,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(
-                            color: healthColor.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(9),
-                          ),
-                          child: Icon(
-                            Icons.verified_user_rounded,
-                            size: 16,
-                            color: healthColor,
-                          ),
-                        ),
-                        const SizedBox(width: 9),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Vault Health',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: CodeLockColor.infoText,
-                                ),
-                              ),
-                              Text(
-                                '$score% Protected',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w800,
-                                  color: healthColor,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Icon(
-                          Icons.chevron_right_rounded,
-                          size: 18,
-                          color: CodeLockColor.gray,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-
-              if (summary.hasBackupReminder) ...[
-                const SizedBox(width: 10),
-                Expanded(
-                  child: InkWell(
-                    key: const Key('home_backup_nudge_chip'),
-                    onTap: onTapBackup,
-                    borderRadius: BorderRadius.circular(14),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: CodeLockColor.glassBg,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color:
-                              CodeLockColor.accentAmber.withValues(alpha: 0.4),
-                          width: 1.2,
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(6),
-                            decoration: BoxDecoration(
-                              color: CodeLockColor.accentAmber
-                                  .withValues(alpha: 0.14),
-                              borderRadius: BorderRadius.circular(9),
-                            ),
-                            child: Icon(
-                              Icons.cloud_upload_outlined,
-                              size: 16,
-                              color: CodeLockColor.accentAmber,
-                            ),
-                          ),
-                          const SizedBox(width: 9),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  summary.daysSinceBackup == null
-                                      ? 'Backup Needed'
-                                      : 'Backup Overdue',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                    color: CodeLockColor.infoText,
-                                  ),
-                                ),
-                                Text(
-                                  summary.daysSinceBackup == null
-                                      ? 'Protect $totalRecords item${totalRecords == 1 ? '' : 's'}'
-                                      : '${summary.daysSinceBackup}d ago',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w800,
-                                    color: CodeLockColor.accentAmber,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ],
+    final topExpiry = items.first;
+    return InkWell(
+      key: const Key('home_expiry_alert_card'),
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        decoration: BoxDecoration(
+          color: (topExpiry.isExpired
+                  ? CodeLockColor.accentRose
+                  : CodeLockColor.accentAmber)
+              .withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: (topExpiry.isExpired
+                    ? CodeLockColor.accentRose
+                    : CodeLockColor.accentAmber)
+                .withValues(alpha: 0.35),
+            width: 1.2,
           ),
-
-          if (topExpiry != null) ...[
-            const SizedBox(height: 10),
-            InkWell(
-              key: const Key('home_expiry_alert_card'),
-              onTap: onTapExpiry,
-              borderRadius: BorderRadius.circular(14),
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                decoration: BoxDecoration(
-                  color: (topExpiry.isExpired
-                          ? CodeLockColor.accentRose
-                          : CodeLockColor.accentAmber)
-                      .withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: (topExpiry.isExpired
-                            ? CodeLockColor.accentRose
-                            : CodeLockColor.accentAmber)
-                        .withValues(alpha: 0.35),
-                    width: 1.2,
+        ),
+        child: Row(
+          children: [
+            Icon(
+              topExpiry.isExpired
+                  ? Icons.event_busy_rounded
+                  : Icons.event_available_rounded,
+              size: 20,
+              color: topExpiry.isExpired
+                  ? CodeLockColor.accentRose
+                  : CodeLockColor.accentAmber,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${topExpiry.titleName} • ${topExpiry.fieldName}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: CodeLockColor.white,
+                    ),
                   ),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      topExpiry.isExpired
-                          ? Icons.event_busy_rounded
-                          : Icons.event_available_rounded,
-                      size: 20,
+                  Text(
+                    '${topExpiry.statusLabel} (${topExpiry.rawValue})',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
                       color: topExpiry.isExpired
                           ? CodeLockColor.accentRose
                           : CodeLockColor.accentAmber,
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '${topExpiry.titleName} • ${topExpiry.fieldName}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
-                              color: CodeLockColor.white,
-                            ),
-                          ),
-                          Text(
-                            '${topExpiry.statusLabel} (${topExpiry.rawValue})',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: topExpiry.isExpired
-                                  ? CodeLockColor.accentRose
-                                  : CodeLockColor.accentAmber,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (summary.expiringItems.length > 1)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 3),
-                        margin: const EdgeInsets.only(right: 4),
-                        decoration: BoxDecoration(
-                          color: CodeLockColor.glassBg,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          '+${summary.expiringItems.length - 1}',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
-                            color: CodeLockColor.white,
-                          ),
-                        ),
-                      ),
-                    Icon(
-                      Icons.arrow_forward_ios_rounded,
-                      size: 13,
-                      color: CodeLockColor.gray,
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
+            if (items.length > 1)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                margin: const EdgeInsets.only(right: 4),
+                decoration: BoxDecoration(
+                  color: CodeLockColor.glassBg,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  '+${items.length - 1}',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: CodeLockColor.white,
+                  ),
+                ),
+              ),
+            Icon(
+              Icons.arrow_forward_ios_rounded,
+              size: 13,
+              color: CodeLockColor.gray,
+            ),
           ],
-        ],
+        ),
       ),
     );
   }
@@ -434,9 +265,7 @@ class VaultCheckupSheet {
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Text(
-                                  item.completed
-                                      ? '+${item.points}'
-                                      : 'Fix',
+                                  item.completed ? '+${item.points}' : 'Fix',
                                   style: TextStyle(
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.w700,

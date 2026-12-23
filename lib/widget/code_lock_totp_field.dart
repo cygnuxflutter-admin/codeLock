@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/services/clipboard_service.dart';
@@ -80,100 +79,100 @@ class _TotpFieldCardState extends State<TotpFieldCard> {
             const SizedBox(height: 8),
             ClipRRect(
               borderRadius: BorderRadius.circular(16),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  decoration: BoxDecoration(
-                    color: CodeLockColor.glassBg,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: CodeLockColor.accentVibrant.withValues(alpha: 0.35),
-                      width: 1.2,
-                    ),
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                decoration: BoxDecoration(
+                  color: CodeLockColor.glassBg,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: CodeLockColor.accentVibrant.withValues(alpha: 0.35),
+                    width: 1.2,
                   ),
-                  child: liveCode != null
-                      ? Row(
-                          children: [
-                            SizedBox(
-                              width: 30,
-                              height: 30,
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  CircularProgressIndicator(
-                                    value: progress,
-                                    strokeWidth: 3,
-                                    backgroundColor: CodeLockColor.white
-                                        .withValues(alpha: 0.12),
-                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                      remaining <= 5
-                                          ? CodeLockColor.accentRose
-                                          : CodeLockColor.accentVibrant,
-                                    ),
-                                  ),
-                                  Text(
-                                    '$remaining',
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w800,
-                                      color: CodeLockColor.white,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    TotpHelper.formatCode(liveCode),
-                                    style: TextStyle(
-                                      fontSize: 22,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: 2.0,
-                                      color: CodeLockColor.accentVibrant,
-                                    ),
-                                  ),
-                                  Text(
-                                    'Refreshes in ${remaining}s',
-                                    style: TextStyle(
-                                      fontSize: 11.5,
-                                      color: CodeLockColor.white
-                                          .withValues(alpha: 0.55),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            IconButton(
-                              tooltip: 'Copy 2FA Code',
-                              onPressed: () {
-                                detectOnTap();
-                                ClipboardService.instance.copyWithAutoClear(
-                                  context,
-                                  text: liveCode,
-                                  label: widget.titleText,
-                                );
-                              },
-                              icon: Icon(
-                                Icons.copy_rounded,
-                                color: CodeLockColor.accentVibrant,
-                                size: 20,
-                              ),
-                            ),
-                          ],
-                        )
-                      : Text(
-                          secretText.isEmpty ? 'Not configured' : 'Invalid 2FA key',
-                          style: TextStyle(
-                            color: CodeLockColor.white.withValues(alpha: 0.6),
-                            fontSize: 14,
-                          ),
-                        ),
                 ),
+                child: liveCode != null
+                    ? Row(
+                        children: [
+                          SizedBox(
+                            width: 30,
+                            height: 30,
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                CircularProgressIndicator(
+                                  value: progress,
+                                  strokeWidth: 3,
+                                  backgroundColor: CodeLockColor.white
+                                      .withValues(alpha: 0.12),
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    remaining <= 5
+                                        ? CodeLockColor.accentRose
+                                        : CodeLockColor.accentVibrant,
+                                  ),
+                                ),
+                                Text(
+                                  '$remaining',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w800,
+                                    color: CodeLockColor.white,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  TotpHelper.formatCode(liveCode),
+                                  style: TextStyle(
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 2.0,
+                                    color: CodeLockColor.accentVibrant,
+                                  ),
+                                ),
+                                Text(
+                                  'Refreshes in ${remaining}s',
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    color: CodeLockColor.white
+                                        .withValues(alpha: 0.55),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Copy 2FA Code',
+                            onPressed: () {
+                              detectOnTap();
+                              ClipboardService.instance.copyWithAutoClear(
+                                context,
+                                text: liveCode,
+                                label: widget.titleText,
+                              );
+                            },
+                            icon: Icon(
+                              Icons.copy_rounded,
+                              color: CodeLockColor.accentVibrant,
+                              size: 20,
+                            ),
+                          ),
+                        ],
+                      )
+                    : Text(
+                        secretText.isEmpty
+                            ? 'Not configured'
+                            : 'Invalid 2FA key',
+                        style: TextStyle(
+                          color: CodeLockColor.white.withValues(alpha: 0.6),
+                          fontSize: 14,
+                        ),
+                      ),
               ),
             ),
           ],
@@ -234,71 +233,66 @@ class _TotpFieldCardState extends State<TotpFieldCard> {
               const SizedBox(height: 8),
               ClipRRect(
                 borderRadius: BorderRadius.circular(16),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                  child: Container(
-                    padding: const EdgeInsets.only(left: 16, right: 6),
-                    decoration: BoxDecoration(
-                      color: CodeLockColor.glassBg,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: state.hasError
-                            ? CodeLockColor.accentRose
-                            : (_focusNode.hasFocus
-                                ? CodeLockColor.accentVibrant
-                                : CodeLockColor.glassBorder),
-                        width:
-                            state.hasError || _focusNode.hasFocus ? 1.5 : 1.2,
-                      ),
+                child: Container(
+                  padding: const EdgeInsets.only(left: 16, right: 6),
+                  decoration: BoxDecoration(
+                    color: CodeLockColor.glassBg,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: state.hasError
+                          ? CodeLockColor.accentRose
+                          : (_focusNode.hasFocus
+                              ? CodeLockColor.accentVibrant
+                              : CodeLockColor.glassBorder),
+                      width: state.hasError || _focusNode.hasFocus ? 1.5 : 1.2,
                     ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            focusNode: _focusNode,
-                            controller: widget.controller,
-                            obscureText: _obscureSecret,
-                            cursorColor: CodeLockColor.accentVibrant,
-                            style: TextStyle(
-                              color: CodeLockColor.white,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w500,
-                            ),
-                            decoration: InputDecoration(
-                              hintText: widget.hintText.isNotEmpty
-                                  ? widget.hintText
-                                  : 'Paste Base32 secret (e.g. JBSWY3DPEHPK3PXP)',
-                              hintStyle: TextStyle(
-                                color:
-                                    CodeLockColor.white.withValues(alpha: 0.4),
-                                fontSize: 14,
-                              ),
-                              border: InputBorder.none,
-                              contentPadding:
-                                  const EdgeInsets.symmetric(vertical: 16),
-                            ),
-                            onChanged: (val) {
-                              state.didChange(val);
-                              setState(() {});
-                              detectOnTap();
-                            },
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          focusNode: _focusNode,
+                          controller: widget.controller,
+                          obscureText: _obscureSecret,
+                          cursorColor: CodeLockColor.accentVibrant,
+                          style: TextStyle(
+                            color: CodeLockColor.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
                           ),
-                        ),
-                        IconButton(
-                          onPressed: () {
+                          decoration: InputDecoration(
+                            hintText: widget.hintText.isNotEmpty
+                                ? widget.hintText
+                                : 'Paste Base32 secret (e.g. JBSWY3DPEHPK3PXP)',
+                            hintStyle: TextStyle(
+                              color: CodeLockColor.white.withValues(alpha: 0.4),
+                              fontSize: 14,
+                            ),
+                            border: InputBorder.none,
+                            contentPadding:
+                                const EdgeInsets.symmetric(vertical: 16),
+                          ),
+                          onChanged: (val) {
+                            state.didChange(val);
+                            setState(() {});
                             detectOnTap();
-                            setState(() => _obscureSecret = !_obscureSecret);
                           },
-                          icon: Icon(
-                            _obscureSecret
-                                ? Icons.visibility_off_rounded
-                                : Icons.visibility_rounded,
-                            color: CodeLockColor.white.withValues(alpha: 0.6),
-                            size: 20,
-                          ),
                         ),
-                      ],
-                    ),
+                      ),
+                      IconButton(
+                        onPressed: () {
+                          detectOnTap();
+                          setState(() => _obscureSecret = !_obscureSecret);
+                        },
+                        icon: Icon(
+                          _obscureSecret
+                              ? Icons.visibility_off_rounded
+                              : Icons.visibility_rounded,
+                          color: CodeLockColor.white.withValues(alpha: 0.6),
+                          size: 20,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),

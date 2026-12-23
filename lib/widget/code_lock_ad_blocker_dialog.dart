@@ -62,13 +62,6 @@ class _CodeLockAdBlockerDialogState extends State<CodeLockAdBlockerDialog> {
               color: CodeLockColor.glassBorder,
               width: 1.2,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.15),
-                blurRadius: 28,
-                offset: const Offset(0, 10),
-              ),
-            ],
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -209,7 +202,7 @@ class _CodeLockAdBlockerDialogState extends State<CodeLockAdBlockerDialog> {
                 child: ElevatedButton(
                   onPressed: _isChecking ? null : _handleRetry,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: CodeLockColor.accentVibrant,
+                    backgroundColor: CodeLockColor.accentGradientEnd,
                     // Keep accent fill when disabled so the white spinner stays legible.
                     disabledBackgroundColor:
                         CodeLockColor.accentVibrant.withValues(alpha: 0.85),

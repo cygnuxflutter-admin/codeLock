@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/extension/extension.dart';
 import 'package:flutter/material.dart';
@@ -74,23 +73,23 @@ class _codeLockTextfieldState extends State<codeLockTextfield> {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(18),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: CodeLockColor.glassBg,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(
-                      color: state.hasError 
-                          ? const Color(0xFFFF6B6B) 
-                          : (_focusNode.hasFocus ? CodeLockColor.accentVibrant : CodeLockColor.glassBorder),
-                      width: state.hasError || _focusNode.hasFocus ? 1.5 : 1.2,
-                    ),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: CodeLockColor.glassBg,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: state.hasError
+                        ? const Color(0xFFFF6B6B)
+                        : (_focusNode.hasFocus
+                            ? CodeLockColor.accentVibrant
+                            : CodeLockColor.glassBorder),
+                    width: state.hasError || _focusNode.hasFocus ? 1.5 : 1.2,
                   ),
-                  child: IntrinsicHeight(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                ),
+                child: IntrinsicHeight(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (widget.prefixWidget != null) ...[
                         SizedBox(width: context.getWidth * 0.02),
@@ -106,17 +105,20 @@ class _codeLockTextfieldState extends State<codeLockTextfield> {
                           keyboardType: widget.keyboardType,
                           textCapitalization: widget.textCapitalization,
                           inputFormatters: widget.inputFormatters,
-                          cursorColor: widget.cursorColor ?? CodeLockColor.accentVibrant,
+                          cursorColor:
+                              widget.cursorColor ?? CodeLockColor.accentVibrant,
                           onChanged: (val) {
                             state.didChange(val);
-                            if (widget.onChanged != null) widget.onChanged!(val);
+                            if (widget.onChanged != null)
+                              widget.onChanged!(val);
                           },
                           obscureText: _obscureText,
                           style: TextStyle(
                               color: widget.textColor ?? CodeLockColor.white,
                               fontSize: 16.0),
                           decoration: InputDecoration(
-                            contentPadding: const EdgeInsets.symmetric(vertical: 20),
+                            contentPadding:
+                                const EdgeInsets.symmetric(vertical: 20),
                             border: InputBorder.none,
                             hintText: widget.hintText,
                             hintStyle: TextStyle(
@@ -125,7 +127,9 @@ class _codeLockTextfieldState extends State<codeLockTextfield> {
                             suffixIcon: widget.isPassword
                                 ? IconButton(
                                     icon: Icon(
-                                      _obscureText ? Icons.visibility_off : Icons.visibility,
+                                      _obscureText
+                                          ? Icons.visibility_off
+                                          : Icons.visibility,
                                       color: widget.HinttextColor,
                                       size: 22,
                                     ),
@@ -146,10 +150,9 @@ class _codeLockTextfieldState extends State<codeLockTextfield> {
                 ),
               ),
             ),
-          ),
-    if (state.hasError)
-      Padding(
-        padding: const EdgeInsets.only(top: 8.0, left: 8.0),
+            if (state.hasError)
+              Padding(
+                padding: const EdgeInsets.only(top: 8.0, left: 8.0),
                 child: Text(
                   state.errorText!,
                   style: const TextStyle(

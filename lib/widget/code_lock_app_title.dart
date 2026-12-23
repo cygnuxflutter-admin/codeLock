@@ -14,7 +14,7 @@ class CodeLockAppTitle extends StatelessWidget {
     this.showBadge = true,
     this.fontSize = 20,
     this.badgeSize,
-    this.letterSpacing = 1.2,
+    this.letterSpacing = -0.2,
     this.badgeSpacing = 7,
     Key? key,
   }) : super(key: key);
@@ -55,7 +55,7 @@ class CodeLockAppTitle extends StatelessWidget {
               style: DefaultTextStyle.of(context).style,
               children: [
                 TextSpan(
-                  text: "CODE ",
+                  text: "Code",
                   style: TextStyle(
                     fontSize: fontSize,
                     fontWeight: FontWeight.w800,
@@ -64,7 +64,7 @@ class CodeLockAppTitle extends StatelessWidget {
                   ),
                 ),
                 TextSpan(
-                  text: "LOCK",
+                  text: "Lock",
                   style: TextStyle(
                     fontSize: fontSize,
                     fontWeight: FontWeight.w800,

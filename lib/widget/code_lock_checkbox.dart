@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/custom/string/code_lock_string.dart';
@@ -59,19 +58,22 @@ class _CustomCheckboxState extends State<CustomCheckbox> {
               children: [
                 Expanded(
                   child: GestureDetector(
-                    onTap: widget.enable.value ? () {
-                      detectOnTap();
-                      setState(() {
-                        widget.colorValue = 1;
-                        widget.checkValue(CodeLockString.no);
-                      });
-                    } : null,
+                    onTap: widget.enable.value
+                        ? () {
+                            detectOnTap();
+                            setState(() {
+                              widget.colorValue = 1;
+                              widget.checkValue(CodeLockString.no);
+                            });
+                          }
+                        : null,
                     child: Container(
                       decoration: BoxDecoration(
-                        color: widget.colorValue == 1 
-                            ? CodeLockColor.accentVibrant 
+                        color: widget.colorValue == 1
+                            ? CodeLockColor.accentVibrant
                             : Colors.transparent,
-                        borderRadius: const BorderRadius.horizontal(left: Radius.circular(11)),
+                        borderRadius: const BorderRadius.horizontal(
+                            left: Radius.circular(11)),
                       ),
                       child: Center(
                         child: Row(
@@ -88,7 +90,9 @@ class _CustomCheckboxState extends State<CustomCheckbox> {
                                         : const Color(0xFF0F172A))
                                     : CodeLockColor.white,
                                 fontSize: 16,
-                                fontWeight: widget.colorValue == 1 ? FontWeight.bold : FontWeight.w500,
+                                fontWeight: widget.colorValue == 1
+                                    ? FontWeight.bold
+                                    : FontWeight.w500,
                               ),
                             ),
                             if (widget.colorValue == 1) ...[
@@ -112,19 +116,22 @@ class _CustomCheckboxState extends State<CustomCheckbox> {
                 Container(width: 1.2, color: CodeLockColor.glassBorder),
                 Expanded(
                   child: GestureDetector(
-                    onTap: widget.enable.value ? () {
-                      detectOnTap();
-                      setState(() {
-                        widget.colorValue = 0;
-                        widget.checkValue(CodeLockString.yes);
-                      });
-                    } : null,
+                    onTap: widget.enable.value
+                        ? () {
+                            detectOnTap();
+                            setState(() {
+                              widget.colorValue = 0;
+                              widget.checkValue(CodeLockString.yes);
+                            });
+                          }
+                        : null,
                     child: Container(
                       decoration: BoxDecoration(
-                        color: widget.colorValue == 0 
-                            ? CodeLockColor.accentVibrant 
+                        color: widget.colorValue == 0
+                            ? CodeLockColor.accentVibrant
                             : Colors.transparent,
-                        borderRadius: const BorderRadius.horizontal(right: Radius.circular(11)),
+                        borderRadius: const BorderRadius.horizontal(
+                            right: Radius.circular(11)),
                       ),
                       child: Center(
                         child: Row(
@@ -141,7 +148,9 @@ class _CustomCheckboxState extends State<CustomCheckbox> {
                                         : const Color(0xFF0F172A))
                                     : CodeLockColor.white,
                                 fontSize: 16,
-                                fontWeight: widget.colorValue == 0 ? FontWeight.bold : FontWeight.w500,
+                                fontWeight: widget.colorValue == 0
+                                    ? FontWeight.bold
+                                    : FontWeight.w500,
                               ),
                             ),
                             if (widget.colorValue == 0) ...[

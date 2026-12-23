@@ -30,7 +30,7 @@ void main() {
       expect(tc.themeMode.value, AppThemeModeOption.light);
       expect(tc.isDark, isFalse);
       expect(CodeLockColor.isDark, isFalse);
-      expect(CodeLockColor.accentVibrant, ThemeController.defaultAccentColor);
+      expect(CodeLockColor.accentVibrant, CodeLockColor.brandGreenOnLight);
       expect(tc.textScale.value, 1.0);
       expect(tc.fontStyle.value, AppFontStyleOption.systemDefault);
       expect(tc.hasCustomOverrides, isFalse);
@@ -82,10 +82,10 @@ void main() {
 
       await tc.resetToDefault();
       expect(tc.themeMode.value, AppThemeModeOption.light);
-      expect(CodeLockColor.accentVibrant, ThemeController.defaultAccentColor);
+      expect(CodeLockColor.accentVibrant, CodeLockColor.brandGreenOnLight);
       expect(
         tc.buildThemeData().progressIndicatorTheme.color,
-        ThemeController.defaultAccentColor,
+        CodeLockColor.brandGreenOnLight,
       );
       expect(tc.customBgColor.value, isNull);
       expect(tc.customCardColor.value, isNull);
@@ -107,7 +107,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Appearance & Theme'), findsOneWidget);
-      expect(find.text('LIVE PREVIEW'), findsOneWidget);
+      expect(find.text('Live preview'), findsOneWidget);
       expect(find.text('Personal Bank Vault'), findsOneWidget);
       expect(find.text('Dark'), findsOneWidget);
       expect(find.text('System'), findsOneWidget);

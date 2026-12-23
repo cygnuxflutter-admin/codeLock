@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/custom/password_strength_helper.dart';
@@ -92,128 +91,133 @@ class _PassTextFieldState extends State<PassTextField> {
               const SizedBox(height: 8),
               ClipRRect(
                 borderRadius: BorderRadius.circular(16),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                  child: Container(
-                    padding: const EdgeInsets.only(left: 16, right: 6),
-                    decoration: BoxDecoration(
-                      color: CodeLockColor.glassBg,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: state.hasError
-                            ? CodeLockColor.accentRose
-                            : (_focusNode.hasFocus
-                                ? CodeLockColor.accentVibrant
-                                : CodeLockColor.glassBorder),
-                        width: state.hasError || _focusNode.hasFocus ? 1.5 : 1.2,
-                      ),
-                      boxShadow: _focusNode.hasFocus
-                          ? [
-                              BoxShadow(
-                                color: CodeLockColor.accentVibrant.withOpacity(0.15),
-                                blurRadius: 10,
-                                offset: const Offset(0, 2),
-                              )
-                            ]
-                          : [],
+                child: Container(
+                  padding: const EdgeInsets.only(left: 16, right: 6),
+                  decoration: BoxDecoration(
+                    color: CodeLockColor.glassBg,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: state.hasError
+                          ? CodeLockColor.accentRose
+                          : (_focusNode.hasFocus
+                              ? CodeLockColor.accentVibrant
+                              : CodeLockColor.glassBorder),
+                      width: state.hasError || _focusNode.hasFocus ? 1.5 : 1.2,
                     ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            focusNode: _focusNode,
-                            textAlignVertical: TextAlignVertical.center,
-                            controller: widget.controller,
-                            keyboardType: widget.keyboardType,
-                            inputFormatters: widget.inputFormatters,
-                            maxLength: widget.maxLength,
-                            buildCounter: widget.maxLength != null
-                                ? (context, {required currentLength, required isFocused, maxLength}) => null
-                                : null,
-                            cursorColor: CodeLockColor.accentVibrant,
-                            enabled: widget.enabled,
-                            obscureText: widget.obscureText,
-                            style: TextStyle(
-                              color: CodeLockColor.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
-                            ),
-                            decoration: InputDecoration(
-                              hintText: widget.hintText,
-                              hintStyle: TextStyle(
-                                color: CodeLockColor.white.withOpacity(0.4),
-                                fontSize: 15,
-                              ),
-                              border: InputBorder.none,
-                              enabledBorder: InputBorder.none,
-                              focusedBorder: InputBorder.none,
-                              contentPadding: const EdgeInsets.symmetric(vertical: 16),
-                            ),
-                            onChanged: (val) {
-                              state.didChange(val);
-                              setState(() {});
-                              detectOnTap();
-                            },
+                    boxShadow: _focusNode.hasFocus
+                        ? [
+                            BoxShadow(
+                              color:
+                                  CodeLockColor.accentVibrant.withOpacity(0.15),
+                              blurRadius: 10,
+                              offset: const Offset(0, 2),
+                            )
+                          ]
+                        : [],
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          focusNode: _focusNode,
+                          textAlignVertical: TextAlignVertical.center,
+                          controller: widget.controller,
+                          keyboardType: widget.keyboardType,
+                          inputFormatters: widget.inputFormatters,
+                          maxLength: widget.maxLength,
+                          buildCounter: widget.maxLength != null
+                              ? (context,
+                                      {required currentLength,
+                                      required isFocused,
+                                      maxLength}) =>
+                                  null
+                              : null,
+                          cursorColor: CodeLockColor.accentVibrant,
+                          enabled: widget.enabled,
+                          obscureText: widget.obscureText,
+                          style: TextStyle(
+                            color: CodeLockColor.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
                           ),
+                          decoration: InputDecoration(
+                            hintText: widget.hintText,
+                            hintStyle: TextStyle(
+                              color: CodeLockColor.white.withOpacity(0.4),
+                              fontSize: 15,
+                            ),
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            contentPadding:
+                                const EdgeInsets.symmetric(vertical: 16),
+                          ),
+                          onChanged: (val) {
+                            state.didChange(val);
+                            setState(() {});
+                            detectOnTap();
+                          },
                         ),
+                      ),
 
-                        // Password Generator icon (when in Edit/Add mode)
-                        if (widget.enabled == true)
-                          IconButton(
-                            tooltip: "Generate Password",
-                            onPressed: () {
-                              detectOnTap();
-                              PasswordGeneratorSheet.show(
-                                context,
-                                onSelectPassword: (newPass) {
-                                  widget.controller?.text = newPass;
-                                  state.didChange(newPass);
-                                  setState(() {});
-                                },
-                              );
-                            },
-                            icon: Icon(
-                              Icons.vpn_key_rounded,
-                              color: CodeLockColor.accentVibrant,
-                              size: 20,
-                            ),
-                          ),
-
-                        // 1-Tap Copy button
-                        if (currentText.isNotEmpty)
-                          IconButton(
-                            tooltip: "Copy Password",
-                            onPressed: () {
-                              detectOnTap();
-                              ClipboardService.instance.copyWithAutoClear(
-                                context,
-                                text: currentText,
-                                label: widget.titleText,
-                              );
-                            },
-                            icon: Icon(
-                              Icons.copy_rounded,
-                              color: CodeLockColor.white.withOpacity(0.7),
-                              size: 19,
-                            ),
-                          ),
-
-                        // Visibility toggle
+                      // Password Generator icon (when in Edit/Add mode)
+                      if (widget.enabled == true)
                         IconButton(
+                          tooltip: "Generate Password",
                           onPressed: () {
-                            setState(() {
-                              detectOnTap();
-                              widget.obscureText = !widget.obscureText;
-                            });
+                            detectOnTap();
+                            PasswordGeneratorSheet.show(
+                              context,
+                              onSelectPassword: (newPass) {
+                                widget.controller?.text = newPass;
+                                state.didChange(newPass);
+                                setState(() {});
+                              },
+                            );
                           },
                           icon: Icon(
-                            widget.obscureText ? Icons.visibility_off_rounded : Icons.visibility_rounded,
-                            color: CodeLockColor.white.withOpacity(0.6),
-                            size: 22,
+                            Icons.vpn_key_rounded,
+                            color: CodeLockColor.accentVibrant,
+                            size: 20,
                           ),
                         ),
-                      ],
-                    ),
+
+                      // 1-Tap Copy button
+                      if (currentText.isNotEmpty)
+                        IconButton(
+                          tooltip: "Copy Password",
+                          onPressed: () {
+                            detectOnTap();
+                            ClipboardService.instance.copyWithAutoClear(
+                              context,
+                              text: currentText,
+                              label: widget.titleText,
+                            );
+                          },
+                          icon: Icon(
+                            Icons.copy_rounded,
+                            color: CodeLockColor.white.withOpacity(0.7),
+                            size: 19,
+                          ),
+                        ),
+
+                      // Visibility toggle
+                      IconButton(
+                        onPressed: () {
+                          setState(() {
+                            detectOnTap();
+                            widget.obscureText = !widget.obscureText;
+                          });
+                        },
+                        icon: Icon(
+                          widget.obscureText
+                              ? Icons.visibility_off_rounded
+                              : Icons.visibility_rounded,
+                          color: CodeLockColor.white.withOpacity(0.6),
+                          size: 22,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),

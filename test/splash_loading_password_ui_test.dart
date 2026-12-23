@@ -1,3 +1,4 @@
+import 'package:code_lock/app_routes.dart';
 import 'package:code_lock/custom/timer_method.dart';
 import 'package:code_lock/modules/loading_screen/loading_screen.dart';
 import 'package:code_lock/modules/master_password/master_password_screen.dart';
@@ -79,9 +80,8 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 700));
 
-    expect(find.text('PRIVATE VAULT PROTECTED'), findsOneWidget);
     expect(find.text('Enter your 4-digit master passcode'), findsOneWidget);
-    expect(find.text('AES-256 Bit Encrypted Vault'), findsOneWidget);
+    expect(find.text('Encrypted on this device'), findsOneWidget);
     expect(find.text('1'), findsOneWidget);
     expect(find.text('0'), findsOneWidget);
 
@@ -96,11 +96,7 @@ void main() {
       closeTo(screenCenterX, 1.5),
     );
     expect(
-      tester.getCenter(find.text('PRIVATE VAULT PROTECTED')).dx,
-      closeTo(screenCenterX, 10.0),
-    );
-    expect(
-      tester.getCenter(find.text('AES-256 Bit Encrypted Vault')).dx,
+      tester.getCenter(find.text('Encrypted on this device')).dx,
       closeTo(screenCenterX, 15.0),
     );
 
@@ -112,7 +108,7 @@ void main() {
     // Trigger failed attempts pill update
     controller.failedAttempts.value = 1;
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('2 OF 3 ATTEMPTS LEFT'), findsOneWidget);
+    expect(find.text('2 of 3 attempts left'), findsOneWidget);
 
     // Trigger lockout state
     controller.remainingLockoutSeconds.value = 120;
@@ -141,73 +137,38 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('LoadingScreen renders orbital dial, padlock, and stage chips cleanly',
+  testWidgets('LoadingScreen shows the brand and moves on without a fake wait',
       (WidgetTester tester) async {
     Get.put<AdService>(_FakeAdService());
 
     await tester.pumpWidget(
-      const GetMaterialApp(
-        home: LoadingScreen(),
+      GetMaterialApp(
+        home: const LoadingScreen(),
+        getPages: [
+          GetPage(
+            name: AppRoutes.OnboardingScreen,
+            page: () => const Scaffold(body: Text('Onboarding')),
+          ),
+          GetPage(
+            name: AppRoutes.StartScreen,
+            page: () => const Scaffold(body: Text('Start')),
+          ),
+          GetPage(
+            name: AppRoutes.MasterPassword,
+            page: () => const Scaffold(body: Text('Lock')),
+          ),
+        ],
       ),
     );
-    await tester.pump(const Duration(milliseconds: 100));
-    await tester.pump(const Duration(milliseconds: 900));
-
-    expect(find.text('%'), findsOneWidget);
-    expect(find.text('Storage'), findsOneWidget);
-    expect(find.text('AES-256'), findsOneWidget);
-    expect(find.text('Verify'), findsOneWidget);
-    expect(find.text('End-to-End Encrypted Vault'), findsOneWidget);
+    expect(find.text('CodeLock'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    final screenCenterX = tester.getSize(find.byType(LoadingScreen)).width / 2;
-    expect(
-      tester.getCenter(find.text('End-to-End Encrypted Vault')).dx,
-      closeTo(screenCenterX, 12.0),
-    );
-    expect(
-      tester.getCenter(find.byType(CustomPaint).first).dx,
-      closeTo(screenCenterX, 1.5),
-    );
-
-    // Advance to 100% + shackle unlock animation and verify shackle is not clipped
-    await tester.pump(const Duration(milliseconds: 2400));
-    await tester.pump(const Duration(milliseconds: 550));
-
-    expect(find.text('Vault Ready • Access Granted!'), findsOneWidget);
-
-    final shackleBox = tester.getRect(
-      find.byKey(const Key('loading_padlock_shackle')),
-    );
-    final dialBox = tester.getRect(find.byType(CustomPaint).first);
-    expect(shackleBox.top, greaterThan(dialBox.top + 38));
-
-    final shackleTransform = tester.widget<Transform>(
-      find.byKey(const Key('loading_padlock_shackle')),
-    );
-    expect(shackleTransform.alignment, Alignment.bottomLeft);
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('loading_padlock_shackle')),
-        matching: find.byType(CustomPaint),
-      ),
-      findsOneWidget,
-    );
-
-    final padlockStack = tester.widget<Stack>(
-      find.ancestor(
-        of: find.byKey(const Key('loading_padlock_shackle')),
-        matching: find.byType(Stack),
-      ).first,
-    );
-    expect(padlockStack.clipBehavior, Clip.none);
-
-    // Dispose widget tree and flush the 700ms post-unlock timer cleanly
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(const Duration(milliseconds: 800));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(LoadingScreen), findsNothing);
   });
 
-  testWidgets('SplashScreen renders orbital security rings and branding cleanly',
+  testWidgets('SplashScreen keeps the mark centred, where the launch screen has it',
       (WidgetTester tester) async {
     Get.put<AdService>(_FakeAdService());
 
@@ -216,14 +177,16 @@ void main() {
         home: SplashScreen(),
       ),
     );
-    await tester.pump(const Duration(milliseconds: 1200));
+    await tester.pump(const Duration(milliseconds: 400));
 
-    expect(find.text('Secure Vault • Encrypted • Private'), findsOneWidget);
-    expect(find.text('AES-256 MILITARY GRADE'), findsOneWidget);
+    expect(find.text('CodeLock'), findsOneWidget);
+    expect(
+      tester.getCenter(find.byType(Image)),
+      tester.getCenter(find.byType(SplashScreen)),
+    );
     expect(tester.takeException(), isNull);
 
-    // Flush past the 2200ms Future.delayed safely with empty tree so no pending timer remains
     await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(const Duration(milliseconds: 2500));
+    await tester.pump(const Duration(milliseconds: 1000));
   });
 }

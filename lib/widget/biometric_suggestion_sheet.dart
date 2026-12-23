@@ -128,7 +128,7 @@ class _BiometricSuggestionSheetState extends State<BiometricSuggestionSheet> {
     final icon = widget.availability.icon;
     final isPassMode = LocalData.getIsPass == true;
     final accent = CodeLockColor.accentVibrant;
-    final onAccent = ThemeController.instance.onAccentColor;
+    final onAccent = ThemeController.instance.onAccentGradientColor;
     final media = MediaQuery.of(context);
     final isCompact = media.size.height < 640;
 
@@ -142,17 +142,8 @@ class _BiometricSuggestionSheetState extends State<BiometricSuggestionSheet> {
         child: Container(
           decoration: BoxDecoration(
             color: CodeLockColor.bgGradientStart,
-            borderRadius:
-                const BorderRadius.vertical(top: Radius.circular(28)),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
             border: Border.all(color: CodeLockColor.glassBorder, width: 1.2),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black
-                    .withValues(alpha: CodeLockColor.isDark ? 0.45 : 0.14),
-                blurRadius: 28,
-                offset: const Offset(0, -6),
-              ),
-            ],
           ),
           child: SafeArea(
             top: false,
@@ -195,13 +186,6 @@ class _BiometricSuggestionSheetState extends State<BiometricSuggestionSheet> {
                         color: accent.withValues(alpha: 0.45),
                         width: 1.5,
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: accent.withValues(alpha: 0.2),
-                          blurRadius: 20,
-                          spreadRadius: 2,
-                        ),
-                      ],
                     ),
                     child: Icon(
                       icon,
@@ -229,7 +213,7 @@ class _BiometricSuggestionSheetState extends State<BiometricSuggestionSheet> {
                         const SizedBox(width: 5),
                         Flexible(
                           child: Text(
-                            'QUICK UNLOCK SUGGESTION',
+                            'Quick unlock',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -312,13 +296,6 @@ class _BiometricSuggestionSheetState extends State<BiometricSuggestionSheet> {
                           CodeLockColor.accentGradientEnd,
                         ],
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: accent.withValues(alpha: 0.35),
-                          blurRadius: 14,
-                          offset: const Offset(0, 5),
-                        ),
-                      ],
                     ),
                     child: Material(
                       color: Colors.transparent,
@@ -530,7 +507,7 @@ class _BiometricReminderBannerState extends State<BiometricReminderBanner> {
   @override
   Widget build(BuildContext context) {
     final accent = CodeLockColor.accentVibrant;
-    final onAccent = ThemeController.instance.onAccentColor;
+    final onAccent = ThemeController.instance.onAccentGradientColor;
     final label = widget.availability.label;
     final icon = widget.availability.icon;
 

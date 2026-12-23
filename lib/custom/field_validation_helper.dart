@@ -495,7 +495,7 @@ class FieldValidationHelper {
       // 1. Mandatory / Empty check
       if (text.isEmpty) {
         if (isMandatory) {
-          return "ENTER ${name.toUpperCase()}";
+          return "Enter $name";
         }
         return null;
       }

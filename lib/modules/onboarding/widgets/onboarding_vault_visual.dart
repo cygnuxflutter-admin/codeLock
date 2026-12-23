@@ -55,7 +55,8 @@ class _OnboardingVaultVisualState extends State<OnboardingVaultVisual>
                     borderRadius: BorderRadius.circular(30),
                     boxShadow: [
                       BoxShadow(
-                        color: CodeLockColor.accentSecondary.withValues(alpha: 0.2),
+                        color: CodeLockColor.accentSecondary
+                            .withValues(alpha: 0.2),
                         blurRadius: 40,
                         spreadRadius: 10,
                       ),
@@ -78,7 +79,8 @@ class _OnboardingVaultVisualState extends State<OnboardingVaultVisual>
                             : Colors.white.withValues(alpha: 0.85),
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(
-                          color: CodeLockColor.accentSecondary.withValues(alpha: 0.3),
+                          color: CodeLockColor.accentSecondary
+                              .withValues(alpha: 0.3),
                           width: 1.2,
                         ),
                         boxShadow: [
@@ -95,12 +97,14 @@ class _OnboardingVaultVisualState extends State<OnboardingVaultVisual>
                           Row(
                             children: [
                               Icon(Icons.notes_rounded,
-                                  size: 16, color: CodeLockColor.accentSecondary),
+                                  size: 16,
+                                  color: CodeLockColor.accentSecondary),
                               const SizedBox(width: 6),
                               Text(
                                 "Secret Recovery Notes",
                                 style: TextStyle(
-                                  color: CodeLockColor.white.withValues(alpha: 0.7),
+                                  color: CodeLockColor.white
+                                      .withValues(alpha: 0.7),
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -112,7 +116,8 @@ class _OnboardingVaultVisualState extends State<OnboardingVaultVisual>
                             height: 6,
                             width: 140,
                             decoration: BoxDecoration(
-                              color: CodeLockColor.accentSecondary.withValues(alpha: 0.2),
+                              color: CodeLockColor.accentSecondary
+                                  .withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(4),
                             ),
                           ),
@@ -147,12 +152,14 @@ class _OnboardingVaultVisualState extends State<OnboardingVaultVisual>
                             : Colors.white,
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: CodeLockColor.accentVibrant.withValues(alpha: 0.4),
+                          color: CodeLockColor.accentVibrant
+                              .withValues(alpha: 0.4),
                           width: 1.5,
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: CodeLockColor.accentVibrant.withValues(alpha: 0.18),
+                            color: CodeLockColor.accentVibrant
+                                .withValues(alpha: 0.18),
                             blurRadius: 20,
                             offset: const Offset(0, 6),
                           ),
@@ -213,7 +220,8 @@ class _OnboardingVaultVisualState extends State<OnboardingVaultVisual>
                                 Text(
                                   "••••••••••••",
                                   style: TextStyle(
-                                    color: CodeLockColor.white.withValues(alpha: 0.85),
+                                    color: CodeLockColor.white
+                                        .withValues(alpha: 0.85),
                                     fontSize: 14,
                                     letterSpacing: 2,
                                     fontWeight: FontWeight.bold,
@@ -252,7 +260,8 @@ class _OnboardingVaultVisualState extends State<OnboardingVaultVisual>
                       borderRadius: BorderRadius.circular(22),
                       boxShadow: [
                         BoxShadow(
-                          color: CodeLockColor.accentVibrant.withValues(alpha: 0.4),
+                          color: CodeLockColor.accentVibrant
+                              .withValues(alpha: 0.4),
                           blurRadius: 24,
                           offset: const Offset(0, 8),
                         ),
@@ -279,7 +288,8 @@ class _OnboardingVaultVisualState extends State<OnboardingVaultVisual>
                                   height: 14,
                                   decoration: BoxDecoration(
                                     border: Border.all(
-                                      color: Colors.brown.withValues(alpha: 0.5),
+                                      color:
+                                          Colors.brown.withValues(alpha: 0.5),
                                       width: 0.8,
                                     ),
                                     borderRadius: BorderRadius.circular(2),

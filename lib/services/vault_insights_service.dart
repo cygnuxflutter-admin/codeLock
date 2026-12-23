@@ -1,4 +1,4 @@
-import 'package:code_lock/custom/Image/code_lock_image.dart';
+import 'package:code_lock/custom/image/code_lock_image.dart';
 import 'package:code_lock/custom/password_strength_helper.dart';
 import 'package:code_lock/models/get_database/get_catmain.dart';
 import 'package:code_lock/models/get_database/get_description.dart';
@@ -600,7 +600,7 @@ class VaultInsightsService {
             : (passwordsHealthy
                 ? 'All ${audit.total} saved passwords are strong & unique'
                 : '${audit.weakCount} weak, ${audit.duplicateCount} reused password(s)'),
-        completed: passwordsHealthy,
+        completed: audit.total > 0 && passwordsHealthy,
         points: 30,
         action: VaultChecklistAction.passwordAudit,
       ),

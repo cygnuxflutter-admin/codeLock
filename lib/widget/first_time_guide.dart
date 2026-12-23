@@ -89,7 +89,8 @@ class _CoachTourOverlayViewState extends State<_CoachTourOverlayView>
       vsync: this,
       duration: const Duration(milliseconds: 1400),
     )..repeat(reverse: true);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _ensureCurrentTargetVisible());
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => _ensureCurrentTargetVisible());
   }
 
   void _ensureCurrentTargetVisible() {
@@ -122,7 +123,9 @@ class _CoachTourOverlayViewState extends State<_CoachTourOverlayView>
     final targetContext = step.targetKey?.currentContext;
     if (targetContext == null) return null;
     final renderObject = targetContext.findRenderObject();
-    if (renderObject is! RenderBox || !renderObject.hasSize || !renderObject.attached) {
+    if (renderObject is! RenderBox ||
+        !renderObject.hasSize ||
+        !renderObject.attached) {
       return null;
     }
 
@@ -131,8 +134,10 @@ class _CoachTourOverlayViewState extends State<_CoachTourOverlayView>
     final padded = Rect.fromLTRB(
       math.max(4.0, rawRect.left - step.targetPadding.left),
       math.max(4.0, rawRect.top - step.targetPadding.top),
-      math.min(screenSize.width - 4.0, rawRect.right + step.targetPadding.right),
-      math.min(screenSize.height - 4.0, rawRect.bottom + step.targetPadding.bottom),
+      math.min(
+          screenSize.width - 4.0, rawRect.right + step.targetPadding.right),
+      math.min(
+          screenSize.height - 4.0, rawRect.bottom + step.targetPadding.bottom),
     );
     if (padded.width <= 0 || padded.height <= 0) return null;
     return padded;
@@ -142,7 +147,8 @@ class _CoachTourOverlayViewState extends State<_CoachTourOverlayView>
     HapticFeedback.selectionClick();
     if (_currentIndex < widget.steps.length - 1) {
       setState(() => _currentIndex++);
-      WidgetsBinding.instance.addPostFrameCallback((_) => _ensureCurrentTargetVisible());
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => _ensureCurrentTargetVisible());
     } else {
       widget.onFinish();
     }
@@ -152,7 +158,8 @@ class _CoachTourOverlayViewState extends State<_CoachTourOverlayView>
     HapticFeedback.selectionClick();
     if (_currentIndex > 0) {
       setState(() => _currentIndex--);
-      WidgetsBinding.instance.addPostFrameCallback((_) => _ensureCurrentTargetVisible());
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => _ensureCurrentTargetVisible());
     }
   }
 
@@ -235,13 +242,6 @@ class _CoachTourOverlayViewState extends State<_CoachTourOverlayView>
                       color: step.accentColor.withValues(alpha: 0.35),
                       width: 1.5,
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF0F172A).withValues(alpha: 0.24),
-                        blurRadius: 28,
-                        offset: const Offset(0, 12),
-                      ),
-                    ],
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -265,7 +265,8 @@ class _CoachTourOverlayViewState extends State<_CoachTourOverlayView>
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(step.icon, size: 14, color: step.accentColor),
+                                Icon(step.icon,
+                                    size: 14, color: step.accentColor),
                                 const SizedBox(width: 6),
                                 Text(
                                   "STEP ${_currentIndex + 1} OF ${widget.steps.length}",
@@ -415,8 +416,10 @@ class _SpotlightScrimPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final fullPath = Path()..addRect(Rect.fromLTWH(0, 0, size.width, size.height));
-    final scrimPaint = Paint()..color = const Color(0xFF0F172A).withValues(alpha: 0.72);
+    final fullPath = Path()
+      ..addRect(Rect.fromLTWH(0, 0, size.width, size.height));
+    final scrimPaint = Paint()
+      ..color = const Color(0xFF0F172A).withValues(alpha: 0.72);
 
     if (targetRect == null) {
       canvas.drawPath(fullPath, scrimPaint);
@@ -426,7 +429,8 @@ class _SpotlightScrimPainter extends CustomPainter {
     final holeRRect =
         RRect.fromRectAndRadius(targetRect!, Radius.circular(borderRadius));
     final holePath = Path()..addRRect(holeRRect);
-    final maskedPath = Path.combine(PathOperation.difference, fullPath, holePath);
+    final maskedPath =
+        Path.combine(PathOperation.difference, fullPath, holePath);
     canvas.drawPath(maskedPath, scrimPaint);
 
     // Subtle glowing ring around highlighted widget
@@ -515,13 +519,6 @@ class QuickStartGuideCard extends StatelessWidget {
             color: CodeLockColor.accentVibrant.withValues(alpha: 0.32),
             width: 1.4,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF0F172A).withValues(alpha: 0.05),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -573,10 +570,12 @@ class QuickStartGuideCard extends StatelessWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                     decoration: BoxDecoration(
-                      color: CodeLockColor.accentSecondary.withValues(alpha: 0.12),
+                      color:
+                          CodeLockColor.accentSecondary.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: CodeLockColor.accentSecondary.withValues(alpha: 0.3),
+                        color: CodeLockColor.accentSecondary
+                            .withValues(alpha: 0.3),
                       ),
                     ),
                     child: Row(
@@ -629,14 +628,16 @@ class QuickStartGuideCard extends StatelessWidget {
             _buildMiniStep(
               stepNum: "2",
               title: "Tap Add Record & save",
-              subtitle: "Need extra fields? Use Edit (pencil) inside any category.",
+              subtitle:
+                  "Need extra fields? Use Edit (pencil) inside any category.",
               color: CodeLockColor.accentSecondary,
             ),
             const SizedBox(height: 8),
             _buildMiniStep(
               stepNum: "3",
               title: "Star favorites & back up",
-              subtitle: "Star key items for quick access and save a backup in Settings.",
+              subtitle:
+                  "Star key items for quick access and save a backup in Settings.",
               color: CodeLockColor.accentAmber,
             ),
 
@@ -670,12 +671,14 @@ class QuickStartGuideCard extends StatelessWidget {
                         gradient: LinearGradient(
                           colors: [
                             CodeLockColor.accentVibrant.withValues(alpha: 0.14),
-                            CodeLockColor.accentSecondary.withValues(alpha: 0.08),
+                            CodeLockColor.accentSecondary
+                                .withValues(alpha: 0.08),
                           ],
                         ),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: CodeLockColor.accentVibrant.withValues(alpha: 0.3),
+                          color: CodeLockColor.accentVibrant
+                              .withValues(alpha: 0.3),
                         ),
                       ),
                       child: Row(
@@ -1017,7 +1020,7 @@ class QuickAddActionSheet {
                         if (categories.isNotEmpty) ...[
                           const SizedBox(height: 18),
                           Text(
-                            "OR ADD RECORD TO A CATEGORY",
+                            "Or add a record to a category",
                             style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w800,
@@ -1200,7 +1203,7 @@ class HowItWorksSheet {
                           onReplayTour();
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: CodeLockColor.accentVibrant,
+                          backgroundColor: CodeLockColor.accentGradientEnd,
                           foregroundColor: Colors.white,
                           elevation: 0,
                           shape: RoundedRectangleBorder(

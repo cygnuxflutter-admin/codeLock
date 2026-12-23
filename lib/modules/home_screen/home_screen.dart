@@ -32,6 +32,8 @@ import 'package:code_lock/services/vault_share_helper.dart';
 import 'package:code_lock/widget/biometric_suggestion_sheet.dart';
 import 'package:code_lock/widget/live_totp_widgets.dart';
 import 'package:code_lock/widget/password_generator_dialog.dart';
+import 'package:code_lock/widget/home_quick_actions.dart';
+import 'package:code_lock/widget/security_overview_card.dart';
 import 'package:code_lock/widget/vault_insights_widgets.dart';
 
 import 'package:flutter_swipe_action_cell/core/cell.dart';
@@ -103,7 +105,8 @@ class _HomeScreenState extends State<HomeScreen> {
   void _maybeAutoStartTour(int totalItems, bool hasCategories) {
     final bool shouldForceTour = _forceTourFromArgs;
     final bool willStartTour = !_tourAutoTriggered &&
-        (shouldForceTour || (!LocalData.getIsHomeCoachDone && totalItems == 0)) &&
+        (shouldForceTour ||
+            (!LocalData.getIsHomeCoachDone && totalItems == 0)) &&
         hasCategories;
 
     if (!willStartTour) {
@@ -203,7 +206,8 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_activeTourEntry?.mounted == true) {
       _activeTourEntry?.remove();
     }
-    if (_firstCategoryKey.currentContext == null && _scrollController.hasClients) {
+    if (_firstCategoryKey.currentContext == null &&
+        _scrollController.hasClients) {
       final targetOffset =
           (_scrollController.position.maxScrollExtent * 0.45).clamp(0.0, 280.0);
       await _scrollController.animateTo(
@@ -256,7 +260,9 @@ class _HomeScreenState extends State<HomeScreen> {
       onComplete: () {
         _activeTourEntry = null;
         LocalData.setIsHomeCoachDone(true);
-        if (mounted && _scrollController.hasClients && _scrollController.offset > 0) {
+        if (mounted &&
+            _scrollController.hasClients &&
+            _scrollController.offset > 0) {
           _scrollController.animateTo(
             0,
             duration: const Duration(milliseconds: 250),
@@ -349,7 +355,8 @@ class _HomeScreenState extends State<HomeScreen> {
             documents: docs,
             categoryNameFor: homeScreen.categoryNameFor,
             onSelectDocument: (doc) => _openShortcutRecord(doc),
-            fieldsForDocument: (doc) => VaultShareHelper.entriesFromRawDescriptions(
+            fieldsForDocument: (doc) =>
+                VaultShareHelper.entriesFromRawDescriptions(
               homeScreen.descriptions
                   .where((d) => d.titleId == doc.titleId)
                   .toList(),
@@ -411,203 +418,124 @@ class _HomeScreenState extends State<HomeScreen> {
     return Obx(() {
       ThemeController.instance.themeVersion.value;
       return WillPopScope(
-      onWillPop: () async {
-        final shouldExit = await CodeLockExitDialog.show(context);
-        return shouldExit ?? false;
-      },
-      child: Scaffold(
-        extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        toolbarHeight: 60,
-        leadingWidth: 64,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 14.0),
-          child: Center(
-            child: InkWell(
-              key: _lockButtonKey,
-              onTap: () {
-                homeScreen.time.stopTimer();
-                Get.offAllNamed(AppRoutes.MasterPassword);
-              },
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: CodeLockColor.glassBg,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: CodeLockColor.glassBorder,
-                    width: 1.2,
-                  ),
-                ),
-                child: Icon(
-                  Icons.lock_outline_rounded,
-                  size: 19,
-                  color: CodeLockColor.white,
-                ),
-              ),
+        onWillPop: () async {
+          final shouldExit = await CodeLockExitDialog.show(context);
+          return shouldExit ?? false;
+        },
+        child: Scaffold(
+          extendBodyBehindAppBar: true,
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            toolbarHeight: 60,
+            centerTitle: false,
+            titleSpacing: 20,
+            title: const CodeLockAppTitle(
+              fontSize: 20,
+              badgeSize: 30,
+              badgeSpacing: 9,
             ),
-          ),
-        ),
-        centerTitle: true,
-        title: const CodeLockAppTitle(
-          fontSize: 17,
-          badgeSize: 22,
-          letterSpacing: 1.0,
-          badgeSpacing: 6,
-        ),
-        actions: [
-          Center(
-            child: InkWell(
-              key: _addButtonKey,
-              onTap: _openQuickAddSheet,
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: CodeLockColor.glassBg,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: CodeLockColor.glassBorder,
-                    width: 1.2,
-                  ),
-                ),
-                child: Icon(
-                  Icons.add_rounded,
-                  size: 20,
-                  color: CodeLockColor.accentVibrant,
-                ),
+            actions: [
+              IconButton(
+                key: _addButtonKey,
+                tooltip: 'Add',
+                onPressed: _openQuickAddSheet,
+                icon: Icon(Icons.add_rounded,
+                    size: 26, color: CodeLockColor.white),
               ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Padding(
-            padding: const EdgeInsets.only(right: 14),
-            child: Center(
-              child: InkWell(
+              IconButton(
+                key: _lockButtonKey,
+                tooltip: 'Lock vault',
+                onPressed: () {
+                  homeScreen.time.stopTimer();
+                  Get.offAllNamed(AppRoutes.MasterPassword);
+                },
+                icon: Icon(Icons.lock_outline_rounded,
+                    size: 23, color: CodeLockColor.white),
+              ),
+              IconButton(
                 key: _settingsButtonKey,
-                onTap: () async {
+                tooltip: 'Settings',
+                onPressed: () async {
                   detectOnTap();
                   await Get.toNamed(AppRoutes.SettingScreen);
                   if (mounted) {
                     homeScreen.refreshVaultInsights();
                   }
                 },
-                borderRadius: BorderRadius.circular(12),
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: CodeLockColor.glassBg,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: CodeLockColor.glassBorder,
-                          width: 1.2,
-                        ),
-                      ),
-                      child: Icon(
-                        Icons.settings_outlined,
-                        size: 19,
-                        color: CodeLockColor.white,
-                      ),
-                    ),
-                    if (homeScreen.shouldShowBiometricBadge)
-                      Positioned(
-                        top: -2,
-                        right: -2,
-                        child: Container(
-                          key: const Key('home_settings_biometric_badge'),
-                          width: 10,
-                          height: 10,
-                          decoration: BoxDecoration(
-                            color: CodeLockColor.accentAmber,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: CodeLockColor.bgGradientStart,
-                              width: 1.6,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: CodeLockColor.accentAmber
-                                    .withValues(alpha: 0.55),
-                                blurRadius: 6,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                  ],
+                icon: Badge(
+                  key: homeScreen.shouldShowBiometricBadge
+                      ? const Key('home_settings_biometric_badge')
+                      : null,
+                  isLabelVisible: homeScreen.shouldShowBiometricBadge,
+                  smallSize: 9,
+                  backgroundColor: CodeLockColor.accentAmber,
+                  child: Icon(Icons.settings_outlined,
+                      size: 24, color: CodeLockColor.white),
                 ),
+              ),
+              const SizedBox(width: 8),
+            ],
+          ),
+          body: Container(
+            width: double.infinity,
+            height: double.infinity,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  CodeLockColor.bgGradientStart,
+                  CodeLockColor.bgGradientEnd,
+                ],
+              ),
+            ),
+            child: SafeArea(
+              child: Column(
+                children: [
+                  Expanded(
+                    child: CatMainDashboard(
+                      searchQuery: _searchQuery,
+                      isGridView: _isGridView,
+                      isQuickGuideDismissed: _isQuickGuideDismissed,
+                      firstCategoryKey: _firstCategoryKey,
+                      onSearchChanged: (val) {
+                        setState(() {
+                          _searchQuery = val.trim().toLowerCase();
+                        });
+                      },
+                      onToggleView: (isGrid) {
+                        setState(() {
+                          _isGridView = isGrid;
+                          LocalData.setIsGridView(isGrid);
+                        });
+                      },
+                      onDismissQuickGuide: () {
+                        detectOnTap();
+                        LocalData.setIsQuickGuideDismissed(true);
+                        setState(() {
+                          _isQuickGuideDismissed = true;
+                        });
+                      },
+                      onStartTour: _startSpotlightTour,
+                      onOpenGuideSheet: _openHowItWorksSheet,
+                      onQuickAction: _executeShortcutAction,
+                      onQuickAddCategory: _openQuickAddForCategory,
+                      onCreateCategory: () {
+                        detectOnTap();
+                        Get.toNamed(AppRoutes.FieldScreen);
+                      },
+                      onMaybeAutoStartTour: _maybeAutoStartTour,
+                      scrollController: _scrollController,
+                      searchController: _searchController,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
-        ],
-      ),
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              CodeLockColor.bgGradientStart,
-              CodeLockColor.bgGradientEnd,
-            ],
-          ),
         ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              Expanded(
-                child: CatMainDashboard(
-                  searchQuery: _searchQuery,
-                  isGridView: _isGridView,
-                  isQuickGuideDismissed: _isQuickGuideDismissed,
-                  firstCategoryKey: _firstCategoryKey,
-                  onSearchChanged: (val) {
-                    setState(() {
-                      _searchQuery = val.trim().toLowerCase();
-                    });
-                  },
-                  onToggleView: (isGrid) {
-                    setState(() {
-                      _isGridView = isGrid;
-                      LocalData.setIsGridView(isGrid);
-                    });
-                  },
-                  onDismissQuickGuide: () {
-                    detectOnTap();
-                    LocalData.setIsQuickGuideDismissed(true);
-                    setState(() {
-                      _isQuickGuideDismissed = true;
-                    });
-                  },
-                  onStartTour: _startSpotlightTour,
-                  onOpenGuideSheet: _openHowItWorksSheet,
-                  onQuickAddCategory: _openQuickAddForCategory,
-                  onCreateCategory: () {
-                    detectOnTap();
-                    Get.toNamed(AppRoutes.FieldScreen);
-                  },
-                  onMaybeAutoStartTour: _maybeAutoStartTour,
-                  scrollController: _scrollController,
-                  searchController: _searchController,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
-    );
+      );
     });
   }
 }
@@ -622,6 +550,7 @@ class CatMainDashboard extends GetView<HomeScreenController> {
   final VoidCallback onDismissQuickGuide;
   final VoidCallback onStartTour;
   final VoidCallback onOpenGuideSheet;
+  final ValueChanged<String> onQuickAction;
   final ValueChanged<CatMainModel> onQuickAddCategory;
   final VoidCallback onCreateCategory;
   final void Function(int totalItems, bool hasCategories) onMaybeAutoStartTour;
@@ -638,6 +567,7 @@ class CatMainDashboard extends GetView<HomeScreenController> {
     required this.onDismissQuickGuide,
     required this.onStartTour,
     required this.onOpenGuideSheet,
+    required this.onQuickAction,
     required this.onQuickAddCategory,
     required this.onCreateCategory,
     required this.onMaybeAutoStartTour,
@@ -675,7 +605,8 @@ class CatMainDashboard extends GetView<HomeScreenController> {
     await controller.getTitleData();
   }
 
-  Future<void> _openTitleRecord(TitleModel record, {bool editMode = false}) async {
+  Future<void> _openTitleRecord(TitleModel record,
+      {bool editMode = false}) async {
     detectOnTap();
     if (record.titleId != null) {
       final openCount = int.tryParse(record.openedCount ?? '0') ?? 0;
@@ -737,7 +668,8 @@ class CatMainDashboard extends GetView<HomeScreenController> {
     CodeLockAlertDialogbox(
       context,
       titletext: "Delete Category?",
-      text: "Are you sure you want to delete '${catMain.catName}' and all its stored records?",
+      text:
+          "Are you sure you want to delete '${catMain.catName}' and all its stored records?",
       first: allLanguages!.cancel,
       second: allLanguages!.delete,
       NoOnPressed: () {
@@ -773,7 +705,8 @@ class CatMainDashboard extends GetView<HomeScreenController> {
         switch (controller.status.value) {
           case Status.loading:
             return Center(
-              child: CircularProgressIndicator(color: CodeLockColor.accentVibrant),
+              child:
+                  CircularProgressIndicator(color: CodeLockColor.accentVibrant),
             );
 
           case Status.error:
@@ -791,13 +724,14 @@ class CatMainDashboard extends GetView<HomeScreenController> {
               builder: (context, snapshot) {
                 if (snapshot.hasData) {
                   List<CatMainModel> catMainList = snapshot.data!;
-                  
+
                   // Filter by search query
                   List<CatMainModel> filteredList = searchQuery.isEmpty
                       ? catMainList
                       : catMainList
-                          .where((c) =>
-                              (c.catName ?? '').toLowerCase().contains(searchQuery))
+                          .where((c) => (c.catName ?? '')
+                              .toLowerCase()
+                              .contains(searchQuery))
                           .toList();
 
                   int totalItems = controller.titles.length;
@@ -816,1059 +750,795 @@ class CatMainDashboard extends GetView<HomeScreenController> {
                         viewport.maxWidth,
                         maxWidth: 1040.0,
                       );
-                      final extraCenterPad = math.max(0.0, horizontalPad - 20.0);
+                      final extraCenterPad =
+                          math.max(0.0, horizontalPad - 20.0);
 
                       return CustomScrollView(
                         controller: scrollController,
                         physics: const BouncingScrollPhysics(),
                         slivers: [
-                          // Modern Vault Status Hero Banner
+                          // Search Bar & Layout Switcher
                           SliverToBoxAdapter(
                             child: Padding(
-                              padding: EdgeInsets.only(
-                                  left: horizontalPad,
-                                  right: horizontalPad,
-                                  top: 12,
-                                  bottom: 16),
-                          child: Container(
-                            padding: const EdgeInsets.all(18),
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [
-                                  CodeLockColor.accentVibrant.withOpacity(0.14),
-                                  CodeLockColor.accentSecondary.withOpacity(0.06),
-                                ],
-                              ),
-                              borderRadius: BorderRadius.circular(22),
-                              border: Border.all(
-                                color: CodeLockColor.accentVibrant.withOpacity(0.25),
-                                width: 1.2,
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.all(12),
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      colors: [
-                                        CodeLockColor.accentGradientStart,
-                                        CodeLockColor.accentGradientEnd,
-                                      ],
-                                    ),
-                                    shape: BoxShape.circle,
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: CodeLockColor.accentVibrant
-                                            .withOpacity(0.35),
-                                        blurRadius: 10,
-                                        offset: const Offset(0, 3),
-                                      ),
-                                    ],
-                                  ),
-                                  child: const Icon(
-                                    Icons.shield_rounded,
-                                    color: Colors.white,
-                                    size: 24,
-                                  ),
-                                ),
-                                const SizedBox(width: 14),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Container(
-                                            width: 7,
-                                            height: 7,
-                                            decoration: BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              color: CodeLockColor.accentVibrant,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 6),
-                                          Flexible(
-                                            child: Text(
-                                              "VAULT SECURED",
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w700,
-                                                letterSpacing: 1.0,
-                                                color:
-                                                    CodeLockColor.accentVibrant,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 3),
-                                      Text(
-                                        "All Records Encrypted",
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w700,
-                                          color: CodeLockColor.white,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 6),
-                                      InkWell(
-                                        onTap: onOpenGuideSheet,
-                                        borderRadius: BorderRadius.circular(10),
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 9, vertical: 4),
-                                          decoration: BoxDecoration(
-                                            color: CodeLockColor.glassBg
-                                                .withOpacity(0.85),
-                                            borderRadius:
-                                                BorderRadius.circular(10),
-                                            border: Border.all(
-                                              color: CodeLockColor.accentSecondary
-                                                  .withOpacity(0.35),
-                                              width: 1,
-                                            ),
-                                          ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Icon(
-                                                Icons.help_outline_rounded,
-                                                size: 13,
-                                                color:
-                                                    CodeLockColor.accentSecondary,
-                                              ),
-                                              const SizedBox(width: 5),
-                                              Flexible(
-                                                child: Text(
-                                                  "How it works",
-                                                  maxLines: 1,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: TextStyle(
-                                                    fontSize: 11.5,
-                                                    fontWeight: FontWeight.w700,
-                                                    color: CodeLockColor
-                                                        .accentSecondary,
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                // Statistics Pill Box
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 6),
-                                  decoration: BoxDecoration(
-                                    color: CodeLockColor.glassBg,
-                                    borderRadius: BorderRadius.circular(14),
-                                    border: Border.all(
-                                      color: CodeLockColor.glassBorder,
-                                      width: 1,
-                                    ),
-                                  ),
-                                  child: Column(
-                                    children: [
-                                      Text(
-                                        "$totalItems",
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.w800,
-                                          fontSize: 16,
-                                          color: CodeLockColor.white,
-                                        ),
-                                      ),
-                                      Text(
-                                        "Saved",
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w500,
-                                          color: CodeLockColor.white
-                                              .withOpacity(0.5),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      // Retention Strip: Vault Health Score, Expiry Alerts & Backup Nudge
-                      if (searchQuery.isEmpty &&
-                          totalItems > 0 &&
-                          summary != null)
-                        SliverToBoxAdapter(
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(
-                                horizontal: extraCenterPad),
-                            child: VaultRetentionStrip(
-                              summary: summary,
-                              totalRecords: totalItems,
-                              onTapHealth: () {
-                                detectOnTap();
-                                VaultCheckupSheet.show(
-                                  context,
-                                  summary: summary,
-                                  onActionTap: (action) =>
-                                      _handleChecklistAction(context, action),
-                                );
-                              },
-                              onTapExpiry: () {
-                                detectOnTap();
-                                if (summary.expiringItems.length == 1) {
-                                  final item = summary.expiringItems.first;
-                                  _openTitleRecord(
-                                    TitleModel(
-                                      catId: item.catId,
-                                      titleId: item.titleId,
-                                      titleName: item.titleName,
-                                    ),
-                                  );
-                                } else {
-                                  ExpiringRecordsSheet.show(
-                                    context,
-                                    items: summary.expiringItems,
-                                    onSelectItem: (item) => _openTitleRecord(
-                                      TitleModel(
-                                        catId: item.catId,
-                                        titleId: item.titleId,
-                                        titleName: item.titleName,
-                                      ),
-                                    ),
-                                  );
-                                }
-                              },
-                              onTapBackup: () async {
-                                detectOnTap();
-                                await Get.toNamed(AppRoutes.SettingScreen);
-                                controller.refreshVaultInsights();
-                              },
-                            ),
-                          ),
-                        ),
-
-                      // First-Time Quick-Start Guide Card (auto-hides once user saves a record or dismisses)
-                      if (totalItems == 0 &&
-                          !isQuickGuideDismissed &&
-                          searchQuery.isEmpty)
-                        SliverToBoxAdapter(
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(
-                                horizontal: extraCenterPad),
-                            child: QuickStartGuideCard(
-                              categories: catMainList,
-                              onDismiss: onDismissQuickGuide,
-                              onStartTour: onStartTour,
-                              onQuickAddCategory: onQuickAddCategory,
-                              onCreateCategory: onCreateCategory,
-                            ),
-                          ),
-                        ),
-
-                      // Slim Dismissible Biometric Setup Banner
-                      if (searchQuery.isEmpty &&
-                          controller.shouldShowBiometricBanner &&
-                          controller.biometricAvailability.value != null)
-                        SliverToBoxAdapter(
-                          child: Padding(
-                            padding: EdgeInsets.only(
-                              left: horizontalPad,
-                              right: horizontalPad,
-                              bottom: 14,
-                            ),
-                            child: BiometricReminderBanner(
-                              availability:
-                                  controller.biometricAvailability.value!,
-                              onTapDetails: () async {
-                                detectOnTap();
-                                await BiometricSuggestionSheet.show(
-                                  context,
-                                  availability:
-                                      controller.biometricAvailability.value!,
-                                  source: 'home_banner_details',
-                                  onEnabled: controller.refreshVaultInsights,
-                                );
-                                controller.refreshVaultInsights();
-                              },
-                              onEnabled: controller.refreshVaultInsights,
-                              onDismiss: () async {
-                                detectOnTap();
-                                HapticFeedback.selectionClick();
-                                await LocalData.setIsBiometricBannerDismissed(
-                                    true);
-                                AnalyticsService.instance.logCustomEvent(
-                                  name: 'biometric_banner_dismissed',
-                                  parameters: {
-                                    'biometric_type': controller
-                                        .biometricAvailability.value!.label,
-                                  },
-                                );
-                                controller.refreshVaultInsights();
-                              },
-                            ),
-                          ),
-                        ),
-
-                      // Starred / Favorites Quick Access Row
-                      Builder(
-                        builder: (context) {
-                          List<TitleModel> favorites = controller.titles
-                              .where((t) => LocalData.isTitleFavorite(t.titleId))
-                              .toList();
-                          if (favorites.isEmpty || searchQuery.isNotEmpty) {
-                            return const SliverToBoxAdapter(
-                                child: SizedBox.shrink());
-                          }
-                          return SliverToBoxAdapter(
-                            child: Padding(
-                              padding: EdgeInsets.only(
-                                  left: horizontalPad,
-                                  right: horizontalPad,
-                                  bottom: 16),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                              padding: EdgeInsets.fromLTRB(
+                                  horizontalPad, 8, horizontalPad, 16),
+                              child: Row(
                                 children: [
-                                  Row(
-                                    children: [
-                                      Icon(Icons.star_rounded,
-                                          size: 16,
-                                          color: CodeLockColor.accentAmber),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        "STARRED SHORTCUTS",
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w700,
-                                          letterSpacing: 1.0,
-                                          color: CodeLockColor.accentAmber,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 10),
-                                  SizedBox(
-                                    height: 48,
-                                    child: ListView.separated(
-                                      scrollDirection: Axis.horizontal,
-                                      physics: const BouncingScrollPhysics(),
-                                      itemCount: favorites.length,
-                                      separatorBuilder: (_, __) =>
-                                          const SizedBox(width: 10),
-                                      itemBuilder: (context, idx) {
-                                        TitleModel fav = favorites[idx];
-                                        final favSpec =
-                                            CategoryVisualSpec.resolve(
-                                          controller
-                                              .categoryNameFor(fav.catId),
-                                          imgId: controller
-                                              .categoryImgIdFor(fav.catId),
-                                        );
-                                        return InkWell(
-                                          onTap: () => _openTitleRecord(fav),
-                                          borderRadius:
-                                              BorderRadius.circular(14),
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 14, vertical: 8),
-                                            decoration: BoxDecoration(
-                                              color: CodeLockColor.glassBg,
-                                              borderRadius:
-                                                  BorderRadius.circular(14),
-                                              border: Border.all(
-                                                color: favSpec.primary
-                                                    .withValues(alpha: 0.40),
-                                                width: 1.2,
-                                              ),
-                                            ),
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                Icon(
-                                                  favSpec.vectorIcon ??
-                                                      Icons.lock_rounded,
-                                                  size: 16,
-                                                  color: favSpec.primary,
-                                                ),
-                                                const SizedBox(width: 8),
-                                                Text(
-                                                  fav.titleName ?? "Item",
-                                                  style: TextStyle(
-                                                    color: CodeLockColor.white,
-                                                    fontWeight: FontWeight.w600,
-                                                    fontSize: 14,
-                                                  ),
-                                                ),
-                                                const SizedBox(width: 6),
-                                                Icon(
-                                                  Icons
-                                                      .arrow_forward_ios_rounded,
-                                                  size: 11,
-                                                  color: CodeLockColor.white
-                                                      .withOpacity(0.4),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-
-                      // Live 2FA Codes Strip (daily-use OTP codes with 1-tap copy)
-                      if (searchQuery.isEmpty &&
-                          summary != null &&
-                          summary.totpItems.isNotEmpty)
-                        SliverToBoxAdapter(
-                          child: Padding(
-                            padding: EdgeInsets.only(
-                              left: horizontalPad,
-                              right: horizontalPad,
-                              bottom: 16,
-                            ),
-                            child: LiveTotpHomeStrip(
-                              items: summary.totpItems,
-                              categoryNameFor: controller.categoryNameFor,
-                              onViewAll: () {
-                                detectOnTap();
-                                LiveTotpSheet.show(
-                                  context,
-                                  items: summary.totpItems,
-                                  categoryNameFor: controller.categoryNameFor,
-                                  onSelectItem: (doc) => _openTitleRecord(doc),
-                                );
-                              },
-                            ),
-                          ),
-                        ),
-
-                      // Frequently Used & Quick IDs Row
-                      if (searchQuery.isEmpty &&
-                          summary != null &&
-                          (summary.frequentlyUsedTitles.isNotEmpty ||
-                              summary.documentTitles.isNotEmpty))
-                        SliverToBoxAdapter(
-                          child: Padding(
-                            padding: EdgeInsets.only(
-                                left: horizontalPad,
-                                right: horizontalPad,
-                                bottom: 16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Icon(Icons.bolt_rounded,
-                                            size: 16,
-                                            color: CodeLockColor.accentVibrant),
-                                        const SizedBox(width: 5),
-                                        Text(
-                                          "QUICK ACCESS",
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w700,
-                                            letterSpacing: 1.0,
-                                            color: CodeLockColor.accentVibrant,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    if (summary.documentTitles.isNotEmpty)
-                                      InkWell(
-                                        key: const Key('home_quick_ids_button'),
-                                        onTap: () {
-                                          detectOnTap();
-                                          QuickDocumentsSheet.show(
-                                            context,
-                                            documents: summary.documentTitles,
-                                            categoryNameFor:
-                                                controller.categoryNameFor,
-                                            onSelectDocument: (doc) =>
-                                                _openTitleRecord(doc),
-                                            fieldsForDocument: (doc) =>
-                                                VaultShareHelper
-                                                    .entriesFromRawDescriptions(
-                                              controller.descriptions
-                                                  .where((d) =>
-                                                      d.titleId == doc.titleId)
-                                                  .toList(),
-                                              alreadyDecrypted: true,
-                                            ),
-                                          );
-                                        },
-                                        borderRadius: BorderRadius.circular(10),
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 9, vertical: 4),
-                                          decoration: BoxDecoration(
-                                            color: CodeLockColor.accentSecondary
-                                                .withValues(alpha: 0.14),
-                                            borderRadius:
-                                                BorderRadius.circular(10),
-                                            border: Border.all(
-                                              color: CodeLockColor
-                                                  .accentSecondary
-                                                  .withValues(alpha: 0.35),
-                                            ),
-                                          ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Icon(
-                                                Icons.badge_outlined,
-                                                size: 13,
-                                                color: CodeLockColor
-                                                    .accentSecondary,
-                                              ),
-                                              const SizedBox(width: 4),
-                                              Text(
-                                                "Quick IDs (${summary.documentTitles.length})",
-                                                style: TextStyle(
-                                                  fontSize: 11.5,
-                                                  fontWeight: FontWeight.w700,
-                                                  color: CodeLockColor
-                                                      .accentSecondary,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                                if (summary.frequentlyUsedTitles.isNotEmpty) ...[
-                                  const SizedBox(height: 10),
-                                  SizedBox(
-                                    height: 44,
-                                    child: ListView.separated(
-                                      scrollDirection: Axis.horizontal,
-                                      physics: const BouncingScrollPhysics(),
-                                      itemCount:
-                                          summary.frequentlyUsedTitles.length,
-                                      separatorBuilder: (_, __) =>
-                                          const SizedBox(width: 8),
-                                      itemBuilder: (context, idx) {
-                                        final freq =
-                                            summary.frequentlyUsedTitles[idx];
-                                        final freqSpec =
-                                            CategoryVisualSpec.resolve(
-                                          controller
-                                              .categoryNameFor(freq.catId),
-                                          imgId: controller
-                                              .categoryImgIdFor(freq.catId),
-                                        );
-                                        return InkWell(
-                                          onTap: () => _openTitleRecord(freq),
-                                          borderRadius:
-                                              BorderRadius.circular(12),
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 12, vertical: 8),
-                                            decoration: BoxDecoration(
-                                              color: CodeLockColor.glassBg,
-                                              borderRadius:
-                                                  BorderRadius.circular(12),
-                                              border: Border.all(
-                                                color: freqSpec.primary
-                                                    .withValues(alpha: 0.28),
-                                                width: 1.1,
-                                              ),
-                                            ),
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                Icon(
-                                                  freqSpec.vectorIcon ??
-                                                      Icons.history_rounded,
-                                                  size: 15,
-                                                  color: freqSpec.primary,
-                                                ),
-                                                const SizedBox(width: 6),
-                                                Text(
-                                                  freq.titleName ?? 'Item',
-                                                  style: TextStyle(
-                                                    color: CodeLockColor.white,
-                                                    fontWeight: FontWeight.w600,
-                                                    fontSize: 13,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ),
-
-                      // Search Bar & Layout Switcher
-                      SliverToBoxAdapter(
-                        child: Padding(
-                          padding:
-                              EdgeInsets.symmetric(horizontal: horizontalPad),
-                          child: Row(
-                            children: [
-                              // Search Input
-                              Expanded(
-                                child: Container(
-                                  height: 48,
-                                  decoration: BoxDecoration(
-                                    color: CodeLockColor.glassBg,
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(
-                                      color: CodeLockColor.glassBorder,
-                                      width: 1.2,
-                                    ),
-                                  ),
-                                  child: TextField(
-                                    controller: searchController,
-                                    onChanged: onSearchChanged,
-                                    style: TextStyle(
-                                        color: CodeLockColor.white, fontSize: 15),
-                                    decoration: InputDecoration(
-                                      hintText: "Search records & categories...",
-                                      hintStyle: TextStyle(
-                                        color: CodeLockColor.white.withOpacity(0.4),
-                                        fontSize: 14,
-                                      ),
-                                      prefixIcon: Icon(
-                                        Icons.search_rounded,
-                                        color:
-                                            CodeLockColor.white.withOpacity(0.5),
-                                        size: 20,
-                                      ),
-                                      suffixIcon: searchQuery.isNotEmpty
-                                          ? IconButton(
-                                              icon: Icon(
-                                                Icons.clear_rounded,
-                                                size: 18,
-                                                color: CodeLockColor.white
-                                                    .withOpacity(0.6),
-                                              ),
-                                              onPressed: () {
-                                                searchController.clear();
-                                                onSearchChanged("");
-                                              },
-                                            )
-                                          : null,
-                                      border: InputBorder.none,
-                                      contentPadding: const EdgeInsets.symmetric(
-                                          vertical: 12),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              // Single Grid / List Toggle Button
-                              Container(
-                                width: 48,
-                                height: 48,
-                                decoration: BoxDecoration(
-                                  color: CodeLockColor.glassBg,
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(
-                                    color: CodeLockColor.glassBorder,
-                                    width: 1.2,
-                                  ),
-                                ),
-                                child: Material(
-                                  color: Colors.transparent,
-                                  child: InkWell(
-                                    borderRadius: BorderRadius.circular(16),
-                                    onTap: () {
-                                      detectOnTap();
-                                      onToggleView(!isGridView);
-                                    },
-                                    child: Center(
-                                      child: Icon(
-                                        isGridView
-                                            ? Icons.view_agenda_outlined
-                                            : Icons.grid_view_rounded,
-                                        size: 22,
-                                        color: CodeLockColor.accentVibrant,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-
-                      // Matching Records from Global Search
-                      if (matchedRecords.isNotEmpty) ...[
-                        SliverToBoxAdapter(
-                          child: Padding(
-                            padding: EdgeInsets.only(
-                                left: horizontalPad,
-                                right: horizontalPad,
-                                top: 16,
-                                bottom: 8),
-                            child: Text(
-                              "MATCHING RECORDS (${matchedRecords.length})",
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
-                                color: CodeLockColor.accentVibrant,
-                                letterSpacing: 1.1,
-                              ),
-                            ),
-                          ),
-                        ),
-                        SliverPadding(
-                          padding:
-                              EdgeInsets.symmetric(horizontal: horizontalPad),
-                          sliver: SliverList(
-                            delegate: SliverChildBuilderDelegate(
-                              (context, index) {
-                                final rec = matchedRecords[index];
-                                final catName =
-                                    controller.categoryNameFor(rec.catId);
-                                final catImgId =
-                                    controller.categoryImgIdFor(rec.catId);
-                                final recSpec = CategoryVisualSpec.resolve(
-                                  catName,
-                                  imgId: catImgId,
-                                );
-                                final recPalette =
-                                    recSpec.palette(CodeLockColor.isDark);
-                                return Padding(
-                                  padding: const EdgeInsets.only(bottom: 8),
-                                  child: InkWell(
-                                    key: Key('search_record_${rec.titleId}'),
-                                    onTap: () => _openTitleRecord(rec),
-                                    borderRadius: BorderRadius.circular(16),
+                                  // Search Input
+                                  Expanded(
                                     child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 14, vertical: 12),
-                                      decoration: BoxDecoration(
-                                        gradient: LinearGradient(
-                                          begin: Alignment.topLeft,
-                                          end: Alignment.bottomRight,
-                                          colors: recPalette.surfaceGradient,
-                                        ),
-                                        borderRadius: BorderRadius.circular(16),
-                                        border: Border.all(
-                                          color: recPalette.borderColor,
-                                          width: 1.15,
-                                        ),
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          CategoryBadgeIcon(
-                                            spec: recSpec,
-                                            palette: recPalette,
-                                            iconSize: 18,
-                                            padding: 8,
-                                            radius: 11,
-                                          ),
-                                          const SizedBox(width: 12),
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  rec.titleName ?? 'Record',
-                                                  maxLines: 1,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: TextStyle(
-                                                    color:
-                                                        recPalette.titleColor,
-                                                    fontWeight: FontWeight.w700,
-                                                    fontSize: 15,
-                                                  ),
-                                                ),
-                                                Text(
-                                                  catName,
-                                                  style: TextStyle(
-                                                    color: recPalette
-                                                        .subtitleColor,
-                                                    fontSize: 12,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          Icon(
-                                            Icons.arrow_forward_ios_rounded,
-                                            size: 13,
-                                            color: recPalette.chevronColor,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              },
-                              childCount: matchedRecords.length > 8
-                                  ? 8
-                                  : matchedRecords.length,
-                            ),
-                          ),
-                        ),
-                      ],
-
-                      // Prominent Native Ad Card on Dashboard
-                      SliverToBoxAdapter(
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: 8, bottom: 4),
-                          child: CodeLockNativeAd(
-                            screenName: 'home_screen',
-                            layoutType: NativeLayout.large,
-                            margin: EdgeInsets.symmetric(
-                                horizontal: horizontalPad, vertical: 4),
-                          ),
-                        ),
-                      ),
-
-                      // Section Title with Add Category Button
-                      SliverToBoxAdapter(
-                        child: Padding(
-                          padding: EdgeInsets.only(
-                              left: horizontalPad,
-                              right: horizontalPad,
-                              top: 18,
-                              bottom: 10),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Expanded(
-                                child: Row(
-                                  children: [
-                                    Flexible(
-                                      child: Text(
-                                        "CATEGORIES",
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w700,
-                                          color: CodeLockColor.white
-                                              .withOpacity(0.55),
-                                          letterSpacing: 1.2,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 8, vertical: 2),
+                                      height: 52,
                                       decoration: BoxDecoration(
                                         color: CodeLockColor.glassBg,
-                                        borderRadius: BorderRadius.circular(8),
+                                        borderRadius: BorderRadius.circular(16),
                                         border: Border.all(
                                           color: CodeLockColor.glassBorder,
                                           width: 1,
                                         ),
                                       ),
-                                      child: Text(
-                                        "${filteredList.length}",
+                                      child: TextField(
+                                        controller: searchController,
+                                        onChanged: onSearchChanged,
                                         style: TextStyle(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w700,
-                                          color: CodeLockColor.accentVibrant,
+                                            color: CodeLockColor.white,
+                                            fontSize: 15),
+                                        decoration: InputDecoration(
+                                          hintText: "Search your vault",
+                                          hintStyle: TextStyle(
+                                            color: CodeLockColor.hinttext,
+                                            fontSize: 15,
+                                          ),
+                                          prefixIcon: Icon(
+                                            Icons.search_rounded,
+                                            color: CodeLockColor.white
+                                                .withOpacity(0.5),
+                                            size: 20,
+                                          ),
+                                          suffixIcon: searchQuery.isNotEmpty
+                                              ? IconButton(
+                                                  icon: Icon(
+                                                    Icons.clear_rounded,
+                                                    size: 18,
+                                                    color: CodeLockColor.white
+                                                        .withOpacity(0.6),
+                                                  ),
+                                                  onPressed: () {
+                                                    searchController.clear();
+                                                    onSearchChanged("");
+                                                  },
+                                                )
+                                              : null,
+                                          border: InputBorder.none,
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                                  vertical: 15),
                                         ),
                                       ),
                                     ),
-                                  ],
+                                  ),
+                                  const SizedBox(width: 10),
+                                  // Single Grid / List Toggle Button
+                                  Container(
+                                    width: 52,
+                                    height: 52,
+                                    decoration: BoxDecoration(
+                                      color: CodeLockColor.glassBg,
+                                      borderRadius: BorderRadius.circular(16),
+                                      border: Border.all(
+                                        color: CodeLockColor.glassBorder,
+                                        width: 1,
+                                      ),
+                                    ),
+                                    child: Material(
+                                      color: Colors.transparent,
+                                      child: InkWell(
+                                        borderRadius: BorderRadius.circular(16),
+                                        onTap: () {
+                                          detectOnTap();
+                                          onToggleView(!isGridView);
+                                        },
+                                        child: Center(
+                                          child: Icon(
+                                            isGridView
+                                                ? Icons.view_agenda_outlined
+                                                : Icons.grid_view_rounded,
+                                            size: 22,
+                                            color: CodeLockColor.infoText,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+
+                          // Security overview and quick actions
+                          if (searchQuery.isEmpty) ...[
+                            SliverToBoxAdapter(
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: horizontalPad),
+                                child: SecurityOverviewCard(
+                                  summary: summary,
+                                  totalRecords: totalItems,
+                                  onTapHelp: onOpenGuideSheet,
+                                  onTapScore: () {
+                                    if (summary == null) return;
+                                    detectOnTap();
+                                    VaultCheckupSheet.show(
+                                      context,
+                                      summary: summary,
+                                      onActionTap: (action) =>
+                                          _handleChecklistAction(
+                                              context, action),
+                                    );
+                                  },
+                                  onTapBackup: () async {
+                                    detectOnTap();
+                                    await Get.toNamed(AppRoutes.SettingScreen);
+                                    controller.refreshVaultInsights();
+                                  },
                                 ),
                               ),
-                              const SizedBox(width: 8),
-                              InkWell(
-                                onTap: () async {
-                                  detectOnTap();
-                                  await Get.toNamed(AppRoutes.FieldScreen);
-                                  await controller.getCatMainData();
-                                  await controller.getTitleData();
-                                },
-                                borderRadius: BorderRadius.circular(10),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 5),
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      colors: [
-                                        CodeLockColor.accentGradientStart,
-                                        CodeLockColor.accentGradientEnd,
-                                      ],
-                                    ),
-                                    borderRadius: BorderRadius.circular(10),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: CodeLockColor.accentVibrant
-                                            .withOpacity(0.3),
-                                        blurRadius: 6,
-                                        offset: const Offset(0, 2),
-                                      ),
-                                    ],
+                            ),
+                            SliverToBoxAdapter(
+                              child: Padding(
+                                padding: EdgeInsets.fromLTRB(
+                                    horizontalPad, 16, horizontalPad, 18),
+                                child:
+                                    HomeQuickActions(onAction: onQuickAction),
+                              ),
+                            ),
+                            if (summary != null &&
+                                summary.expiringItems.isNotEmpty)
+                              SliverToBoxAdapter(
+                                child: Padding(
+                                  padding: EdgeInsets.fromLTRB(
+                                      horizontalPad, 0, horizontalPad, 18),
+                                  child: ExpiryAlertCard(
+                                    items: summary.expiringItems,
+                                    onTap: () {
+                                      detectOnTap();
+                                      if (summary.expiringItems.length == 1) {
+                                        final item =
+                                            summary.expiringItems.first;
+                                        _openTitleRecord(
+                                          TitleModel(
+                                            catId: item.catId,
+                                            titleId: item.titleId,
+                                            titleName: item.titleName,
+                                          ),
+                                        );
+                                        return;
+                                      }
+                                      ExpiringRecordsSheet.show(
+                                        context,
+                                        items: summary.expiringItems,
+                                        onSelectItem: (item) =>
+                                            _openTitleRecord(
+                                          TitleModel(
+                                            catId: item.catId,
+                                            titleId: item.titleId,
+                                            titleName: item.titleName,
+                                          ),
+                                        ),
+                                      );
+                                    },
                                   ),
-                                  child: const Row(
-                                    mainAxisSize: MainAxisSize.min,
+                                ),
+                              ),
+                          ],
+
+                          // First-Time Quick-Start Guide Card (auto-hides once user saves a record or dismisses)
+                          if (totalItems == 0 &&
+                              !isQuickGuideDismissed &&
+                              searchQuery.isEmpty)
+                            SliverToBoxAdapter(
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: extraCenterPad),
+                                child: QuickStartGuideCard(
+                                  categories: catMainList,
+                                  onDismiss: onDismissQuickGuide,
+                                  onStartTour: onStartTour,
+                                  onQuickAddCategory: onQuickAddCategory,
+                                  onCreateCategory: onCreateCategory,
+                                ),
+                              ),
+                            ),
+
+                          // Slim Dismissible Biometric Setup Banner
+                          if (searchQuery.isEmpty &&
+                              controller.shouldShowBiometricBanner &&
+                              controller.biometricAvailability.value != null)
+                            SliverToBoxAdapter(
+                              child: Padding(
+                                padding: EdgeInsets.only(
+                                  left: horizontalPad,
+                                  right: horizontalPad,
+                                  bottom: 14,
+                                ),
+                                child: BiometricReminderBanner(
+                                  availability:
+                                      controller.biometricAvailability.value!,
+                                  onTapDetails: () async {
+                                    detectOnTap();
+                                    await BiometricSuggestionSheet.show(
+                                      context,
+                                      availability: controller
+                                          .biometricAvailability.value!,
+                                      source: 'home_banner_details',
+                                      onEnabled:
+                                          controller.refreshVaultInsights,
+                                    );
+                                    controller.refreshVaultInsights();
+                                  },
+                                  onEnabled: controller.refreshVaultInsights,
+                                  onDismiss: () async {
+                                    detectOnTap();
+                                    HapticFeedback.selectionClick();
+                                    await LocalData
+                                        .setIsBiometricBannerDismissed(true);
+                                    AnalyticsService.instance.logCustomEvent(
+                                      name: 'biometric_banner_dismissed',
+                                      parameters: {
+                                        'biometric_type': controller
+                                            .biometricAvailability.value!.label,
+                                      },
+                                    );
+                                    controller.refreshVaultInsights();
+                                  },
+                                ),
+                              ),
+                            ),
+
+                          // Starred / Favorites Quick Access Row
+                          Builder(
+                            builder: (context) {
+                              List<TitleModel> favorites = controller.titles
+                                  .where((t) =>
+                                      LocalData.isTitleFavorite(t.titleId))
+                                  .toList();
+                              if (favorites.isEmpty || searchQuery.isNotEmpty) {
+                                return const SliverToBoxAdapter(
+                                    child: SizedBox.shrink());
+                              }
+                              return SliverToBoxAdapter(
+                                child: Padding(
+                                  padding: EdgeInsets.only(
+                                      left: horizontalPad,
+                                      right: horizontalPad,
+                                      bottom: 16),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      Icon(
-                                        Icons.add_rounded,
-                                        size: 16,
-                                        color: Colors.white,
+                                      Row(
+                                        children: [
+                                          Icon(Icons.star_rounded,
+                                              size: 16,
+                                              color: CodeLockColor.accentAmber),
+                                          const SizedBox(width: 6),
+                                          Text(
+                                            "Starred",
+                                            style: TextStyle(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w700,
+                                              letterSpacing: 0,
+                                              color: CodeLockColor.white,
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                      SizedBox(width: 4),
-                                      Text(
-                                        "New Category",
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontWeight: FontWeight.w700,
-                                          fontSize: 12,
+                                      const SizedBox(height: 10),
+                                      SizedBox(
+                                        height: 48,
+                                        child: ListView.separated(
+                                          scrollDirection: Axis.horizontal,
+                                          physics:
+                                              const BouncingScrollPhysics(),
+                                          itemCount: favorites.length,
+                                          separatorBuilder: (_, __) =>
+                                              const SizedBox(width: 10),
+                                          itemBuilder: (context, idx) {
+                                            TitleModel fav = favorites[idx];
+                                            final favSpec =
+                                                CategoryVisualSpec.resolve(
+                                              controller
+                                                  .categoryNameFor(fav.catId),
+                                              imgId: controller
+                                                  .categoryImgIdFor(fav.catId),
+                                            );
+                                            return InkWell(
+                                              onTap: () =>
+                                                  _openTitleRecord(fav),
+                                              borderRadius:
+                                                  BorderRadius.circular(14),
+                                              child: Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 14,
+                                                        vertical: 8),
+                                                decoration: BoxDecoration(
+                                                  color: CodeLockColor.glassBg,
+                                                  borderRadius:
+                                                      BorderRadius.circular(14),
+                                                  border: Border.all(
+                                                    color: favSpec.primary
+                                                        .withValues(
+                                                            alpha: 0.40),
+                                                    width: 1.2,
+                                                  ),
+                                                ),
+                                                child: Row(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  children: [
+                                                    Icon(
+                                                      favSpec.vectorIcon ??
+                                                          Icons.lock_rounded,
+                                                      size: 16,
+                                                      color: favSpec.primary,
+                                                    ),
+                                                    const SizedBox(width: 8),
+                                                    Text(
+                                                      fav.titleName ?? "Item",
+                                                      style: TextStyle(
+                                                        color:
+                                                            CodeLockColor.white,
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                        fontSize: 14,
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 6),
+                                                    Icon(
+                                                      Icons
+                                                          .arrow_forward_ios_rounded,
+                                                      size: 11,
+                                                      color: CodeLockColor.white
+                                                          .withOpacity(0.4),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            );
+                                          },
                                         ),
                                       ),
                                     ],
                                   ),
                                 ),
+                              );
+                            },
+                          ),
+
+                          // Live 2FA Codes Strip (daily-use OTP codes with 1-tap copy)
+                          if (searchQuery.isEmpty &&
+                              summary != null &&
+                              summary.totpItems.isNotEmpty)
+                            SliverToBoxAdapter(
+                              child: Padding(
+                                padding: EdgeInsets.only(
+                                  left: horizontalPad,
+                                  right: horizontalPad,
+                                  bottom: 16,
+                                ),
+                                child: LiveTotpHomeStrip(
+                                  items: summary.totpItems,
+                                  categoryNameFor: controller.categoryNameFor,
+                                  onViewAll: () {
+                                    detectOnTap();
+                                    LiveTotpSheet.show(
+                                      context,
+                                      items: summary.totpItems,
+                                      categoryNameFor:
+                                          controller.categoryNameFor,
+                                      onSelectItem: (doc) =>
+                                          _openTitleRecord(doc),
+                                    );
+                                  },
+                                ),
                               ),
-                            ],
-                          ),
-                        ),
-                      ),
-
-                      // Empty state check
-                      if (filteredList.isEmpty && matchedRecords.isEmpty)
-                        SliverToBoxAdapter(
-                          child: Padding(
-                            padding: const EdgeInsets.only(top: 40),
-                            child: CodeLockEmptyState(
-                              categoryName: searchQuery.isNotEmpty
-                                  ? "No matches found"
-                                  : "Home",
-                              isHomeScreen: true,
-                              onAddTap: searchQuery.isEmpty ? onCreateCategory : null,
                             ),
-                          ),
-                        )
-                      else if (isGridView)
-                        // Responsive Bento Grid Layout (2 cols mobile, 3 tablet, 4 desktop web)
-                        SliverPadding(
-                          padding: EdgeInsets.only(
-                              left: horizontalPad,
-                              right: horizontalPad,
-                              bottom: 24),
-                          sliver: SliverGrid(
-                            gridDelegate:
-                                SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: ResponsiveLayout.gridColumns(
-                                  viewport.maxWidth),
-                              crossAxisSpacing: 14,
-                              mainAxisSpacing: 14,
-                              mainAxisExtent: ResponsiveLayout.gridCardExtent(
-                                  viewport.maxWidth),
-                            ),
-                            delegate: SliverChildBuilderDelegate(
-                              (context, index) {
-                                CatMainModel catMain = filteredList[index];
-                                int count = controller
-                                    .getTitleDataContain(catMain.catId.toString())
-                                    .length;
 
-                                return GestureDetector(
-                                  key: index == 0 ? firstCategoryKey : null,
-                                  onTap: () => _openCategory(catMain),
-                                  onLongPress: () =>
-                                      _confirmDeleteCategory(context, catMain),
-                                  child: HomeGridContainer(
-                                    Label: catMain.catName.toString(),
-                                    CountNo: count,
-                                    imgId: catMain.imgId,
-                                    MenuIcon: AssetImage(
-                                      listOfIcon(catMain.imgId.toString()),
-                                    ),
-                                  ),
-                                );
-                              },
-                              childCount: filteredList.length,
-                            ),
-                          ),
-                        )
-                      else
-                        // List View Layout with Swipe Action
-                        SliverPadding(
-                          padding: EdgeInsets.only(
-                              left: horizontalPad,
-                              right: horizontalPad,
-                              bottom: 24),
-                          sliver: SliverList(
-                            delegate: SliverChildBuilderDelegate(
-                              (context, index) {
-                                CatMainModel catMain = filteredList[index];
-                                int count = controller
-                                    .getTitleDataContain(catMain.catId.toString())
-                                    .length;
-
-                                return Padding(
-                                  padding: const EdgeInsets.only(bottom: 12),
-                                  child: SwipeActionCell(
-                                    key: Key(catMain.catId.toString()),
-                                    backgroundColor: Colors.transparent,
-                                    trailingActions: [
-                                      SwipeAction(
-                                        backgroundRadius: 20.0,
-                                        performsFirstActionWithFullSwipe: false,
-                                        widthSpace: 88,
-                                        color: CodeLockColor.accentRose,
-                                        content: Column(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
+                          // Frequently Used & Quick IDs Row
+                          if (searchQuery.isEmpty &&
+                              summary != null &&
+                              summary.frequentlyUsedTitles.isNotEmpty)
+                            SliverToBoxAdapter(
+                              child: Padding(
+                                padding: EdgeInsets.only(
+                                    left: horizontalPad,
+                                    right: horizontalPad,
+                                    bottom: 16),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Row(
                                           children: [
-                                            const Icon(
-                                                Icons.delete_outline_rounded,
-                                                color: Colors.white,
-                                                size: 26),
-                                            const SizedBox(height: 4),
+                                            Icon(Icons.bolt_rounded,
+                                                size: 16,
+                                                color: CodeLockColor
+                                                    .accentVibrant),
+                                            const SizedBox(width: 5),
                                             Text(
-                                              allLanguages!.delete,
-                                              style: const TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w600,
+                                              "Most used",
+                                              style: TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w700,
+                                                letterSpacing: 0,
+                                                color: CodeLockColor.white,
                                               ),
                                             ),
                                           ],
                                         ),
-                                        onTap: (handler) async {
-                                          handler(false);
-                                          _confirmDeleteCategory(context, catMain);
-                                        },
+                                      ],
+                                    ),
+                                    if (summary
+                                        .frequentlyUsedTitles.isNotEmpty) ...[
+                                      const SizedBox(height: 10),
+                                      SizedBox(
+                                        height: 44,
+                                        child: ListView.separated(
+                                          scrollDirection: Axis.horizontal,
+                                          physics:
+                                              const BouncingScrollPhysics(),
+                                          itemCount: summary
+                                              .frequentlyUsedTitles.length,
+                                          separatorBuilder: (_, __) =>
+                                              const SizedBox(width: 8),
+                                          itemBuilder: (context, idx) {
+                                            final freq = summary
+                                                .frequentlyUsedTitles[idx];
+                                            final freqSpec =
+                                                CategoryVisualSpec.resolve(
+                                              controller
+                                                  .categoryNameFor(freq.catId),
+                                              imgId: controller
+                                                  .categoryImgIdFor(freq.catId),
+                                            );
+                                            return InkWell(
+                                              onTap: () =>
+                                                  _openTitleRecord(freq),
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                              child: Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 12,
+                                                        vertical: 8),
+                                                decoration: BoxDecoration(
+                                                  color: CodeLockColor.glassBg,
+                                                  borderRadius:
+                                                      BorderRadius.circular(12),
+                                                  border: Border.all(
+                                                    color: freqSpec.primary
+                                                        .withValues(
+                                                            alpha: 0.28),
+                                                    width: 1.1,
+                                                  ),
+                                                ),
+                                                child: Row(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  children: [
+                                                    Icon(
+                                                      freqSpec.vectorIcon ??
+                                                          Icons.history_rounded,
+                                                      size: 15,
+                                                      color: freqSpec.primary,
+                                                    ),
+                                                    const SizedBox(width: 6),
+                                                    Text(
+                                                      freq.titleName ?? 'Item',
+                                                      style: TextStyle(
+                                                        color:
+                                                            CodeLockColor.white,
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                        fontSize: 13,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                        ),
                                       ),
                                     ],
-                                    child: GestureDetector(
+                                  ],
+                                ),
+                              ),
+                            ),
+
+                          // Matching Records from Global Search
+                          if (matchedRecords.isNotEmpty) ...[
+                            SliverToBoxAdapter(
+                              child: Padding(
+                                padding: EdgeInsets.only(
+                                    left: horizontalPad,
+                                    right: horizontalPad,
+                                    top: 16,
+                                    bottom: 8),
+                                child: Text(
+                                  "Matching records (${matchedRecords.length})",
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700,
+                                    color: CodeLockColor.white,
+                                    letterSpacing: 0,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            SliverPadding(
+                              padding: EdgeInsets.symmetric(
+                                  horizontal: horizontalPad),
+                              sliver: SliverList(
+                                delegate: SliverChildBuilderDelegate(
+                                  (context, index) {
+                                    final rec = matchedRecords[index];
+                                    final catName =
+                                        controller.categoryNameFor(rec.catId);
+                                    final catImgId =
+                                        controller.categoryImgIdFor(rec.catId);
+                                    final recSpec = CategoryVisualSpec.resolve(
+                                      catName,
+                                      imgId: catImgId,
+                                    );
+                                    final recPalette =
+                                        recSpec.palette(CodeLockColor.isDark);
+                                    return Padding(
+                                      padding: const EdgeInsets.only(bottom: 8),
+                                      child: InkWell(
+                                        key:
+                                            Key('search_record_${rec.titleId}'),
+                                        onTap: () => _openTitleRecord(rec),
+                                        borderRadius: BorderRadius.circular(16),
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 14, vertical: 12),
+                                          decoration: BoxDecoration(
+                                            gradient: LinearGradient(
+                                              begin: Alignment.topLeft,
+                                              end: Alignment.bottomRight,
+                                              colors:
+                                                  recPalette.surfaceGradient,
+                                            ),
+                                            borderRadius:
+                                                BorderRadius.circular(16),
+                                            border: Border.all(
+                                              color: recPalette.borderColor,
+                                              width: 1.15,
+                                            ),
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              CategoryBadgeIcon(
+                                                spec: recSpec,
+                                                palette: recPalette,
+                                                iconSize: 18,
+                                                padding: 8,
+                                                radius: 11,
+                                              ),
+                                              const SizedBox(width: 12),
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      rec.titleName ?? 'Record',
+                                                      maxLines: 1,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style: TextStyle(
+                                                        color: recPalette
+                                                            .titleColor,
+                                                        fontWeight:
+                                                            FontWeight.w700,
+                                                        fontSize: 15,
+                                                      ),
+                                                    ),
+                                                    Text(
+                                                      catName,
+                                                      style: TextStyle(
+                                                        color: recPalette
+                                                            .subtitleColor,
+                                                        fontSize: 12,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                              Icon(
+                                                Icons.arrow_forward_ios_rounded,
+                                                size: 13,
+                                                color: recPalette.chevronColor,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                  childCount: matchedRecords.length > 8
+                                      ? 8
+                                      : matchedRecords.length,
+                                ),
+                              ),
+                            ),
+                          ],
+
+                          // One compact native ad, clear of every vault control
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: 8, bottom: 4),
+                              child: CodeLockNativeAd(
+                                screenName: 'home_screen',
+                                layoutType: NativeLayout.compact,
+                                margin: EdgeInsets.symmetric(
+                                    horizontal: horizontalPad, vertical: 4),
+                              ),
+                            ),
+                          ),
+
+                          // Section Title with Add Category Button
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding: EdgeInsets.only(
+                                  left: horizontalPad,
+                                  right: horizontalPad,
+                                  top: 18,
+                                  bottom: 10),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Expanded(
+                                    child: Row(
+                                      children: [
+                                        Flexible(
+                                          child: Text(
+                                            "Categories",
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w700,
+                                              color: CodeLockColor.white,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 8, vertical: 2),
+                                          decoration: BoxDecoration(
+                                            color: CodeLockColor.glassBg,
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                            border: Border.all(
+                                              color: CodeLockColor.glassBorder,
+                                              width: 1,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            "${filteredList.length}",
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w700,
+                                              color:
+                                                  CodeLockColor.accentVibrant,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  InkWell(
+                                    onTap: () async {
+                                      detectOnTap();
+                                      await Get.toNamed(AppRoutes.FieldScreen);
+                                      await controller.getCatMainData();
+                                      await controller.getTitleData();
+                                    },
+                                    borderRadius: BorderRadius.circular(10),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 10, vertical: 5),
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          colors: [
+                                            CodeLockColor.accentGradientStart,
+                                            CodeLockColor.accentGradientEnd,
+                                          ],
+                                        ),
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: const Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.add_rounded,
+                                            size: 16,
+                                            color: Colors.white,
+                                          ),
+                                          SizedBox(width: 4),
+                                          Text(
+                                            "New Category",
+                                            style: TextStyle(
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.w700,
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+
+                          // Empty state check
+                          if (filteredList.isEmpty && matchedRecords.isEmpty)
+                            SliverToBoxAdapter(
+                              child: Padding(
+                                padding: const EdgeInsets.only(top: 40),
+                                child: CodeLockEmptyState(
+                                  categoryName: searchQuery.isNotEmpty
+                                      ? "No matches found"
+                                      : "Home",
+                                  isHomeScreen: true,
+                                  onAddTap: searchQuery.isEmpty
+                                      ? onCreateCategory
+                                      : null,
+                                ),
+                              ),
+                            )
+                          else if (isGridView)
+                            // Responsive Bento Grid Layout (2 cols mobile, 3 tablet, 4 desktop web)
+                            SliverPadding(
+                              padding: EdgeInsets.only(
+                                  left: horizontalPad,
+                                  right: horizontalPad,
+                                  bottom: 24),
+                              sliver: SliverGrid(
+                                gridDelegate:
+                                    SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: ResponsiveLayout.gridColumns(
+                                      viewport.maxWidth),
+                                  crossAxisSpacing: 14,
+                                  mainAxisSpacing: 14,
+                                  mainAxisExtent:
+                                      ResponsiveLayout.gridCardExtent(
+                                          viewport.maxWidth),
+                                ),
+                                delegate: SliverChildBuilderDelegate(
+                                  (context, index) {
+                                    CatMainModel catMain = filteredList[index];
+                                    int count = controller
+                                        .getTitleDataContain(
+                                            catMain.catId.toString())
+                                        .length;
+
+                                    return GestureDetector(
                                       key: index == 0 ? firstCategoryKey : null,
                                       onTap: () => _openCategory(catMain),
-                                      child: Home_container(
+                                      onLongPress: () => _confirmDeleteCategory(
+                                          context, catMain),
+                                      child: HomeGridContainer(
                                         Label: catMain.catName.toString(),
                                         CountNo: count,
                                         imgId: catMain.imgId,
@@ -1876,16 +1546,92 @@ class CatMainDashboard extends GetView<HomeScreenController> {
                                           listOfIcon(catMain.imgId.toString()),
                                         ),
                                       ),
-                                    ),
-                                  ),
-                                );
-                              },
-                              childCount: filteredList.length,
+                                    );
+                                  },
+                                  childCount: filteredList.length,
+                                ),
+                              ),
+                            )
+                          else
+                            // List View Layout with Swipe Action
+                            SliverPadding(
+                              padding: EdgeInsets.only(
+                                  left: horizontalPad,
+                                  right: horizontalPad,
+                                  bottom: 24),
+                              sliver: SliverList(
+                                delegate: SliverChildBuilderDelegate(
+                                  (context, index) {
+                                    CatMainModel catMain = filteredList[index];
+                                    int count = controller
+                                        .getTitleDataContain(
+                                            catMain.catId.toString())
+                                        .length;
+
+                                    return Padding(
+                                      padding:
+                                          const EdgeInsets.only(bottom: 12),
+                                      child: SwipeActionCell(
+                                        key: Key(catMain.catId.toString()),
+                                        backgroundColor: Colors.transparent,
+                                        trailingActions: [
+                                          SwipeAction(
+                                            backgroundRadius: 20.0,
+                                            performsFirstActionWithFullSwipe:
+                                                false,
+                                            widthSpace: 88,
+                                            color: CodeLockColor.accentRose,
+                                            content: Column(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                const Icon(
+                                                    Icons
+                                                        .delete_outline_rounded,
+                                                    color: Colors.white,
+                                                    size: 26),
+                                                const SizedBox(height: 4),
+                                                Text(
+                                                  allLanguages!.delete,
+                                                  style: const TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: 12,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            onTap: (handler) async {
+                                              handler(false);
+                                              _confirmDeleteCategory(
+                                                  context, catMain);
+                                            },
+                                          ),
+                                        ],
+                                        child: GestureDetector(
+                                          key: index == 0
+                                              ? firstCategoryKey
+                                              : null,
+                                          onTap: () => _openCategory(catMain),
+                                          child: Home_container(
+                                            Label: catMain.catName.toString(),
+                                            CountNo: count,
+                                            imgId: catMain.imgId,
+                                            MenuIcon: AssetImage(
+                                              listOfIcon(
+                                                  catMain.imgId.toString()),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                  childCount: filteredList.length,
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
-                    ],
-                  );
+                        ],
+                      );
                     },
                   );
                 } else if (snapshot.hasError) {

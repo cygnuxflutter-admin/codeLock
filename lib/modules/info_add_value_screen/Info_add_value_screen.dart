@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:code_lock/widget/code_lock_toast.dart';
-import 'package:code_lock/modules/home_screen/home_screen_controller.dart' hide Status;
+import 'package:code_lock/modules/home_screen/home_screen_controller.dart'
+    hide Status;
 import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/custom/extension/extension.dart';
 import 'package:code_lock/custom/string/code_lock_string.dart';
@@ -100,323 +101,413 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                 constraints: const BoxConstraints(maxWidth: 760),
                 child: Column(
                   children: [
-                Obx(
-                  () {
-                    switch (controller.status.value) {
-                      case Status.loading:
-                        return Center(
-                          child: CircularProgressIndicator(
-                            color: CodeLockColor.accentVibrant,
-                          ),
-                        );
+                    Obx(
+                      () {
+                        switch (controller.status.value) {
+                          case Status.loading:
+                            return Center(
+                              child: CircularProgressIndicator(
+                                color: CodeLockColor.accentVibrant,
+                              ),
+                            );
 
-                      case Status.error:
-                        return Center(child: Text(CodeLockString.error, style: TextStyle(color: CodeLockColor.white)));
+                          case Status.error:
+                            return Center(
+                                child: Text(CodeLockString.error,
+                                    style:
+                                        TextStyle(color: CodeLockColor.white)));
 
-                      case Status.done:
-                        final categorySpec = CategoryVisualSpec.resolve(
-                          controller.catName.value.isNotEmpty
-                              ? controller.catName.value
-                              : (controller.catIdData ?? ''),
-                          imgId: controller.catImgId.value,
-                        );
-                        return Form(
-                          key: _formKey,
-                          child: Column(
-                          children: [
-                        CategoryHeroCard(
-                          categoryLabel: controller.catName.value.isNotEmpty
-                              ? controller.catName.value
-                              : (controller.catIdData ?? ''),
-                          imgId: controller.catImgId.value,
-                          title: categorySpec.entryLabel,
-                          subtitle: "Fields encrypted with AES-256",
-                          margin: const EdgeInsets.only(
-                            left: 20,
-                            right: 20,
-                            top: 10,
-                            bottom: 4,
-                          ),
-                          padding: const EdgeInsets.all(15),
-                          titleFontSize: 16.5,
-                        ),
-                        const SizedBox(height: 14),
-                        Info_textField(
-                          controller: controller.titleController,
-                          hintText: CodeLockString.title,
-                          keyboardType: TextInputType.text,
-                          textCapitalization: TextCapitalization.words,
-                          inputFormatters: [
-                            TitleCaseTextInputFormatter(),
-                          ],
-                          titleText: CodeLockString.title,
-                          obscureText: false,
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return CodeLockString.enterTitle;
-                            }
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: 14),
-                        ListView.separated(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemCount: controller.dataIn.length,
-                          separatorBuilder: (BuildContext context, int index) =>
-                              const SizedBox(height: 14),
-                          itemBuilder: (context, index) {
-                            SubCat data = controller.dataIn[index];
-
-                            return keyboardType(data.subFieldType) == 'CheckBox'
-                                ? CustomCheckbox(
-                                    titleText: data.subName.toString(),
-                                    checkValue: (String checkValue) {
-                                      controller.dataIn[index].controller =
-                                          TextEditingController(
-                                              text: checkValue.toString());
+                          case Status.done:
+                            final categorySpec = CategoryVisualSpec.resolve(
+                              controller.catName.value.isNotEmpty
+                                  ? controller.catName.value
+                                  : (controller.catIdData ?? ''),
+                              imgId: controller.catImgId.value,
+                            );
+                            return Form(
+                              key: _formKey,
+                              child: Column(
+                                children: [
+                                  CategoryHeroCard(
+                                    categoryLabel:
+                                        controller.catName.value.isNotEmpty
+                                            ? controller.catName.value
+                                            : (controller.catIdData ?? ''),
+                                    imgId: controller.catImgId.value,
+                                    title: categorySpec.entryLabel,
+                                    subtitle: "Encrypted when you save",
+                                    margin: const EdgeInsets.only(
+                                      left: 20,
+                                      right: 20,
+                                      top: 10,
+                                      bottom: 4,
+                                    ),
+                                    padding: const EdgeInsets.all(15),
+                                    titleFontSize: 16.5,
+                                  ),
+                                  const SizedBox(height: 14),
+                                  Info_textField(
+                                    controller: controller.titleController,
+                                    hintText: CodeLockString.title,
+                                    keyboardType: TextInputType.text,
+                                    textCapitalization:
+                                        TextCapitalization.words,
+                                    inputFormatters: [
+                                      TitleCaseTextInputFormatter(),
+                                    ],
+                                    titleText: CodeLockString.title,
+                                    obscureText: false,
+                                    validator: (value) {
+                                      if (value == null || value.isEmpty) {
+                                        return CodeLockString.enterTitle;
+                                      }
+                                      return null;
                                     },
-                                    colorValue: int.tryParse(data.isMandatory?.toString() ?? '2') ?? 2,
-                                    enable: true.obs,
-                                  )
-                                : keyboardType(data.subFieldType) ==
-                                        'ImagePicker'
-                                    ? ImageContainer(
-                                        titleText: data.subName.toString(),
-                                        imageName: (String imgName) {
-                                          controller.imgName = imgName;
-                                          controller.dataIn[index].controller =
-                                              TextEditingController(
-                                                  text: imgName.toString());
-                                        },
-                                        imgFile: (File filename) {
-                                          controller.newFileName = filename;
-                                        },
-                                      )
-                                    : keyboardType(data.subFieldType) ==
-                                            'Password'
-                                            ? PassTextField(
-                                                controller: controller
-                                                    .dataIn[index].controller,
-                                                titleText: data.subName.toString(),
-                                                hintText: data.subName.toString(),
-                                                keyboardType: FieldValidationHelper.getKeyboardType(
-                                                    data.subFieldType,
-                                                    fieldName: data.subName),
-                                                obscureText: true,
-                                                inputFormatters: FieldValidationHelper.getInputFormatters(
-                                                    data.subFieldType,
-                                                    fieldName: data.subName),
-                                                maxLength: FieldValidationHelper.getMaxLength(
-                                                    data.subFieldType,
-                                                    fieldName: data.subName),
-                                                validator: FieldValidationHelper.getValidator(
-                                                    data.subFieldType,
-                                                    fieldName: data.subName,
-                                                    isMandatory: false),
-                                              )
-                                        : keyboardType(data.subFieldType) ==
-                                                'TOTP'
-                                            ? TotpFieldCard(
-                                                controller: controller
-                                                    .dataIn[index].controller,
-                                                titleText:
-                                                    data.subName.toString(),
-                                                hintText:
-                                                    'Paste Base32 key or otpauth:// URI',
-                                                enabled: true,
-                                              )
-                                        : keyboardType(data.subFieldType) ==
-                                                'DatePicker'
-                                            ? DatePicker(
-                                                titleText:
-                                                    data.subName.toString(),
-                                                hintText:
-                                                    data.subName.toString(),
-                                                controller: controller
-                                                    .dataIn[index].controller,
-                                              )
-                                            : keyboardType(data.subFieldType) ==
-                                                    'TimePicker'
-                                                ? TimePicker(
-                                                    titleText:
-                                                        data.subName.toString(),
-                                                    hintText:
-                                                        data.subName.toString(),
-                                                    controller: controller
-                                                        .dataIn[index]
-                                                        .controller,
-                                                  )
-                                                : Info_textField(
-                                                    key: Key("${data.subId}"),
-                                                    controller: controller
-                                                        .dataIn[index]
-                                                        .controller,
-                                                    hintText:
-                                                        data.subName.toString(),
-                                                    titleText:
-                                                        data.subName.toString(),
-                                                    keyboardType: FieldValidationHelper.getKeyboardType(
-                                                        data.subFieldType,
-                                                        fieldName: data.subName),
-                                                    textCapitalization: FieldValidationHelper.getTextCapitalization(
-                                                        data.subFieldType,
-                                                        fieldName: data.subName),
-                                                    obscureText:
-                                                        keyboardObSecure(
-                                                            data.subFieldType),
-                                                    inputFormatters: FieldValidationHelper.getInputFormatters(
-                                                        data.subFieldType,
-                                                        fieldName: data.subName),
-                                                    maxLength: FieldValidationHelper.getMaxLength(
-                                                        data.subFieldType,
-                                                        fieldName: data.subName),
-                                                    validator: FieldValidationHelper.getValidator(
-                                                        data.subFieldType,
-                                                        fieldName: data.subName,
-                                                        isMandatory: false),
-                                                  );
-                          },
-                        ),
-                        const SizedBox(height: 22),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: GestureDetector(
-                          onTap: () async {
-                            detectOnTap();
-                            final isValid = _formKey.currentState?.validate() ?? false;
-                            if (!isValid) {
-                              return;
-                            }
-
-                            if (controller.titleController.text.trim().isEmpty) {
-                              return;
-                            } else {
-                              List<SubCat> subData = controller.dataIn;
-
-                              final hasAtLeastOneField = subData.isEmpty ||
-                                  subData.any((item) =>
-                                      (item.controller?.text.trim() ?? '')
-                                          .isNotEmpty);
-                              controller.canInsert.value = hasAtLeastOneField;
-
-                              if (controller.canInsert.value) {
-                                String catID = controller.catIdData ?? '';
-                                final baseMicros =
-                                    DateTime.now().microsecondsSinceEpoch;
-
-                                //insert title
-                                TitleData titleData = TitleData(
-                                  catId: catID,
-                                  titleId: 'F_$baseMicros',
-                                  titleName: controller.titleController.text.trim(),
-                                  openedCount: 0,
-                                );
-                                await titleData.insertTitleData();
-
-                                // insert description
-                                for (int i = 0; i < subData.length; i++) {
-                                  DescriptionData descriptionData =
-                                      DescriptionData(
-                                    catId: catID,
-                                    subId: subData[i].subId.toString(),
-                                    subName: subData[i].subName.toString(),
-                                    subFieldType:
-                                        subData[i].subFieldType.toString(),
-                                    titleId: titleData.titleId,
-                                    titleName: titleData.titleName,
-                                    valueId: 'F_${baseMicros}_$i',
-                                    value:
-                                        subData[i].controller?.text.toString() ?? '',
-                                  );
-
-                                  await descriptionData.insertDescriptionData();
-                                }
-
-                                // save image in aap directory
-                                if (controller.newFileName != null &&
-                                    controller.imgName != null) {
-                                  List<int> imageBytes = await controller
-                                      .newFileName!
-                                      .readAsBytes();
-                                  await saveImageToAppDir(imageBytes,
-                                      controller.imgName.toString());
-                                }
-
-                                // after completing inserting database and save image
-                                if (Get.isRegistered<HomeScreenController>()) {
-                                  final homeCtrl = Get.find<HomeScreenController>();
-                                  await homeCtrl.getCatMainData();
-                                  await homeCtrl.getTitleData();
-                                }
-
-                                if (!context.mounted) return;
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  snackBar(
-                                    context: context,
-                                    msg: "Saved Successfully",
                                   ),
-                                );
-                                Get.back();
-                              } else {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  snackBar(
-                                    context: context,
-                                    msg: allLanguages?.atLeastOneFieldFill ??
-                                        "Please fill at least one field",
+                                  const SizedBox(height: 14),
+                                  ListView.separated(
+                                    shrinkWrap: true,
+                                    physics:
+                                        const NeverScrollableScrollPhysics(),
+                                    itemCount: controller.dataIn.length,
+                                    separatorBuilder:
+                                        (BuildContext context, int index) =>
+                                            const SizedBox(height: 14),
+                                    itemBuilder: (context, index) {
+                                      SubCat data = controller.dataIn[index];
+
+                                      return keyboardType(data.subFieldType) ==
+                                              'CheckBox'
+                                          ? CustomCheckbox(
+                                              titleText:
+                                                  data.subName.toString(),
+                                              checkValue: (String checkValue) {
+                                                controller.dataIn[index]
+                                                        .controller =
+                                                    TextEditingController(
+                                                        text: checkValue
+                                                            .toString());
+                                              },
+                                              colorValue: int.tryParse(data
+                                                          .isMandatory
+                                                          ?.toString() ??
+                                                      '2') ??
+                                                  2,
+                                              enable: true.obs,
+                                            )
+                                          : keyboardType(data.subFieldType) ==
+                                                  'ImagePicker'
+                                              ? ImageContainer(
+                                                  titleText:
+                                                      data.subName.toString(),
+                                                  imageName: (String imgName) {
+                                                    controller.imgName =
+                                                        imgName;
+                                                    controller.dataIn[index]
+                                                            .controller =
+                                                        TextEditingController(
+                                                            text: imgName
+                                                                .toString());
+                                                  },
+                                                  imgFile: (File filename) {
+                                                    controller.newFileName =
+                                                        filename;
+                                                  },
+                                                )
+                                              : keyboardType(
+                                                          data.subFieldType) ==
+                                                      'Password'
+                                                  ? PassTextField(
+                                                      controller: controller
+                                                          .dataIn[index]
+                                                          .controller,
+                                                      titleText: data.subName
+                                                          .toString(),
+                                                      hintText: data.subName
+                                                          .toString(),
+                                                      keyboardType:
+                                                          FieldValidationHelper
+                                                              .getKeyboardType(
+                                                                  data
+                                                                      .subFieldType,
+                                                                  fieldName: data
+                                                                      .subName),
+                                                      obscureText: true,
+                                                      inputFormatters:
+                                                          FieldValidationHelper
+                                                              .getInputFormatters(
+                                                                  data
+                                                                      .subFieldType,
+                                                                  fieldName: data
+                                                                      .subName),
+                                                      maxLength:
+                                                          FieldValidationHelper
+                                                              .getMaxLength(
+                                                                  data
+                                                                      .subFieldType,
+                                                                  fieldName: data
+                                                                      .subName),
+                                                      validator:
+                                                          FieldValidationHelper
+                                                              .getValidator(
+                                                                  data
+                                                                      .subFieldType,
+                                                                  fieldName: data
+                                                                      .subName,
+                                                                  isMandatory:
+                                                                      false),
+                                                    )
+                                                  : keyboardType(data
+                                                              .subFieldType) ==
+                                                          'TOTP'
+                                                      ? TotpFieldCard(
+                                                          controller: controller
+                                                              .dataIn[index]
+                                                              .controller,
+                                                          titleText: data
+                                                              .subName
+                                                              .toString(),
+                                                          hintText:
+                                                              'Paste Base32 key or otpauth:// URI',
+                                                          enabled: true,
+                                                        )
+                                                      : keyboardType(data
+                                                                  .subFieldType) ==
+                                                              'DatePicker'
+                                                          ? DatePicker(
+                                                              titleText: data
+                                                                  .subName
+                                                                  .toString(),
+                                                              hintText: data
+                                                                  .subName
+                                                                  .toString(),
+                                                              controller:
+                                                                  controller
+                                                                      .dataIn[
+                                                                          index]
+                                                                      .controller,
+                                                            )
+                                                          : keyboardType(data
+                                                                      .subFieldType) ==
+                                                                  'TimePicker'
+                                                              ? TimePicker(
+                                                                  titleText: data
+                                                                      .subName
+                                                                      .toString(),
+                                                                  hintText: data
+                                                                      .subName
+                                                                      .toString(),
+                                                                  controller: controller
+                                                                      .dataIn[
+                                                                          index]
+                                                                      .controller,
+                                                                )
+                                                              : Info_textField(
+                                                                  key: Key(
+                                                                      "${data.subId}"),
+                                                                  controller: controller
+                                                                      .dataIn[
+                                                                          index]
+                                                                      .controller,
+                                                                  hintText: data
+                                                                      .subName
+                                                                      .toString(),
+                                                                  titleText: data
+                                                                      .subName
+                                                                      .toString(),
+                                                                  keyboardType: FieldValidationHelper.getKeyboardType(
+                                                                      data
+                                                                          .subFieldType,
+                                                                      fieldName:
+                                                                          data.subName),
+                                                                  textCapitalization: FieldValidationHelper.getTextCapitalization(
+                                                                      data
+                                                                          .subFieldType,
+                                                                      fieldName:
+                                                                          data.subName),
+                                                                  obscureText:
+                                                                      keyboardObSecure(
+                                                                          data.subFieldType),
+                                                                  inputFormatters: FieldValidationHelper.getInputFormatters(
+                                                                      data
+                                                                          .subFieldType,
+                                                                      fieldName:
+                                                                          data.subName),
+                                                                  maxLength: FieldValidationHelper.getMaxLength(
+                                                                      data
+                                                                          .subFieldType,
+                                                                      fieldName:
+                                                                          data.subName),
+                                                                  validator: FieldValidationHelper.getValidator(
+                                                                      data
+                                                                          .subFieldType,
+                                                                      fieldName:
+                                                                          data
+                                                                              .subName,
+                                                                      isMandatory:
+                                                                          false),
+                                                                );
+                                    },
                                   ),
-                                );
-                              }
-                            }
-                          },
-                          child: Container(
-                            width: double.infinity,
-                            height: 54,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(16),
-                              gradient: LinearGradient(
-                                colors: [
-                                  categorySpec.primary,
-                                  categorySpec.secondary,
+                                  const SizedBox(height: 22),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 20),
+                                    child: GestureDetector(
+                                      onTap: () async {
+                                        detectOnTap();
+                                        final isValid =
+                                            _formKey.currentState?.validate() ??
+                                                false;
+                                        if (!isValid) {
+                                          return;
+                                        }
+
+                                        if (controller.titleController.text
+                                            .trim()
+                                            .isEmpty) {
+                                          return;
+                                        } else {
+                                          List<SubCat> subData =
+                                              controller.dataIn;
+
+                                          final hasAtLeastOneField =
+                                              subData.isEmpty ||
+                                                  subData.any((item) => (item
+                                                              .controller?.text
+                                                              .trim() ??
+                                                          '')
+                                                      .isNotEmpty);
+                                          controller.canInsert.value =
+                                              hasAtLeastOneField;
+
+                                          if (controller.canInsert.value) {
+                                            String catID =
+                                                controller.catIdData ?? '';
+                                            final baseMicros = DateTime.now()
+                                                .microsecondsSinceEpoch;
+
+                                            //insert title
+                                            TitleData titleData = TitleData(
+                                              catId: catID,
+                                              titleId: 'F_$baseMicros',
+                                              titleName: controller
+                                                  .titleController.text
+                                                  .trim(),
+                                              openedCount: 0,
+                                            );
+                                            await titleData.insertTitleData();
+
+                                            // insert description
+                                            for (int i = 0;
+                                                i < subData.length;
+                                                i++) {
+                                              DescriptionData descriptionData =
+                                                  DescriptionData(
+                                                catId: catID,
+                                                subId:
+                                                    subData[i].subId.toString(),
+                                                subName: subData[i]
+                                                    .subName
+                                                    .toString(),
+                                                subFieldType: subData[i]
+                                                    .subFieldType
+                                                    .toString(),
+                                                titleId: titleData.titleId,
+                                                titleName: titleData.titleName,
+                                                valueId: 'F_${baseMicros}_$i',
+                                                value: subData[i]
+                                                        .controller
+                                                        ?.text
+                                                        .toString() ??
+                                                    '',
+                                              );
+
+                                              await descriptionData
+                                                  .insertDescriptionData();
+                                            }
+
+                                            // save image in aap directory
+                                            if (controller.newFileName !=
+                                                    null &&
+                                                controller.imgName != null) {
+                                              List<int> imageBytes =
+                                                  await controller.newFileName!
+                                                      .readAsBytes();
+                                              await saveImageToAppDir(
+                                                  imageBytes,
+                                                  controller.imgName
+                                                      .toString());
+                                            }
+
+                                            // after completing inserting database and save image
+                                            if (Get.isRegistered<
+                                                HomeScreenController>()) {
+                                              final homeCtrl = Get.find<
+                                                  HomeScreenController>();
+                                              await homeCtrl.getCatMainData();
+                                              await homeCtrl.getTitleData();
+                                            }
+
+                                            if (!context.mounted) return;
+                                            ScaffoldMessenger.of(context)
+                                                .showSnackBar(
+                                              snackBar(
+                                                context: context,
+                                                msg: "Saved Successfully",
+                                              ),
+                                            );
+                                            Get.back();
+                                          } else {
+                                            ScaffoldMessenger.of(context)
+                                                .showSnackBar(
+                                              snackBar(
+                                                context: context,
+                                                msg: allLanguages
+                                                        ?.atLeastOneFieldFill ??
+                                                    "Please fill at least one field",
+                                              ),
+                                            );
+                                          }
+                                        }
+                                      },
+                                      child: Container(
+                                        width: double.infinity,
+                                        height: 54,
+                                        decoration: BoxDecoration(
+                                          borderRadius:
+                                              BorderRadius.circular(16),
+                                          color:
+                                              CodeLockColor.accentGradientEnd,
+                                        ),
+                                        child: Center(
+                                          child: Text(
+                                            allLanguages?.saveSubValue ??
+                                                'Save',
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 36),
                                 ],
                               ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: categorySpec.primary
-                                      .withValues(alpha: 0.35),
-                                  blurRadius: 15,
-                                  offset: const Offset(0, 5),
-                                ),
-                              ],
-                            ),
-                            child: Center(
-                              child: Text(
-                                allLanguages?.saveSubValue ?? 'Save Value',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 19,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 1.0,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        ),
-                        const SizedBox(height: 36),
-                      ],
+                            );
+                        }
+                      },
                     ),
-                  );
-                }
-              },
-            ),
                   ],
                 ),
               ),
             ),
           ),
         ), // closes SafeArea
-  ), // closes Container
-); // closes Scaffold
+      ), // closes Container
+    ); // closes Scaffold
   }
 }

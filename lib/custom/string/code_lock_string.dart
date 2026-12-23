@@ -11,8 +11,8 @@ class CodeLockString {
   static String error = "Error";
   static String yes = "YES";
   static String no = "NO";
-  static String enterTitle = "ENTER TITLE";
-  static String enterValue = "ENTER VALUE";
+  static String enterTitle = "Enter a title";
+  static String enterValue = "Enter a value";
   static String title = "TITLE";
   static String disable = "Editing Disable   ";
   static String enable = "Editing Enable   ";

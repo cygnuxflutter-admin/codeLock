@@ -44,7 +44,8 @@ class _OnboardingStepScaffoldState extends State<OnboardingStepScaffold> {
   }
 
   bool get _isFirstStep => widget.stepIndex == 0;
-  bool get _isLastStep => widget.stepIndex == OnboardingController.totalPages - 1;
+  bool get _isLastStep =>
+      widget.stepIndex == OnboardingController.totalPages - 1;
   bool get _isFromSettings =>
       _controller.isFromSettings(arguments: _routeArguments);
 
@@ -158,7 +159,8 @@ class _OnboardingStepScaffoldState extends State<OnboardingStepScaffold> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
-                      color: CodeLockColor.accentVibrant.withValues(alpha: 0.14),
+                      color:
+                          CodeLockColor.accentVibrant.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color:
@@ -377,16 +379,6 @@ class _OnboardingStepScaffoldState extends State<OnboardingStepScaffold> {
                         : (CodeLockColor.isDark
                             ? const Color(0xFF1E293B)
                             : const Color(0xFFCBD5E1)),
-                    boxShadow: isActive
-                        ? [
-                            BoxShadow(
-                              color: CodeLockColor.accentVibrant
-                                  .withValues(alpha: 0.4),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            )
-                          ]
-                        : [],
                   ),
                 ),
               );
@@ -418,13 +410,6 @@ class _OnboardingStepScaffoldState extends State<OnboardingStepScaffold> {
             CodeLockColor.accentGradientEnd,
           ],
         ),
-        boxShadow: [
-          BoxShadow(
-            color: CodeLockColor.accentVibrant.withValues(alpha: 0.35),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
-          ),
-        ],
       ),
       child: Material(
         color: Colors.transparent,
@@ -474,13 +459,6 @@ class _OnboardingStepScaffoldState extends State<OnboardingStepScaffold> {
             CodeLockColor.accentGradientEnd,
           ],
         ),
-        boxShadow: [
-          BoxShadow(
-            color: CodeLockColor.accentVibrant.withValues(alpha: 0.45),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
-          ),
-        ],
       ),
       child: Material(
         color: Colors.transparent,
@@ -545,13 +523,6 @@ class _OnboardingStepScaffoldState extends State<OnboardingStepScaffold> {
                 CodeLockColor.accentGradientEnd,
               ],
             ),
-            boxShadow: [
-              BoxShadow(
-                color: CodeLockColor.accentVibrant.withValues(alpha: 0.4),
-                blurRadius: 16,
-                offset: const Offset(0, 5),
-              ),
-            ],
           ),
           child: Material(
             color: Colors.transparent,

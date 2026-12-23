@@ -80,16 +80,6 @@ class _OnboardingWorkflowVisualState extends State<OnboardingWorkflowVisual> {
                               : CodeLockColor.glassBorder,
                           width: 1.1,
                         ),
-                        boxShadow: selected
-                            ? [
-                                BoxShadow(
-                                  color: CodeLockColor.accentVibrant
-                                      .withValues(alpha: 0.3),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 3),
-                                ),
-                              ]
-                            : [],
                       ),
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
@@ -131,19 +121,12 @@ class _OnboardingWorkflowVisualState extends State<OnboardingWorkflowVisual> {
               height: 210,
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: CodeLockColor.cardGradientStart,
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(
                   color: CodeLockColor.accentVibrant.withValues(alpha: 0.32),
                   width: 1.5,
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF0F172A).withValues(alpha: 0.08),
-                    blurRadius: 24,
-                    offset: const Offset(0, 10),
-                  ),
-                ],
               ),
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 280),
@@ -168,7 +151,7 @@ class _OnboardingWorkflowVisualState extends State<OnboardingWorkflowVisual> {
               children: [
                 Flexible(
                   child: Text(
-                    "CATEGORIES",
+                    "Categories",
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 10,
@@ -272,7 +255,8 @@ class _OnboardingWorkflowVisualState extends State<OnboardingWorkflowVisual> {
                 ),
               ],
             ),
-            _miniFieldBox(label: "Title", value: "Gmail Account", masked: false),
+            _miniFieldBox(
+                label: "Title", value: "Gmail Account", masked: false),
             _miniFieldBox(
                 label: "Password", value: "••••••••••••", masked: true),
             Row(
@@ -337,7 +321,7 @@ class _OnboardingWorkflowVisualState extends State<OnboardingWorkflowVisual> {
                 const SizedBox(width: 5),
                 Expanded(
                   child: Text(
-                    "STARRED SHORTCUTS",
+                    "Starred",
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 10.5,
@@ -352,7 +336,7 @@ class _OnboardingWorkflowVisualState extends State<OnboardingWorkflowVisual> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
+                color: CodeLockColor.bgGradientStart,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
                   color: CodeLockColor.accentAmber.withValues(alpha: 0.45),
@@ -437,10 +421,10 @@ class _OnboardingWorkflowVisualState extends State<OnboardingWorkflowVisual> {
       decoration: BoxDecoration(
         color: isHighlighted
             ? color.withValues(alpha: 0.1)
-            : const Color(0xFFF8FAFC),
+            : CodeLockColor.bgGradientStart,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: isHighlighted ? color : const Color(0xFFE2E8F0),
+          color: isHighlighted ? color : CodeLockColor.glassBorder,
           width: isHighlighted ? 1.4 : 1,
         ),
       ),
@@ -480,9 +464,9 @@ class _OnboardingWorkflowVisualState extends State<OnboardingWorkflowVisual> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
+        color: CodeLockColor.bgGradientStart,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: CodeLockColor.glassBorder),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,

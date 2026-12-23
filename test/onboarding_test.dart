@@ -64,8 +64,8 @@ void main() {
     expect(find.byType(OnboardingScreen), findsOneWidget);
     expect(find.text("1/4"), findsOneWidget);
     expect(find.text("Next"), findsOneWidget);
-    expect(find.text("ZERO-KNOWLEDGE SECURITY"), findsOneWidget);
-    expect(find.text("Military-Grade\nAES-256 Vault"), findsOneWidget);
+    expect(find.text("Private by design"), findsOneWidget);
+    expect(find.text("One vault for\nwhat matters"), findsOneWidget);
     expect(find.byType(CodeLockBannerAd), findsNothing);
     expect(find.textContaining("Biometric"), findsNothing);
     expect(find.textContaining("Fingerprint"), findsNothing);
@@ -78,7 +78,7 @@ void main() {
     expect(find.byType(OnboardingScreen2), findsOneWidget);
     expect(Get.currentRoute, AppRoutes.OnboardingScreen2);
     expect(find.text("2/4"), findsOneWidget);
-    expect(find.text("HOW IT WORKS • 3 STEPS"), findsOneWidget);
+    expect(find.text("How it works"), findsOneWidget);
     expect(find.text("Pick Category, Save &\nStar Favorites"), findsOneWidget);
     expect(find.byType(CodeLockBannerAd), findsNothing);
 
@@ -91,7 +91,7 @@ void main() {
     await tester.tap(find.text("3. Star"));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
-    expect(find.text("STARRED SHORTCUTS"), findsOneWidget);
+    expect(find.text("Starred"), findsOneWidget);
 
     // Next -> opens Screen 3
     await tester.tap(find.text("Next"));
@@ -101,7 +101,7 @@ void main() {
     expect(find.byType(OnboardingScreen3), findsOneWidget);
     expect(Get.currentRoute, AppRoutes.OnboardingScreen3);
     expect(find.text("3/4"), findsOneWidget);
-    expect(find.text("PIN & PASSWORD LOCK"), findsOneWidget);
+    expect(find.text("Passcode lock"), findsOneWidget);
     expect(find.byType(CodeLockBannerAd), findsNothing);
 
     // Next -> opens Screen 4
@@ -112,7 +112,7 @@ void main() {
     expect(find.byType(OnboardingScreen4), findsOneWidget);
     expect(Get.currentRoute, AppRoutes.OnboardingScreen4);
     expect(find.text("4/4"), findsOneWidget);
-    expect(find.text("TOOLS & SAFE BACKUP"), findsOneWidget);
+    expect(find.text("Tools and backup"), findsOneWidget);
     expect(find.text("Generate, Audit &\nBack Up Safely"), findsOneWidget);
     expect(find.text("Get Started • Set Up Vault"), findsOneWidget);
     expect(find.byType(CodeLockBannerAd), findsNothing);

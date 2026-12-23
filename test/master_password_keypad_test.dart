@@ -163,7 +163,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 120));
       await tester.pump(const Duration(milliseconds: 50));
 
-      expect(find.text('2 OF 3 ATTEMPTS LEFT'), findsOneWidget);
+      expect(find.text('2 of 3 attempts left'), findsOneWidget);
       expect(find.text('Incorrect passcode. Please try again.'), findsOneWidget);
       // No bottom toast text covering the keypad
       expect(find.textContaining('Incorrect code.'), findsNothing);

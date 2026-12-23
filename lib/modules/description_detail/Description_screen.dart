@@ -64,7 +64,8 @@ class DescriptionScreen extends GetView<DescriptionScreenController> {
               ),
               child: Icon(
                 isEditing ? Icons.close_rounded : Icons.edit_outlined,
-                color: isEditing ? CodeLockColor.accentRose : CodeLockColor.white,
+                color:
+                    isEditing ? CodeLockColor.accentRose : CodeLockColor.white,
                 size: 20,
               ),
             ),
@@ -74,112 +75,34 @@ class DescriptionScreen extends GetView<DescriptionScreenController> {
     });
   }
 
-  Widget _buildCardModeAction(
-    BuildContext context, {
-    required CategoryVisualSpec categorySpec,
-  }) {
-    final isEditing = controller.enable.value;
-    final isPaymentCard = categorySpec.usesDarkPaymentSurface;
-    if (isEditing) {
-      return InkWell(
+  Widget _buildCardModeAction(BuildContext context) {
+    if (controller.enable.value) {
+      return TextButton(
         key: const Key('description_card_cancel_button'),
-        onTap: () {
+        style: TextButton.styleFrom(foregroundColor: CodeLockColor.accentRose),
+        onPressed: () {
           detectOnTap();
           FocusScope.of(context).unfocus();
           controller.cancelEditMode();
         },
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(
-            color: isPaymentCard
-                ? Colors.white.withValues(alpha: 0.16)
-                : CodeLockColor.accentRose.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isPaymentCard
-                  ? Colors.white.withValues(alpha: 0.35)
-                  : CodeLockColor.accentRose.withValues(alpha: 0.35),
-              width: 1,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.close_rounded,
-                size: 14,
-                color: isPaymentCard ? Colors.white : CodeLockColor.accentRose,
-              ),
-              const SizedBox(width: 4),
-              Text(
-                "Cancel",
-                style: TextStyle(
-                  color: isPaymentCard ? Colors.white : CodeLockColor.accentRose,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12.5,
-                ),
-              ),
-            ],
-          ),
+        child: const Text(
+          "Cancel",
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
         ),
       );
     }
 
-    return InkWell(
+    return TextButton.icon(
       key: const Key('description_card_edit_button'),
-      onTap: () {
+      style: TextButton.styleFrom(foregroundColor: CodeLockColor.accentVibrant),
+      onPressed: () {
         detectOnTap();
         controller.enterEditMode();
       },
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: isPaymentCard
-                ? [
-                    Colors.white.withValues(alpha: 0.25),
-                    Colors.white.withValues(alpha: 0.14),
-                  ]
-                : [
-                    categorySpec.primary,
-                    categorySpec.secondary,
-                  ],
-          ),
-          borderRadius: BorderRadius.circular(12),
-          border: isPaymentCard
-              ? Border.all(color: Colors.white.withValues(alpha: 0.32))
-              : null,
-          boxShadow: [
-            BoxShadow(
-              color: isPaymentCard
-                  ? Colors.black.withValues(alpha: 0.18)
-                  : categorySpec.primary.withValues(alpha: 0.28),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.edit_rounded,
-              size: 14,
-              color: Colors.white,
-            ),
-            const SizedBox(width: 5),
-            Text(
-              allLanguages?.edit ?? "Edit",
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w700,
-                fontSize: 12.5,
-              ),
-            ),
-          ],
-        ),
+      icon: const Icon(Icons.edit_rounded, size: 17),
+      label: Text(
+        allLanguages?.edit ?? "Edit",
+        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
       ),
     );
   }
@@ -409,399 +332,245 @@ class DescriptionScreen extends GetView<DescriptionScreenController> {
                       constraints: const BoxConstraints(maxWidth: 760),
                       child: Column(
                         children: [
-                      const SizedBox(height: 10),
-                      Obx(
-                        () {
-                          switch (controller.status.value) {
-                            case Status.loading:
-                              return Center(
-                                child: CircularProgressIndicator(
-                                  color: CodeLockColor.accentVibrant,
-                                ),
-                              );
+                          const SizedBox(height: 10),
+                          Obx(
+                            () {
+                              switch (controller.status.value) {
+                                case Status.loading:
+                                  return Center(
+                                    child: CircularProgressIndicator(
+                                      color: CodeLockColor.accentVibrant,
+                                    ),
+                                  );
 
-                            case Status.error:
-                              return Center(
-                                child: Text(
-                                  CodeLockString.error,
-                                  style: TextStyle(color: CodeLockColor.white),
-                                ),
-                              );
+                                case Status.error:
+                                  return Center(
+                                    child: Text(
+                                      CodeLockString.error,
+                                      style:
+                                          TextStyle(color: CodeLockColor.white),
+                                    ),
+                                  );
 
-                            case Status.done:
-                              final categorySpec = CategoryVisualSpec.resolve(
-                                controller.resolvedCategoryLabel,
-                                imgId: controller.catImgId.value,
-                              );
-                              final isDark = CodeLockColor.isDark;
-                              final categoryPalette =
-                                  categorySpec.palette(isDark);
-                              final visibleItems = controller.enable.value
-                                  ? controller.dataIn
-                                  : controller.dataIn
-                                      .where((e) =>
-                                          (e.value?.text ?? '').isNotEmpty)
-                                      .toList();
-                              final hideTitleField = !controller.enable.value &&
-                                  controller.titleEdit.text.isEmpty;
+                                case Status.done:
+                                  final categorySpec =
+                                      CategoryVisualSpec.resolve(
+                                    controller.resolvedCategoryLabel,
+                                    imgId: controller.catImgId.value,
+                                  );
+                                  final visibleItems = controller.enable.value
+                                      ? controller.dataIn
+                                      : controller.dataIn
+                                          .where((e) =>
+                                              (e.value?.text ?? '').isNotEmpty)
+                                          .toList();
+                                  final hideTitleField =
+                                      !controller.enable.value &&
+                                          controller.titleEdit.text.isEmpty;
 
-                              return KeyedSubtree(
-                                key: ValueKey(controller.formVersion.value),
-                                child: Form(
-                                  key: _formKey,
-                                  child: Column(
-                                    children: [
-                                      // Category-Matched Vault Credential Card Preview
-                                      Container(
-                                        margin: const EdgeInsets.symmetric(
-                                            horizontal: 20, vertical: 8),
-                                        decoration: BoxDecoration(
-                                          borderRadius:
-                                              BorderRadius.circular(22),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color:
-                                                  categoryPalette.shadowColor,
-                                              blurRadius: 16,
-                                              offset: const Offset(0, 6),
-                                            ),
-                                          ],
-                                        ),
-                                        child: ClipRRect(
-                                          borderRadius:
-                                              BorderRadius.circular(22),
-                                          child: Container(
-                                            decoration: BoxDecoration(
-                                              gradient: LinearGradient(
-                                                begin: Alignment.topLeft,
-                                                end: Alignment.bottomRight,
-                                                colors: categoryPalette
-                                                    .surfaceGradient,
-                                              ),
-                                              borderRadius:
-                                                  BorderRadius.circular(22),
-                                              border: Border.all(
-                                                color:
-                                                    categoryPalette.borderColor,
-                                                width: 1.25,
-                                              ),
-                                            ),
-                                            child: Stack(
-                                              children: [
-                                                Positioned.fill(
-                                                  child: CustomPaint(
-                                                    painter:
-                                                        CategoryCardMotifPainter(
-                                                      spec: categorySpec,
-                                                      isDark: isDark,
-                                                      isCompactList: true,
+                                  return KeyedSubtree(
+                                    key: ValueKey(controller.formVersion.value),
+                                    child: Form(
+                                      key: _formKey,
+                                      child: Column(
+                                        children: [
+                                          // Record header
+                                          CategoryHeroCard(
+                                            margin: const EdgeInsets.symmetric(
+                                                horizontal: 20, vertical: 8),
+                                            padding: const EdgeInsets.all(16),
+                                            categoryLabel: controller
+                                                .resolvedCategoryLabel,
+                                            imgId: controller.catImgId.value,
+                                            title:
+                                                controller.currentTitle.value,
+                                            subtitle: controller.enable.value
+                                                ? "Editing"
+                                                : categorySpec.typeLabel,
+                                            trailing:
+                                                _buildCardModeAction(context),
+                                          ),
+                                          // 1-Tap Copy All Details & Formatted Share in View Mode
+                                          if (!controller.enable.value &&
+                                              visibleItems.isNotEmpty) ...[
+                                            Padding(
+                                              padding:
+                                                  const EdgeInsets.fromLTRB(
+                                                      20, 6, 20, 2),
+                                              child: Row(
+                                                children: [
+                                                  Expanded(
+                                                    child:
+                                                        _QuickSummaryActionButton(
+                                                      key: const Key(
+                                                          'description_copy_details_button'),
+                                                      icon: Icons
+                                                          .copy_all_rounded,
+                                                      label: 'Copy Details',
+                                                      accent:
+                                                          categorySpec.primary,
+                                                      onTap: () {
+                                                        detectOnTap();
+                                                        final entries =
+                                                            VaultShareHelper
+                                                                .entriesFromRawDescriptions(
+                                                          visibleItems,
+                                                          alreadyDecrypted:
+                                                              true,
+                                                        );
+                                                        VaultShareHelper
+                                                            .copySummary(
+                                                          context,
+                                                          title: controller
+                                                              .currentTitle
+                                                              .value,
+                                                          categoryName:
+                                                              controller.catName
+                                                                  .value,
+                                                          entries: entries,
+                                                        );
+                                                      },
                                                     ),
                                                   ),
-                                                ),
-                                                Padding(
-                                                  padding:
-                                                      const EdgeInsets.all(20),
-                                                  child: Column(
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .start,
-                                                    children: [
-                                                      Row(
-                                                        mainAxisAlignment:
-                                                            MainAxisAlignment
-                                                                .spaceBetween,
-                                                        children: [
-                                                          Row(
-                                                            children: [
-                                                              Container(
-                                                                width: 8,
-                                                                height: 8,
-                                                                decoration:
-                                                                    BoxDecoration(
-                                                                  shape: BoxShape
-                                                                      .circle,
-                                                                  color: categoryPalette
-                                                                      .dotColor,
-                                                                ),
-                                                              ),
-                                                              const SizedBox(
-                                                                  width: 6),
-                                                              Text(
-                                                                categorySpec
-                                                                    .typeLabel
-                                                                    .toUpperCase(),
-                                                                style:
-                                                                    TextStyle(
-                                                                  fontSize: 11,
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .w700,
-                                                                  letterSpacing:
-                                                                      1.1,
-                                                                  color: categoryPalette
-                                                                      .pillFg,
-                                                                ),
-                                                              ),
-                                                            ],
-                                                          ),
-                                                          Icon(
-                                                            categorySpec
-                                                                    .vectorIcon ??
-                                                                Icons
-                                                                    .shield_rounded,
-                                                            size: 20,
-                                                            color:
-                                                                categoryPalette
-                                                                    .pillFg,
-                                                          ),
-                                                        ],
-                                                      ),
-                                                      const SizedBox(
-                                                          height: 12),
-                                                      Row(
-                                                        children: [
-                                                          CategoryBadgeIcon(
-                                                            spec: categorySpec,
-                                                            palette:
-                                                                categoryPalette,
-                                                            iconSize: 22,
-                                                            padding: 10,
-                                                            radius: 13,
-                                                          ),
-                                                          const SizedBox(
-                                                              width: 12),
-                                                          Expanded(
-                                                            child: Text(
-                                                              controller
-                                                                  .currentTitle
+                                                  const SizedBox(width: 10),
+                                                  Expanded(
+                                                    child:
+                                                        _QuickSummaryActionButton(
+                                                      key: const Key(
+                                                          'description_share_summary_button'),
+                                                      icon: Icons
+                                                          .ios_share_rounded,
+                                                      label: 'Share Summary',
+                                                      accent: CodeLockColor
+                                                          .accentSecondary,
+                                                      onTap: () {
+                                                        detectOnTap();
+                                                        final entries =
+                                                            VaultShareHelper
+                                                                .entriesFromRawDescriptions(
+                                                          visibleItems,
+                                                          alreadyDecrypted:
+                                                              true,
+                                                        );
+                                                        VaultShareHelper
+                                                            .shareSummary(
+                                                          context,
+                                                          title: controller
+                                                              .currentTitle
+                                                              .value,
+                                                          categoryName:
+                                                              controller.catName
                                                                   .value,
-                                                              maxLines: 1,
-                                                              overflow:
-                                                                  TextOverflow
-                                                                      .ellipsis,
-                                                              style: TextStyle(
-                                                                fontSize: 21,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w800,
-                                                                color: categoryPalette
-                                                                    .titleColor,
-                                                                letterSpacing:
-                                                                    0.3,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                      const SizedBox(
-                                                          height: 10),
-                                                      Row(
-                                                        mainAxisAlignment:
-                                                            MainAxisAlignment
-                                                                .spaceBetween,
-                                                        children: [
-                                                          Expanded(
-                                                            child: Text(
-                                                              controller.enable
-                                                                      .value
-                                                                  ? "Edit Mode Active"
-                                                                  : "Read-Only Secure View",
-                                                              style: TextStyle(
-                                                                fontSize: 13,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w500,
-                                                                color: categoryPalette
-                                                                    .subtitleColor,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                          const SizedBox(
-                                                              width: 8),
-                                                          _buildCardModeAction(
-                                                            context,
-                                                            categorySpec:
-                                                                categorySpec,
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      // 1-Tap Copy All Details & Formatted Share in View Mode
-                                      if (!controller.enable.value &&
-                                          visibleItems.isNotEmpty) ...[
-                                        Padding(
-                                          padding: const EdgeInsets.fromLTRB(
-                                              20, 6, 20, 2),
-                                          child: Row(
-                                            children: [
-                                              Expanded(
-                                                child: _QuickSummaryActionButton(
-                                                  key: const Key(
-                                                      'description_copy_details_button'),
-                                                  icon: Icons.copy_all_rounded,
-                                                  label: 'Copy Details',
-                                                  accent: categorySpec.primary,
-                                                  onTap: () {
-                                                    detectOnTap();
-                                                    final entries = VaultShareHelper
-                                                        .entriesFromRawDescriptions(
-                                                      visibleItems,
-                                                      alreadyDecrypted: true,
-                                                    );
-                                                    VaultShareHelper.copySummary(
-                                                      context,
-                                                      title: controller
-                                                          .currentTitle.value,
-                                                      categoryName: controller
-                                                          .catName.value,
-                                                      entries: entries,
-                                                    );
-                                                  },
-                                                ),
-                                              ),
-                                              const SizedBox(width: 10),
-                                              Expanded(
-                                                child: _QuickSummaryActionButton(
-                                                  key: const Key(
-                                                      'description_share_summary_button'),
-                                                  icon: Icons.ios_share_rounded,
-                                                  label: 'Share Summary',
-                                                  accent:
-                                                      CodeLockColor.accentSecondary,
-                                                  onTap: () {
-                                                    detectOnTap();
-                                                    final entries = VaultShareHelper
-                                                        .entriesFromRawDescriptions(
-                                                      visibleItems,
-                                                      alreadyDecrypted: true,
-                                                    );
-                                                    VaultShareHelper.shareSummary(
-                                                      context,
-                                                      title: controller
-                                                          .currentTitle.value,
-                                                      categoryName: controller
-                                                          .catName.value,
-                                                      entries: entries,
-                                                    );
-                                                  },
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                      const SizedBox(height: 10),
-                                      if (!hideTitleField) ...[
-                                        Info_textField(
-                                          controller: controller.titleEdit,
-                                          hintText: controller
-                                                  .currentTitle.value.isNotEmpty
-                                              ? controller.currentTitle.value
-                                              : (allLanguages?.title ??
-                                                  CodeLockString.title),
-                                          keyboardType: TextInputType.text,
-                                          textCapitalization:
-                                              TextCapitalization.words,
-                                          inputFormatters: [
-                                            TitleCaseTextInputFormatter(),
-                                          ],
-                                          titleText: allLanguages?.title ??
-                                              CodeLockString.title,
-                                          obscureText: false,
-                                          enabled: controller.enable.value,
-                                          validator: (value) {
-                                            if (value == null ||
-                                                value.trim().isEmpty) {
-                                              return CodeLockString.enterTitle;
-                                            }
-                                            return null;
-                                          },
-                                        ),
-                                        const SizedBox(height: 14),
-                                      ],
-                                      ListView.separated(
-                                        shrinkWrap: true,
-                                        physics:
-                                            const NeverScrollableScrollPhysics(),
-                                        itemCount: visibleItems.length,
-                                        separatorBuilder:
-                                            (BuildContext context, int index) =>
-                                                const SizedBox(height: 14),
-                                        itemBuilder: (context, index) =>
-                                            _buildFieldWidget(
-                                                visibleItems[index], index),
-                                      ),
-                                      const SizedBox(height: 22),
-                                      if (controller.enable.value)
-                                        Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 20),
-                                          child: GestureDetector(
-                                            key: const Key(
-                                                'description_save_edits_button'),
-                                            onTap: () => _onSaveEdits(context),
-                                            child: Container(
-                                              width: double.infinity,
-                                              height: 54,
-                                              decoration: BoxDecoration(
-                                                borderRadius:
-                                                    BorderRadius.circular(16),
-                                                gradient: LinearGradient(
-                                                  colors: [
-                                                    categorySpec.primary,
-                                                    categorySpec.secondary,
-                                                  ],
-                                                ),
-                                                boxShadow: [
-                                                  BoxShadow(
-                                                    color: categorySpec.primary
-                                                        .withValues(
-                                                            alpha: 0.35),
-                                                    blurRadius: 15,
-                                                    offset: const Offset(0, 5),
+                                                          entries: entries,
+                                                        );
+                                                      },
+                                                    ),
                                                   ),
                                                 ],
                                               ),
-                                              child: Center(
-                                                child: controller.isSaving.value
-                                                    ? const SizedBox(
-                                                        width: 22,
-                                                        height: 22,
-                                                        child:
-                                                            CircularProgressIndicator(
-                                                          strokeWidth: 2.5,
-                                                          color: Colors.white,
-                                                        ),
-                                                      )
-                                                    : const Text(
-                                                        "Save Edits",
-                                                        style: TextStyle(
-                                                          color: Colors.white,
-                                                          fontSize: 19,
-                                                          fontWeight:
-                                                              FontWeight.bold,
-                                                          letterSpacing: 1.0,
-                                                        ),
-                                                      ),
+                                            ),
+                                          ],
+                                          const SizedBox(height: 10),
+                                          if (!hideTitleField) ...[
+                                            Info_textField(
+                                              controller: controller.titleEdit,
+                                              hintText: controller.currentTitle
+                                                      .value.isNotEmpty
+                                                  ? controller
+                                                      .currentTitle.value
+                                                  : (allLanguages?.title ??
+                                                      CodeLockString.title),
+                                              keyboardType: TextInputType.text,
+                                              textCapitalization:
+                                                  TextCapitalization.words,
+                                              inputFormatters: [
+                                                TitleCaseTextInputFormatter(),
+                                              ],
+                                              titleText: allLanguages?.title ??
+                                                  CodeLockString.title,
+                                              obscureText: false,
+                                              enabled: controller.enable.value,
+                                              validator: (value) {
+                                                if (value == null ||
+                                                    value.trim().isEmpty) {
+                                                  return CodeLockString
+                                                      .enterTitle;
+                                                }
+                                                return null;
+                                              },
+                                            ),
+                                            const SizedBox(height: 14),
+                                          ],
+                                          ListView.separated(
+                                            shrinkWrap: true,
+                                            physics:
+                                                const NeverScrollableScrollPhysics(),
+                                            itemCount: visibleItems.length,
+                                            separatorBuilder:
+                                                (BuildContext context,
+                                                        int index) =>
+                                                    const SizedBox(height: 14),
+                                            itemBuilder: (context, index) =>
+                                                _buildFieldWidget(
+                                                    visibleItems[index], index),
+                                          ),
+                                          const SizedBox(height: 22),
+                                          if (controller.enable.value)
+                                            Padding(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 20),
+                                              child: GestureDetector(
+                                                key: const Key(
+                                                    'description_save_edits_button'),
+                                                onTap: () =>
+                                                    _onSaveEdits(context),
+                                                child: Container(
+                                                  width: double.infinity,
+                                                  height: 54,
+                                                  decoration: BoxDecoration(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            16),
+                                                    color: CodeLockColor
+                                                        .accentGradientEnd,
+                                                  ),
+                                                  child: Center(
+                                                    child: controller
+                                                            .isSaving.value
+                                                        ? const SizedBox(
+                                                            width: 22,
+                                                            height: 22,
+                                                            child:
+                                                                CircularProgressIndicator(
+                                                              strokeWidth: 2.5,
+                                                              color:
+                                                                  Colors.white,
+                                                            ),
+                                                          )
+                                                        : const Text(
+                                                            "Save changes",
+                                                            style: TextStyle(
+                                                              color:
+                                                                  Colors.white,
+                                                              fontSize: 16,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold,
+                                                            ),
+                                                          ),
+                                                  ),
+                                                ),
                                               ),
                                             ),
-                                          ),
-                                        ),
-                                      const SizedBox(height: 36),
-                                    ],
-                                  ),
-                                ),
-                              );
-                          }
-                        },
-                      ),
+                                          const SizedBox(height: 36),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                              }
+                            },
+                          ),
                         ],
                       ),
                     ),

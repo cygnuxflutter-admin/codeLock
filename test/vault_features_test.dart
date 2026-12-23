@@ -372,7 +372,7 @@ void main() {
       expect(find.byKey(const Key('home_backup_nudge_chip')), findsOneWidget);
       expect(find.byKey(const Key('home_expiry_alert_card')), findsOneWidget);
       expect(find.byKey(const Key('home_quick_ids_button')), findsOneWidget);
-      expect(find.text('QUICK ACCESS'), findsOneWidget);
+      expect(find.text('Most used'), findsOneWidget);
       expect(find.text('HDFC Savings'), findsOneWidget);
 
       // Search by record title ("HDFC")
@@ -382,7 +382,7 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 100));
 
-      expect(find.text('MATCHING RECORDS (1)'), findsOneWidget);
+      expect(find.text('Matching records (1)'), findsOneWidget);
       expect(find.byKey(const Key('search_record_t_hdfc')), findsOneWidget);
 
       // Clear search and tap Vault Health chip to view checklist

@@ -84,7 +84,8 @@ class _CodeLockColorPickerSheetState extends State<CodeLockColorPickerSheet> {
   }
 
   String _toHex(Color color) {
-    final argb = color.toARGB32().toRadixString(16).padLeft(8, '0').toUpperCase();
+    final argb =
+        color.toARGB32().toRadixString(16).padLeft(8, '0').toUpperCase();
     return argb.substring(2);
   }
 
@@ -315,8 +316,7 @@ class _CodeLockColorPickerSheetState extends State<CodeLockColorPickerSheet> {
                   spacing: 10,
                   runSpacing: 10,
                   children: widget.quickSwatches.map((swatch) {
-                    final selected =
-                        swatch.toARGB32() == current.toARGB32();
+                    final selected = swatch.toARGB32() == current.toARGB32();
                     final checkColor =
                         ThemeData.estimateBrightnessForColor(swatch) ==
                                 Brightness.dark
@@ -405,12 +405,6 @@ class _SaturationValueBoard extends StatelessWidget {
                         shape: BoxShape.circle,
                         color: hsv.toColor(),
                         border: Border.all(color: Colors.white, width: 3),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.35),
-                            blurRadius: 6,
-                          ),
-                        ],
                       ),
                     ),
                   ),
@@ -511,12 +505,6 @@ class _HueSliderBar extends StatelessWidget {
                       shape: BoxShape.circle,
                       color: HSVColor.fromAHSV(1.0, hue, 1.0, 1.0).toColor(),
                       border: Border.all(color: Colors.white, width: 3),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.3),
-                          blurRadius: 6,
-                        ),
-                      ],
                     ),
                   ),
                 ),

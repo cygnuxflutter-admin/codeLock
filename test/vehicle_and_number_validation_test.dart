@@ -225,7 +225,7 @@ void main() {
       await tester.enterText(find.byType(TextField).at(2), '555555');
       await tester.pump();
 
-      await tester.tap(find.text('Save Value'));
+      await tester.tap(find.text('Save'));
       await tester.pump();
 
       expect(

@@ -189,8 +189,9 @@ class _LiveTotpHomeStripState extends State<LiveTotpHomeStrip> {
                     color: CodeLockColor.glassBg,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: (isUrgent ? CodeLockColor.accentRose : spec.primary)
-                          .withValues(alpha: 0.36),
+                      color:
+                          (isUrgent ? CodeLockColor.accentRose : spec.primary)
+                              .withValues(alpha: 0.36),
                       width: 1.2,
                     ),
                   ),
@@ -392,7 +393,8 @@ class _LiveTotpSheetState extends State<LiveTotpSheet> {
                       decoration: BoxDecoration(
                         color: accent.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: accent.withValues(alpha: 0.35)),
+                        border:
+                            Border.all(color: accent.withValues(alpha: 0.35)),
                       ),
                       child: Text(
                         '${_remaining}s',
@@ -460,7 +462,7 @@ class _LiveTotpSheetState extends State<LiveTotpSheet> {
                           widget.onAddNew!();
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: CodeLockColor.accentVibrant,
+                          backgroundColor: CodeLockColor.accentGradientEnd,
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -484,8 +486,10 @@ class _LiveTotpSheetState extends State<LiveTotpSheet> {
                     final item = widget.items[idx];
                     final params = TotpHelper.parse(item.secret);
                     final period = params?.periodSeconds ?? 30;
-                    final rem = TotpHelper.remainingSeconds(periodSeconds: period);
-                    final rawCode = TotpHelper.generateTotp(item.secret) ?? '------';
+                    final rem =
+                        TotpHelper.remainingSeconds(periodSeconds: period);
+                    final rawCode =
+                        TotpHelper.generateTotp(item.secret) ?? '------';
                     final formatted = TotpHelper.formatCode(rawCode);
                     final itemUrgent = rem <= 5;
                     final catName = widget.categoryNameFor(item.catId);

@@ -33,11 +33,6 @@ void main() {
         CategoryCardKind.creditCard,
       );
       expect(
-        CategoryVisualSpec.resolve('Credit Cards', imgId: 'i5')
-            .usesDarkPaymentSurface,
-        isTrue,
-      );
-      expect(
         CategoryVisualSpec.resolve('Cars', imgId: 'i2').kind,
         CategoryCardKind.car,
       );
@@ -289,7 +284,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
-      expect(find.text('PAYMENT CARD'), findsOneWidget);
+      expect(find.text('Payment Card'), findsOneWidget);
       expect(find.byIcon(Icons.credit_card_rounded), findsWidgets);
 
       SingletonTimer().stopTimer();

@@ -27,7 +27,7 @@ class CodeLockButton extends StatelessWidget {
       width: size?.width,
       height: size?.height ?? 54,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
         gradient: buttonColor != null
             ? null
             : LinearGradient(
@@ -39,18 +39,11 @@ class CodeLockButton extends StatelessWidget {
                 ],
               ),
         color: buttonColor,
-        boxShadow: [
-          BoxShadow(
-            color: (buttonColor ?? CodeLockColor.accentVibrant).withOpacity(0.35),
-            blurRadius: 14,
-            offset: const Offset(0, 5),
-          ),
-        ],
       ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(16),
           onTap: onPressed,
           child: Center(
             child: Row(
@@ -66,8 +59,8 @@ class CodeLockButton extends StatelessWidget {
                   style: TextStyle(
                     color: color,
                     fontWeight: fontWeight,
-                    fontSize: 17,
-                    letterSpacing: 0.8,
+                    fontSize: 16,
+                    letterSpacing: 0.1,
                   ),
                 ),
               ],

@@ -26,10 +26,9 @@ class OnboardingController extends GetxController {
 
   final List<_MountedOnboardingStep> _mountedSteps = [];
 
-  static OnboardingController get to =>
-      Get.isRegistered<OnboardingController>()
-          ? Get.find<OnboardingController>()
-          : Get.put<OnboardingController>(OnboardingController());
+  static OnboardingController get to => Get.isRegistered<OnboardingController>()
+      ? Get.find<OnboardingController>()
+      : Get.put<OnboardingController>(OnboardingController());
 
   bool isFromSettings({dynamic arguments}) {
     if (arguments is Map && arguments['fromSettings'] == true) {
@@ -53,7 +52,8 @@ class OnboardingController extends GetxController {
   }
 
   void registerMountedStep(int stepIndex, Object token) {
-    _mountedSteps.add(_MountedOnboardingStep(stepIndex: stepIndex, token: token));
+    _mountedSteps
+        .add(_MountedOnboardingStep(stepIndex: stepIndex, token: token));
   }
 
   void unregisterMountedStep(Object token) {

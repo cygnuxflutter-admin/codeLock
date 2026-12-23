@@ -274,14 +274,7 @@ class AdService extends GetxService {
             color: CodeLockColor.isDark ? const Color(0xFF131B2E) : Colors.white,
             borderRadius: BorderRadius.circular(22),
             border: Border.all(color: CodeLockColor.glassBorder, width: 1.2),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.35),
-                blurRadius: 18,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
+                      ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

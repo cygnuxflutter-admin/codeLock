@@ -92,7 +92,7 @@ class _OnboardingPinLockVisualState extends State<OnboardingPinLockVisual>
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: CodeLockColor.cardGradientStart,
                     borderRadius: BorderRadius.circular(28),
                     border: Border.all(
                       color: isLocked
@@ -100,16 +100,6 @@ class _OnboardingPinLockVisualState extends State<OnboardingPinLockVisual>
                           : CodeLockColor.glassBorder,
                       width: 1.8,
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: isLocked
-                            ? CodeLockColor.accentVibrant
-                                .withValues(alpha: 0.25)
-                            : const Color(0xFF64748B).withValues(alpha: 0.12),
-                        blurRadius: 24,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -135,7 +125,7 @@ class _OnboardingPinLockVisualState extends State<OnboardingPinLockVisual>
                                   border: Border.all(
                                     color: isLocked
                                         ? CodeLockColor.accentVibrant
-                                        : const Color(0xFF64748B),
+                                        : CodeLockColor.infoText,
                                     width: 4.5,
                                   ),
                                 ),
@@ -155,14 +145,6 @@ class _OnboardingPinLockVisualState extends State<OnboardingPinLockVisual>
                                     ],
                                   ),
                                   borderRadius: BorderRadius.circular(10),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: CodeLockColor.accentVibrant
-                                          .withValues(alpha: 0.4),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 3),
-                                    ),
-                                  ],
                                 ),
                                 child: Center(
                                   child: Icon(
@@ -184,7 +166,7 @@ class _OnboardingPinLockVisualState extends State<OnboardingPinLockVisual>
                         padding: const EdgeInsets.symmetric(
                             horizontal: 14, vertical: 6),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF1F5F9),
+                          color: CodeLockColor.bgGradientStart,
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: Row(
@@ -193,8 +175,7 @@ class _OnboardingPinLockVisualState extends State<OnboardingPinLockVisual>
                             final isFilled = activeDigits > index;
                             return AnimatedContainer(
                               duration: const Duration(milliseconds: 180),
-                              margin:
-                                  const EdgeInsets.symmetric(horizontal: 5),
+                              margin: const EdgeInsets.symmetric(horizontal: 5),
                               width: isFilled ? 12 : 9,
                               height: isFilled ? 12 : 9,
                               decoration: BoxDecoration(
@@ -205,19 +186,9 @@ class _OnboardingPinLockVisualState extends State<OnboardingPinLockVisual>
                                 border: Border.all(
                                   color: isFilled
                                       ? CodeLockColor.accentVibrant
-                                      : const Color(0xFF94A3B8),
+                                      : CodeLockColor.infoText,
                                   width: 1.8,
                                 ),
-                                boxShadow: isFilled
-                                    ? [
-                                        BoxShadow(
-                                          color: CodeLockColor.accentVibrant
-                                              .withValues(alpha: 0.6),
-                                          blurRadius: 6,
-                                          spreadRadius: 1,
-                                        ),
-                                      ]
-                                    : [],
                               ),
                             );
                           }),
@@ -233,7 +204,8 @@ class _OnboardingPinLockVisualState extends State<OnboardingPinLockVisual>
                             const SizedBox(height: 6),
                             _buildKeypadRow(["4", "5", "6"], activeDigits, [2]),
                             const SizedBox(height: 6),
-                            _buildKeypadRow(["7", "8", "9"], activeDigits, [3, 4]),
+                            _buildKeypadRow(
+                                ["7", "8", "9"], activeDigits, [3, 4]),
                           ],
                         ),
                       ),
@@ -249,19 +221,12 @@ class _OnboardingPinLockVisualState extends State<OnboardingPinLockVisual>
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: CodeLockColor.cardGradientStart,
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: CodeLockColor.accentAmber.withValues(alpha: 0.4),
                         width: 1.2,
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.05),
-                          blurRadius: 10,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -293,19 +258,13 @@ class _OnboardingPinLockVisualState extends State<OnboardingPinLockVisual>
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: CodeLockColor.cardGradientStart,
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                        color: CodeLockColor.accentVibrant.withValues(alpha: 0.4),
+                        color:
+                            CodeLockColor.accentVibrant.withValues(alpha: 0.4),
                         width: 1.2,
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.05),
-                          blurRadius: 10,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -351,12 +310,12 @@ class _OnboardingPinLockVisualState extends State<OnboardingPinLockVisual>
           decoration: BoxDecoration(
             color: isTapped
                 ? CodeLockColor.accentVibrant.withValues(alpha: 0.2)
-                : const Color(0xFFF8FAFC),
+                : CodeLockColor.bgGradientStart,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
               color: isTapped
                   ? CodeLockColor.accentVibrant
-                  : const Color(0xFFE2E8F0),
+                  : CodeLockColor.glassBorder,
               width: 1,
             ),
           ),
@@ -366,7 +325,7 @@ class _OnboardingPinLockVisualState extends State<OnboardingPinLockVisual>
               style: TextStyle(
                 color: isTapped
                     ? CodeLockColor.accentVibrant
-                    : const Color(0xFF334155),
+                    : CodeLockColor.white,
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),

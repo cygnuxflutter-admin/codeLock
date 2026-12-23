@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'dart:ui';
 import 'package:code_lock/app_database/database_helper/database_helper.dart';
 import 'package:code_lock/app_routes.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
@@ -32,27 +31,27 @@ class SettingScreenController extends GetxController {
         elevation: 0,
         child: ClipRRect(
           borderRadius: BorderRadius.circular(20),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-            child: Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: CodeLockColor.glassBg,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: CodeLockColor.glassBorder, width: 1.2),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CircularProgressIndicator(color: CodeLockColor.accentVibrant),
-                  const SizedBox(height: 20),
-                  Text(
-                    message,
-                    style: TextStyle(color: CodeLockColor.white, fontSize: 16, fontWeight: FontWeight.w500),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
+          child: Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: CodeLockColor.glassBg,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: CodeLockColor.glassBorder, width: 1.2),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircularProgressIndicator(color: CodeLockColor.accentVibrant),
+                const SizedBox(height: 20),
+                Text(
+                  message,
+                  style: TextStyle(
+                      color: CodeLockColor.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500),
+                  textAlign: TextAlign.center,
+                ),
+              ],
             ),
           ),
         ),
@@ -72,7 +71,9 @@ class SettingScreenController extends GetxController {
           Get.find<HomeScreenController>().refreshVaultInsights();
         }
         Get.back(); // close loading dialog
-        Get.snackbar("Backup", "Success", colorText: Colors.white, backgroundColor: CodeLockColor.green.withValues(alpha: 0.8));
+        Get.snackbar("Backup", "Success",
+            colorText: Colors.white,
+            backgroundColor: CodeLockColor.green.withValues(alpha: 0.8));
         getAllBackUp();
       },
       error: (err) {
@@ -80,7 +81,8 @@ class SettingScreenController extends GetxController {
         Get.back(); // close loading dialog
         String message = "$err";
         if (message.contains("ApiException: 10")) {
-          message = "Google Sign-In Error: Please ensure Keystore/CodeLock.jks is used or add your Debug SHA-1 to Firebase.";
+          message =
+              "Google Sign-In Error: Please ensure Keystore/CodeLock.jks is used or add your Debug SHA-1 to Firebase.";
         }
         Get.snackbar("Backup Failed", message,
             colorText: Colors.white,
@@ -104,13 +106,17 @@ class SettingScreenController extends GetxController {
           await homeCtrl.getTitleData();
         }
         Get.back(); // close loading dialog
-        Get.snackbar("Restore", "Vault restored successfully", colorText: Colors.white, backgroundColor: CodeLockColor.green.withValues(alpha: 0.8));
+        Get.snackbar("Restore", "Vault restored successfully",
+            colorText: Colors.white,
+            backgroundColor: CodeLockColor.green.withValues(alpha: 0.8));
         Get.until((route) => route.settings.name == AppRoutes.HomeScreen);
       },
       error: (err) {
         Logger().e("================ RESTORE FAILED: $err ================");
         Get.back();
-        Get.snackbar("Restore Failed", "$err", colorText: Colors.white, backgroundColor: Colors.redAccent.withValues(alpha: 0.9));
+        Get.snackbar("Restore Failed", "$err",
+            colorText: Colors.white,
+            backgroundColor: Colors.redAccent.withValues(alpha: 0.9));
       },
     );
   }
@@ -129,10 +135,14 @@ class SettingScreenController extends GetxController {
       await drive.deleteFile(id);
       await getAllBackUp();
       Get.back(); // close loading dialog
-      Get.snackbar("Backup Deleted", "Success", colorText: Colors.white, backgroundColor: CodeLockColor.green.withOpacity(0.8));
+      Get.snackbar("Backup Deleted", "Success",
+          colorText: Colors.white,
+          backgroundColor: CodeLockColor.green.withOpacity(0.8));
     } catch (err) {
       Get.back(); // close loading dialog
-      Get.snackbar("Delete Failed", "$err", colorText: Colors.white, backgroundColor: Colors.redAccent.withOpacity(0.8));
+      Get.snackbar("Delete Failed", "$err",
+          colorText: Colors.white,
+          backgroundColor: Colors.redAccent.withOpacity(0.8));
     }
   }
 
@@ -165,7 +175,7 @@ Future<void> clearImageFolder() async {
   final Directory appDir = await getApplicationDocumentsDirectory();
   final String folderPath = '${appDir.path}/app_data';
   final Directory folder = Directory(folderPath);
-print("*****************************************************");
+  print("*****************************************************");
   if (await folder.exists()) {
     List<FileSystemEntity> files = folder.listSync(recursive: false);
     for (FileSystemEntity file in files) {
@@ -179,7 +189,7 @@ print("*****************************************************");
         await file.delete();
       }
     }
-  }else{
+  } else {
     print("folder doesn't exist");
   }
 }

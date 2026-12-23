@@ -1,7 +1,6 @@
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_styled_toast/flutter_styled_toast.dart';
-import 'dart:ui';
 
 void CodeLockToast(
   BuildContext context, {
@@ -20,16 +19,19 @@ void CodeLockToast(
 
   final Color accentColor = isError
       ? const Color(0xFFFF4D4F) // Red
-      : (isSuccess ? const Color(0xFF10B981) : CodeLockColor.accentVibrant); // Green or Purple
+      : (isSuccess
+          ? const Color(0xFF10B981)
+          : CodeLockColor.accentVibrant); // Green or Purple
 
   final IconData iconData = isError
       ? Icons.error_outline_rounded
-      : (isSuccess ? Icons.check_circle_outline_rounded : Icons.info_outline_rounded);
+      : (isSuccess
+          ? Icons.check_circle_outline_rounded
+          : Icons.info_outline_rounded);
 
-  final Color bgColor = (CodeLockColor.isDark
-          ? const Color(0xFF1A233A)
-          : const Color(0xffFFFFFF))
-      .withValues(alpha: 0.95);
+  final Color bgColor =
+      (CodeLockColor.isDark ? const Color(0xFF1A233A) : const Color(0xffFFFFFF))
+          .withValues(alpha: 0.95);
   final Color textColor = CodeLockColor.white;
 
   Widget toastWidget = SafeArea(
@@ -53,31 +55,28 @@ void CodeLockToast(
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16.0),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 14.0),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  iconData,
-                  color: accentColor,
-                  size: 24.0,
-                ),
-                const SizedBox(width: 12.0),
-                Flexible(
-                  child: Text(
-                    text,
-                    style: TextStyle(
-                      color: textColor,
-                      fontSize: 14.0,
-                      fontWeight: FontWeight.w500,
-                    ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 14.0),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                iconData,
+                color: accentColor,
+                size: 24.0,
+              ),
+              const SizedBox(width: 12.0),
+              Flexible(
+                child: Text(
+                  text,
+                  style: TextStyle(
+                    color: textColor,
+                    fontSize: 14.0,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
