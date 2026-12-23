@@ -2,8 +2,19 @@ import 'package:code_lock/app_routes.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/models/get_database/get_titles.dart';
+import 'package:code_lock/app_database/app_database.dart';
+import 'package:code_lock/app_database/database_helper/database_helper.dart';
+import 'package:code_lock/models/get_database/get_catmain.dart';
+import 'package:code_lock/models/get_database/get_subcat.dart';
 import 'package:code_lock/modules/home_screen/home_screen_controller.dart';
+import 'package:code_lock/modules/info_add_value_screen/fill_from_photo.dart';
+import 'package:code_lock/modules/master_password/master_password_screen.dart';
+import 'package:code_lock/modules/safety/safety_widgets.dart';
 import 'package:code_lock/modules/safety/scam_guard.dart';
+import 'package:code_lock/modules/vault_assistant/voice_notice.dart';
+import 'package:code_lock/services/phone_input_service.dart';
+import 'package:code_lock/services/record_drafter.dart';
+import 'package:code_lock/services/record_reader.dart';
 import 'package:code_lock/services/theme_controller.dart';
 import 'package:code_lock/services/vault_assistant_service.dart';
 import 'package:code_lock/services/vault_insights_service.dart';
@@ -14,17 +25,32 @@ import 'package:get/get.dart';
 /// Chat with the on-device assistant. It never shows ads, and the conversation
 /// lives only in this widget's memory.
 class VaultAssistantScreen extends StatefulWidget {
-  const VaultAssistantScreen({Key? key}) : super(key: key);
+  const VaultAssistantScreen({Key? key, this.appDataBase}) : super(key: key);
+
+  final AppDataBase? appDataBase;
 
   @override
   State<VaultAssistantScreen> createState() => _VaultAssistantScreenState();
 }
 
 class _ChatEntry {
-  _ChatEntry(this.question, this.reply);
+  _ChatEntry(this.question, this.reply, {this.draft});
 
   final String question;
   final AssistantReply reply;
+
+  /// A record the user has not checked and saved yet.
+  _Draft? draft;
+
+  /// What became of the draft.
+  String? outcome;
+}
+
+class _Draft {
+  _Draft(this.prefill, this.place);
+
+  final RecordPrefill prefill;
+  final RecordPlace? place;
 }
 
 class _VaultAssistantScreenState extends State<VaultAssistantScreen>
@@ -34,6 +60,8 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
       : Get.put(HomeScreenController());
   final TextEditingController _input = TextEditingController();
   final ScrollController _scroll = ScrollController();
+  final FocusNode _inputFocus = FocusNode();
+  bool _isBusy = false;
   final List<_ChatEntry> _chat = [];
 
   /// Values the user chose to show, as "entry/record/field" positions.
@@ -54,16 +82,33 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    final question = Get.arguments;
-    if (question is AssistantSuggestion) {
-      _chat.add(
-          _ChatEntry(question.label, _assistant.answerSuggestion(question)));
+    MasterPassword.timesShown.addListener(_forgetSecrets);
+    final start = Get.arguments;
+    if (start is AssistantSuggestion) {
+      _chat.add(_ChatEntry(start.label, _assistant.answerSuggestion(start)));
+    } else if (start is AssistantStart) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        switch (start) {
+          case AssistantStart.type:
+            _inputFocus.requestFocus();
+            break;
+          case AssistantStart.photo:
+            _addFromPhoto();
+            break;
+          case AssistantStart.voice:
+            _askByVoice();
+            break;
+        }
+      });
     }
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    MasterPassword.timesShown.removeListener(_forgetSecrets);
+    _inputFocus.dispose();
     _input.dispose();
     _scroll.dispose();
     super.dispose();
@@ -76,10 +121,24 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
     }
   }
 
-  void _add(String question, AssistantReply reply) {
+  /// The lock is on screen: nothing secret may wait under it.
+  void _forgetSecrets() {
+    if (!mounted) return;
     setState(() {
       _revealed.clear();
-      _chat.add(_ChatEntry(question, reply));
+      _input.clear();
+      for (final entry in _chat) {
+        if (entry.draft == null) continue;
+        entry.draft = null;
+        entry.outcome = 'Not saved. CodeLock locked, so this was cleared.';
+      }
+    });
+  }
+
+  void _add(String question, AssistantReply reply, {_Draft? draft}) {
+    setState(() {
+      _revealed.clear();
+      _chat.add(_ChatEntry(question, reply, draft: draft));
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_scroll.hasClients) return;
@@ -96,8 +155,163 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
     final question = _input.text.trim();
     if (question.isEmpty) return;
     _input.clear();
-    _add(question, _assistant.answer(question));
+    _ask(question);
   }
+
+  Future<void> _ask(String question, {bool isSpoken = false}) async {
+    final request = RecordRequest.parse(question, isSpoken: isSpoken);
+    if (request == null) {
+      _add(question, _assistant.answer(question));
+      return;
+    }
+    final name = request.title;
+    // The title can tell the type too, as in "add home wifi".
+    final kind = RecordReader([TextLine(name), ...request.lines]).kind ??
+        DocumentKind.login;
+    final place = (await _drafter()).placeFor(kind, request.lines);
+    if (!mounted) return;
+    // The typed text may hold a password, so the chat shows only the name.
+    _add(
+      name.isEmpty ? 'Add a record' : 'Add $name',
+      AssistantReply([
+        _placeText(place),
+        if (request.leftOutSecret)
+          'I did not take the password by voice. Type it yourself.',
+        'Nothing is saved until you check it and tap Save.',
+      ].join(' ')),
+      draft: _Draft(RecordPrefill(name, request.lines), place),
+    );
+  }
+
+  Future<void> _addFromPhoto() async {
+    if (_isBusy) return;
+    _isBusy = true;
+    try {
+      final lines = await readTextFromPhoto(context);
+      if (lines == null || !mounted) return;
+      final kind = RecordReader(lines).kind;
+      final place = (await _drafter()).placeFor(kind, lines);
+      if (!mounted) return;
+      _add(
+        'Add a record from a photo',
+        AssistantReply([
+          if (kind != null) 'This looks like: ${kind.name}.',
+          kind == null
+              ? 'I read the text, but I am not sure what this is. Choose the '
+                  'type of record.'
+              : _placeText(place),
+          'Nothing is saved until you check it and tap Save.',
+        ].join(' ')),
+        draft: _Draft(
+            RecordPrefill(kind?.name ?? '', lines, isPhoto: true), place),
+      );
+    } finally {
+      _isBusy = false;
+    }
+  }
+
+  Future<void> _askByVoice() async {
+    if (_isBusy) return;
+    _isBusy = true;
+    try {
+      detectOnTap();
+      if (!await acceptsVoice(context) || !mounted) return;
+      final words = (await PhoneInputService.instance.listen())?.trim() ?? '';
+      if (!mounted || words.isEmpty) return;
+      await _ask(words, isSpoken: true);
+    } catch (_) {
+      if (mounted) {
+        showSafetyMessage(context,
+            'This phone has no speech service. Please type your question.');
+      }
+    } finally {
+      _isBusy = false;
+    }
+  }
+
+  static String _placeText(RecordPlace? place) {
+    if (place == null) return 'Choose the type of record.';
+    final target = place.newType == null
+        ? 'I can add this to ${place.name}.'
+        : 'I can add this to a new type, ${place.name}.';
+    return place.filledFields.isEmpty
+        ? target
+        : '$target Filled in: ${place.filledFields.join(', ')}.';
+  }
+
+  Future<RecordDrafter> _drafter() async {
+    var fields = <SubCat>[];
+    try {
+      final rows =
+          await (widget.appDataBase ?? AppDataBase()).query(Tables.subCat);
+      fields = rows.map((row) => SubCat.fromMap(row)).toList();
+    } catch (_) {}
+    return RecordDrafter(types: _vault.catMainTable, fields: fields);
+  }
+
+  /// Opens the filled form. Only the user's Save there makes a record.
+  Future<void> _checkDraft(_ChatEntry entry, {bool isOtherType = false}) async {
+    detectOnTap();
+    final draft = entry.draft;
+    if (draft == null) return;
+    CatMainModel? type = draft.place?.type;
+    final newType = draft.place?.newType;
+    String? typeId = type?.catId;
+    if (isOtherType || (type == null && newType == null)) {
+      type = await _chooseType();
+      if (type == null) return;
+      typeId = type.catId;
+    } else if (newType != null) {
+      typeId = await _vault.ensureCategoryForTemplate(newType);
+    }
+    if (typeId == null || !mounted) return;
+    final isSaved = await Get.toNamed(
+      AppRoutes.Infoaddvalue,
+      arguments: {
+        'catId': typeId,
+        'catName': type?.catName ?? newType?.categoryName,
+        'imgId': type?.imgId ?? newType?.imgId,
+        'prefill': draft.prefill,
+      },
+    );
+    await _vault.getCatMainData();
+    await _vault.getTitleData();
+    if (!mounted) return;
+    setState(() {
+      if (isSaved != true) return;
+      entry.draft = null;
+      entry.outcome = 'Saved in your vault.';
+    });
+  }
+
+  Future<CatMainModel?> _chooseType() => showModalBottomSheet<CatMainModel>(
+        context: context,
+        backgroundColor: CodeLockColor.cardGradientStart,
+        showDragHandle: true,
+        isScrollControlled: true,
+        constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.75),
+        builder: (context) => SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            children: [
+              const SafetyHeading('Choose the type of record'),
+              for (final type in _vault.catMainTable)
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                  title: Text(
+                    type.catName ?? '',
+                    style: TextStyle(fontSize: 15.5, color: CodeLockColor.white),
+                  ),
+                  trailing: Icon(Icons.chevron_right_rounded,
+                      color: CodeLockColor.infoText),
+                  onTap: () => Navigator.pop(context, type),
+                ),
+            ],
+          ),
+        ),
+      );
 
   void _askSuggestion(AssistantSuggestion suggestion) {
     detectOnTap();
@@ -181,7 +395,7 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
                 ),
               ),
               Text(
-                'Works offline, on this phone',
+                'Answers on this phone, without internet',
                 style: TextStyle(
                   fontSize: 12,
                   color: CodeLockColor.accentVibrant,
@@ -224,8 +438,9 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
       children: [
         _bubble(
           child: Text(
-            'Type the name of a record to find its password, or ask about your '
-            'security. Your questions are not saved or sent anywhere.',
+            'Type the name of a record to find it, or ask about your security. '
+            'To add one, type "Add Netflix, username asha", or tap the camera '
+            'to read a card. CodeLock does not save or send what you ask.',
             style: _replyStyle,
           ),
         ),
@@ -307,6 +522,7 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
             child: TextField(
               key: const Key('assistant_input'),
               controller: _input,
+              focusNode: _inputFocus,
               textInputAction: TextInputAction.send,
               onChanged: (_) => detectOnTap(),
               onSubmitted: (_) => _send(),
@@ -319,7 +535,28 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
               style: TextStyle(color: CodeLockColor.white, fontSize: 15),
               decoration: InputDecoration(
                 counterText: '',
-                hintText: 'Type a record name or a question',
+                hintText: 'Ask, or add a record',
+                suffixIcon: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      key: const Key('assistant_photo'),
+                      tooltip: 'Read a card or document',
+                      visualDensity: VisualDensity.compact,
+                      onPressed: _addFromPhoto,
+                      icon: Icon(Icons.photo_camera_outlined,
+                          size: 22, color: CodeLockColor.accentVibrant),
+                    ),
+                    IconButton(
+                      key: const Key('assistant_voice'),
+                      tooltip: 'Ask by voice',
+                      visualDensity: VisualDensity.compact,
+                      onPressed: _askByVoice,
+                      icon: Icon(Icons.mic_none_rounded,
+                          size: 23, color: CodeLockColor.accentVibrant),
+                    ),
+                  ],
+                ),
                 hintStyle:
                     TextStyle(color: CodeLockColor.hinttext, fontSize: 14.5),
                 filled: true,
@@ -396,6 +633,20 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
         for (int r = 0; r < reply.records.length; r++) ...[
           const SizedBox(height: 8),
           _buildRecord('$entryIndex/$r', reply.records[r]),
+        ],
+        if (entry.outcome != null) SafetyNote(entry.outcome!),
+        if (entry.draft != null) ...[
+          SafetyButton(
+            entry.draft!.place == null ? 'Choose the type' : 'Check and save',
+            key: Key('check_draft_$entryIndex'),
+            onPressed: () => _checkDraft(entry),
+          ),
+          if (entry.draft!.place != null)
+            SafetyButton(
+              'Choose another type',
+              isPrimary: false,
+              onPressed: () => _checkDraft(entry, isOtherType: true),
+            ),
         ],
         if (reply.action != null)
           Align(

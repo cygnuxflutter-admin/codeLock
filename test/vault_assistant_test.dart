@@ -1,5 +1,8 @@
 import 'dart:io';
 
+import 'package:code_lock/models/get_database/get_catmain.dart';
+import 'package:code_lock/modules/master_password/master_password_screen.dart';
+import 'package:code_lock/services/record_drafter.dart';
 import 'package:code_lock/app_database/app_database.dart';
 import 'package:code_lock/app_routes.dart';
 import 'package:code_lock/custom/timer_method.dart';
@@ -180,6 +183,9 @@ void main() {
     for (final path in [
       'lib/services/vault_assistant_service.dart',
       'lib/modules/vault_assistant/vault_assistant_screen.dart',
+      'lib/modules/info_add_value_screen/fill_from_photo.dart',
+      'lib/services/record_reader.dart',
+      'lib/services/record_drafter.dart',
     ]) {
       final source = File(path).readAsStringSync();
       for (final banned in [
@@ -226,6 +232,75 @@ void main() {
     SingletonTimer().stopTimer();
   });
 
+  testWidgets('adding a record waits for the user and hides the password',
+      (tester) async {
+    final vault = HomeScreenController(appDataBase: _EmptyDb());
+    Get.put<HomeScreenController>(vault);
+    Object? opened;
+    await tester.pumpWidget(GetMaterialApp(
+      home: VaultAssistantScreen(appDataBase: _EmptyDb()),
+      getPages: [
+        GetPage(
+          name: AppRoutes.Infoaddvalue,
+          page: () {
+            opened = Get.arguments;
+            return const Scaffold();
+          },
+        ),
+      ],
+    ));
+    await tester.pump(const Duration(milliseconds: 50));
+    vault.catMainTable = [CatMainModel(catId: '3', catName: 'Web Logins')];
+
+    Future<void> request() async {
+      await tester.enterText(find.byKey(const Key('assistant_input')),
+          'Add Netflix, username asha, password Tiger42x');
+      await tester.tap(find.byKey(const Key('assistant_send')));
+      await tester.pumpAndSettle();
+    }
+
+    await request();
+    expect(find.text('Add Netflix'), findsOneWidget);
+    expect(find.textContaining('Tiger42x'), findsNothing);
+    expect(opened, isNull);
+
+    // The lock came up: the unsaved values are gone.
+    MasterPassword.timesShown.value++;
+    await tester.pump();
+    expect(find.text('Check and save'), findsNothing);
+    expect(find.textContaining('Not saved.'), findsOneWidget);
+
+    await request();
+    await tester.ensureVisible(find.text('Check and save'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Check and save'));
+    await tester.pumpAndSettle();
+    final prefill = (opened! as Map)['prefill'] as RecordPrefill;
+    expect((opened! as Map)['catId'], '3');
+    expect(prefill.title, 'Netflix');
+    expect(prefill.lines.last.text, 'password: Tiger42x');
+    SingletonTimer().stopTimer();
+  });
+
+  testWidgets('the home card fits large text on a small phone',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      home: MediaQuery(
+        data: const MediaQueryData(textScaler: TextScaler.linear(1.6)),
+        child: Scaffold(
+          body: Column(children: [
+            HomeAssistantCard(onAsk: (_) {}),
+            HomeSafetyCard(onTap: () {}),
+          ]),
+        ),
+      ),
+    ));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a question on the home card is answered at once',
       (tester) async {
     tester.view.physicalSize = const Size(320, 640);
@@ -234,7 +309,7 @@ void main() {
 
     Get.put<HomeScreenController>(
         HomeScreenController(appDataBase: _EmptyDb()));
-    final asked = <AssistantSuggestion?>[];
+    final asked = <Object>[];
     await tester.pumpWidget(GetMaterialApp(
       home: Scaffold(
         body: HomeAssistantCard(onAsk: (question) {
@@ -246,7 +321,7 @@ void main() {
     await tester.tap(find.text('How safe is my vault?'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(asked.single?.topic, AssistantTopic.health);
+    expect((asked.single as AssistantSuggestion).topic, AssistantTopic.health);
     expect(find.byType(ActionChip), findsWidgets,
         reason: 'the questions move to the strip once a chat has started');
 
@@ -254,7 +329,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Vault Assistant'));
     await tester.pumpAndSettle();
-    expect(asked.last, isNull);
+    expect(asked.last, AssistantStart.type);
     expect(find.byType(ActionChip), findsNothing);
     SingletonTimer().stopTimer();
   });

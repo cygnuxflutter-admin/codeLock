@@ -81,8 +81,9 @@ class HomeQuickActions extends StatelessWidget {
 class HomeAssistantCard extends StatelessWidget {
   const HomeAssistantCard({Key? key, required this.onAsk}) : super(key: key);
 
-  /// Receives the question to answer at once, or null to open an empty chat.
-  final ValueChanged<AssistantSuggestion?> onAsk;
+  /// Receives an [AssistantSuggestion] to answer at once, or an
+  /// [AssistantStart].
+  final ValueChanged<Object> onAsk;
 
   static const _questions = [
     AssistantSuggestion('How safe is my vault?', AssistantTopic.health),
@@ -103,7 +104,7 @@ class HomeAssistantCard extends StatelessWidget {
       ),
       child: InkWell(
         key: const Key('home_assistant_card'),
-        onTap: () => onAsk(null),
+        onTap: () => onAsk(AssistantStart.type),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 14),
           child: Column(
@@ -120,7 +121,7 @@ class HomeAssistantCard extends StatelessWidget {
                         color: CodeLockColor.accentGradientEnd,
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: const Icon(Icons.auto_awesome_rounded,
+                      child: const Icon(Icons.question_answer_rounded,
                           size: 23, color: Colors.white),
                     ),
                     const SizedBox(width: 12),
@@ -137,7 +138,7 @@ class HomeAssistantCard extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            'Finds any record you ask for. Works offline.',
+                            'Finds your records by name and adds new ones',
                             style: TextStyle(
                                 fontSize: 13, color: CodeLockColor.infoText),
                           ),
@@ -150,8 +151,7 @@ class HomeAssistantCard extends StatelessWidget {
               const SizedBox(height: 12),
               Container(
                 margin: const EdgeInsets.symmetric(horizontal: 14),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                padding: const EdgeInsets.only(left: 14, right: 2),
                 decoration: BoxDecoration(
                   color: CodeLockColor.cardGradientStart,
                   borderRadius: BorderRadius.circular(14),
@@ -161,12 +161,23 @@ class HomeAssistantCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        'Ask: Wi-Fi password',
+                        'Ask, or add a record',
                         style: TextStyle(
                             fontSize: 14, color: CodeLockColor.infoText),
                       ),
                     ),
-                    Icon(Icons.arrow_upward_rounded, size: 20, color: accent),
+                    IconButton(
+                      tooltip: 'Read a card or document',
+                      onPressed: () => onAsk(AssistantStart.photo),
+                      icon: Icon(Icons.photo_camera_outlined,
+                          size: 22, color: accent),
+                    ),
+                    IconButton(
+                      tooltip: 'Ask by voice',
+                      onPressed: () => onAsk(AssistantStart.voice),
+                      icon: Icon(Icons.mic_none_rounded,
+                          size: 23, color: accent),
+                    ),
                   ],
                 ),
               ),

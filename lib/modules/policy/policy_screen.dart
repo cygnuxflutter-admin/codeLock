@@ -36,9 +36,17 @@ class PolicyScreen extends StatelessWidget {
     ),
     _PolicyPoint(
       Icons.chat_bubble_outline_rounded,
-      'The assistant works offline',
-      'It reads your records on this phone to answer you. Your questions and '
-          'its answers are not saved or sent.',
+      'The assistant answers on this phone',
+      'CodeLock does not save or send your questions or its answers. If you '
+          'ask by voice, your phone\'s speech service hears you, and it may '
+          'use the internet.',
+    ),
+    _PolicyPoint(
+      Icons.document_scanner_outlined,
+      'Photos are read on this phone',
+      'When you fill a record from a photo, the photo and its text are not '
+          'sent. Google\'s reader in the app reports to Google how well it '
+          'works and on which phone.',
     ),
     _PolicyPoint(
       Icons.campaign_outlined,

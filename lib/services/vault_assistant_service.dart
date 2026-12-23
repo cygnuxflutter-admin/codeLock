@@ -34,6 +34,9 @@ class AssistantSuggestion {
   const AssistantSuggestion(this.label, this.topic, {this.titleId});
 }
 
+/// How the user opens the assistant from the home screen.
+enum AssistantStart { type, photo, voice }
+
 /// One value of a found record.
 class AssistantField {
   final String name;
@@ -277,7 +280,8 @@ class VaultAssistantService {
       case AssistantTopic.privacy:
         return const AssistantReply(
           'I work without internet. I read your records on this phone to '
-          'answer you, and I do not save or send your questions or my answers. '
+          'answer you, and CodeLock does not save or send your questions or my '
+          'answers. If you ask by voice, your phone\'s speech service hears it. '
           'This chat is cleared when you close it. Backups leave the phone '
           'only when you start one.',
         );
@@ -301,8 +305,9 @@ class VaultAssistantService {
         );
       case AssistantTopic.help:
         return const AssistantReply(
-          'I can find a saved password by name and check how safe your vault '
-          'is. Type a name, or tap a suggestion.',
+          'I can find a record by name, add a new one and check how safe your '
+          'vault is. Type a name, or something like "Add Netflix, username '
+          'asha".',
         );
     }
   }
@@ -471,8 +476,10 @@ class VaultAssistantService {
         value: value,
         isSensitive: VaultInsightsService.isPasswordField(item) ||
             (type != '4' &&
-                const ['cvv', 'cvc', 'secret', 'key', 'number', 'otp', 'code']
-                    .any(lower.contains)),
+                (const ['cvv', 'cvc', 'secret', 'key', 'number', 'otp', 'code',
+                      'seed', 'phrase', 'recovery', 'aadhaar', 'aadhar'] //
+                        .any(lower.contains) ||
+                    RegExp(r'\b(?:no|num|pan)\b').hasMatch(lower))),
       ));
     }
     return fields;

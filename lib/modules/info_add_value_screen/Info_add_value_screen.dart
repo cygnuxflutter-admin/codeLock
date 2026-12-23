@@ -19,6 +19,7 @@ import 'package:code_lock/widget/code_lock_infoTextfield.dart';
 import 'package:code_lock/widget/code_lock_passtextfield.dart';
 import 'package:code_lock/widget/code_lock_timepicker.dart';
 import 'package:code_lock/widget/code_lock_totp_field.dart';
+import 'package:code_lock/modules/info_add_value_screen/fill_from_photo.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'Info_add_value_screen_controller.dart';
@@ -146,6 +147,7 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                                     padding: const EdgeInsets.all(15),
                                     titleFontSize: 16.5,
                                   ),
+                                  FillFromPhoto(controller: controller),
                                   const SizedBox(height: 14),
                                   Info_textField(
                                     controller: controller.titleController,
@@ -167,6 +169,7 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                                   ),
                                   const SizedBox(height: 14),
                                   ListView.separated(
+                                    key: ValueKey(controller.fills.value),
                                     shrinkWrap: true,
                                     physics:
                                         const NeverScrollableScrollPhysics(),
@@ -454,7 +457,7 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                                                 msg: "Saved Successfully",
                                               ),
                                             );
-                                            Get.back();
+                                            Get.back(result: true);
                                           } else {
                                             ScaffoldMessenger.of(context)
                                                 .showSnackBar(

@@ -897,11 +897,11 @@ class CatMainDashboard extends GetView<HomeScreenController> {
                                 padding: EdgeInsets.fromLTRB(
                                     horizontalPad, 0, horizontalPad, 18),
                                 child: HomeAssistantCard(
-                                  onAsk: (question) async {
+                                  onAsk: (start) async {
                                     detectOnTap();
                                     await Get.toNamed(
                                         AppRoutes.VaultAssistantScreen,
-                                        arguments: question);
+                                        arguments: start);
                                     controller.refreshVaultInsights();
                                   },
                                 ),

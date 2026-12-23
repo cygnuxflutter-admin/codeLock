@@ -27,6 +27,8 @@ class MainActivity: FlutterFragmentActivity() {
     private val SECURITY_CHANNEL = "com.neev.codelock/security"
     private val SHORTCUTS_CHANNEL = "com.neev.codelock/shortcuts"
     private val AUTOFILL_CHANNEL = "com.neev.codelock/autofill"
+    private val INPUT_CHANNEL = "com.neev.codelock/input"
+    private val phoneInput = PhoneInput(this)
 
     private var pendingShortcutAction: String? = null
     private var shortcutsMethodChannel: MethodChannel? = null
@@ -151,6 +153,9 @@ class MainActivity: FlutterFragmentActivity() {
             }
         }
 
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, INPUT_CHANNEL)
+            .setMethodCallHandler(phoneInput)
+
         val shortcutChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SHORTCUTS_CHANNEL)
         shortcutsMethodChannel = shortcutChannel
         shortcutChannel.setMethodCallHandler { call, result ->
@@ -206,6 +211,13 @@ class MainActivity: FlutterFragmentActivity() {
                 }
                 else -> result.notImplemented()
             }
+        }
+    }
+
+    @Suppress("OVERRIDE_DEPRECATION", "DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (!phoneInput.onActivityResult(requestCode, resultCode, data)) {
+            super.onActivityResult(requestCode, resultCode, data)
         }
     }
 

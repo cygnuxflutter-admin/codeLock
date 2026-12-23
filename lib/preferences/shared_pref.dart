@@ -465,6 +465,7 @@ class SharedKey {
   static String lostPhonePlan = 'lostPhonePlan';
   static String numberChange = 'numberChange';
   static String networkLog = 'networkLog';
+  static String voiceNoticeAccepted = 'voiceNoticeAccepted';
   static String simpleMode = 'simpleMode';
   static String simpleVeryBig = 'simpleVeryBig';
   static String simpleHideEdit = 'simpleHideEdit';

@@ -4,6 +4,8 @@ import 'package:code_lock/app_database/database_helper/database_helper.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:code_lock/models/get_database/get_catmain.dart';
 import 'package:code_lock/models/get_database/get_subcat.dart';
+import 'package:code_lock/services/record_drafter.dart';
+import 'package:code_lock/services/record_reader.dart';
 import 'package:get/get.dart';
 
 enum Status { loading, done, error }
@@ -37,6 +39,34 @@ class InfoAddValueScreenController extends GetxController {
   /// Picked photos, by the name each field will store.
   final Map<String, File> pickedPhotos = <String, File>{};
 
+  /// Text found on a photo, for the user to compare with the form.
+  final RxList<TextLine> photoText = <TextLine>[].obs;
+
+  /// Fields the last photo or request filled. Null before the first one.
+  final RxnInt filledCount = RxnInt();
+
+  /// Changes with every fill, so the form shows the new values.
+  final RxInt fills = 0.obs;
+
+  RecordPrefill? _prefill;
+
+  /// Fills empty fields only: what the user typed stays.
+  void fillFrom(RecordPrefill prefill) {
+    if (titleController.text.trim().isEmpty) {
+      titleController.text = prefill.title;
+    }
+    int filled = 0;
+    RecordReader(prefill.lines).valuesFor(dataIn).forEach((index, value) {
+      final field = dataIn[index];
+      if ((field.controller?.text ?? '').trim().isNotEmpty) return;
+      (field.controller ??= TextEditingController()).text = value;
+      filled++;
+    });
+    photoText.assignAll(prefill.isPhoto ? prefill.lines : const []);
+    filledCount.value = filled;
+    fills.value++;
+  }
+
 
   String resolveHeaderTitle({String fallback = 'Add Value'}) {
     final name = catName.value.trim();
@@ -51,6 +81,8 @@ class InfoAddValueScreenController extends GetxController {
       if (argCatName.isNotEmpty) {
         catName.value = argCatName;
       }
+      final prefill = rawArgs['prefill'];
+      if (prefill is RecordPrefill) _prefill = prefill;
       final argImgId = rawArgs['imgId']?.toString().trim() ?? '';
       if (argImgId.isNotEmpty) {
         catImgId.value = argImgId;
@@ -100,6 +132,9 @@ class InfoAddValueScreenController extends GetxController {
         await _loadCategoryNameFromDb(catIdData!);
       }
       getsubDataContain();
+      final prefill = _prefill;
+      _prefill = null;
+      if (prefill != null) fillFrom(prefill);
       _changeStatus(Status.done);
     }).onError((error, stackTrace) => _changeStatus(Status.error));
   }

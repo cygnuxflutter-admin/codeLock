@@ -23,6 +23,9 @@ class MasterPassword extends StatefulWidget {
 
   static bool get isLockVisible => _activeInstanceCount > 0;
 
+  /// Goes up each time the lock appears, so a screen under it can hide secrets.
+  static final ValueNotifier<int> timesShown = ValueNotifier<int>(0);
+
   static bool _isUnlocked = false;
   static Completer<void>? _unlocked;
 
@@ -91,6 +94,8 @@ class _MasterPasswordState extends State<MasterPassword>
   void initState() {
     super.initState();
     MasterPassword._activeInstanceCount++;
+    WidgetsBinding.instance.addPostFrameCallback(
+        (_) => MasterPassword.timesShown.value++);
     MasterPassword._isUnlocked = false;
     controller.refreshLockout();
     controller.syncReturnOnUnlockFromArgs();
