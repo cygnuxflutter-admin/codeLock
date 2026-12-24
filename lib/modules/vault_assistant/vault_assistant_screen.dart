@@ -10,6 +10,7 @@ import 'package:code_lock/modules/home_screen/home_screen_controller.dart';
 import 'package:code_lock/modules/master_password/master_password_screen.dart';
 import 'package:code_lock/modules/safety/safety_widgets.dart';
 import 'package:code_lock/modules/safety/scam_guard.dart';
+import 'package:code_lock/services/assistant_language.dart';
 import 'package:code_lock/services/record_drafter.dart';
 import 'package:code_lock/services/record_reader.dart';
 import 'package:code_lock/services/secret_words.dart';
@@ -35,10 +36,13 @@ class VaultAssistantScreen extends StatefulWidget {
 }
 
 class _ChatEntry {
-  _ChatEntry(this.question, this.reply, {this.draft});
+  _ChatEntry(this.question, this.reply, this.language, {this.draft});
 
   final String question;
   final AssistantReply reply;
+
+  /// The language of the reply, also for its buttons.
+  final AssistantLanguage language;
 
   /// A record the user has not checked and saved yet.
   _Draft? draft;
@@ -69,7 +73,27 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
   /// Values the user chose to show, as "entry/record/field" positions.
   final Set<String> _revealed = {};
 
+  /// The language of the last question. English until one tells.
+  AssistantLanguage _language = AssistantLanguage.english;
+
+  /// The phone's language, for questions that fit several languages.
+  static String get _phoneLanguage {
+    final locale = WidgetsBinding.instance.platformDispatcher.locale;
+    final isTraditional = locale.scriptCode == 'Hant' ||
+        const {'TW', 'HK', 'MO'}.contains(locale.countryCode);
+    if (locale.languageCode == 'zh') return isTraditional ? 'zh-Hant' : 'zh';
+    return const {
+          'nb': 'no',
+          'nn': 'no',
+          'iw': 'he',
+          'in': 'id',
+          'tl': 'fil'
+        }[locale.languageCode] ??
+        locale.languageCode;
+  }
+
   VaultAssistantService get _assistant => VaultAssistantService(
+        language: _language,
         titles: _vault.titles,
         descriptions: _vault.descriptions,
         insights: _vault.insights.value ??
@@ -87,7 +111,8 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
     MasterPassword.timesShown.addListener(_forgetSecrets);
     final start = Get.arguments;
     if (start is AssistantSuggestion) {
-      _chat.add(_ChatEntry(start.label, _assistant.answerSuggestion(start)));
+      _chat.add(_ChatEntry(
+          start.label, _assistant.answerSuggestion(start), _language));
     } else if (start == VaultAssistantScreen.startTyping) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _inputFocus.requestFocus();
@@ -121,7 +146,7 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
       for (final entry in _chat) {
         if (entry.draft == null) continue;
         entry.draft = null;
-        entry.outcome = 'Not saved. CodeLock locked, so this was cleared.';
+        entry.outcome = entry.language.text(AssistantText.cleared);
       }
     });
   }
@@ -129,7 +154,7 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
   void _add(String question, AssistantReply reply, {_Draft? draft}) {
     setState(() {
       _revealed.clear();
-      _chat.add(_ChatEntry(question, reply, draft: draft));
+      _chat.add(_ChatEntry(question, reply, _language, draft: draft));
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_scroll.hasClients) return;
@@ -158,7 +183,10 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
   Future<void> _ask(String text) async {
     // Pasted text can have several lines.
     final question = text.replaceAll(RegExp(r'\s*[\r\n]+\s*'), ' ').trim();
-    final request = RecordRequest.parse(question);
+    _language = AssistantLanguage.of(question,
+        current: _language, names: _assistant.nameWords, phone: _phoneLanguage);
+    final language = _language;
+    final request = RecordRequest.parse(question, language);
     if (request == null) {
       final assistant = _assistant;
       _add(assistant.shown(question), assistant.answer(question));
@@ -178,40 +206,38 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
     // The typed text may hold a password, so the chat shows only the name.
     final shownName = SecretWords.hideLoose(name);
     _add(
-      name.isEmpty ? 'Add a record' : 'Add $shownName',
+      language
+          .text(AssistantText.add, {'name': name.isEmpty ? '…' : shownName}),
       AssistantReply([
-        _placeText(place),
-        if (request.isSecretUnclear)
-          'I could not tell where the password or code starts or ends, so I '
-              'left it empty. Type it yourself.',
-        if (shownName != name)
-          'A word in the name looks like a password. The name is not '
-              'encrypted, so take that word out if it is one.',
-        if (hasNoField)
-          'The password or code does not fit a field of this type, so I left '
-              'it out.',
-        _savedWhen(place),
+        ..._placeTexts(place, language),
+        if (request.isSecretUnclear) language.text(AssistantText.unclearSecret),
+        if (shownName != name) language.text(AssistantText.nameWarning),
+        if (hasNoField) language.text(AssistantText.noField),
+        language.text(AssistantText.checkFirst),
       ].join(' ')),
       draft: _Draft(
           RecordPrefill(name, request.lines, secrets: request.secrets), place),
     );
   }
 
-  static String _placeText(RecordPlace? place) {
-    if (place == null) return 'Choose the type of record.';
-    final target = place.newType == null
-        ? 'I can add this to ${place.name}.'
-        : 'I can add this to a new type, ${place.name}.';
-    return place.filledFields.isEmpty
-        ? target
-        : '$target Filled in: ${place.filledFields.join(', ')}.';
-  }
-
-  /// "Check and save" has to make a new type before it can open its form.
-  static String _savedWhen(RecordPlace? place) => place?.newType == null
-      ? 'Nothing is saved until you check it and tap Save.'
-      : '"Check and save" first adds the empty type ${place!.name}, which stays '
-          'if you cancel. The record is saved only when you tap Save.';
+  static List<String> _placeTexts(
+          RecordPlace? place, AssistantLanguage language) =>
+      [
+        if (place == null)
+          language.text(AssistantText.chooseType)
+        else ...[
+          language.text(AssistantText.canAdd, {'type': place.name}),
+          // "Check and save" has to make a new type before it can open its form.
+          if (place.newType != null)
+            language.text(AssistantText.newType, {
+              'type': place.name,
+              'button': language.text(AssistantText.checkAndSave),
+            }),
+          if (place.filledFields.isNotEmpty)
+            language.text(AssistantText.filled,
+                {'fields': place.filledFields.join(', ')}),
+        ],
+      ];
 
   Future<RecordDrafter> _drafter() async {
     var fields = <SubCat>[];
@@ -254,7 +280,7 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
     setState(() {
       if (isSaved != true) return;
       entry.draft = null;
-      entry.outcome = 'Saved in your vault.';
+      entry.outcome = entry.language.text(AssistantText.saved);
     });
   }
 
@@ -328,16 +354,25 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
     }
   }
 
-  static String _actionLabel(AssistantAction action) {
-    switch (action) {
-      case AssistantAction.openBackup:
-        return 'Open Backup & Data';
-      case AssistantAction.openGenerator:
-        return 'Open password generator';
-      case AssistantAction.openSettings:
-        return 'Open Settings';
-    }
-  }
+  static const _actionLabels = {
+    AssistantAction.openBackup: AssistantText.openBackup,
+    AssistantAction.openGenerator: AssistantText.openGenerator,
+    AssistantAction.openSettings: AssistantText.openSettings,
+  };
+
+  /// Right to left where needed, and with the letter shapes of the language.
+  Widget _inLanguage(
+          AssistantLanguage language, String text, TextStyle style) =>
+      Text(
+        text,
+        textDirection:
+            language.isRightToLeft ? TextDirection.rtl : TextDirection.ltr,
+        style: style.copyWith(
+          locale: language.code == 'zh-Hant'
+              ? const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant')
+              : Locale(language.code.split('-').first),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -414,8 +449,8 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
         _bubble(
           child: Text(
             'Type the name of a record to find it, or ask about your security. '
-            'To add one, type "Add Netflix, username asha". CodeLock does not '
-            'save or send what you ask.',
+            'To add one, type "Add Netflix, username asha". You can write in '
+            'your own language. CodeLock does not save or send what you ask.',
             style: _replyStyle,
           ),
         ),
@@ -439,9 +474,10 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
                     child: Row(
                       children: [
                         Expanded(
-                          child: Text(
+                          child: _inLanguage(
+                            _language,
                             suggestion.label,
-                            style: TextStyle(
+                            TextStyle(
                               fontSize: 14.5,
                               fontWeight: FontWeight.w600,
                               color: CodeLockColor.white,
@@ -471,9 +507,10 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
         itemCount: suggestions.length,
         separatorBuilder: (_, __) => const SizedBox(width: 8),
         itemBuilder: (_, index) => ActionChip(
-          label: Text(
+          label: _inLanguage(
+            _language,
             suggestions[index].label,
-            style: TextStyle(
+            TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: CodeLockColor.white,
@@ -577,14 +614,15 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
               color: CodeLockColor.accentGradientEnd,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: Text(
+            child: _inLanguage(
+              entry.language,
               entry.question,
-              style: const TextStyle(fontSize: 14.5, color: Colors.white),
+              const TextStyle(fontSize: 14.5, color: Colors.white),
             ),
           ),
         ),
         const SizedBox(height: 10),
-        _bubble(child: Text(reply.text, style: _replyStyle)),
+        _bubble(child: _inLanguage(entry.language, reply.text, _replyStyle)),
         for (int r = 0; r < reply.records.length; r++) ...[
           const SizedBox(height: 8),
           _buildRecord('$entryIndex/$r', reply.records[r]),
@@ -592,13 +630,15 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
         if (entry.outcome != null) SafetyNote(entry.outcome!),
         if (entry.draft != null) ...[
           SafetyButton(
-            entry.draft!.place == null ? 'Choose the type' : 'Check and save',
+            entry.language.text(entry.draft!.place == null
+                ? AssistantText.chooseTheType
+                : AssistantText.checkAndSave),
             key: Key('check_draft_$entryIndex'),
             onPressed: () => _checkDraft(entry),
           ),
           if (entry.draft!.place != null)
             SafetyButton(
-              'Choose another type',
+              entry.language.text(AssistantText.chooseAnother),
               isPrimary: false,
               onPressed: () => _checkDraft(entry, isOtherType: true),
             ),
@@ -608,9 +648,10 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
             alignment: Alignment.centerLeft,
             child: TextButton(
               onPressed: () => _runAction(reply.action!),
-              child: Text(
-                _actionLabel(reply.action!),
-                style: TextStyle(
+              child: _inLanguage(
+                entry.language,
+                entry.language.text(_actionLabels[reply.action!]!),
+                TextStyle(
                   fontWeight: FontWeight.w700,
                   color: CodeLockColor.accentVibrant,
                 ),

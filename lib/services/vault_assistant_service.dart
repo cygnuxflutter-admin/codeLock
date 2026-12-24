@@ -2,8 +2,12 @@ import 'dart:math' as math;
 
 import 'package:code_lock/models/get_database/get_description.dart';
 import 'package:code_lock/models/get_database/get_titles.dart';
+import 'package:code_lock/services/assistant_language.dart';
+import 'package:code_lock/services/folded_text.dart';
+import 'package:code_lock/services/name_sound.dart';
 import 'package:code_lock/services/secret_words.dart';
 import 'package:code_lock/services/vault_insights_service.dart';
+import 'package:intl/intl.dart';
 
 /// What a question is about. Suggestions carry their topic directly.
 enum AssistantTopic {
@@ -69,18 +73,22 @@ class AssistantReply {
   const AssistantReply(this.text, {this.records = const [], this.action});
 }
 
-/// Answers questions about the open vault with fixed rules, on the device.
+/// Answers questions about the open vault with fixed rules, on the device, in
+/// [language]. Names and values of records are never translated.
 ///
 /// It has no network, storage or logging code: questions and answers exist only
 /// in the memory of the screen that shows them. Keep it that way, because the
 /// privacy text in the app promises it.
 class VaultAssistantService {
-  const VaultAssistantService({
+  VaultAssistantService({
+    AssistantLanguage? language,
     required this.titles,
     required this.descriptions,
     required this.insights,
     required this.categoryNameFor,
-  });
+  }) : language = language ?? AssistantLanguage.english;
+
+  final AssistantLanguage language;
 
   final List<TitleModel> titles;
   final List<DescriptionModel> descriptions;
@@ -89,8 +97,8 @@ class VaultAssistantService {
 
   static const int _maxRecords = 5;
 
-  /// Words that carry no meaning for a lookup, in English and in the Gujarati
-  /// and Hindi people type with English letters.
+  /// Words that carry no meaning for a lookup, understood in every language: in
+  /// English and in the Gujarati and Hindi people type with English letters.
   static const Set<String> _fillerWords = {
     'a', 'an', 'the', 'my', 'me', 'i', 'is', 'are', 'am', 'was', 'do', 'does',
     'did', 'have', 'has', 'can', 'could', 'you', 'your', 'to', 'of', 'for',
@@ -109,68 +117,169 @@ class VaultAssistantService {
     'mera', 'meri', 'mere', 'mujhe', 'ka', 'ki', 'ke', 'ko', 'kya', 'hai',
     'hain', 'dikhao', 'batao', 'chahiye', 'kaise', 'kare', 'karna', 'se',
     'dhundo', 'aur',
-    'પાસવર્ડ', 'મારો', 'મારા', 'મારું', 'મારી', 'છે', 'બતાવો', 'આપો', 'નો', 'ના', 'નું',
-    'पासवर्ड', 'मेरा', 'मेरे', 'मेरी', 'है', 'दिखाओ', 'बताओ', 'का', 'के', 'की',
   };
 
   /// Everyday words that can also be part of a record name. They are skipped
   /// when the question already has a topic, as in "does it work offline".
   static const Set<String> _everydayWords = {
-    'work', 'works', 'working', 'without', 'use', 'using', 'change', 'keep',
-    'phone', 'mobile', 'app', 'vault', 'long', 'good', 'ok', 'time',
+    'work',
+    'works',
+    'working',
+    'without',
+    'use',
+    'using',
+    'change',
+    'keep',
+    'phone',
+    'mobile',
+    'app',
+    'vault',
+    'long',
+    'good',
+    'ok',
+    'time',
   };
 
   /// Checked in this order, so a more specific topic wins.
   static const Map<AssistantTopic, Set<String>> _topicWords = {
     AssistantTopic.forgotPasscode: {
-      'forgot', 'forget', 'forgotten', 'recover', 'bhuli', 'bhul', 'bhool',
+      'forgot',
+      'forget',
+      'forgotten',
+      'recover',
+      'bhuli',
+      'bhul',
+      'bhool',
     },
     AssistantTopic.reused: {
-      'reused', 'reuse', 'reusing', 'duplicate', 'duplicates', 'same',
-      'repeated', 'repeat', 'sarkha', 'sarkho',
+      'reused',
+      'reuse',
+      'reusing',
+      'duplicate',
+      'duplicates',
+      'same',
+      'repeated',
+      'repeat',
+      'sarkha',
+      'sarkho',
     },
     AssistantTopic.weak: {
-      'weak', 'weakest', 'kamjor', 'kamzor', 'nabla', 'bad',
-      'નબળા', 'કમજોર', 'कमजोर',
+      'weak',
+      'weakest',
+      'kamjor',
+      'kamzor',
+      'nabla',
+      'bad',
     },
     AssistantTopic.expiring: {
-      'expire', 'expires', 'expired', 'expiring', 'expiry', 'renew', 'renewal',
+      'expire',
+      'expires',
+      'expired',
+      'expiring',
+      'expiry',
+      'renew',
+      'renewal',
       'due',
     },
     AssistantTopic.backup: {
-      'backup', 'backups', 'back', 'restore', 'drive', 'export',
-      'બેકઅપ', 'बैकअप',
+      'backup',
+      'backups',
+      'back',
+      'restore',
+      'drive',
+      'export',
     },
     AssistantTopic.twoFactor: {
-      '2fa', 'otp', 'totp', 'authenticator', 'code', 'codes',
+      '2fa',
+      'otp',
+      'totp',
+      'authenticator',
+      'code',
+      'codes',
     },
     AssistantTopic.strongPassword: {
-      'strong', 'stronger', 'tip', 'tips', 'better', 'improve', 'create',
-      'make', 'generate', 'generator', 'random', 'new', 'majbut', 'mazboot',
-      'banavo', 'banavvo', 'banao', 'suggest',
+      'strong',
+      'stronger',
+      'tip',
+      'tips',
+      'better',
+      'improve',
+      'create',
+      'make',
+      'generate',
+      'generator',
+      'random',
+      'new',
+      'majbut',
+      'mazboot',
+      'banavo',
+      'banavvo',
+      'banao',
+      'suggest',
     },
-    AssistantTopic.count: {'many', 'count', 'total', 'ketla', 'kitne'},
     AssistantTopic.privacy: {
-      'private', 'privacy', 'offline', 'internet', 'online', 'server',
-      'upload', 'leak', 'trust', 'data', 'share', 'policy',
+      'private',
+      'privacy',
+      'offline',
+      'internet',
+      'online',
+      'server',
+      'upload',
+      'leak',
+      'trust',
+      'data',
+      'share',
+      'policy',
     },
     AssistantTopic.health: {
-      'secure', 'security', 'safe', 'safety', 'score', 'health', 'audit',
-      'check', 'hack', 'hacked', 'risk', 'surakshit', 'suraksha', 'salamat',
-      'secutiy', 'securty', 'સુરક્ષા', 'સુરક્ષિત', 'સલામત', 'सुरक्षा', 'सुरक्षित',
+      'secure',
+      'security',
+      'safe',
+      'safety',
+      'score',
+      'health',
+      'audit',
+      'check',
+      'hack',
+      'hacked',
+      'risk',
+      'surakshit',
+      'suraksha',
+      'salamat',
+      'secutiy',
+      'securty',
     },
+    AssistantTopic.count: {'many', 'count', 'total', 'ketla', 'kitne'},
     AssistantTopic.appLock: {
-      'lock', 'autolock', 'fingerprint', 'face', 'biometric', 'screenshot',
-      'screenshots', 'passcode',
+      'lock',
+      'autolock',
+      'fingerprint',
+      'face',
+      'biometric',
+      'screenshot',
+      'screenshots',
+      'passcode',
     },
     AssistantTopic.help: {'hi', 'hello', 'hey', 'help', 'namaste', 'thanks'},
   };
 
-  static List<String> _words(String text) => text
-      .toLowerCase()
-      .split(RegExp(r'[^\p{L}\p{M}\p{N}]+', unicode: true))
-      .where((w) => w.isNotEmpty)
-      .toList();
+  /// The same topics in the words of [language], also in this order.
+  static const Map<AssistantTopic, AssistantWord> _topicOfWord = {
+    AssistantTopic.forgotPasscode: AssistantWord.forgot,
+    AssistantTopic.reused: AssistantWord.reused,
+    AssistantTopic.weak: AssistantWord.weak,
+    AssistantTopic.expiring: AssistantWord.expiring,
+    AssistantTopic.backup: AssistantWord.backup,
+    AssistantTopic.strongPassword: AssistantWord.strong,
+    AssistantTopic.privacy: AssistantWord.privacy,
+    AssistantTopic.health: AssistantWord.health,
+    AssistantTopic.count: AssistantWord.count,
+    AssistantTopic.appLock: AssistantWord.lock,
+    AssistantTopic.help: AssistantWord.hello,
+  };
+
+  List<String> _words(String text) =>
+      language.tokensOf(text).map((token) => token.text).toList();
 
   static AssistantTopic? _topicOf(List<String> words) {
     for (final entry in _topicWords.entries) {
@@ -179,34 +288,39 @@ class VaultAssistantService {
     return null;
   }
 
+  /// Words that say nothing about the language of a question.
+  Set<String> get nameWords => {
+        for (final title in titles) ..._words(title.titleName ?? ''),
+      };
+
+  String _text(AssistantText text, [Map<String, Object> values = const {}]) =>
+      language.text(text, values);
+
   /// Shown as soon as the assistant opens. Only what applies to this vault.
   List<AssistantSuggestion> suggestions() {
     final audit = insights.auditReport;
+    AssistantSuggestion about(AssistantText text, AssistantTopic topic) =>
+        AssistantSuggestion(_text(text), topic);
     return [
-      const AssistantSuggestion(
-          'How safe is my vault?', AssistantTopic.health),
+      about(AssistantText.askHealth, AssistantTopic.health),
       if (audit.weakCount > 0)
         AssistantSuggestion(
-            'Show weak passwords (${audit.weakCount})', AssistantTopic.weak),
+            '${_text(AssistantText.askWeak)} (${audit.weakCount})',
+            AssistantTopic.weak),
       if (audit.duplicateCount > 0)
-        const AssistantSuggestion(
-            'Show reused passwords', AssistantTopic.reused),
+        about(AssistantText.askReused, AssistantTopic.reused),
       if (insights.expiringItems.isNotEmpty)
-        const AssistantSuggestion(
-            'What is expiring soon?', AssistantTopic.expiring),
+        about(AssistantText.askExpiring, AssistantTopic.expiring),
       for (final title in insights.frequentlyUsedTitles.take(2))
         if ((title.titleName ?? '').trim().isNotEmpty)
           AssistantSuggestion(
-            'Find ${title.titleName!.trim()}',
+            _text(AssistantText.askFind, {'name': title.titleName!.trim()}),
             AssistantTopic.findRecord,
             titleId: title.titleId,
           ),
-      const AssistantSuggestion(
-          'Is my backup up to date?', AssistantTopic.backup),
-      const AssistantSuggestion(
-          'How do I make a strong password?', AssistantTopic.strongPassword),
-      const AssistantSuggestion(
-          'Does my data stay private?', AssistantTopic.privacy),
+      about(AssistantText.askBackup, AssistantTopic.backup),
+      about(AssistantText.askStrong, AssistantTopic.strongPassword),
+      about(AssistantText.askPrivacy, AssistantTopic.privacy),
     ];
   }
 
@@ -236,16 +350,28 @@ class VaultAssistantService {
         ..._words(categoryNameFor(title.catId)),
       ],
     };
-    bool isKnown(String token) =>
-        RegExp(r"^[\p{L}\p{M}\p{N}&'/-]*[?.,!]*$", unicode: true)
-            .hasMatch(token) &&
-        _words(token).every(known.contains);
+    final tokens = language.tokensOf(question);
+    final unknown = [...tokens];
+    for (final hit in language.hitsIn(tokens)) {
+      unknown.removeWhere(tokens.sublist(hit.start, hit.end).contains);
+    }
+    // A record's name may be typed in another script.
+    unknown.removeWhere((token) =>
+        known.contains(token.text) ||
+        nameWords.any((name) => NameSound.isSame(token.text, name)));
+    bool isKnown(Match token) =>
+        RegExp(r"^[¿¡]?[\p{L}\p{M}\p{N}\p{Cf}&'’/-]*[?.,!;؟،।？。，！、]*$",
+                unicode: true)
+            .hasMatch(token.group(0)!) &&
+        !unknown
+            .any((word) => word.start < token.end && token.start < word.end);
     // The words themselves, as in "wifi key" or "security code".
     bool isSecretWord(Match token) => secrets.any((secret) =>
         token.start >= secret.start &&
         question
-            .substring(secret.end, token.end < secret.end ? secret.end : token.end)
-            .replaceAll(RegExp(r'[?.,!:]'), '')
+            .substring(
+                secret.end, token.end < secret.end ? secret.end : token.end)
+            .replaceAll(RegExp(r'[?.,!:؟،।？。，！、：]'), '')
             .isEmpty);
 
     final text = StringBuffer();
@@ -254,9 +380,10 @@ class VaultAssistantService {
       final word = token.group(0)!;
       final isAfter = token.end > secrets.first.end;
       final isHidden = !isSecretWord(token) &&
-          !isKnown(word) &&
+          !isKnown(token) &&
           (isAfter ||
-              RegExp(r"[^\p{L}\p{M}.,!?'-]", unicode: true).hasMatch(word));
+              RegExp(r"[^\p{L}\p{M}\p{Cf}.,!?'’؟،।？。，！、-]", unicode: true)
+                  .hasMatch(word));
       text.write(question.substring(at, token.start));
       text.write(isHidden ? SecretWords.hidden : word);
       // A password can have spaces.
@@ -268,36 +395,70 @@ class VaultAssistantService {
 
   /// Answers typed text: a record that is named wins over a general topic.
   AssistantReply answer(String question) {
-    final words = _words(question);
-    if (words.isEmpty) return answerTopic(AssistantTopic.help);
+    final tokens = language.tokensOf(question);
+    if (tokens.isEmpty) return answerTopic(AssistantTopic.help);
 
-    final meaningful = words.where((w) => !_fillerWords.contains(w)).toList();
-    final topic = _topicOf(meaningful);
+    // What each word is about in the language of the question.
+    final about = [for (final _ in tokens) <AssistantWord>{}];
+    for (final hit in language.hitsIn(tokens)) {
+      for (var i = hit.start; i < hit.end; i++) {
+        about[i].addAll(hit.about);
+      }
+    }
+    final isEnglish = language == AssistantLanguage.english;
+    bool isFiller(int i) =>
+        _fillerWords.contains(tokens[i].text) ||
+        about[i].contains(AssistantWord.filler) ||
+        about[i].contains(AssistantWord.password) ||
+        !isEnglish &&
+            (about[i].contains(AssistantWord.pin) ||
+                about[i].contains(AssistantWord.user) ||
+                about[i].contains(AssistantWord.add));
+    final meaningful = [
+      for (var i = 0; i < tokens.length; i++)
+        if (!isFiller(i)) i,
+    ];
+    final words = [for (final i in meaningful) tokens[i].text];
+    AssistantTopic? topic;
+    for (final entry in _topicOfWord.entries) {
+      if (topic == null && about.any((a) => a.contains(entry.value))) {
+        topic = entry.key;
+      }
+    }
+    final isTwoFactor = words.any(const {'2fa', 'otp', 'totp'}.contains);
+    if (topic == null || isEnglish || isTwoFactor) {
+      topic = _topicOf(words) ?? topic;
+    }
 
-    final named = _titlesFullyNamedIn(meaningful.toSet());
+    final named = _titlesNamedIn(question, words, {
+      for (var i = 0; i < tokens.length; i++)
+        if (isFiller(i)) tokens[i].text,
+    });
     if (named.isNotEmpty) return _foundReply(named);
 
     final searchWords = topic == null
-        ? meaningful
-        : meaningful
-            .where((w) =>
-                !_topicWords[topic]!.contains(w) &&
-                !_everydayWords.contains(w))
-            .toList();
+        ? words
+        : [
+            for (final i in meaningful)
+              if (!(_topicWords[topic]!.contains(tokens[i].text) ||
+                  about[i].any(_topicOfWord.values.contains) ||
+                  _everydayWords.contains(tokens[i].text)))
+                tokens[i].text,
+          ];
     final matches = _findTitles(searchWords);
     if (matches.isNotEmpty) return _foundReply(matches);
 
     if (topic != null) return answerTopic(topic);
-    if (meaningful.isEmpty) return answerTopic(AssistantTopic.findRecord);
+    if (words.isEmpty) return answerTopic(AssistantTopic.findRecord);
     // Never repeats what the chat hides.
-    final name = _words(shown(question))
-        .where((w) => !_fillerWords.contains(w))
-        .join(' ');
+    final visible = shown(question);
+    final name = [
+      for (final token in language.tokensOf(visible))
+        if (words.contains(token.text))
+          visible.substring(token.start, token.end).trim(),
+    ].join(' ');
     if (name.isEmpty) return answerTopic(AssistantTopic.findRecord);
-    return AssistantReply(
-      'I could not find a record named "$name". Check the '
-      'spelling, or type part of the name you saved it under.',
-    );
+    return AssistantReply(_text(AssistantText.notFound, {'name': name}));
   }
 
   AssistantReply answerTopic(AssistantTopic topic) {
@@ -315,111 +476,85 @@ class VaultAssistantService {
       case AssistantTopic.twoFactor:
         return _twoFactorReply();
       case AssistantTopic.count:
-        final passwords = insights.auditReport.total;
-        return AssistantReply(
-          'You have ${_plural(titles.length, 'record')}, with '
-          '${_plural(passwords, 'saved password')}.',
-        );
+        return AssistantReply(_text(AssistantText.count, {
+          'n': titles.length,
+          'p': insights.auditReport.total,
+        }));
       case AssistantTopic.strongPassword:
-        return const AssistantReply(
-          'Use at least 14 characters, mix letters, numbers and symbols, and '
-          'use a different password for every account. Avoid names, birthdays '
-          'and phone numbers. The generator makes one for you.',
-          action: AssistantAction.openGenerator,
-        );
+        return AssistantReply(_text(AssistantText.strong),
+            action: AssistantAction.openGenerator);
       case AssistantTopic.privacy:
-        return const AssistantReply(
-          'I work without internet. I read your records on this phone to '
-          'answer you, and CodeLock does not save or send your questions or my '
-          'answers. This chat is cleared when you close it. Backups leave the '
-          'phone only when you start one.',
-        );
+        return AssistantReply(_text(AssistantText.privacy));
       case AssistantTopic.forgotPasscode:
-        return const AssistantReply(
-          'CodeLock cannot recover a forgotten passcode, so keep it somewhere '
-          'safe. While you are unlocked, you can change it in Settings if you '
-          'still know the current one.',
-          action: AssistantAction.openSettings,
-        );
+        return AssistantReply(_text(AssistantText.forgot),
+            action: AssistantAction.openSettings);
       case AssistantTopic.appLock:
-        return const AssistantReply(
-          'In Settings you can change your passcode, turn on fingerprint or '
-          'face unlock, block screenshots and choose how quickly the app locks.',
-          action: AssistantAction.openSettings,
-        );
+        return AssistantReply(_text(AssistantText.lock),
+            action: AssistantAction.openSettings);
       case AssistantTopic.findRecord:
-        return const AssistantReply(
-          'Type the name of the record, for example "Gmail" or "SBI", and I '
-          'will find it.',
-        );
+        return AssistantReply(_text(AssistantText.findHelp));
       case AssistantTopic.help:
-        return const AssistantReply(
-          'I can find a record by name, add a new one and check how safe your '
-          'vault is. Type a name, or something like "Add Netflix, username '
-          'asha".',
-        );
+        return AssistantReply(_text(AssistantText.help));
     }
   }
 
   AssistantReply _healthReply() {
     final audit = insights.auditReport;
     const advice = {
-      VaultChecklistAction.biometrics: 'Turn on fingerprint or face unlock',
-      VaultChecklistAction.screenSecurity: 'Turn on Screen Security',
-      VaultChecklistAction.passwordAudit: 'Replace weak and reused passwords',
-      VaultChecklistAction.backup: 'Make a new backup',
+      VaultChecklistAction.biometrics: AssistantText.turnOnBiometrics,
+      VaultChecklistAction.screenSecurity: AssistantText.turnOnScreenSecurity,
+      VaultChecklistAction.passwordAudit: AssistantText.replacePasswords,
+      VaultChecklistAction.backup: AssistantText.makeBackup,
     };
     final todo = [
       for (final item in insights.checklist)
         if (!item.completed &&
             (item.action != VaultChecklistAction.passwordAudit ||
                 audit.hasIssues))
-          advice[item.action]!,
+          _text(advice[item.action]!),
     ];
     final passwords = audit.total == 0
-        ? 'There are no saved passwords to check yet.'
+        ? _text(AssistantText.noPasswords)
         : audit.hasIssues
-            ? 'Out of ${_plural(audit.total, 'password')}, ${audit.weakCount} '
-                '${audit.weakCount == 1 ? 'is' : 'are'} weak and '
-                '${audit.duplicateCount} reused.'
-            : 'Your saved passwords are strong and all different.';
+            ? _text(AssistantText.issues,
+                {'w': audit.weakCount, 'd': audit.duplicateCount})
+            : _text(AssistantText.allGood);
     final next = todo.isEmpty
-        ? '\n\nNothing needs your attention.'
-        : '\n\nTo improve it:\n${todo.map((t) => '•  $t').join('\n')}';
+        ? _text(AssistantText.nothingToDo)
+        : '${_text(AssistantText.toImprove)}\n${todo.map((t) => '•  $t').join('\n')}';
     return AssistantReply(
-      'Your security score is ${insights.healthScore} out of 100. '
-      '$passwords$next',
+      '${_text(AssistantText.score, {'n': insights.healthScore})} '
+      '$passwords\n\n$next',
       action: AssistantAction.openSettings,
     );
   }
+
+  /// Field names stay as saved, and only English explains them further.
+  String _note(String fieldName, String inEnglish, [String? date]) =>
+      language == AssistantLanguage.english
+          ? '$fieldName: $inEnglish'
+          : [fieldName, if (date != null) date].join(': ');
 
   AssistantReply _issuesReply({required bool weak}) {
     final issues = insights.auditReport.issues
         .where((i) => weak ? i.isWeak : i.isDuplicate)
         .toList();
     if (insights.auditReport.total == 0) {
-      return const AssistantReply(
-          'There are no saved passwords to check yet.');
+      return AssistantReply(_text(AssistantText.noPasswords));
     }
     if (issues.isEmpty) {
-      return AssistantReply(weak
-          ? 'Good news: none of your saved passwords are weak.'
-          : 'Good news: every saved password is different.');
+      return AssistantReply(
+          _text(weak ? AssistantText.noWeak : AssistantText.noReused));
     }
     return AssistantReply(
-      weak
-          ? 'These passwords are easy to guess. Open one and change it, first '
-              'on the website and then here.'
-          : 'These records share a password. If one leaks, the others are at '
-              'risk too. Give each one its own password.',
+      _text(weak ? AssistantText.weak : AssistantText.reused),
       records: [
         for (final issue in issues)
           if (_titleById(issue.titleId) != null)
             AssistantRecord(
               title: _titleById(issue.titleId)!,
-              note: weak
-                  ? '${issue.fieldName}: ${issue.strengthLabel}'
-                  : '${issue.fieldName}: reused',
+              note:
+                  _note(issue.fieldName, weak ? issue.strengthLabel : 'reused'),
             ),
       ],
     );
@@ -427,19 +562,18 @@ class VaultAssistantService {
 
   AssistantReply _expiringReply() {
     if (insights.expiringItems.isEmpty) {
-      return const AssistantReply(
-        'Nothing with an expiry date needs attention in the next '
-        '${VaultInsightsService.expiryLookaheadDays} days.',
-      );
+      return AssistantReply(_text(AssistantText.noExpiring,
+          {'n': VaultInsightsService.expiryLookaheadDays}));
     }
     return AssistantReply(
-      'These need attention:',
+      _text(AssistantText.attention),
       records: [
         for (final item in insights.expiringItems)
           if (_titleById(item.titleId) != null)
             AssistantRecord(
               title: _titleById(item.titleId)!,
-              note: '${item.fieldName}: ${item.statusLabel}',
+              note: _note(item.fieldName, item.statusLabel,
+                  DateFormat('dd-MM-yyyy').format(item.expiryDate)),
             ),
       ],
     );
@@ -447,50 +581,41 @@ class VaultAssistantService {
 
   AssistantReply _backupReply() {
     final days = insights.daysSinceBackup;
-    final String text;
-    if (days == null) {
-      text = 'You have not made a backup yet. If this phone is lost, your '
-          'records are lost with it.';
-    } else if (insights.hasBackupReminder) {
-      text = 'Your last backup was $days days ago. Make a new one so recent '
-          'changes are included.';
-    } else {
-      text = days == 0
-          ? 'Yes. You backed up today.'
-          : 'Yes. Your last backup was ${_plural(days, 'day')} ago.';
-    }
-    return AssistantReply(text, action: AssistantAction.openBackup);
+    return AssistantReply(
+      days == null
+          ? _text(AssistantText.noBackup)
+          : _text(
+              insights.hasBackupReminder
+                  ? AssistantText.oldBackup
+                  : AssistantText.freshBackup,
+              {'n': days}),
+      action: AssistantAction.openBackup,
+    );
   }
 
   AssistantReply _twoFactorReply() {
     if (insights.totpItems.isEmpty) {
-      return const AssistantReply(
-        'You have no 2FA codes saved. Add a "2FA Secret" field to a record '
-        'and its code will appear in CodeLock.',
-      );
+      return AssistantReply(_text(AssistantText.noTwoFactor));
     }
     return AssistantReply(
-      'These records have a 2FA code. Open one to see it.',
+      _text(AssistantText.twoFactor),
       records: [
         for (final item in insights.totpItems)
           if (_titleById(item.titleId) != null)
-            AssistantRecord(title: _titleById(item.titleId)!, note: '2FA code'),
+            AssistantRecord(title: _titleById(item.titleId)!, note: '2FA'),
       ],
     );
   }
 
   AssistantReply _foundReply(List<TitleModel> found) {
     final shown = found.take(_maxRecords).toList();
-    final String text;
-    if (found.length == 1) {
-      text = 'Here is ${found.first.titleName?.trim() ?? 'your record'}. '
-          'Tap the eye to show a hidden value.';
-    } else if (found.length > shown.length) {
-      text = 'I found ${found.length} matching records. Here are the closest '
-          '${shown.length}. Type more of the name to narrow it down.';
-    } else {
-      text = 'I found ${found.length} matching records.';
-    }
+    final name = found.first.titleName?.trim() ?? '';
+    final text = found.length == 1 && name.isNotEmpty
+        ? _text(AssistantText.found, {'name': name})
+        : found.length > shown.length
+            ? _text(
+                AssistantText.foundTop, {'n': found.length, 'k': shown.length})
+            : _text(AssistantText.foundMany, {'n': found.length});
     return AssistantReply(
       text,
       records: [
@@ -525,8 +650,20 @@ class VaultAssistantService {
         value: value,
         isSensitive: VaultInsightsService.isPasswordField(item) ||
             (type != '4' &&
-                (const ['cvv', 'cvc', 'secret', 'key', 'number', 'otp', 'code',
-                      'seed', 'phrase', 'recovery', 'aadhaar', 'aadhar'] //
+                (const [
+                      'cvv',
+                      'cvc',
+                      'secret',
+                      'key',
+                      'number',
+                      'otp',
+                      'code',
+                      'seed',
+                      'phrase',
+                      'recovery',
+                      'aadhaar',
+                      'aadhar'
+                    ] //
                         .any(lower.contains) ||
                     RegExp(r'\b(?:no|num|pan)\b').hasMatch(lower))),
       ));
@@ -541,13 +678,25 @@ class VaultAssistantService {
     return null;
   }
 
-  /// Records whose whole name appears in the question.
-  List<TitleModel> _titlesFullyNamedIn(Set<String> questionWords) {
+  /// Records whose whole name appears in the question, whichever script it is
+  /// typed in.
+  List<TitleModel> _titlesNamedIn(
+      String question, List<String> typed, Set<String> fillers) {
+    final folded = FoldedText.of(question);
     return titles.where((title) {
-      final nameWords = _words(title.titleName ?? '')
-          .where((w) => !_fillerWords.contains(w))
+      final name = FoldedText.of(title.titleName ?? '').trim();
+      // Chinese, Japanese and Thai have no spaces around a name.
+      if (language.isUnspaced &&
+          name.length > 1 &&
+          !RegExp(r'^[\x00-\x7F]*$').hasMatch(name) &&
+          folded.contains(name)) return true;
+      final words = _words(name)
+          .where((w) => !_fillerWords.contains(w) && !fillers.contains(w))
           .toList();
-      return nameWords.isNotEmpty && nameWords.every(questionWords.contains);
+      return words.isNotEmpty &&
+          (words.every((word) =>
+                  typed.any((t) => t == word || NameSound.isSame(t, word))) ||
+              typed.any((t) => NameSound.isSame(t, words.join())));
     }).toList();
   }
 
@@ -589,6 +738,7 @@ class VaultAssistantService {
   /// 3 for the same word, less for a prefix, part or small typing mistake.
   static double _similarity(String typed, String name) {
     if (typed == name) return 3;
+    if (NameSound.isSame(typed, name)) return 2.5;
     if (typed.length >= 2 && name.startsWith(typed)) return 2;
     if (typed.length >= 3 && name.contains(typed)) return 1.5;
     if (name.length >= 4 && typed.startsWith(name)) return 1.5;
@@ -601,7 +751,4 @@ class VaultAssistantService {
     }
     return 0;
   }
-
-  static String _plural(int count, String noun) =>
-      '$count $noun${count == 1 ? '' : 's'}';
 }

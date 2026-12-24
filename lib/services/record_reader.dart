@@ -1,5 +1,6 @@
 import 'package:code_lock/custom/field_validation_helper.dart';
 import 'package:code_lock/models/get_database/get_subcat.dart';
+import 'package:code_lock/services/assistant_language.dart';
 import 'package:code_lock/services/secret_words.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -447,7 +448,13 @@ class RecordRequest {
 
   /// What stands between a label and its value.
   static final _separator = RegExp(
-      r'^(?:\s+(?:is|[:=])\s+|\s*[:=]\s+|[:=]|\s+)',
+      r'^(?:\s+(?:is|[:=：])\s+|\s*[:=：]\s+|[:=：]|\s+)',
+      caseSensitive: false);
+
+  /// "is" in other languages, in "tiger es la contraseña".
+  static final _otherIs = RegExp(
+      r"\S+\s+(?:es|é|e'|est|ist|är|er|jest|je|este|este|on|è|это|е|є|είναι|"
+      r'adalah|ialah|ay|là|ni)(?:\s.*)?$',
       caseSensitive: false);
 
   static const _titleJunk =
@@ -465,8 +472,8 @@ class RecordRequest {
     'entry', 'details', 'locker', 'shop', 'store', 'pay', 'wallet', //
   };
 
-  /// Null when [text] does not ask to add a record.
-  static RecordRequest? parse(String text) {
+  /// Null when [text] does not ask to add a record in English or [language].
+  static RecordRequest? parse(String text, [AssistantLanguage? language]) {
     final asked = text.replaceFirst(_polite, '');
     final start = _start.firstMatch(asked);
     final String rest;
@@ -474,13 +481,89 @@ class RecordRequest {
       rest = asked.substring(start.end);
     } else {
       final end = _question.hasMatch(text) ? null : _end.firstMatch(text);
-      if (end == null) return null;
+      if (end == null) {
+        return language == null || language == AssistantLanguage.english
+            ? null
+            : _OtherLanguage(language).parse(text);
+      }
       rest = text.substring(0, end.start);
     }
     return _RequestParser(
       rest.trimLeft(),
       isQuestion: _question.hasMatch(text),
+      language: language,
     ).parse();
+  }
+}
+
+/// Finds the request to add something in a sentence of another language. Only
+/// that word is taken out, so everything else stays as typed.
+class _OtherLanguage {
+  const _OtherLanguage(this.language);
+
+  final AssistantLanguage language;
+
+  static const _marks = ' \t,;.!:，、。；！：،؛।';
+
+  RecordRequest? parse(String text) {
+    if (RegExp(r'[?？؟;]\s*$').hasMatch(text)) return null;
+    final tokens = language.tokensOf(text);
+    final hits = language.hitsIn(tokens);
+    bool isAdd(WordHit hit) => hit.about.contains(AssistantWord.add);
+    bool isFiller(int from, int to) => [
+          for (var i = from; i < to; i++)
+            hits.any((hit) =>
+                hit.start <= i &&
+                i < hit.end &&
+                hit.about.contains(AssistantWord.filler))
+        ].every((isFiller) => isFiller);
+
+    var rest = text;
+    var isRequest = false;
+    final isStarted = hits.any((hit) => isAdd(hit) && isFiller(0, hit.start));
+    // From the end, so earlier positions stay right. German has two parts:
+    // "füge Netflix hinzu".
+    for (final hit in hits.where(isAdd).toList().reversed) {
+      final start = tokens[hit.start].start, end = tokens[hit.end - 1].end;
+      final after = text.substring(end);
+      final isFirst = isFiller(0, hit.start);
+      final isLast = isFiller(hit.end, tokens.length) ||
+          after.split('').every(_marks.contains);
+      // "Netflix ઉમેરો, username asha".
+      final isBeforeLabel = RegExp(r'^\s*[,;，、；،؛]').hasMatch(after) ||
+          hits.any((next) =>
+              next.start == hit.end &&
+              (next.about.contains(AssistantWord.user) ||
+                  next.about.contains(AssistantWord.password) ||
+                  next.about.contains(AssistantWord.pin)));
+      if (!isFirst && !isLast && !isBeforeLabel) continue;
+      // "保存的密码" are saved passwords.
+      if (language.isUnspaced && RegExp('^[的しさ済]').hasMatch(after)) continue;
+      // Nothing after a password may be taken for a part of the sentence.
+      final secrets = SecretWords.find(text.substring(0, start));
+      if (secrets.isNotEmpty && (!isLast || isStarted)) continue;
+      isRequest = true;
+      rest = isFirst && !isLast
+          ? rest.substring(end)
+          : rest
+                  .substring(0, start)
+                  .replaceFirst(RegExp(r'[\s]*(?:を|을|를)?\s*$'), '') +
+              (isLast ? '' : rest.substring(end));
+    }
+    if (!isRequest) return null;
+    final request = _RequestParser(
+      rest.replaceFirst(RegExp('^[${RegExp.escape(_marks)}]+'), ''),
+      isQuestion: false,
+      language: language,
+    ).parse();
+    // "How do I add a record" names nothing.
+    return request.title.isEmpty &&
+            request.lines.isEmpty &&
+            request.secrets.isEmpty &&
+            !request.isSecretUnclear &&
+            tokens.length > 3
+        ? null
+        : request;
   }
 }
 
@@ -494,7 +577,9 @@ class _Label {
 }
 
 class _RequestParser {
-  _RequestParser(String rest, {required this.isQuestion}) {
+  _RequestParser(String rest,
+      {required this.isQuestion, AssistantLanguage? language})
+      : language = language == AssistantLanguage.english ? null : language {
     var text = rest.replaceFirst(RecordRequest._articles, '');
     final named = RecordRequest._namedBy.firstMatch(text);
     if (named != null) {
@@ -510,7 +595,68 @@ class _RequestParser {
         if (!secrets
             .any((word) => match.start < word.end && word.start < match.end))
           _Label(null, match.group(1)!, match.start, match.end),
+      ..._otherUserLabels(secrets),
     ]..sort((a, b) => a.start.compareTo(b.start));
+  }
+
+  /// Set for a language other than English.
+  final AssistantLanguage? language;
+
+  /// "user name" in [language].
+  List<_Label> _otherUserLabels(List<SecretWord> secrets) {
+    final other = language;
+    if (other == null) return const [];
+    final tokens = other.tokensOf(body);
+    return [
+      for (final hit in other.hitsIn(tokens))
+        if (hit.about.contains(AssistantWord.user) &&
+            !RecordRequest._plainLabels.hasMatch(body.substring(
+                tokens[hit.start].start, tokens[hit.end - 1].end)) &&
+            !secrets.any((word) =>
+                tokens[hit.start].start < word.end &&
+                word.start < tokens[hit.end - 1].end))
+          _Label(null, 'username', tokens[hit.start].start,
+              tokens[hit.end - 1].end),
+    ];
+  }
+
+  /// Whether every word of [text] is a small or known word of [language].
+  bool _isOtherEverydayWord(String text) {
+    final other = language;
+    if (other == null) return false;
+    final tokens = other.tokensOf(text);
+    var known = 0;
+    for (final hit in other.hitsIn(tokens)) {
+      known += hit.end - hit.start;
+    }
+    return tokens.isNotEmpty && known == tokens.length;
+  }
+
+  /// [text] without the small words of [language] at its ends. A name such as
+  /// "El Corte" keeps its first word.
+  String _withoutFillers(String text) {
+    final other = language;
+    if (other == null) return text;
+    var result = text;
+    while (true) {
+      final tokens = other.tokensOf(result);
+      if (tokens.length < 2) return result;
+      final fillers = other
+          .hitsIn(tokens)
+          .where((hit) => hit.about.contains(AssistantWord.filler))
+          .toList();
+      if (fillers.isEmpty) return result;
+      final last = fillers.last, first = fillers.first;
+      if (last.end == tokens.length && last.start > 0) {
+        result = result.substring(0, tokens[last.start].start).trimRight();
+      } else if (first.start == 0 &&
+          first.end < tokens.length &&
+          result[0] == result[0].toLowerCase()) {
+        result = result.substring(tokens[first.end].start);
+      } else {
+        return result;
+      }
+    }
   }
 
   final bool isQuestion;
@@ -532,7 +678,13 @@ class _RequestParser {
   int? _valueStart(_Label label) {
     final match =
         RecordRequest._separator.firstMatch(body.substring(label.end));
-    return match == null ? null : label.end + match.end;
+    if (match != null) return label.end + match.end;
+    // Chinese, Japanese and Thai: "密码abc123".
+    return RegExp(r'[\u0E00-\u0E7F\u3041-\u30FF\u4E00-\u9FFF][!-~]')
+                .matchAsPrefix(body, label.end - 1) !=
+            null
+        ? label.end
+        : null;
   }
 
   static int _firstSpace(String text, int from) {
@@ -600,6 +752,16 @@ class _RequestParser {
         secrets: secrets, isSecretUnclear: _isUnclear);
   }
 
+  /// Whether [next] ends a value that starts at [start] and has its first
+  /// space at [firstEnd]. Chinese and Japanese go on without a space, as in
+  /// "用户名asha，密码abc123".
+  bool _isAfterValue(_Label next, int start, int firstEnd) =>
+      next.start >= firstEnd ||
+      next.start > start &&
+          RegExp(r'[\u0E00-\u0E7F\u3041-\u30FF\u4E00-\u9FFF]')
+                  .matchAsPrefix(body, next.start) !=
+              null;
+
   int _readPlain(_Label label) {
     final start = _valueStart(label)!;
     _titleEnd ??= label.start;
@@ -608,7 +770,8 @@ class _RequestParser {
     var end = body.length;
     for (final next in labels) {
       final isFirst = next.start == start && next.end <= firstEnd;
-      if ((isFirst || next.start >= firstEnd) && _hasValue(next)) {
+      if ((isFirst || _isAfterValue(next, start, firstEnd)) &&
+          _hasValue(next)) {
         end = next.start;
         break;
       }
@@ -616,10 +779,15 @@ class _RequestParser {
     final value = body
         .substring(start, end)
         .replaceFirst(
-            RegExp(r'[\s,;]*(?:\band\b)?[\s,;(]*$', caseSensitive: false), '')
+            RegExp(r'[\s,;，、；،؛]*(?:\band\b)?[\s,;，、；،؛(]*$',
+                caseSensitive: false),
+            '')
         .replaceFirst(isQuestion ? RegExp(r'\s*\?+$') : RegExp(r'$^'), '')
         .trim();
-    if (value.isNotEmpty) lines.add('${label.name}: $value');
+    if (value.isNotEmpty) {
+      lines.add(
+          '${label.name}: ${end < body.length ? _withoutFillers(value) : value}');
+    }
     return end;
   }
 
@@ -660,7 +828,9 @@ class _RequestParser {
           .trimRight()
           .replaceFirst(RegExp(r'\s+and$', caseSensitive: false), '');
     }
-    if (_isEverydayWord(value)) _bareSecret = label;
+    if (_isEverydayWord(value) || _isOtherEverydayWord(value)) {
+      _bareSecret = label;
+    }
     final looksTyped = RegExp(r'\p{L}', unicode: true).hasMatch(value) &&
         RegExp(r'[^\p{L}\p{M}]', unicode: true).hasMatch(value);
     final next = isLast ? null : labels.firstWhere((l) => l.start == end);
@@ -673,9 +843,10 @@ class _RequestParser {
         value.isNotEmpty &&
         !value.contains(RegExp(r'\s')) &&
         !value.startsWith(RegExp('[:=]')) &&
-        (isLast || !value.endsWith(',') && !value.endsWith(';')) &&
+        (isLast || !RegExp(r'[,;，、；،؛]$').hasMatch(value)) &&
         !(isQuestion && value.endsWith('?')) &&
-        !_isEverydayWord(value);
+        !_isEverydayWord(value) &&
+        !_isOtherEverydayWord(value);
     return isClear ? _take(label, value, end) : _leaveOut(label, start);
   }
 
@@ -688,7 +859,9 @@ class _RequestParser {
   int _secretEnd(int start) {
     final firstEnd = _firstSpace(body, start);
     for (final next in labels) {
-      if (next.start >= firstEnd && _endsSecret(next) && _hasValue(next)) {
+      if (_isAfterValue(next, start, firstEnd) &&
+          _endsSecret(next) &&
+          _hasValue(next)) {
         return next.start;
       }
     }
@@ -729,6 +902,7 @@ class _RequestParser {
           _isNamedBySecret
               ? RegExp(r'\s+(?:is|to|as)\s.*$|\s*[:=].*$', caseSensitive: false)
               : RegExp(r'\S+\s+(?:is|as)(?:\s.*)?$', caseSensitive: false));
+      if (language != null) title = _cut(title, RecordRequest._otherIs);
     }
     final bare = _bareSecret;
     if (_isNamedBySecret || bare != null) {
@@ -750,8 +924,12 @@ class _RequestParser {
           words.last.end == title.length) {
         title = title.substring(0, words.last.start);
       }
+      if (language != null) {
+        title = _withoutFillers(title)
+            .replaceFirst(RegExp(r'[\s，、；：。！（،؛।的の]+$'), '');
+      }
     } while (title != before);
-    return title;
+    return language != null && _isOtherEverydayWord(title) ? '' : title;
   }
 
   /// "Netflix tiger password" and "4821 SBI mpin": the secret came first.

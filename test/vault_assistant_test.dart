@@ -210,6 +210,9 @@ void main() {
       'lib/services/record_reader.dart',
       'lib/services/record_drafter.dart',
       'lib/services/secret_words.dart',
+      'lib/services/assistant_language.dart',
+      'lib/services/folded_text.dart',
+      'lib/services/name_sound.dart',
     ]) {
       final source = File(path).readAsStringSync();
       for (final banned in [
