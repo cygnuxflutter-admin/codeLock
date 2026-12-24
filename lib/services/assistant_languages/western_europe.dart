@@ -60,11 +60,12 @@ cleared: No guardado. CodeLock se bloqueó, así que se borró.
 openBackup: Abrir copia de seguridad
 openGenerator: Abrir generador de contraseñas
 openSettings: Abrir Ajustes
+closest: Lo más parecido: {name}.
 words.filler: mi,mis,el,la,los,las,un,una,de,del,en,y,o,es,son,está,están,qué,que,cuál,cuáles,dónde,cuándo,cómo,muestra,mostrar,muéstrame,enseña,busca,buscar,encuentra,dame,dime,abre,quiero,necesito,por,favor,para,con,tengo,hay,registro,registros,cuenta,pronto,puedo,hago,se,su,al,me,todos,todas,caja fuerte
 words.add: añade,añadir,agrega,agregar,guarda,guardar
 words.user: usuario,nombre de usuario,correo,correo electrónico
-words.password: contraseña,contraseñas,clave,claves,contraseña*
-words.pin: pin
+words.password: contraseña,contraseñas,clave,claves,contraseña*,contra
+words.pin: pin,nip
 words.forgot: olvidé,olvidado,olvidada,olvido,recuperar
 words.reused: repetidas,repetida,repetido,duplicadas,duplicados,iguales,misma,mismas,reutilizadas
 words.weak: débil,débiles,mala,malas,insegura,inseguras
@@ -137,6 +138,7 @@ cleared: Não salvo. O CodeLock foi bloqueado, então isto foi apagado.
 openBackup: Abrir backup
 openGenerator: Abrir gerador de senhas
 openSettings: Abrir Configurações
+closest: O mais parecido: {name}.
 words.filler: meu,meus,minha,minhas,o,a,os,as,um,uma,do,da,dos,das,em,no,na,e,ou,é,são,está,estão,que,qual,quais,onde,quando,como,mostrar,mostre,mostra,encontrar,encontre,procurar,procure,buscar,busque,abrir,abra,quero,preciso,por,favor,para,com,tenho,registro,registros,conta,breve,todos,todas,me,seu,sua,logo,eu,posso,faço,cofre
 words.add: adicionar,adicione,adiciona,salvar,salve,guardar
 words.user: usuário,nome de usuário,utilizador,e-mail
@@ -214,11 +216,12 @@ cleared: Non enregistré. CodeLock s'est verrouillé, ceci a donc été effacé.
 openBackup: Ouvrir la sauvegarde
 openGenerator: Ouvrir le générateur
 openSettings: Ouvrir les Paramètres
+closest: Le plus proche : {name}.
 words.filler: mon,ma,mes,le,la,les,un,une,de,du,des,en,et,ou,est,sont,que,quoi,quel,quelle,quels,quelles,où,quand,comment,affiche,afficher,montre,montrer,trouve,trouver,cherche,chercher,donne,ouvre,ouvrir,veux,voudrais,besoin,pour,avec,sur,je,moi,vous,votre,fiche,fiches,compte,bientôt,tous,toutes,il,elle,ce,qui,bien,reste,restent,s,l,d,j,ai,stp,svp,coffre fort,coffre
 words.add: ajoute,ajouter,ajoutez,enregistre,enregistrer
 words.user: identifiant,nom d'utilisateur,utilisateur,adresse mail
 words.password: mot de passe,mots de passe,mdp
-words.pin: pin
+words.pin: pin,code confidentiel,code secret
 words.forgot: oublié,oubliée,oublier,récupérer
 words.reused: réutilisés,réutilisé,doublons,doublon,identiques,même,mêmes,répétés
 words.weak: faible,faibles,mauvais
@@ -291,11 +294,12 @@ cleared: Nicht gespeichert. CodeLock wurde gesperrt, darum wurde dies gelöscht.
 openBackup: Backup öffnen
 openGenerator: Passwortgenerator öffnen
 openSettings: Einstellungen öffnen
+closest: Ähnlichster Name: {name}.
 words.filler: mein,meine,meinen,meiner,meinem,mir,ich,der,die,das,den,dem,ein,eine,einen,von,für,in,im,und,oder,ist,sind,was,welche,welches,wo,wann,wie,zeige,zeig,zeigen,finde,finden,suche,suchen,gib,öffne,öffnen,will,möchte,brauche,bitte,mit,auf,zu,habe,gibt,es,eintrag,einträge,konto,bald,alle,mal,du,sie,kann,läuft,ab,tresor
 words.add: hinzufügen,füge hinzu,speichere,speichern,füge,hinzu
 words.user: benutzername,benutzer,nutzername
 words.password: passwort,passwörter,kennwort,kennwörter,passwort*,passwört*,kennwort*,kennwört*
-words.pin: pin
+words.pin: pin,geheimzahl*,geheimnummer*
 words.forgot: vergessen,vergaß,wiederherstellen
 words.reused: mehrfach,gleiche,gleichen,doppelt,doppelte,wiederverwendet
 words.weak: schwach,schwache,schwachen,schlecht,schlechte
@@ -368,6 +372,7 @@ cleared: Non salvato. CodeLock si è bloccato, quindi è stato cancellato.
 openBackup: Apri backup
 openGenerator: Apri generatore di password
 openSettings: Apri Impostazioni
+closest: Il più simile: {name}.
 words.filler: mio,mia,miei,mie,il,lo,la,i,gli,le,un,una,di,del,della,delle,dei,in,nel,e,o,è,sono,che,cosa,quale,quali,dove,quando,come,mostra,mostrami,trova,trovami,cerca,dammi,dimmi,apri,voglio,serve,per,favore,con,su,ho,voce,voci,account,presto,tutti,tutte,mi,quanto,restano,cassaforte
 words.add: aggiungi,aggiungere,salva,salvare
 words.user: utente,nome utente
@@ -445,10 +450,11 @@ cleared: Niet opgeslagen. CodeLock werd vergrendeld, dus dit is gewist.
 openBackup: Back-up openen
 openGenerator: Wachtwoordgenerator openen
 openSettings: Instellingen openen
+closest: Lijkt het meest: {name}.
 words.filler: mijn,de,het,een,van,voor,in,en,of,is,zijn,wat,welke,waar,wanneer,hoe,toon,laat,zien,zoek,vind,geef,open,wil,heb,nodig,graag,met,op,ik,je,me,item,items,account,binnenkort,alle,blijven,er,aub,alsjeblieft
 words.add: toevoegen,voeg toe,bewaar,opslaan,voeg,toe
 words.user: gebruikersnaam,gebruiker
-words.password: wachtwoord,wachtwoorden,wachtwoord*
+words.password: wachtwoord,wachtwoorden,wachtwoord*,ww
 words.pin: pin,pincode*
 words.forgot: vergeten,herstellen
 words.reused: hergebruikte,hergebruikt,dubbele,dubbel,zelfde,dezelfde
@@ -522,6 +528,7 @@ cleared: Inte sparat. CodeLock låstes, så detta rensades.
 openBackup: Öppna säkerhetskopia
 openGenerator: Öppna lösenordsgenerator
 openSettings: Öppna Inställningar
+closest: Närmaste träff: {name}.
 words.filler: min,mitt,mina,den,det,de,en,ett,av,för,i,och,eller,är,vad,vilka,vilken,var,när,hur,visa,hitta,sök,ge,öppna,vill,behöver,med,på,till,jag,mig,har,post,poster,konto,snart,alla,tack,snälla
 words.add: lägg till,lägga till,spara
 words.user: användarnamn,användare
@@ -599,6 +606,7 @@ cleared: Ikke gemt. CodeLock blev låst, så dette blev slettet.
 openBackup: Åbn sikkerhedskopi
 openGenerator: Åbn adgangskodegenerator
 openSettings: Åbn Indstillinger
+closest: Nærmeste match: {name}.
 words.filler: min,mit,mine,den,det,de,en,et,af,for,i,og,eller,er,hvad,hvilke,hvilken,hvor,hvornår,hvordan,vis,find,søg,giv,åbn,vil,skal,bruge,med,på,til,jeg,mig,har,post,poster,konto,snart,alle,tak,venligst
 words.add: tilføj,tilføje,gem
 words.user: brugernavn,bruger
@@ -676,6 +684,7 @@ cleared: Ikke lagret. CodeLock ble låst, så dette ble slettet.
 openBackup: Åpne sikkerhetskopi
 openGenerator: Åpne passordgenerator
 openSettings: Åpne Innstillinger
+closest: Nærmeste treff: {name}.
 words.filler: min,mitt,mine,den,det,de,en,et,av,for,i,og,eller,er,hva,hvilke,hvilken,hvor,når,hvordan,vis,finn,søk,gi,åpne,vil,trenger,med,på,til,jeg,meg,har,oppføring,oppføringer,konto,snart,alle,takk
 words.add: legg til,legge til,lagre
 words.user: brukernavn,bruker
@@ -753,11 +762,12 @@ cleared: Ei tallennettu. CodeLock lukittui, joten tämä tyhjennettiin.
 openBackup: Avaa varmuuskopiointi
 openGenerator: Avaa salasanageneraattori
 openSettings: Avaa asetukset
+closest: Lähin osuma: {name}.
 words.filler: minun,mun,minä,on,ovat,ja,tai,mikä,mitkä,mitä,missä,milloin,miten,kuinka,näytä,etsi,hae,anna,avaa,haluan,tarvitsen,kaikki,pian,tietue,tietueet,tili,tilin,ole,onko,kiitos,mulla,minulla
 words.add: lisää,tallenna
 words.user: käyttäjätunnus,käyttäjänimi,käyttäjä
 words.password: salasana,salasanat,salasanan,salasanani,salasanaa,salasanoja,salasan*
-words.pin: pin,pinkoodi*
+words.pin: pin,pinkoodi*,tunnusluku,tunnusluvun,tunnuslukuni
 words.forgot: unohd*,unohtu*,palauttaa
 words.reused: uudelleen,samat,sama,toistuvat
 words.weak: heikko,heikot,heikkoja,huono,huonot

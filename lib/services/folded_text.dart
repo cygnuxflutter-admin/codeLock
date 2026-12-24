@@ -1,19 +1,22 @@
+import 'package:code_lock/services/plain_text.dart';
+
 /// Text in lower case, without accents and spelling variants, so "contrasena"
 /// matches "contraseña" and "કમજોર" matches however its vowels were typed.
 ///
 /// Every character remembers where it came from.
 class FoldedText {
   FoldedText(String original) {
+    final plain = PlainText(original);
     final folded = StringBuffer();
-    for (var i = 0; i < original.length; i++) {
-      final unit = original.codeUnitAt(i);
+    for (var i = 0; i < plain.text.length; i++) {
+      final unit = plain.text.codeUnitAt(i);
       if (_isDropped(unit)) continue;
-      var letter = original[i];
+      var letter = plain.text[i];
       letter = _table[letter] ?? letter.toLowerCase();
       letter = _table[letter] ?? letter;
       if (letter.length > 1 && letter.startsWith('i')) letter = 'i';
       for (var k = 0; k < letter.length; k++) {
-        _starts.add(i);
+        _starts.add(plain.starts[i]);
       }
       folded.write(letter);
     }
@@ -31,7 +34,6 @@ class FoldedText {
 
   static bool _isDropped(int unit) =>
       unit >= 0x0300 && unit <= 0x036F || // combining accents
-      unit >= 0x200B && unit <= 0x200F || // joiners and direction marks
       unit >= 0x064B && unit <= 0x0652 || // Arabic vowel marks
       unit == 0x0670 ||
       unit == 0x0640 ||

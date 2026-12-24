@@ -491,6 +491,7 @@ class RecordRequest {
     return _RequestParser(
       rest.trimLeft(),
       isQuestion: _question.hasMatch(text),
+      isInEnglish: true,
       language: language,
     ).parse();
   }
@@ -540,7 +541,7 @@ class _OtherLanguage {
       // "保存的密码" are saved passwords.
       if (language.isUnspaced && RegExp('^[的しさ済]').hasMatch(after)) continue;
       // Nothing after a password may be taken for a part of the sentence.
-      final secrets = SecretWords.find(text.substring(0, start));
+      final secrets = SecretWords.find(text.substring(0, start), language);
       if (secrets.isNotEmpty && (!isLast || isStarted)) continue;
       isRequest = true;
       rest = isFirst && !isLast
@@ -578,7 +579,9 @@ class _Label {
 
 class _RequestParser {
   _RequestParser(String rest,
-      {required this.isQuestion, AssistantLanguage? language})
+      {required this.isQuestion,
+      this.isInEnglish = false,
+      AssistantLanguage? language})
       : language = language == AssistantLanguage.english ? null : language {
     var text = rest.replaceFirst(RecordRequest._articles, '');
     final named = RecordRequest._namedBy.firstMatch(text);
@@ -588,7 +591,7 @@ class _RequestParser {
           text.substring(named.end).replaceFirst(RecordRequest._articles, '');
     }
     body = text;
-    final secrets = SecretWords.find(body);
+    final secrets = _secretsIn(body);
     labels = [
       for (final word in secrets) _Label(word.kind, '', word.start, word.end),
       for (final match in RecordRequest._plainLabels.allMatches(body))
@@ -601,6 +604,21 @@ class _RequestParser {
 
   /// Set for a language other than English.
   final AssistantLanguage? language;
+
+  /// Whether the word for "add" was English.
+  final bool isInEnglish;
+
+  /// In "Add Sandi Shah" the word of another language is a name, unless a value
+  /// clearly follows.
+  List<SecretWord> _secretsIn(String text) => [
+        for (final word
+            in SecretWords.find(text, isInEnglish ? null : language))
+          if (!isInEnglish ||
+              !word.isForeign ||
+              text.substring(0, word.start).trim().isNotEmpty ||
+              RegExp(r'^\s*[:=：]').hasMatch(text.substring(word.end)))
+            word,
+      ];
 
   /// "user name" in [language].
   List<_Label> _otherUserLabels(List<SecretWord> secrets) {
@@ -738,9 +756,18 @@ class _RequestParser {
   }
 
   /// "pass" and "pw" are also parts of names, as in "PW Skills".
-  bool _isShortWord(_Label label) =>
-      RegExp(r'^(?:pass|pw)$', caseSensitive: false)
-          .hasMatch(body.substring(label.start, label.end));
+  bool _isShortWord(_Label label) {
+    final word = body.substring(label.start, label.end);
+    return RegExp(r'^(?:pass|pw)$', caseSensitive: false).hasMatch(word) ||
+        SecretWords.isShort(word);
+  }
+
+  /// "tiger로" and "Tiger42。" have more after the password, and only the user
+  /// knows where it ends.
+  static final _hasEnding = RegExp(
+      r'[!-~][^\p{Script=Latin}\p{N}\x00-\x7F]*'
+      r'(?:(?!\p{Script=Latin})[\p{L}\p{M}]|[。．｡！？…।؟۔、，；：؛」』）])+$',
+      unicode: true);
 
   RecordRequest parse() {
     var at = 0;
@@ -844,6 +871,10 @@ class _RequestParser {
         !value.contains(RegExp(r'\s')) &&
         !value.startsWith(RegExp('[:=]')) &&
         (isLast || !RegExp(r'[,;，、；،؛]$').hasMatch(value)) &&
+        !_hasEnding.hasMatch(value) &&
+        !RegExp(r'[。．｡！？…।؟۔、，；؛]$').hasMatch(value) &&
+        !(language?.code == 'tr' &&
+            RegExp(r"['’]\p{L}{1,4}$", unicode: true).hasMatch(value)) &&
         !(isQuestion && value.endsWith('?')) &&
         !_isEverydayWord(value) &&
         !_isOtherEverydayWord(value);
@@ -918,7 +949,7 @@ class _RequestParser {
               RegExp('(?:^|[\\s,;:]+)(?:${RecordRequest._titleJunk})\$',
                   caseSensitive: false),
               '');
-      final words = SecretWords.find(title);
+      final words = _secretsIn(title);
       if (words.isNotEmpty &&
           words.last.kind == SecretKind.password &&
           words.last.end == title.length) {

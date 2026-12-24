@@ -60,6 +60,7 @@ cleared: Not saved. CodeLock locked, so this was cleared.
 openBackup: Open Backup & Data
 openGenerator: Open password generator
 openSettings: Open Settings
+closest: Closest match: {name}.
 words.filler: the,my,is,are,do,does,have,what,which,where,how,please,show,find,give,tell,open,need,want,all,any,with,for,your,you,can,i,a,an,to,of,in,on,it,up,date,me,was,when,who,am,be,if,not,this,that,did,could,would,has,get,see,about,record,records,account,vault,stay,soon,work,works,without
 words.add: add,save
 words.user: username
@@ -137,6 +138,7 @@ cleared: સચવાયું નથી. CodeLock લોક થયું, ત�
 openBackup: બેકઅપ ખોલો
 openGenerator: પાસવર્ડ જનરેટર ખોલો
 openSettings: સેટિંગ્સ ખોલો
+closest: સૌથી નજીકનું નામ: {name}.
 words.filler: મારો,મારા,મારી,મારું,મને,મારે,નો,ની,નું,ના,ને,માં,થી,માટે,છે,શું,કયો,કયા,કઈ,કયું,ક્યાં,ક્યારે,કેમ,કેવી,રીતે,બતાવો,બતાવ,આપો,આપ,શોધો,શોધી,શોધ,જોઈએ,જોઈ,જોવો,જોવું,ખોલો,કહો,અને,આ,તે,પણ,બધા,બધી,હું,કોઈ,કંઈ,વિગત,રેકોર્ડ,ખાતું,લોગિન,થાય,કરો,કરું,કરવું,જલદી,કે,નહીં,નહિ,ગયો,ગયા,ગઈ,ગઇ,કોડ
 words.add: ઉમેરો,ઉમેર,ઉમેરવું છે,ઉમેરવો છે,ઉમેરી દો,એડ કરો,સેવ કરો,સાચવો,સાચવી લો
 words.user: યુઝરનેમ,યુઝર નેમ,યુઝર,યુઝર આઈડી,વપરાશકર્તા નામ,ઇમેઇલ,ઈમેલ,ઇમેલ
@@ -214,6 +216,7 @@ cleared: Sachvayu nathi. CodeLock lock thayu, tethi aa bhusi nakhyu.
 openBackup: Backup kholo
 openGenerator: Password generator kholo
 openSettings: Settings kholo
+closest: Sauthi najik nu naam: {name}.
 words.filler: maro,mara,mari,maru,mane,mare,nu,ni,chhe,che,chhu,shu,su,kayo,kaya,kai,kayu,kya,kyare,kem,kevi,rite,batavo,batav,batavi,aapo,aap,apo,shodho,shodhi,shodh,joiye,joie,joye,joiae,jovo,jovu,kholo,kaho,kadho,ane,athva,badha,badhi,koi,vigat,khatu,thay,karvu,karu,jaldi,mate,hoy,nathi,tamaro,tamaru,ke,nahi,nai,gayo,gai,gaya,code
 words.add: umero,umeri,umeri do,umeri aapo,umervu chhe,add karo,add kari do,add kari aapo,add karvu chhe,save karo,sachvo,jodo
 words.user: username,user name,user id
@@ -291,6 +294,7 @@ cleared: सहेजा नहीं गया. CodeLock लॉक हुआ, �
 openBackup: बैकअप खोलें
 openGenerator: पासवर्ड जनरेटर खोलें
 openSettings: सेटिंग्स खोलें
+closest: सबसे मिलता-जुलता नाम: {name}.
 words.filler: मेरा,मेरे,मेरी,मुझे,का,के,की,को,में,से,है,हैं,क्या,कौन,कौनसा,कहाँ,कब,कैसे,दिखाओ,दिखाइए,दिखाएं,दिखा,दो,बताओ,बताइए,बताएं,ढूँढो,ढूंढो,खोजो,खोलो,चाहिए,और,या,यह,वह,सभी,सब,मैं,कोई,कुछ,जानकारी,रिकॉर्ड,खाता,लॉगिन,होगा,होता,रहा,करो,करें,करना,जल्द,जल्दी,लिए,नहीं,नही,गया,गई,कोड
 words.add: जोड़ो,जोड़ें,जोड़ दो,जोड़,जोड़ना है,ऐड करो,एड करो,सेव करो,सेव करें,सहेजो,सहेजें
 words.user: यूज़रनेम,यूजर नेम,यूज़र,यूजर आईडी,उपयोगकर्ता नाम,ईमेल
@@ -368,6 +372,7 @@ cleared: Save nahi hua. CodeLock lock hua, isliye yeh mita diya gaya.
 openBackup: Backup kholein
 openGenerator: Password generator kholein
 openSettings: Settings kholein
+closest: Sabse milta-julta naam: {name}.
 words.filler: mera,mere,meri,mujhe,mujhko,ka,ki,ke,ko,mein,hai,hain,kya,kaun,kaunsa,kahan,kab,kaise,dikhao,dikhaye,dikha,batao,bataye,bataiye,dhundo,dhoondo,khojo,kholo,chahiye,aur,yeh,woh,sabhi,sab,main,koi,kuch,hoga,hota,raha,karo,karna,kare,liye,nahi,ya,nahin,gaya,gayi,code
 words.add: jodo,jod do,jodna hai,add karo,add kar do,add karna hai,save karo,save kar do,save kare
 words.user: username,user name,user id

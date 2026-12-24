@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:code_lock/services/assistant_language.dart';
 import 'package:code_lock/services/folded_text.dart';
+import 'package:code_lock/services/plain_text.dart';
 
 /// What a word such as "password" or "cvv" announces.
 enum SecretKind { password, pin, cardCode, other }
@@ -11,7 +12,11 @@ class SecretWord {
   final SecretKind kind;
   final int start, end;
 
-  const SecretWord(this.kind, this.start, this.end);
+  /// In neither English, Hindi nor Gujarati. It can be a name there, such as
+  /// "Sandi".
+  final bool isForeign;
+
+  const SecretWord(this.kind, this.start, this.end, {this.isForeign = false});
 }
 
 /// Finds the words that announce a secret: in English, Hindi and Gujarati with
@@ -25,8 +30,15 @@ class SecretWords {
   static const _before = r'(?<![\p{L}\p{M}\p{N}])';
   static const _after = r'(?![\p{L}\p{M}])';
 
-  static RegExp _words(String pattern) => RegExp('$_before(?:$pattern)$_after',
-      caseSensitive: false, unicode: true);
+  /// Chinese, Japanese, Korean and Thai write "PIN" without a space next to it.
+  static const _unspaced =
+      r'[\u0E00-\u0E7F\u3041-\u30FF\u4E00-\u9FFF\uAC00-\uD7A3]';
+
+  static RegExp _words(String pattern) => RegExp(
+      '(?<!(?!$_unspaced)[\\p{L}\\p{M}\\p{N}])(?:$pattern)'
+      '(?!(?!$_unspaced)[\\p{L}\\p{M}])',
+      caseSensitive: false,
+      unicode: true);
 
   static final Map<SecretKind, RegExp> _patterns = {
     SecretKind.password: _words(
@@ -58,14 +70,54 @@ class SecretWords {
   static final Map<SecretKind, RegExp> _otherLanguages = {
     SecretKind.password: _wordsAbout(AssistantWord.password),
     SecretKind.pin: _wordsAbout(AssistantWord.pin),
+    // "code 4821", but not "código postal".
+    SecretKind.other: RegExp(
+        '$_before(?:codigo|codice|codi|kod|kode|koodi|cod|code\\s+\\p{L}+|код|קוד|رمز|كود)'
+        '(?=\\s*(?:(?:is|es|e|est|ist|er|ar|jest)\\s|[:=])?\\s*\\S*\\p{Nd})'
+        '|(?:代码|代碼|验证码|驗證碼|コード|코드)(?=[是はは는은:=\\s]*\\p{Nd})',
+        unicode: true),
   };
+
+  /// Short words that are also names or other words elsewhere. They count only
+  /// in a question in their own language.
+  static const _onlyInLanguage = {
+    'mk': 'vi',
+    'ww': 'nl',
+    'contra': 'es',
+    'nip': 'es',
+    'пасс': 'ru',
+  };
+
+  static final Map<String, RegExp> _shortWords = {
+    for (final entry in _onlyInLanguage.entries)
+      entry.key: RegExp('$_before${entry.key}$_after', unicode: true),
+  };
+
+  /// Whether [word] is one of the short words, which are easily something else.
+  static bool isShort(String word) =>
+      _onlyInLanguage.containsKey(FoldedText.of(word));
+
+  /// Languages the assistant does not speak, but takes for a related one.
+  static const _otherPasswords = ['geslo', 'gesla', 'parool', 'slaptazodis'];
+
+  /// Germanic languages join words, as in "Netflixpasswort".
+  static final _joined = RegExp(
+      r'(?<=[\p{L}]{2})(?:passwort|kennwort|wachtwoord|losenord|passord|'
+      r'adgangskode|geheimzahl|password)'
+      '$_after',
+      unicode: true);
 
   static RegExp _wordsAbout(AssistantWord about) {
     // By word, because the longest has to come first.
-    final spaced = <String, String>{}, unspaced = <String, String>{};
+    final spaced = <String, String>{
+      if (about == AssistantWord.password)
+        for (final word in _otherPasswords) word: word,
+    };
+    final unspaced = <String, String>{};
     for (final language in AssistantLanguage.all) {
       for (final entry in language.wordsAbout(about)) {
         final word = entry.key;
+        if (_onlyInLanguage.containsKey(word)) continue;
         if (_patterns.values
             .any((pattern) => pattern.stringMatch(word) == word)) continue;
         final pattern = RegExp.escape(word).replaceAll(' ', r'\s+');
@@ -79,11 +131,14 @@ class SecretWords {
           final hasEnding =
               !RegExp(r'^[a-z]').hasMatch(word) && word.length > 3 ||
                   RegExp(r'^[가-힣]{2,}$').hasMatch(word);
-          final ending = entry.value
-              ? r'[\p{L}\p{M}]*'
-              : hasEnding
-                  ? r'[\p{L}\p{M}]{0,4}'
-                  : '';
+          // "암호화폐" is a cryptocurrency.
+          final ending = word == '암호'
+              ? r'(?!화)[\p{L}\p{M}]{0,2}'
+              : entry.value
+                  ? r'[\p{L}\p{M}]*'
+                  : hasEnding
+                      ? r'[\p{L}\p{M}]{0,4}'
+                      : '';
           spaced[word] = '$pattern$ending';
         }
       }
@@ -99,20 +154,36 @@ class SecretWords {
         unicode: true);
   }
 
-  /// Every secret word in [text], in order and without overlaps.
-  static List<SecretWord> find(String text) {
-    final folded = FoldedText(text);
+  /// Every secret word in [text], in order and without overlaps. [language] is
+  /// the one of the question, and adds its short words.
+  static List<SecretWord> find(String text, [AssistantLanguage? language]) {
+    final folded = FoldedText(text), plain = PlainText(text);
+    SecretWord inFolded(SecretKind kind, Match match) => SecretWord(
+        kind, folded.originalAt(match.start), folded.originalAt(match.end),
+        isForeign: true);
     final found = [
       for (final entry in _patterns.entries)
-        for (final match in entry.value.allMatches(text))
-          SecretWord(entry.key, match.start, match.end),
+        for (final match in entry.value.allMatches(plain.text))
+          SecretWord(
+              entry.key, plain.starts[match.start], plain.starts[match.end]),
       for (final entry in _otherLanguages.entries)
         for (final match in entry.value.allMatches(folded.text))
-          SecretWord(entry.key, folded.originalAt(match.start),
-              folded.originalAt(match.end)),
-      for (final match in _longWord.allMatches(text))
+          inFolded(entry.key, match),
+      for (final match in _joined.allMatches(folded.text))
+        inFolded(
+            match.group(0)! == 'geheimzahl'
+                ? SecretKind.pin
+                : SecretKind.password,
+            match),
+      for (final entry in _onlyInLanguage.entries)
+        if (entry.value == language?.code)
+          for (final match in _shortWords[entry.key]!.allMatches(folded.text))
+            inFolded(entry.key == 'nip' ? SecretKind.pin : SecretKind.password,
+                match),
+      for (final match in _longWord.allMatches(plain.text))
         if (_isMisspelt(match.group(0)!.toLowerCase()))
-          SecretWord(SecretKind.password, match.start, match.end),
+          SecretWord(SecretKind.password, plain.starts[match.start],
+              plain.starts[match.end]),
     ]..sort((a, b) {
         final byStart = a.start.compareTo(b.start);
         return byStart != 0 ? byStart : b.end.compareTo(a.end);

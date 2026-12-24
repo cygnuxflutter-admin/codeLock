@@ -60,11 +60,12 @@ cleared: 没有保存。CodeLock 已锁定，所以内容被清除了。
 openBackup: 打开备份
 openGenerator: 打开密码生成器
 openSettings: 打开设置
+closest: 最接近的结果：{name}。
 words.filler: 我的,我,的,是,有,什么,哪些,哪个,哪里,怎么,怎样,如何,显示,查看,看,查找,查,找,给我,告诉,打开,想,要,需要,请,吗,呢,了,和,所有,全部,记录,账号,帐号,账户,快,把,在,给,帮
 words.add: 添加,新增,加上,保存,存一下
 words.user: 用户名,邮箱,用户
 words.password: 密码,口令
-words.pin: 个人识别码
+words.pin: 个人识别码,pin码,pin碼
 words.forgot: 忘记,忘了,找回
 words.reused: 重复,相同,一样
 words.weak: 弱,不安全的密码
@@ -137,11 +138,12 @@ cleared: 沒有儲存。CodeLock 已鎖定，所以內容被清除了。
 openBackup: 打開備份
 openGenerator: 打開密碼產生器
 openSettings: 打開設定
+closest: 最接近的結果：{name}。
 words.filler: 我的,我,的,是,有,什麼,哪些,哪個,哪裡,怎麼,怎樣,如何,顯示,查看,看,尋找,查,找,給我,告訴,打開,想,要,需要,請,嗎,呢,了,和,所有,全部,記錄,帳號,帳戶,快,把,在,給,幫
 words.add: 新增,加入,儲存,添加
 words.user: 使用者名稱,電子郵件,信箱,使用者
 words.password: 密碼,口令
-words.pin: 個人識別碼
+words.pin: 個人識別碼,pin碼,pin码
 words.forgot: 忘記,忘了,找回
 words.reused: 重複,相同,一樣
 words.weak: 弱
@@ -214,11 +216,12 @@ cleared: 保存していません。CodeLockがロックされたため、消去
 openBackup: バックアップを開く
 openGenerator: パスワード生成を開く
 openSettings: 設定を開く
+closest: 最も近い名前：{name}。
 words.filler: 私の,私,僕,の,は,が,を,に,で,と,も,ある,です,ます,何,なに,どれ,どこ,いつ,どう,どのくらい,表示,見せて,見たい,探して,探す,教えて,開いて,ください,欲しい,全部,すべて,もうすぐ,記録,アカウント,して,か,みせて
 words.add: 追加して,追加,登録して,登録,保存して,保存
 words.user: ユーザー名,ユーザーネーム,メールアドレス,メール
-words.password: パスワード,暗証
-words.pin: 暗証番号,ピン
+words.password: パスワード,暗証,パスコード
+words.pin: 暗証番号,ピン,pinコード
 words.forgot: 忘れた,忘れ,思い出せ
 words.reused: 使い回し,同じ,重複
 words.weak: 弱い,危ない
@@ -291,10 +294,11 @@ cleared: 저장하지 않았습니다. CodeLock이 잠겨 내용을 지웠습니
 openBackup: 백업 열기
 openGenerator: 비밀번호 생성기 열기
 openSettings: 설정 열기
+closest: 가장 비슷한 이름: {name}.
 words.filler: 내,나의,제,나,저,은,는,이,가,을,를,의,에,뭐,뭐야,무엇,어떤,어디,언제,어떻게,얼마나,보여줘,보여,보기,찾아줘,찾아,찾기,알려줘,열어줘,열기,원해,필요해,모든,전부,있어,기록,계정,곧,좀,주세요
 words.add: 추가해줘,추가해,추가,저장해줘,저장해,저장
 words.user: 사용자 이름,사용자명,아이디,이메일
-words.password: 비밀번호,비번,패스워드
+words.password: 비밀번호,비번,패스워드,암호
 words.pin: 핀,핀번호
 words.forgot: 잊어*,잊었*,까먹*,복구
 words.reused: 중복*,같은,재사용*
@@ -368,11 +372,12 @@ cleared: ไม่ได้บันทึก CodeLock ล็อกแล้ว 
 openBackup: เปิดการสำรองข้อมูล
 openGenerator: เปิดตัวสร้างรหัสผ่าน
 openSettings: เปิดการตั้งค่า
+closest: ชื่อที่ใกล้เคียงที่สุด: {name}
 words.filler: ของฉัน,ของผม,ฉัน,ผม,ของ,คือ,เป็น,มี,อะไร,ไหน,ที่ไหน,เมื่อไหร่,อย่างไร,ยังไง,แค่ไหน,แสดง,ดู,ค้นหา,หา,ขอ,ให้,บอก,เปิด,อยาก,ต้องการ,ทั้งหมด,ที่,กำลังจะ,รายการ,บัญชี,หน่อย,ครับ,ค่ะ,ไหม,ที่ใช้,ใช้
 words.add: เพิ่ม,บันทึก
 words.user: ชื่อผู้ใช้,ผู้ใช้,อีเมล
-words.password: รหัสผ่าน,พาสเวิร์ด
-words.pin: พิน
+words.password: รหัสผ่าน,พาสเวิร์ด,รหัส
+words.pin: พิน,รหัสพิน,รหัส pin
 words.forgot: ลืม,กู้รหัส
 words.reused: ซ้ำ,เหมือนกัน
 words.weak: อ่อนแอ,อ่อน,ไม่ดี

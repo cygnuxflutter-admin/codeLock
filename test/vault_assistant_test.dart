@@ -212,6 +212,7 @@ void main() {
       'lib/services/secret_words.dart',
       'lib/services/assistant_language.dart',
       'lib/services/folded_text.dart',
+      'lib/services/plain_text.dart',
       'lib/services/name_sound.dart',
     ]) {
       final source = File(path).readAsStringSync();

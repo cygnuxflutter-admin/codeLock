@@ -1,7 +1,7 @@
 /// Compares names across scripts by their consonants, so "ફેસબુક" and "فيسبوك"
 /// find a record named "Facebook".
 class NameSound {
-  NameSound._(this._shape)
+  NameSound._(this._word, this._isLatin, this._shape)
       : _consonants = _shape
             .replaceAll('.', '')
             // "m" and "n" sound alike before "p" and "b".
@@ -9,50 +9,67 @@ class NameSound {
             // "Sunrise" ends in the sound of "z".
             .replaceAll(RegExp(r'j$'), 's');
 
+  factory NameSound.of(String foldedWord) {
+    final isLatin = RegExp(r'^[a-z\d]+$').hasMatch(foldedWord);
+    return NameSound._(
+        foldedWord,
+        isLatin,
+        (isLatin ? _fromLatin(foldedWord) : _fromOther(foldedWord))
+            .replaceAll(RegExp(r'\.+'), '.')
+            // Doubled letters sound like one.
+            .replaceAllMapped(
+                RegExp(r'([a-z])\1+'), (match) => match.group(1)!));
+  }
+
+  final String _word;
+  final bool _isLatin;
+
   /// The consonants with "." where vowels are, for example "f.sb.k".
   final String _shape;
   final String _consonants;
 
-  factory NameSound.of(String foldedWord) => NameSound._(
-      (_isLatin(foldedWord) ? _fromLatin(foldedWord) : _fromOther(foldedWord))
-          .replaceAll(RegExp(r'\.+'), '.')
-          // Doubled letters sound like one.
-          .replaceAllMapped(RegExp(r'([a-z])\1+'), (match) => match.group(1)!));
+  late final bool _isTamil = RegExp(r'[\u0B80-\u0BFF]').hasMatch(_word);
+  late final bool _isLoose =
+      _isTamil || RegExp(r'[\u0590-\u06FF]').hasMatch(_word);
 
-  static bool _isLatin(String word) => RegExp(r'^[a-z\d]+$').hasMatch(word);
+  /// The word said letter by letter: "એસબીઆઈ" is SBI.
+  late final NameSound? _spelled = _isLatin && _word.length <= 5
+      ? NameSound.of(_word.split('').map((l) => _letterNames[l] ?? '').join())
+      : null;
 
-  /// Whether both words, already folded, are one name in two scripts.
-  static bool isSame(String typed, String name) {
-    if (_isLatin(typed) == _isLatin(name)) return false;
-    final typedSound = NameSound.of(typed), nameSound = NameSound.of(name);
-    if (typedSound._matches(nameSound, '$typed$name')) return true;
-    // Said letter by letter: "એસબીઆઈ" is SBI.
-    final letters = _isLatin(name) ? name : typed;
-    if (letters.length > 5) return false;
-    final spelled = letters.split('').map((l) => _letterNames[l] ?? '').join();
-    return (_isLatin(name) ? typedSound : nameSound)
-        ._matches(NameSound.of(spelled), '$typed$name');
+  /// Whether both words, already folded, are one name in two scripts. [known]
+  /// keeps what was worked out, for comparing many names.
+  static bool isSame(String typed, String name,
+      [Map<String, NameSound>? known]) {
+    NameSound of(String word) =>
+        known == null ? NameSound.of(word) : known[word] ??= NameSound.of(word);
+    final a = of(typed), b = of(name);
+    if (a._isLatin == b._isLatin) return false;
+    final latin = a._isLatin ? a : b, other = a._isLatin ? b : a;
+    final spelled = latin._spelled;
+    return _matches(a, b, other) ||
+        spelled != null && _matches(other, spelled, other);
   }
 
-  bool _matches(NameSound other, String letters) {
-    if (_consonants.length < 3) {
-      return _consonants.length == 2 && _shape == other._shape;
+  /// [script] is the one of the two that is not in Latin letters.
+  static bool _matches(NameSound a, NameSound b, NameSound script) {
+    if (a._consonants.length < 3) {
+      return a._consonants.length == 2 && a._shape == b._shape;
     }
     // Arabic, Hebrew and Tamil write p, b, f and v with the same few letters,
     // and Tamil also k and g, and t and d.
-    final isTamil = RegExp(r'[\u0B80-\u0BFF]').hasMatch(letters);
-    final isLoose = isTamil || RegExp(r'[\u0590-\u06FF]').hasMatch(letters);
     String key(String text) {
-      if (!isLoose) return text;
+      if (!script._isLoose) return text;
       final loose = text.replaceAll(RegExp('[pfv]'), 'b');
-      return isTamil ? loose.replaceAll('j', 'k').replaceAll('d', 't') : loose;
+      return script._isTamil
+          ? loose.replaceAll('j', 'k').replaceAll('d', 't')
+          : loose;
     }
 
-    final typed = key(_consonants), name = key(other._consonants);
+    final typed = key(a._consonants), name = key(b._consonants);
     // "ફેસબુકનો" has the word for "of" written on to the name.
     return typed == name ||
-        !_isLatin(letters) &&
-            typed.length == name.length + 1 &&
+        typed.length == name.length + 1 &&
             name.length >= 3 &&
             typed.startsWith(name) &&
             'nmtr'.contains(typed[typed.length - 1]);

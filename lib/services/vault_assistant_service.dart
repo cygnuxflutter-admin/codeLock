@@ -289,9 +289,19 @@ class VaultAssistantService {
   }
 
   /// Words that say nothing about the language of a question.
-  Set<String> get nameWords => {
-        for (final title in titles) ..._words(title.titleName ?? ''),
-      };
+  late final Set<String> nameWords = {
+    for (final title in titles) ..._wordsOf(title),
+  };
+
+  final Map<TitleModel, List<String>> _wordsOfTitles = {};
+  final Map<String, NameSound> _sounds = {};
+
+  /// The words of a name, worked out once.
+  List<String> _wordsOf(TitleModel title) =>
+      _wordsOfTitles.putIfAbsent(title, () => _words(title.titleName ?? ''));
+
+  bool _isSameSound(String typed, String name) =>
+      NameSound.isSame(typed, name, _sounds);
 
   String _text(AssistantText text, [Map<String, Object> values = const {}]) =>
       language.text(text, values);
@@ -339,16 +349,15 @@ class VaultAssistantService {
   /// names, topics and small words. Before it, words with digits or symbols are
   /// hidden too, as in "Tiger#42 is my password".
   String shown(String question) {
-    final secrets = SecretWords.find(question);
+    final secrets = SecretWords.find(question, language);
     if (secrets.isEmpty) return SecretWords.hideLoose(question);
     final known = {
       ..._fillerWords,
       ..._everydayWords,
       for (final words in _topicWords.values) ...words,
-      for (final title in titles) ...[
-        ..._words(title.titleName ?? ''),
-        ..._words(categoryNameFor(title.catId)),
-      ],
+      ...nameWords,
+      for (final category in {for (final title in titles) title.catId})
+        ..._words(categoryNameFor(category)),
     };
     final tokens = language.tokensOf(question);
     final unknown = [...tokens];
@@ -358,7 +367,7 @@ class VaultAssistantService {
     // A record's name may be typed in another script.
     unknown.removeWhere((token) =>
         known.contains(token.text) ||
-        nameWords.any((name) => NameSound.isSame(token.text, name)));
+        nameWords.any((name) => _isSameSound(token.text, name)));
     bool isKnown(Match token) =>
         RegExp(r"^[¿¡]?[\p{L}\p{M}\p{N}\p{Cf}&'’/-]*[?.,!;؟،।？。，！、]*$",
                 unicode: true)
@@ -434,7 +443,7 @@ class VaultAssistantService {
       for (var i = 0; i < tokens.length; i++)
         if (isFiller(i)) tokens[i].text,
     });
-    if (named.isNotEmpty) return _foundReply(named);
+    if (named.isNotEmpty) return _foundReply(named, typed: words);
 
     final searchWords = topic == null
         ? words
@@ -446,7 +455,7 @@ class VaultAssistantService {
                 tokens[i].text,
           ];
     final matches = _findTitles(searchWords);
-    if (matches.isNotEmpty) return _foundReply(matches);
+    if (matches.isNotEmpty) return _foundReply(matches, typed: searchWords);
 
     if (topic != null) return answerTopic(topic);
     if (words.isEmpty) return answerTopic(AssistantTopic.findRecord);
@@ -607,11 +616,17 @@ class VaultAssistantService {
     );
   }
 
-  AssistantReply _foundReply(List<TitleModel> found) {
+  /// [typed] are the words that led to [found]. A name that only sounds or looks
+  /// like them is called the closest match.
+  AssistantReply _foundReply(List<TitleModel> found, {List<String>? typed}) {
     final shown = found.take(_maxRecords).toList();
     final name = found.first.titleName?.trim() ?? '';
     final text = found.length == 1 && name.isNotEmpty
-        ? _text(AssistantText.found, {'name': name})
+        ? _text(
+            typed == null || _isTyped(found.first, typed)
+                ? AssistantText.found
+                : AssistantText.closest,
+            {'name': name})
         : found.length > shown.length
             ? _text(
                 AssistantText.foundTop, {'n': found.length, 'k': shown.length})
@@ -627,6 +642,13 @@ class VaultAssistantService {
           ),
       ],
     );
+  }
+
+  bool _isTyped(TitleModel title, List<String> typed) {
+    final name = FoldedText.of(title.titleName ?? '');
+    return typed.any((word) => word.length > 1 && name.contains(word)) ||
+        _wordsOf(title).any((word) =>
+            word.length > 1 && typed.any((other) => other.startsWith(word)));
   }
 
   /// The filled-in values of a record, with secrets marked as sensitive.
@@ -690,22 +712,26 @@ class VaultAssistantService {
           name.length > 1 &&
           !RegExp(r'^[\x00-\x7F]*$').hasMatch(name) &&
           folded.contains(name)) return true;
-      final words = _words(name)
+      final words = _wordsOf(title)
           .where((w) => !_fillerWords.contains(w) && !fillers.contains(w))
           .toList();
       return words.isNotEmpty &&
           (words.every((word) =>
-                  typed.any((t) => t == word || NameSound.isSame(t, word))) ||
-              typed.any((t) => NameSound.isSame(t, words.join())));
+                  typed.any((t) => t == word || _isSameSound(t, word))) ||
+              typed.any((t) => _isSameSound(t, words.join())));
     }).toList();
   }
 
   List<TitleModel> _findTitles(List<String> searchWords) {
     if (searchWords.isEmpty) return const [];
     final scored = <MapEntry<TitleModel, double>>[];
+    final categories = {
+      for (final id in {for (final title in titles) title.catId})
+        id: _words(categoryNameFor(id)),
+    };
     for (final title in titles) {
-      final nameWords = _words(title.titleName ?? '');
-      final categoryWords = _words(categoryNameFor(title.catId));
+      final nameWords = _wordsOf(title);
+      final categoryWords = categories[title.catId]!;
       double score = 0;
       for (final word in searchWords) {
         double best = 0;
@@ -736,9 +762,9 @@ class VaultAssistantService {
   }
 
   /// 3 for the same word, less for a prefix, part or small typing mistake.
-  static double _similarity(String typed, String name) {
+  double _similarity(String typed, String name) {
     if (typed == name) return 3;
-    if (NameSound.isSame(typed, name)) return 2.5;
+    if (_isSameSound(typed, name)) return 2.5;
     if (typed.length >= 2 && name.startsWith(typed)) return 2;
     if (typed.length >= 3 && name.contains(typed)) return 1.5;
     if (name.length >= 4 && typed.startsWith(name)) return 1.5;

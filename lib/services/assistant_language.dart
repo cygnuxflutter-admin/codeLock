@@ -64,7 +64,8 @@ enum AssistantText {
   cleared,
   openBackup,
   openGenerator,
-  openSettings, //
+  openSettings,
+  closest, //
 }
 
 /// What a word that the assistant understands is about.

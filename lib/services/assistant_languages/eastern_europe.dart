@@ -60,10 +60,11 @@ cleared: Не сохранено. CodeLock заблокировался, поэ�
 openBackup: Открыть резервное копирование
 openGenerator: Открыть генератор паролей
 openSettings: Открыть настройки
+closest: Самое похожее: {name}.
 words.filler: мой,моя,моё,мои,мне,меня,я,от,для,в,на,с,из,и,или,что,какой,какие,где,когда,как,покажи,показать,найди,найти,дай,скажи,открой,хочу,нужен,нужно,пожалуйста,все,всё,это,есть,ли,запись,записи,аккаунт,аккаунта,скоро,насколько,остаются
 words.add: добавь,добавить,добавьте,сохрани,сохранить
 words.user: логин,имя пользователя,пользователь,почта
-words.password: пароль,пароли,пароля,паролей,парол*
+words.password: пароль,пароли,пароля,паролей,парол*,пасс
 words.pin: пин,пинкод,пин-код,пином,пина,пину,пинкод*
 words.forgot: забыл,забыла,забыли,восстановить
 words.reused: повторя*,одинаков*,дубли*
@@ -137,6 +138,7 @@ cleared: Не збережено. CodeLock заблокувався, тому д
 openBackup: Відкрити резервне копіювання
 openGenerator: Відкрити генератор паролів
 openSettings: Відкрити налаштування
+closest: Найбільш схоже: {name}.
 words.filler: мій,моя,моє,мої,мені,я,від,для,в,у,на,з,і,й,та,або,що,який,які,де,коли,як,покажи,показати,знайди,знайти,дай,скажи,відкрий,хочу,потрібен,потрібно,будь,ласка,всі,усі,це,є,чи,запис,записи,акаунт,скоро,наскільки,залишаються
 words.add: додай,додати,додайте,збережи,зберегти
 words.user: логін,ім'я користувача,користувач,пошта
@@ -214,6 +216,7 @@ cleared: Не е запазено. CodeLock се заключи, затова т
 openBackup: Отвори резервното копие
 openGenerator: Отвори генератора на пароли
 openSettings: Отвори Настройки
+closest: Най-близко съвпадение: {name}.
 words.filler: моят,моя,моята,моето,моите,ми,мен,аз,от,за,в,във,на,с,и,или,е,са,какво,кой,коя,кои,къде,кога,как,да,покажи,намери,търси,дай,кажи,отвори,искам,трябва,моля,всички,това,ли,запис,записи,акаунт,скоро,остават
 words.add: добави,добавете,запази,запиши
 words.user: потребителско име,потребител,имейл
@@ -291,6 +294,7 @@ cleared: Није сачувано. CodeLock се закључао, па је о
 openBackup: Отвори резервну копију
 openGenerator: Отвори генератор лозинки
 openSettings: Отвори Подешавања
+closest: Најближе поклапање: {name}.
 words.filler: мој,моја,моје,моји,ми,ја,од,за,у,на,са,и,или,је,су,шта,који,која,где,када,како,да,ли,прикажи,покажи,пронађи,нађи,дај,реци,отвори,желим,треба,молим,све,ово,запис,записи,налог,ускоро,остају
 words.add: додај,сачувај
 words.user: корисничко име,корисник,имејл
@@ -368,6 +372,7 @@ cleared: Nie zapisano. CodeLock się zablokował, więc to usunięto.
 openBackup: Otwórz kopię zapasową
 openGenerator: Otwórz generator haseł
 openSettings: Otwórz Ustawienia
+closest: Najbliższe dopasowanie: {name}.
 words.filler: mój,moja,moje,mi,mnie,ja,od,do,dla,w,z,na,i,lub,jest,są,co,jaki,jakie,który,które,gdzie,kiedy,jak,czy,pokaż,znajdź,szukaj,daj,powiedz,otwórz,chcę,potrzebuję,proszę,wszystkie,to,mam,wpis,wpisy,konto,konta,wkrótce,sejf
 words.add: dodaj,zapisz
 words.user: nazwa użytkownika,użytkownik,login,adres e-mail
@@ -445,6 +450,7 @@ cleared: Neuloženo. CodeLock se zamkl, proto se to smazalo.
 openBackup: Otevřít zálohu
 openGenerator: Otevřít generátor hesel
 openSettings: Otevřít Nastavení
+closest: Nejbližší shoda: {name}.
 words.filler: můj,moje,moji,mi,mně,já,od,do,pro,v,z,na,a,nebo,je,jsou,co,jaký,jaké,který,které,kde,kdy,jak,ukaž,ukázat,zobraz,najdi,najít,hledej,dej,řekni,otevři,chci,potřebuji,prosím,všechna,všechny,to,mám,záznam,záznamy,účet,účtu,brzy,zůstávají,čemu,trezor
 words.add: přidej,přidat,ulož,uložit
 words.user: uživatelské jméno,uživatel,přihlašovací jméno
@@ -522,6 +528,7 @@ cleared: Neuložené. CodeLock sa zamkol, preto sa to vymazalo.
 openBackup: Otvoriť zálohu
 openGenerator: Otvoriť generátor hesiel
 openSettings: Otvoriť Nastavenia
+closest: Najbližšia zhoda: {name}.
 words.filler: môj,moja,moje,mi,mne,ja,od,do,pre,v,z,na,a,alebo,je,sú,čo,aký,aké,ktorý,ktoré,kde,kedy,ako,ukáž,ukázať,zobraz,nájdi,nájsť,hľadaj,daj,povedz,otvor,chcem,potrebujem,prosím,všetky,to,mám,záznam,záznamy,účet,účtu,čoskoro,ostávajú,čomu,trezor
 words.add: pridaj,pridať,ulož,uložiť
 words.user: používateľské meno,používateľ,prihlasovacie meno
@@ -599,6 +606,7 @@ cleared: Nije spremljeno. CodeLock se zaključao, pa je ovo obrisano.
 openBackup: Otvori sigurnosnu kopiju
 openGenerator: Otvori generator lozinki
 openSettings: Otvori Postavke
+closest: Najbliže podudaranje: {name}.
 words.filler: moj,moja,moje,moji,mi,ja,od,za,u,na,sa,i,ili,je,su,što,šta,koji,koja,gdje,gde,kada,kako,da,li,prikaži,pokaži,pronađi,nađi,daj,reci,otvori,želim,treba,molim,sve,ovo,imam,zapis,zapisi,račun,uskoro,ostaju
 words.add: dodaj,spremi,sačuvaj
 words.user: korisničko ime,korisnik,mejl
@@ -676,6 +684,7 @@ cleared: Nesalvat. CodeLock s-a blocat, așa că acest text a fost șters.
 openBackup: Deschide copia de rezervă
 openGenerator: Deschide generatorul de parole
 openSettings: Deschide Setări
+closest: Cea mai apropiată potrivire: {name}.
 words.filler: meu,mea,mei,mele,îmi,mi,eu,de,la,pentru,în,și,sau,este,sunt,ce,care,unde,când,cum,cât,arată,găsește,caută,dă,spune,deschide,vreau,nevoie,te,rog,toate,cu,am,asta,o,un,înregistrare,înregistrări,cont,contul,curând,rămân
 words.add: adaugă,adauga,salvează
 words.user: utilizator,nume de utilizator
@@ -753,6 +762,7 @@ cleared: Nincs mentve. A CodeLock zárolódott, ezért ez törlődött.
 openBackup: Biztonsági mentés megnyitása
 openGenerator: Jelszógenerátor megnyitása
 openSettings: Beállítások megnyitása
+closest: Legközelebbi találat: {name}.
 words.filler: az,és,vagy,egy,mi,mit,melyik,hol,mikor,hogyan,hogy,mennyire,mutasd,mutass,keresd,keress,add,mondd,nyisd,szeretnék,kell,kérem,kérlek,összes,minden,van,az én,nekem,bejegyzés,bejegyzések,fiók,fiókom,hamarosan,maradnak
 words.add: add hozzá,adj hozzá,hozzáadása,hozzá,mentsd,mentsd el
 words.user: felhasználónév,felhasználó
@@ -830,6 +840,7 @@ cleared: Δεν αποθηκεύτηκε. Το CodeLock κλείδωσε, οπό
 openBackup: Άνοιγμα αντιγράφων ασφαλείας
 openGenerator: Άνοιγμα γεννήτριας κωδικών
 openSettings: Άνοιγμα Ρυθμίσεων
+closest: Πιο κοντινό: {name}.
 words.filler: μου,εγώ,ο,η,το,οι,τα,του,της,των,τον,την,για,σε,στο,στη,από,με,και,ή,είναι,τι,ποιος,ποια,ποιο,που,πού,πότε,πώς,πως,δείξε,βρες,ψάξε,δώσε,πες,άνοιξε,θέλω,χρειάζομαι,παρακαλώ,όλα,όλους,αυτό,έχω,εγγραφή,εγγραφές,λογαριασμός,λογαριασμό,σύντομα,πόσο,μένουν
 words.add: πρόσθεσε,προσθήκη,αποθήκευσε
 words.user: όνομα χρήστη,χρήστης
@@ -907,6 +918,7 @@ cleared: No desat. CodeLock s'ha bloquejat, així que s'ha esborrat.
 openBackup: Obre la còpia de seguretat
 openGenerator: Obre el generador de contrasenyes
 openSettings: Obre Configuració
+closest: El més semblant: {name}.
 words.filler: meu,meva,meus,meves,el,la,els,les,un,una,de,del,en,i,o,és,són,què,quin,quina,quins,quines,on,quan,com,mostra,troba,cerca,busca,dona,digues,obre,vull,necessito,sisplau,per,amb,tinc,registre,registres,compte,aviat,tots,totes,està,caixa forta
 words.add: afegeix,afegir,desa,desar
 words.user: usuari,nom d'usuari,correu

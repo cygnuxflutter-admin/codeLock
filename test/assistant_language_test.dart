@@ -253,6 +253,141 @@ void main() {
     return null;
   });
 
+  test('less common words for a password or PIN are known', () {
+    const requests = {
+      'ko': ['Netflix 암호 tiger 추가', 'Netflix 코드 4821 추가'],
+      'ja': ['Netflixを追加、パスコード4821', 'Netflixを追加、ﾊﾟｽﾜｰﾄﾞ tiger'],
+      'zh': ['添加招商银行PIN码4821', '添加招商银行PIN4821', '添加Netflix验证码4821'],
+      'th': ['เพิ่ม Netflix รหัส tiger'],
+      'es': [
+        'Añade BBVA NIP 4821',
+        'Añade Netflix contra tiger42',
+        'Añade Netflix código 4821',
+      ],
+      'pt': ['Adicionar Netflix código 4821'],
+      'it': ['Aggiungi Netflix codice 4821'],
+      'fr': ['Ajoute Netflix code confidentiel 4821'],
+      'vi': ['thêm netflix mk tiger'],
+      'id': ['Tambah Netflix katasandi tiger', 'Tambah Netflix kode 4821'],
+      'ms': ['Tambah Netflix katalaluan tiger'],
+      'de': [
+        'Füge Sparkasse Geheimzahl 4821 hinzu',
+        'Füge Netflixpasswort tiger hinzu',
+      ],
+      'fi': ['Lisää Nordea tunnusluku 4821'],
+      'sw': ['Ongeza Mpesa namba ya siri 4821'],
+      'ta': ['Netflix சேர், பாஸ்வேர்டை tiger', 'SBI சேர், பின்நம்பர் 4821'],
+      'nl': ['Voeg Netflix toe, ww tiger'],
+      'ru': ['Добавь Netflix, пасс tiger', 'Добавь Netflix, код 4821'],
+      'pl': ['Dodaj Netflix geslo tiger', 'Dodaj Netflix kod 4821'],
+      'sv': ['Lägg till Netflix kod 4821'],
+      'da': ['Tilføj Netflix kode 4821'],
+      'he': ['הוסף Netflix קוד 4821'],
+      'en': [
+        'Add Netflix ｐａｓｓｗｏｒｄ tiger',
+        'Add Netflix pass\u00ADword tiger',
+        'Add Netflix pa\u200Dssword tiger',
+        'Add Netflix \u1107\u1175\u1106\u1175\u11AF\u1107\u1165\u11AB\u1112\u1169 tiger',
+        'Add Netflix ハ\u309Aスワート\u3099 tiger',
+        'Add Netflix \uFED7\uFEEE\uFEE9 ﻛﻠﻤﺔ ﺍﻟﻤﺮﻭﺭ tiger',
+      ],
+    };
+    for (final entry in requests.entries) {
+      for (final text in entry.value) {
+        final request = RecordRequest.parse(text, _language(entry.key));
+        expect(request, isNotNull, reason: text);
+        final open = '${request!.title} ${request.lines}';
+        expect(open, isNot(contains('tiger')), reason: '$text: $open');
+        expect(open, isNot(contains('4821')), reason: '$text: $open');
+        expect(request.secrets.isNotEmpty || request.isSecretUnclear, isTrue,
+            reason: text);
+        final shown = _service(_language(entry.key)).shown(text);
+        expect(shown, isNot(contains('tiger')), reason: shown);
+        expect(shown, isNot(contains('4821')), reason: shown);
+      }
+    }
+  });
+
+  test('a password with an ending written on to it is left for the user', () {
+    for (final entry in {
+      'ko': 'Netflix 비밀번호 tiger로 저장',
+      'zh': '添加Netflix，密码Tiger42。',
+      'ja': 'Netflix パスワード tiger42で追加',
+      'gu': 'Netflix ઉમેરો પાસવર્ડ tigerથી',
+      'tr': "Netflix ekle, şifre tiger'dır",
+    }.entries) {
+      final request = RecordRequest.parse(entry.value, _language(entry.key))!;
+      expect(request.title, 'Netflix', reason: entry.value);
+      expect(request.secrets, isEmpty, reason: entry.value);
+      expect(request.isSecretUnclear, isTrue, reason: entry.value);
+    }
+  });
+
+  test('a password word of another language can be an English name', () {
+    for (final name in [
+      'Sandi Shah',
+      'Clave Bank',
+      'Parole Board',
+      'MDP Realty',
+      'MK Stores',
+      'WW Community',
+      'Contra Costa Library',
+      'Team WW Club',
+      'Seguro NIP Forum',
+    ]) {
+      for (final language in ['en', 'es', 'nl', 'vi']) {
+        final request = RecordRequest.parse(
+            'Add $name, username asha, password Rain42x', _language(language))!;
+        expect(request.title, name, reason: '$name $language');
+        expect(request.lines, ['username: asha']);
+        expect(request.secrets, {SecretKind.password: 'Rain42x'});
+      }
+    }
+    expect(RecordRequest.parse('Add clave: tiger', _language('en'))!.title,
+        isNot(contains('tiger')));
+  });
+
+  test('a name that only sounds alike is the closest match', () {
+    final gujarati = _language('gu');
+    VaultAssistantService service(String name) => VaultAssistantService(
+          language: gujarati,
+          titles: [_title('x', name)],
+          descriptions: const [],
+          insights: VaultInsightsService.buildSummary(
+              titles: const [], descriptions: const []),
+          categoryNameFor: (_) => 'Web Logins',
+        );
+    expect(
+        service('Ratio').answer('રીટા બતાવો').text, contains('સૌથી નજીકનું'));
+    expect(service('Ratio').answer('Ratio બતાવો').text,
+        isNot(contains('સૌથી નજીકનું')));
+  });
+
+  test('a long question in a big vault is quick', () {
+    final names =
+        'Rose Lotus Maple Cedar Willow Garden River Mountain'.split(' ');
+    for (final code in ['gu', 'en', 'zh']) {
+      final service = VaultAssistantService(
+        language: _language(code),
+        titles: [
+          for (var i = 0; i < 1000; i++)
+            _title('$i', '${names[i % 8]} ${names[i ~/ 8 % 8]}x$i'),
+        ],
+        descriptions: const [],
+        insights: VaultInsightsService.buildSummary(
+            titles: const [], descriptions: const []),
+        categoryNameFor: (_) => 'Web Logins',
+      );
+      final question = 'પાસવર્ડ ${'બગીચો નદી પર્વત ફૂલ ' * 15}';
+      final watch = Stopwatch()..start();
+      service.shown(question);
+      service.answer(question);
+      expect(watch.elapsedMilliseconds, lessThan(1500), reason: code);
+      // ignore: avoid_print
+      print('$code ${watch.elapsedMilliseconds} ms');
+    }
+  });
+
   test('questions about adding or saved passwords are no request', () {
     for (final entry in {
       'zh': '保存的密码有多少',

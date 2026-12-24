@@ -60,6 +60,7 @@ cleared: لم يُحفظ. قُفل CodeLock، لذا مُسح هذا.
 openBackup: افتح النسخ الاحتياطي
 openGenerator: افتح مولّد كلمات المرور
 openSettings: افتح الإعدادات
+closest: أقرب نتيجة: {name}.
 words.filler: ما,ماذا,هل,أين,متى,كيف,من,في,على,عن,إلى,لي,أنا,هو,هي,هذا,هذه,اعرض,أظهر,ابحث,جد,أعطني,افتح,أريد,أحتاج,كل,جميع,قريبا,قريبًا,مع,و,سجل,سجلات,سجلاتي,حساب,حسابي,فضلك,مدى,الذي
 words.add: أضف,اضف,إضافة,احفظ,حفظ
 words.user: اسم المستخدم,المستخدم,البريد,البريد الإلكتروني
@@ -137,6 +138,7 @@ cleared: ذخیره نشد. CodeLock قفل شد، پس این پاک شد.
 openBackup: باز کردن پشتیبان‌گیری
 openGenerator: باز کردن رمزساز
 openSettings: باز کردن تنظیمات
+closest: نزدیک‌ترین نتیجه: {name}.
 words.filler: من,مرا,را,از,به,در,که,چه,چی,کدام,کجا,کی,چطور,چگونه,چقدر,است,هست,هستند,نشان,بده,پیدا,کن,بگو,باز,می‌خواهم,میخوام,لازم,همه,این,آن,و,یا,مورد,موارد,حساب,به‌زودی,بزودی,برای,لطفا
 words.add: اضافه کن,اضافه,ذخیره کن,بیفزا
 words.user: نام کاربری,کاربر,ایمیل
@@ -214,6 +216,7 @@ cleared: לא נשמר. CodeLock ננעל, לכן זה נמחק.
 openBackup: פתח גיבוי
 openGenerator: פתח מחולל סיסמאות
 openSettings: פתח הגדרות
+closest: ההתאמה הקרובה ביותר: {name}.
 words.filler: שלי,אני,לי,את,של,על,עם,מה,איזה,איפה,מתי,איך,כמה,האם,הצג,תראה,הראה,מצא,חפש,תן,פתח,רוצה,צריך,כל,בקרוב,הוא,היא,זה,רשומה,רשומות,חשבון,בבקשה
 words.add: הוסף,תוסיף,שמור,להוסיף
 words.user: שם משתמש,משתמש,אימייל,דואר
@@ -291,6 +294,7 @@ cleared: Kaydedilmedi. CodeLock kilitlendi, bu yüzden silindi.
 openBackup: Yedeklemeyi aç
 openGenerator: Şifre oluşturucuyu aç
 openSettings: Ayarları aç
+closest: En yakın eşleşme: {name}.
 words.filler: benim,bana,ben,bir,ve,veya,ile,için,ne,hangi,nerede,nasıl,kadar,mi,mı,mu,göster,bul,ara,ver,söyle,aç,istiyorum,lazım,gerek,lütfen,bütün,tüm,bu,yakında,kayıt,kayıtlar,kayıtlarım,hesap,hesabım,hesabı,kasam,var,güncel
 words.add: ekle,kaydet,ekler misin
 words.user: kullanıcı adı,kullanıcı,e-posta
@@ -368,10 +372,11 @@ cleared: Tidak tersimpan. CodeLock terkunci, jadi ini dihapus.
 openBackup: Buka cadangan
 openGenerator: Buka generator kata sandi
 openSettings: Buka Pengaturan
+closest: Paling mirip: {name}.
 words.filler: saya,aku,ku,punya,yang,di,ke,dari,dan,atau,adalah,apa,apakah,mana,dimana,kapan,bagaimana,seberapa,tampilkan,lihat,cari,carikan,beri,berikan,buka,mau,ingin,butuh,tolong,semua,untuk,dengan,ini,itu,ada,catatan,akun,segera,tetap,dong,brankas
 words.add: tambah,tambahkan,simpan
 words.user: nama pengguna,pengguna,surel
-words.password: kata sandi,sandi,password,sandinya
+words.password: kata sandi,sandi,password,sandinya,katasandi
 words.pin: pin
 words.forgot: lupa,terlupa,pulihkan
 words.reused: sama,berulang,ganda
@@ -445,10 +450,11 @@ cleared: Tidak disimpan. CodeLock dikunci, jadi ini dipadam.
 openBackup: Buka sandaran
 openGenerator: Buka penjana kata laluan
 openSettings: Buka Tetapan
+closest: Paling hampir: {name}.
 words.filler: saya,yang,di,ke,dari,dan,atau,ialah,apa,adakah,mana,bila,macam,bagaimana,sejauh,tunjukkan,tunjuk,cari,carikan,beri,bagi,buka,nak,mahu,perlu,tolong,semua,untuk,dengan,ini,itu,ada,rekod,akaun,akan,kekal,peti besi
 words.add: tambah,tambahkan,simpan
 words.user: nama pengguna,pengguna,e-mel
-words.password: kata laluan,password,kata laluannya
+words.password: kata laluan,password,kata laluannya,katalaluan
 words.pin: pin
 words.forgot: lupa,terlupa,pulihkan
 words.reused: sama,berulang
@@ -522,10 +528,11 @@ cleared: Chưa lưu. CodeLock đã khóa nên mục này bị xóa.
 openBackup: Mở sao lưu
 openGenerator: Mở trình tạo mật khẩu
 openSettings: Mở Cài đặt
+closest: Kết quả gần nhất: {name}.
 words.filler: của,tôi,mình,tui,là,có,không,và,hoặc,với,cho,gì,nào,đâu,khi,sao,thế,hiện,xem,tìm,đưa,mở,muốn,cần,giúp,các,những,tất,cả,này,sắp,mục,tài,khoản,làm,đến,ở,xin,cái,két
 words.add: thêm,lưu
 words.user: tên người dùng,tên đăng nhập,người dùng
-words.password: mật khẩu,mat khau
+words.password: mật khẩu,mat khau,mk
 words.pin: pin
 words.forgot: quên,khôi phục
 words.reused: trùng,giống
@@ -599,6 +606,7 @@ cleared: Hindi na-save. Nag-lock ang CodeLock, kaya nabura ito.
 openBackup: Buksan ang backup
 openGenerator: Buksan ang password generator
 openSettings: Buksan ang Settings
+closest: Pinakamalapit na tugma: {name}.
 words.filler: ang,ng,mga,ko,akin,aking,ako,sa,na,at,ay,ba,ano,alin,saan,nasaan,kailan,paano,gaano,ipakita,hanapin,hanap,ibigay,bigay,buksan,gusto,kailangan,lahat,para,may,po,ito,record,account,malapit,nang,pakita
 words.add: idagdag,magdagdag,dagdag,i-save
 words.user: username,pangalan ng user
@@ -676,11 +684,12 @@ cleared: Haikuhifadhiwa. CodeLock ilijifunga, hivyo hii ilifutwa.
 openBackup: Fungua nakala ya akiba
 openGenerator: Fungua kitengenezaji cha nywila
 openSettings: Fungua Mipangilio
+closest: Jina la karibu zaidi: {name}.
 words.filler: yangu,langu,zangu,wangu,mimi,ya,wa,za,la,cha,kwa,na,au,ni,je,nini,ipi,zipi,wapi,lini,vipi,jinsi,gani,onyesha,nionyeshe,tafuta,nipe,fungua,nataka,nahitaji,tafadhali,zote,yote,hii,rekodi,akaunti,karibuni,kiasi
 words.add: ongeza,hifadhi
 words.user: jina la mtumiaji,mtumiaji,barua pepe
 words.password: nywila,nenosiri,neno la siri
-words.pin: pin
+words.pin: pin,namba ya siri
 words.forgot: nimesahau,sahau,kurejesha
 words.reused: zinazojirudia,rudia,sawa,zilezile
 words.weak: dhaifu,mbaya
