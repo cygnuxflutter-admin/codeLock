@@ -8,14 +8,12 @@ import 'package:flutter/material.dart' show Icons;
 /// What the add screen opens with. Nothing is saved until the user taps Save.
 class RecordPrefill {
   final String title;
-  final List<TextLine> lines;
-  final bool isPhoto;
+  final List<String> lines;
 
   /// Secrets the user typed, exactly as typed.
   final Map<SecretKind, String> secrets;
 
-  const RecordPrefill(this.title, this.lines,
-      {this.isPhoto = false, this.secrets = const {}});
+  const RecordPrefill(this.title, this.lines, {this.secrets = const {}});
 }
 
 /// Where a new record goes: a type the user has, or one the app can add.
@@ -36,7 +34,7 @@ class RecordPlace {
   String get name => type?.catName?.trim() ?? newType?.categoryName ?? '';
 }
 
-/// Picks the record type for text from a photo or a typed request.
+/// Picks the record type for a typed request.
 class RecordDrafter {
   const RecordDrafter({required this.types, required this.fields});
 
@@ -110,7 +108,7 @@ class RecordDrafter {
   }
 
   /// The place where most of the text fits, or null when the user must choose.
-  RecordPlace? placeFor(DocumentKind? kind, List<TextLine> lines,
+  RecordPlace? placeFor(DocumentKind? kind, List<String> lines,
       {Map<SecretKind, String> secrets = const {}}) {
     if (kind == null) return null;
     final reader = RecordReader(lines, secrets: secrets);

@@ -129,10 +129,16 @@ class CodeLockAutofillService : AutofillService() {
         }
     }
 
-    /** Settings has its own screens for the PIN of the phone, apart from Wi-Fi. */
-    private fun asksForScreenLock(structure: AssistStructure): Boolean =
-        structure.activityComponent?.className
-            ?.startsWith("com.android.settings.password.") == true
+    /**
+     * Settings has its own screens for the PIN of the phone, apart from Wi-Fi. Phone
+     * makers can name them differently.
+     */
+    private fun asksForScreenLock(structure: AssistStructure): Boolean {
+        val screen = structure.activityComponent ?: return false
+        if (screen.className.startsWith("com.android.settings.password.")) return true
+        return screen.packageName.contains("settings") &&
+            SCREEN_LOCK_NAMES.any { screen.className.contains(it) }
+    }
 
     private fun parseStructure(structure: AssistStructure): ParsedForm {
         val form = ParsedForm(
@@ -203,5 +209,11 @@ class CodeLockAutofillService : AutofillService() {
         for (i in 0 until node.childCount) {
             traverseNode(node.getChildAt(i), form)
         }
+    }
+
+    private companion object {
+        val SCREEN_LOCK_NAMES = listOf(
+            "LockPassword", "ChooseLock", "ConfirmLock", "UnlockPassword", "CommonPassword"
+        )
     }
 }

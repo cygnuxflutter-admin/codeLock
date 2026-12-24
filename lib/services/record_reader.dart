@@ -4,18 +4,7 @@ import 'package:code_lock/services/secret_words.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
-/// One line of text and where it stands on the photo.
-class TextLine {
-  final String text;
-  final double left, top, right, bottom;
-
-  const TextLine(this.text,
-      {this.left = 0, this.top = 0, this.right = 0, this.bottom = 0});
-
-  double get height => bottom - top;
-}
-
-/// What a photo shows, and which record types can hold it.
+/// What a request is about, and which record types can hold it.
 class DocumentKind {
   final String name;
 
@@ -40,28 +29,23 @@ class DocumentKind {
       DocumentKind('Login', ['web login', 'login', 'computer']);
 }
 
-/// Finds the values of a record in text from a photo or a typed request.
+/// Finds the values of a record in the lines of a typed request.
 ///
 /// Works with fixed rules on the phone and never saves anything: the user checks
-/// the filled form and saves it. PINs and card security codes on a photo are left
-/// to the user, because a wrong guess there is worse than an empty field.
+/// the filled form and saves it.
 class RecordReader {
-  RecordReader(List<TextLine> lines, {this.secrets = const {}})
+  RecordReader(List<String> lines, {this.secrets = const {}})
       : lines = lines
-            .map((line) => TextLine(line.text.trim(),
-                left: line.left,
-                top: line.top,
-                right: line.right,
-                bottom: line.bottom))
-            .where((line) => line.text.isNotEmpty)
+            .map((line) => line.trim())
+            .where((line) => line.isNotEmpty)
             .toList();
 
-  final List<TextLine> lines;
+  final List<String> lines;
 
   /// Secrets the user typed, exactly as typed.
   final Map<SecretKind, String> secrets;
 
-  late final String _all = lines.map((line) => line.text).join('\n');
+  late final String _all = lines.join('\n');
   late final String _upper = _all.toUpperCase();
 
   static final _pan = RegExp(r'\b[A-Z]{5}\d{4}[A-Z]\b');
@@ -102,7 +86,7 @@ class RecordReader {
     return sum > 0 && sum % 10 == 0;
   }
 
-  /// Null when nothing on the photo is familiar.
+  /// Null when nothing in the text is familiar.
   late final DocumentKind? kind = _findKind();
 
   DocumentKind? _findKind() {
@@ -273,57 +257,21 @@ class RecordReader {
     return null;
   }
 
-  /// The text after [label]: on the same line, else beside it, else below it.
+  /// The text after [label] on the same line.
   String? _labelled(RegExp label,
       {required RegExp accept, bool isExact = false}) {
     final gap = RegExp(isExact ? r'^\s*[:=]?\s*' : r'^[\s:=.\-–/]+');
-    String? taken(String text) {
-      final clean = text.replaceFirst(gap, '').trim();
-      return accept.firstMatch(clean)?.group(0)?.trim();
-    }
-
     for (final line in lines) {
-      final match = label.firstMatch(line.text);
+      final match = label.firstMatch(line);
       if (match == null) continue;
-      final sameLine = taken(line.text.substring(match.end));
-      if (sameLine != null && sameLine.isNotEmpty) return sameLine;
-      if (line.height <= 0) continue;
-      final near = [
-        for (final other in lines)
-          if (!identical(other, line) && !_isLabel(other.text)) other,
-      ];
-      final beside = near
-          .where((other) =>
-              other.left >= line.right - line.height &&
-              ((other.top + other.bottom) - (line.top + line.bottom)).abs() /
-                      2 <
-                  line.height * 0.7)
-          .toList()
-        ..sort((a, b) => a.left.compareTo(b.left));
-      final below = near
-          .where((other) =>
-              other.top >= line.bottom - line.height * 0.4 &&
-              other.top - line.bottom < line.height * 2 &&
-              other.left < line.right &&
-              other.right > line.left)
-          .toList()
-        ..sort((a, b) => a.top.compareTo(b.top));
-      for (final other in [...beside.take(1), ...below.take(1)]) {
-        final value = taken(other.text);
-        if (value != null && value.isNotEmpty) return value;
-      }
+      final value = accept
+          .firstMatch(line.substring(match.end).replaceFirst(gap, '').trim())
+          ?.group(0)
+          ?.trim();
+      if (value != null && value.isNotEmpty) return value;
     }
     return null;
   }
-
-  static final _labelLine = RegExp(
-      r"^(?:(?:father|mother|spouse|holder)'?s? *)?(?:name|surname|given names?|"
-      r'date of [a-z]+|valid(?:ity)?[a-z ]*|user ?name|password|account|ifsc|'
-      r'sex|gender|nationality|address|place of [a-z]+|signature)'
-      r'[ ./()a-z]*[:.]?$',
-      caseSensitive: false);
-
-  static bool _isLabel(String text) => _labelLine.hasMatch(text.trim());
 
   static const _expiryWords =
       r'EXPI|VALID (?:TILL|THRU|UPTO|UP TO|TO|UNTIL)|VALIDITY|DUE DATE|EXP\b|'
@@ -347,37 +295,20 @@ class RecordReader {
     }
     final label = RegExp(words);
     for (final line in lines) {
-      final match = label.firstMatch(line.text.toUpperCase());
+      final match = label.firstMatch(line.toUpperCase());
       if (match == null) continue;
-      final sameLine = _dateIn(line.text.substring(match.end));
+      final sameLine = _dateIn(line.substring(match.end));
       if (sameLine != null) return sameLine;
-      if (line.height <= 0) continue;
-      final dated = [
-        for (final other in lines)
-          if (!identical(other, line) && _dateIn(other.text) != null) other,
-      ]..sort((a, b) => _distance(line, a).compareTo(_distance(line, b)));
-      if (dated.isNotEmpty && _distance(line, dated.first) < line.height * 4) {
-        return _dateIn(dated.first.text);
-      }
     }
     // A bank card often has just one month and year.
     if (words == _expiryWords && kind == DocumentKind.card) {
       final dates = {
         for (final line in lines)
-          if (_dateIn(line.text) != null) _dateIn(line.text)!,
+          if (_dateIn(line) != null) _dateIn(line)!,
       };
       if (dates.length == 1) return dates.first;
     }
     return null;
-  }
-
-  static double _distance(TextLine from, TextLine to) {
-    final across = to.left > from.right ? to.left - from.right : 0.0;
-    final down = ((to.top + to.bottom) - (from.top + from.bottom)) / 2;
-    // A value stands beside its label or under it, not above it.
-    return down < -from.height * 0.7
-        ? double.infinity
-        : across / 2 + down.abs();
   }
 
   static const _months = [
@@ -468,19 +399,14 @@ class RecordReader {
 /// where it ends, and then letter for letter.
 class RecordRequest {
   final String title;
-  final List<TextLine> lines;
+  final List<String> lines;
   final Map<SecretKind, String> secrets;
-
-  /// A password or PIN was said aloud and left out.
-  final bool leftOutSecret;
 
   /// A password or code was typed, but not where it starts or ends.
   final bool isSecretUnclear;
 
   const RecordRequest(this.title, this.lines,
-      {this.secrets = const {},
-      this.leftOutSecret = false,
-      this.isSecretUnclear = false});
+      {this.secrets = const {}, this.isSecretUnclear = false});
 
   static final _polite = RegExp(
       r'^\s*(?:(?:hey|hi|hello|ok|okay|please)[\s,]+)*'
@@ -540,7 +466,7 @@ class RecordRequest {
   };
 
   /// Null when [text] does not ask to add a record.
-  static RecordRequest? parse(String text, {bool isSpoken = false}) {
+  static RecordRequest? parse(String text) {
     final asked = text.replaceFirst(_polite, '');
     final start = _start.firstMatch(asked);
     final String rest;
@@ -553,7 +479,6 @@ class RecordRequest {
     }
     return _RequestParser(
       rest.trimLeft(),
-      isSpoken: isSpoken,
       isQuestion: _question.hasMatch(text),
     ).parse();
   }
@@ -569,8 +494,7 @@ class _Label {
 }
 
 class _RequestParser {
-  _RequestParser(String rest,
-      {required this.isSpoken, required this.isQuestion}) {
+  _RequestParser(String rest, {required this.isQuestion}) {
     var text = rest.replaceFirst(RecordRequest._articles, '');
     final named = RecordRequest._namedBy.firstMatch(text);
     if (named != null) {
@@ -589,7 +513,6 @@ class _RequestParser {
     ]..sort((a, b) => a.start.compareTo(b.start));
   }
 
-  final bool isSpoken;
   final bool isQuestion;
   late final String body;
   late final List<_Label> labels;
@@ -598,9 +521,8 @@ class _RequestParser {
   /// The last secret word that no value follows.
   _Label? _bareSecret;
 
-  final lines = <TextLine>[];
+  final lines = <String>[];
   final secrets = <SecretKind, String>{};
-  bool _leftOut = false;
   bool _isUnclear = false;
 
   /// Where the name of the record ends.
@@ -675,7 +597,7 @@ class _RequestParser {
       at = label.kind == null ? _readPlain(label) : _readSecret(label);
     }
     return RecordRequest(_title(), lines,
-        secrets: secrets, leftOutSecret: _leftOut, isSecretUnclear: _isUnclear);
+        secrets: secrets, isSecretUnclear: _isUnclear);
   }
 
   int _readPlain(_Label label) {
@@ -697,7 +619,7 @@ class _RequestParser {
             RegExp(r'[\s,;]*(?:\band\b)?[\s,;(]*$', caseSensitive: false), '')
         .replaceFirst(isQuestion ? RegExp(r'\s*\?+$') : RegExp(r'$^'), '')
         .trim();
-    if (value.isNotEmpty) lines.add(TextLine('${label.name}: $value'));
+    if (value.isNotEmpty) lines.add('${label.name}: $value');
     return end;
   }
 
@@ -721,7 +643,6 @@ class _RequestParser {
       return _leaveOut(label, label.end);
     }
     if (body.substring(start).trim().isEmpty) return _pass(label);
-    if (isSpoken) return _leaveOut(label, start);
 
     if (isDigits) {
       final digits = RegExp(r'^(\d{3,12})(?=[,;.?!)]*(?:\s+(?!\d)|$))')
@@ -794,7 +715,7 @@ class _RequestParser {
 
   int _leaveOut(_Label label, int start) {
     _titleEnd ??= label.start;
-    _note();
+    _isUnclear = true;
     return _secretEnd(start);
   }
 
@@ -849,7 +770,7 @@ class _RequestParser {
               !RecordRequest._nameWords.contains(core) &&
               SecretWords.find(word).isEmpty;
       if (isSecret) {
-        _note();
+        _isUnclear = true;
       } else {
         kept.add(word);
         if (core.isNotEmpty) nameWords++;
@@ -858,17 +779,9 @@ class _RequestParser {
     return kept.join(' ');
   }
 
-  void _note() {
-    if (isSpoken) {
-      _leftOut = true;
-    } else {
-      _isUnclear = true;
-    }
-  }
-
   String _cut(String title, RegExp pattern) {
     final cut = title.replaceFirst(pattern, '');
-    if (cut != title) _note();
+    if (cut != title) _isUnclear = true;
     return cut;
   }
 }

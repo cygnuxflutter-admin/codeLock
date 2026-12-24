@@ -359,6 +359,7 @@ class _BusinessAddScreenState extends State<BusinessAddScreen> {
       onBack: safetyBack,
       children: [
         SafetyField(label: 'Name of this record', controller: _name),
+        const NameNotEncryptedNote(),
         for (int i = 0; i < fields.length; i++)
           SafetyField(
             key: Key('business_field_$i'),

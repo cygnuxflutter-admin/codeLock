@@ -161,8 +161,7 @@ void main() {
 
   group('security questions', () {
     test('weak and reused lists hold the right records', () {
-      expect(_names(_service().answer('show my weak passwords')),
-          ['Facebook']);
+      expect(_names(_service().answer('show my weak passwords')), ['Facebook']);
       expect(_names(_service().answer('which passwords are reused')),
           unorderedEquals(['Gmail Work', 'Gmail Personal']));
     });
@@ -207,15 +206,24 @@ void main() {
     for (final path in [
       'lib/services/vault_assistant_service.dart',
       'lib/modules/vault_assistant/vault_assistant_screen.dart',
-      'lib/modules/info_add_value_screen/fill_from_photo.dart',
+      'lib/modules/info_add_value_screen/prefill_note.dart',
       'lib/services/record_reader.dart',
       'lib/services/record_drafter.dart',
       'lib/services/secret_words.dart',
     ]) {
       final source = File(path).readAsStringSync();
       for (final banned in [
-        'http', 'analytics', 'Analytics', 'SharedPref', 'shared_pref',
-        'LocalData', 'print(', 'Logger', 'NativeAd', 'BannerAd', 'AdService',
+        'http',
+        'analytics',
+        'Analytics',
+        'SharedPref',
+        'shared_pref',
+        'LocalData',
+        'print(',
+        'Logger',
+        'NativeAd',
+        'BannerAd',
+        'AdService',
       ]) {
         expect(source, isNot(contains(banned)), reason: '$path: $banned');
       }
@@ -303,12 +311,13 @@ void main() {
     final prefill = (opened! as Map)['prefill'] as RecordPrefill;
     expect((opened! as Map)['catId'], '3');
     expect(prefill.title, 'Netflix');
-    expect(prefill.lines.map((line) => line.text), ['username: asha']);
+    expect(prefill.lines, ['username: asha']);
     expect(prefill.secrets, {SecretKind.password: 'Tiger42x'});
     SingletonTimer().stopTimer();
   });
 
-  testWidgets('a secret in a question is not shown in the chat', (tester) async {
+  testWidgets('a secret in a question is not shown in the chat',
+      (tester) async {
     Get.put<HomeScreenController>(
         HomeScreenController(appDataBase: _EmptyDb()));
     await tester.pumpWidget(
@@ -334,8 +343,7 @@ void main() {
     SingletonTimer().stopTimer();
   });
 
-  testWidgets('the home card fits large text on a small phone',
-      (tester) async {
+  testWidgets('the home card fits large text on a small phone', (tester) async {
     tester.view.physicalSize = const Size(320, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -361,19 +369,20 @@ void main() {
 
     Get.put<HomeScreenController>(
         HomeScreenController(appDataBase: _EmptyDb()));
-    final asked = <Object>[];
+    final asked = <AssistantSuggestion?>[];
     await tester.pumpWidget(GetMaterialApp(
       home: Scaffold(
         body: HomeAssistantCard(onAsk: (question) {
           asked.add(question);
-          Get.to(() => const VaultAssistantScreen(), arguments: question);
+          Get.to(() => const VaultAssistantScreen(),
+              arguments: question ?? VaultAssistantScreen.startTyping);
         }),
       ),
     ));
     await tester.tap(find.text('How safe is my vault?'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect((asked.single as AssistantSuggestion).topic, AssistantTopic.health);
+    expect(asked.single!.topic, AssistantTopic.health);
     expect(find.byType(ActionChip), findsWidgets,
         reason: 'the questions move to the strip once a chat has started');
 
@@ -381,7 +390,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Vault Assistant'));
     await tester.pumpAndSettle();
-    expect(asked.last, AssistantStart.type);
+    expect(asked.last, isNull);
+    expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('assistant_input')))
+            .focusNode!
+            .hasFocus,
+        isTrue);
     expect(find.byType(ActionChip), findsNothing);
     SingletonTimer().stopTimer();
   });

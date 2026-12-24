@@ -19,7 +19,8 @@ import 'package:code_lock/widget/code_lock_infoTextfield.dart';
 import 'package:code_lock/widget/code_lock_passtextfield.dart';
 import 'package:code_lock/widget/code_lock_timepicker.dart';
 import 'package:code_lock/widget/code_lock_totp_field.dart';
-import 'package:code_lock/modules/info_add_value_screen/fill_from_photo.dart';
+import 'package:code_lock/modules/info_add_value_screen/prefill_note.dart';
+import 'package:code_lock/modules/safety/safety_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'Info_add_value_screen_controller.dart';
@@ -147,7 +148,7 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                                     padding: const EdgeInsets.all(15),
                                     titleFontSize: 16.5,
                                   ),
-                                  FillFromPhoto(controller: controller),
+                                  PrefillNote(controller: controller),
                                   const SizedBox(height: 14),
                                   Info_textField(
                                     controller: controller.titleController,
@@ -167,18 +168,12 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                                       return null;
                                     },
                                   ),
-                                  Padding(
-                                    padding: const EdgeInsets.fromLTRB(
-                                        24, 6, 24, 0),
+                                  const Padding(
+                                    padding:
+                                        EdgeInsets.fromLTRB(24, 6, 24, 0),
                                     child: Align(
                                       alignment: Alignment.centerLeft,
-                                      child: Text(
-                                        'The name is not encrypted. Do not put '
-                                        'a password here.',
-                                        style: TextStyle(
-                                            fontSize: 12.5,
-                                            color: CodeLockColor.infoText),
-                                      ),
+                                      child: NameNotEncryptedNote(),
                                     ),
                                   ),
                                   const SizedBox(height: 14),

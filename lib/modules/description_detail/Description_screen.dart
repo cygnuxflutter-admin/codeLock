@@ -6,6 +6,7 @@ import 'package:code_lock/custom/field_validation_helper.dart';
 import 'package:code_lock/custom/string/code_lock_string.dart';
 import 'package:code_lock/models/get_database/get_description.dart';
 import 'package:code_lock/modules/language_select/language_screen_controller.dart';
+import 'package:code_lock/modules/safety/safety_widgets.dart';
 import 'package:code_lock/services/vault_share_helper.dart';
 import 'package:code_lock/widget/code_lock_checkbox.dart';
 import 'package:code_lock/widget/code_lock_container.dart';
@@ -494,6 +495,17 @@ class DescriptionScreen extends GetView<DescriptionScreenController> {
                                                 return null;
                                               },
                                             ),
+                                            if (controller.enable.value)
+                                              const Padding(
+                                                padding: EdgeInsets.fromLTRB(
+                                                    24, 6, 24, 0),
+                                                child: Align(
+                                                  alignment:
+                                                      Alignment.centerLeft,
+                                                  child:
+                                                      NameNotEncryptedNote(),
+                                                ),
+                                              ),
                                             const SizedBox(height: 14),
                                           ],
                                           ListView.separated(

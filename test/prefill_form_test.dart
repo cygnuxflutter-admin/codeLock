@@ -3,11 +3,9 @@ import 'package:code_lock/app_database/database_helper/database_helper.dart';
 import 'package:code_lock/custom/timer_method.dart';
 import 'package:code_lock/modules/info_add_value_screen/Info_add_value_screen.dart';
 import 'package:code_lock/modules/info_add_value_screen/Info_add_value_screen_controller.dart';
-import 'package:code_lock/modules/master_password/master_password_screen.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
 import 'package:code_lock/services/ad_service.dart';
 import 'package:code_lock/services/record_drafter.dart';
-import 'package:code_lock/services/record_reader.dart';
 import 'package:code_lock/services/secret_words.dart';
 import 'package:code_lock/services/vault_share_helper.dart';
 import 'package:code_lock/widget/code_lock_checkbox.dart';
@@ -63,7 +61,7 @@ void main() {
   });
 
   testWidgets(
-      'filling from a photo keeps the choices and the lock clears its text',
+      'filling the form keeps what the user chose and says what was left out',
       (tester) async {
     tester.view.physicalSize = const Size(400, 2400);
     tester.view.devicePixelRatio = 1.0;
@@ -84,9 +82,8 @@ void main() {
     await tester.pump();
     final photo = tester.state(find.byType(ImageContainer));
 
-    controller.fillFrom(const RecordPrefill('Bank card',
-        [TextLine('4111 1111 1111 1111'), TextLine('VALID THRU 08/29')],
-        isPhoto: true));
+    controller.fillFrom(const RecordPrefill(
+        'Bank card', ['card number: 4111 1111 1111 1111', 'expiry: 08/29']));
     await tester.pump();
 
     expect(find.text('4111111111111111'), findsOneWidget);
@@ -94,21 +91,12 @@ void main() {
     expect(shownChoice(), 0);
     expect(controller.dataIn[2].controller?.text.toLowerCase(), 'yes');
     expect(tester.state(find.byType(ImageContainer)), same(photo));
-    expect(find.text('Text on the photo'), findsOneWidget);
-
+    expect(find.textContaining('2 fields were filled'), findsOneWidget);
     expect(controller.hasNoFieldForSecret.value, isFalse);
     controller.fillFrom(
         const RecordPrefill('', [], secrets: {SecretKind.password: 'x1'}));
     await tester.pump();
     expect(find.textContaining('does not fit a field here'), findsOneWidget);
-    controller.fillFrom(
-        const RecordPrefill('', [TextLine('Some text')], isPhoto: true));
-    await tester.pump();
-
-    MasterPassword.timesShown.value++;
-    await tester.pump();
-    expect(find.text('Text on the photo'), findsNothing);
-    expect(controller.photoText, isEmpty);
     SingletonTimer().stopTimer();
   });
 

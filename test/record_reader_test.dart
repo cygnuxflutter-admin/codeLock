@@ -7,14 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 // All names and numbers here are invented or are public test numbers.
 
-/// Lines under each other, as on a card.
-List<TextLine> _card(List<String> texts) => [
-      for (var i = 0; i < texts.length; i++)
-        TextLine(texts[i],
-            left: 40, top: i * 60.0, right: 600, bottom: i * 60.0 + 40),
-    ];
-
-Map<String, String> _read(List<TextLine> lines, Map<String, String> fields) {
+Map<String, String> _read(List<String> lines, Map<String, String> fields) {
   final names = fields.keys.toList();
   return {
     for (final entry in RecordReader(lines).valuesFor([
@@ -29,14 +22,14 @@ CatMainModel _type(String id, String name) =>
     CatMainModel(catId: id, catName: name);
 
 void main() {
-  test('reads a bank card but never its PIN or security code', () {
-    final lines = _card([
+  test('a PIN or security code in plain text is never filled', () {
+    final lines = [
       'SUNRISE BANK',
       '4111 1111 1111 1111',
       'VALID THRU 08/29',
       'CVV 123',
       'PIN 4321',
-    ]);
+    ];
     expect(RecordReader(lines).kind, DocumentKind.card);
     expect(
         _read(lines, {
@@ -51,26 +44,26 @@ void main() {
   });
 
   test('a long number that is not a card number is left out', () {
-    expect(
-        _read(_card(['4111 1111 1111 1112']), {'Card Number': '0'}), isEmpty);
+    expect(_read(['4111 1111 1111 1112'], {'Card Number': '0'}), isEmpty);
   });
 
   test('reads both dates of a card', () {
-    final lines =
-        _card(['4111 1111 1111 1111', 'VALID FROM 01/24', 'VALID THRU 08/29']);
+    final lines = [
+      '4111 1111 1111 1111',
+      'VALID FROM 01/24',
+      'VALID THRU 08/29'
+    ];
     expect(_read(lines, {'Issue Date': '6', 'Expiry Date': '6'}),
         {'Issue Date': '31-Jan-2024', 'Expiry Date': '31-Aug-2029'});
   });
 
   test('reads a PAN card, an Aadhaar card and a passport', () {
-    final pan = _card([
+    final pan = [
       'INCOME TAX DEPARTMENT',
-      'Name',
-      'ASHA PATEL',
-      'Date of Birth',
-      '01/02/1990',
+      'Name: ASHA PATEL',
+      'Date of Birth: 01/02/1990',
       'ABCDE1234F',
-    ]);
+    ];
     expect(RecordReader(pan).kind, DocumentKind.pan);
     expect(_read(pan, {'Tax Number': '4', 'Name': '1', 'Date Of Birth': '6'}), {
       'Tax Number': 'ABCDE1234F',
@@ -78,20 +71,17 @@ void main() {
       'Date Of Birth': '01-Feb-1990',
     });
 
-    final aadhaar = _card(['आधार', 'DOB: 01/02/1990', '2345 6789 0123']);
+    final aadhaar = ['आधार', 'DOB: 01/02/1990', '2345 6789 0123'];
     expect(RecordReader(aadhaar).kind, DocumentKind.aadhaar);
     expect(_read(aadhaar, {'Document Number': '1', 'Expiry Date': '6'}),
         {'Document Number': '2345 6789 0123'});
 
-    final passport = _card([
+    final passport = [
       'REPUBLIC OF INDIA PASSPORT',
-      'Passport No.',
-      'Z1234567',
-      'Date of Issue',
-      '05/03/2020',
-      'Date of Expiry',
-      '04/03/2030',
-    ]);
+      'Passport No. Z1234567',
+      'Date of Issue 05/03/2020',
+      'Date of Expiry 04/03/2030',
+    ];
     expect(
         _read(passport, {'Number': '4', 'Issue Date': '6', 'Expiry Date': '6'}),
         {
@@ -101,21 +91,10 @@ void main() {
         });
   });
 
-  test('takes a value beside its label', () {
-    const lines = [
-      TextLine('Account No', left: 0, top: 0, right: 200, bottom: 40),
-      TextLine('Branch', left: 0, top: 60, right: 200, bottom: 100),
-      TextLine('00123456789', left: 260, top: 2, right: 500, bottom: 42),
-      TextLine('SBIN0001234', left: 260, top: 62, right: 500, bottom: 102),
-    ];
-    expect(_read(lines, {'Account Number': '0', 'IFSC Code': '1'}),
-        {'Account Number': '00123456789', 'IFSC Code': 'SBIN0001234'});
-  });
-
   test('impossible dates and unrelated text fill nothing', () {
-    expect(_read(_card(['Expiry 45/13/2020']), {'Expires': '6'}), isEmpty);
+    expect(_read(['Expiry 45/13/2020'], {'Expires': '6'}), isEmpty);
     expect(
-        _read(_card(['Happy birthday', 'Cake at 5']),
+        _read(['Happy birthday', 'Cake at 5'],
             {'User Name': '1', 'Password': '2', 'Number': '4'}),
         isEmpty);
   });
@@ -195,23 +174,14 @@ void main() {
         'Add Netflix username password Tiger4821': 'Netflix',
         'Add Netflix password one Tiger4821': 'Netflix',
       };
-      for (final isSpoken in [false, true]) {
-        requests.forEach((text, title) {
-          final request = RecordRequest.parse(text, isSpoken: isSpoken);
-          expect(request, isNotNull, reason: text);
-          expect(request!.title, title, reason: text);
-          expect(request.lines.map((line) => line.text).join('\n'),
-              isNot(contains('4821')),
-              reason: text);
-          expect(
-              request.secrets.isNotEmpty ||
-                  request.isSecretUnclear ||
-                  request.leftOutSecret,
-              isTrue,
-              reason: text);
-          if (isSpoken) expect(request.secrets, isEmpty, reason: text);
-        });
-      }
+      requests.forEach((text, title) {
+        final request = RecordRequest.parse(text);
+        expect(request, isNotNull, reason: text);
+        expect(request!.title, title, reason: text);
+        expect(request.lines.join('\n'), isNot(contains('4821')), reason: text);
+        expect(request.secrets.isNotEmpty || request.isSecretUnclear, isTrue,
+            reason: text);
+      });
     });
 
     test('a password is kept exactly as typed', () {
@@ -321,10 +291,10 @@ void main() {
       }
     });
 
-    test('a password on a photo keeps its symbols', () {
-      expect(_read(_card(['Password: -Tiger42;']), {'Password': '2'}),
+    test('a password in plain text keeps its symbols', () {
+      expect(_read(['Password: -Tiger42;'], {'Password': '2'}),
           {'Password': '-Tiger42;'});
-      expect(_read(_card(['Password123']), {'Password': '2'}), isEmpty);
+      expect(_read(['Password123'], {'Password': '2'}), isEmpty);
     });
 
     test('questions are not requests', () {
@@ -338,14 +308,6 @@ void main() {
       ]) {
         expect(RecordRequest.parse(text), isNull, reason: text);
       }
-    });
-
-    test('a spoken password is left out', () {
-      final request = RecordRequest.parse(
-          'add netflix username asha password tiger pin 1234',
-          isSpoken: true)!;
-      expect(request.leftOutSecret, isTrue);
-      expect(request.lines.map((line) => line.text), ['username: asha']);
     });
   });
 
@@ -363,24 +325,23 @@ void main() {
       SubCat(catId: '4', subName: 'Tax Number', subFieldType: '4'),
     ]);
 
-    RecordPlace? place(List<TextLine> lines) =>
+    RecordPlace? place(List<String> lines) =>
         drafter.placeFor(RecordReader(lines).kind, lines);
 
     test('is one the user has when it fits', () {
-      expect(
-          place(_card(['INCOME TAX DEPARTMENT', 'ABCDE1234F']))?.name, 'Tax');
-      expect(place(const [TextLine('username: asha')])?.name, 'Web Logins');
+      expect(place(['INCOME TAX DEPARTMENT', 'ABCDE1234F'])?.name, 'Tax');
+      expect(place(const ['username: asha'])?.name, 'Web Logins');
     });
 
     test('is a new one when nothing fits', () {
-      final found = place(_card(['AADHAAR', '2345 6789 0123']))!;
+      final found = place(['AADHAAR', '2345 6789 0123'])!;
       expect(found.type, isNull);
       expect(found.name, 'ID & Documents');
       expect(found.filledFields, ['Document Number']);
     });
 
     test('is left to the user when the text is unknown', () {
-      expect(place(_card(['Happy birthday'])), isNull);
+      expect(place(['Happy birthday']), isNull);
     });
   });
 }

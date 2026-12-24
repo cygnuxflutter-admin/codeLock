@@ -330,3 +330,16 @@ class SafetyField extends StatelessWidget {
     );
   }
 }
+
+/// Under a field for the name of a record.
+class NameNotEncryptedNote extends StatelessWidget {
+  const NameNotEncryptedNote({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      'The name is not encrypted. Do not put a password here.',
+      style: TextStyle(fontSize: 12.5, color: CodeLockColor.infoText),
+    );
+  }
+}

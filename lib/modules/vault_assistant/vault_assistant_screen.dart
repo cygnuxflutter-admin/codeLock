@@ -7,12 +7,9 @@ import 'package:code_lock/app_database/database_helper/database_helper.dart';
 import 'package:code_lock/models/get_database/get_catmain.dart';
 import 'package:code_lock/models/get_database/get_subcat.dart';
 import 'package:code_lock/modules/home_screen/home_screen_controller.dart';
-import 'package:code_lock/modules/info_add_value_screen/fill_from_photo.dart';
 import 'package:code_lock/modules/master_password/master_password_screen.dart';
 import 'package:code_lock/modules/safety/safety_widgets.dart';
 import 'package:code_lock/modules/safety/scam_guard.dart';
-import 'package:code_lock/modules/vault_assistant/voice_notice.dart';
-import 'package:code_lock/services/phone_input_service.dart';
 import 'package:code_lock/services/record_drafter.dart';
 import 'package:code_lock/services/record_reader.dart';
 import 'package:code_lock/services/secret_words.dart';
@@ -27,6 +24,9 @@ import 'package:get/get.dart';
 /// lives only in this widget's memory.
 class VaultAssistantScreen extends StatefulWidget {
   const VaultAssistantScreen({Key? key, this.appDataBase}) : super(key: key);
+
+  /// Route argument that opens the keyboard at once.
+  static const startTyping = 'startTyping';
 
   final AppDataBase? appDataBase;
 
@@ -62,8 +62,9 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
   final TextEditingController _input = TextEditingController();
   final ScrollController _scroll = ScrollController();
   final FocusNode _inputFocus = FocusNode();
-  bool _isBusy = false;
   final List<_ChatEntry> _chat = [];
+
+  static const _maxLength = 1000;
 
   /// Values the user chose to show, as "entry/record/field" positions.
   final Set<String> _revealed = {};
@@ -87,20 +88,9 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
     final start = Get.arguments;
     if (start is AssistantSuggestion) {
       _chat.add(_ChatEntry(start.label, _assistant.answerSuggestion(start)));
-    } else if (start is AssistantStart) {
+    } else if (start == VaultAssistantScreen.startTyping) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        switch (start) {
-          case AssistantStart.type:
-            _inputFocus.requestFocus();
-            break;
-          case AssistantStart.photo:
-            _addFromPhoto();
-            break;
-          case AssistantStart.voice:
-            _askByVoice();
-            break;
-        }
+        if (mounted) _inputFocus.requestFocus();
       });
     }
   }
@@ -155,14 +145,20 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
     detectOnTap();
     final question = _input.text.trim();
     if (question.isEmpty) return;
+    // Never cut: half a password would look like a whole one.
+    if (question.length > _maxLength) {
+      showSafetyMessage(context,
+          'This text is too long. Send up to $_maxLength characters at a time.');
+      return;
+    }
     _input.clear();
     _ask(question);
   }
 
-  Future<void> _ask(String text, {bool isSpoken = false}) async {
+  Future<void> _ask(String text) async {
     // Pasted text can have several lines.
     final question = text.replaceAll(RegExp(r'\s*[\r\n]+\s*'), ' ').trim();
-    final request = RecordRequest.parse(question, isSpoken: isSpoken);
+    final request = RecordRequest.parse(question);
     if (request == null) {
       final assistant = _assistant;
       _add(assistant.shown(question), assistant.answer(question));
@@ -170,7 +166,7 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
     }
     final name = request.title;
     // The title can tell the type too, as in "add home wifi".
-    final kind = RecordReader([TextLine(name), ...request.lines]).kind ??
+    final kind = RecordReader([name, ...request.lines]).kind ??
         (request.secrets.containsKey(SecretKind.cardCode)
             ? DocumentKind.card
             : DocumentKind.login);
@@ -185,8 +181,6 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
       name.isEmpty ? 'Add a record' : 'Add $shownName',
       AssistantReply([
         _placeText(place),
-        if (request.leftOutSecret)
-          'I did not take the password or code by voice. Type it yourself.',
         if (request.isSecretUnclear)
           'I could not tell where the password or code starts or ends, so I '
               'left it empty. Type it yourself.',
@@ -201,57 +195,6 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
       draft: _Draft(
           RecordPrefill(name, request.lines, secrets: request.secrets), place),
     );
-  }
-
-  Future<void> _addFromPhoto() async {
-    if (_isBusy) return;
-    _isBusy = true;
-    try {
-      final lines = await readTextFromPhoto(context);
-      if (lines == null || !mounted) return;
-      final kind = RecordReader(lines).kind;
-      final place = (await _drafter()).placeFor(kind, lines);
-      if (!mounted) return;
-      _add(
-        'Add a record from a photo',
-        AssistantReply([
-          if (kind != null) 'This looks like: ${kind.name}.',
-          kind == null
-              ? 'I read the text, but I am not sure what this is. Choose the '
-                  'type of record.'
-              : _placeText(place),
-          _savedWhen(place),
-        ].join(' ')),
-        draft: _Draft(
-            RecordPrefill(kind?.name ?? '', lines, isPhoto: true), place),
-      );
-    } finally {
-      _isBusy = false;
-    }
-  }
-
-  Future<void> _askByVoice() async {
-    if (_isBusy) return;
-    _isBusy = true;
-    try {
-      detectOnTap();
-      if (!await acceptsVoice(context) || !mounted) return;
-      final words = (await PhoneInputService.instance.listen())?.trim() ?? '';
-      if (!mounted || words.isEmpty) return;
-      await _ask(words, isSpoken: true);
-    } on LockedTooLong {
-      if (mounted) {
-        showSafetyMessage(context,
-            'CodeLock was locked, so your words were not used. Please try again.');
-      }
-    } catch (_) {
-      if (mounted) {
-        showSafetyMessage(context,
-            'This phone has no speech service. Please type your question.');
-      }
-    } finally {
-      _isBusy = false;
-    }
   }
 
   static String _placeText(RecordPlace? place) {
@@ -471,8 +414,8 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
         _bubble(
           child: Text(
             'Type the name of a record to find it, or ask about your security. '
-            'To add one, type "Add Netflix, username asha", or tap the camera '
-            'to read a card. CodeLock does not save or send what you ask.',
+            'To add one, type "Add Netflix, username asha". CodeLock does not '
+            'save or send what you ask.',
             style: _replyStyle,
           ),
         ),
@@ -558,7 +501,6 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
               textInputAction: TextInputAction.send,
               onChanged: (_) => detectOnTap(),
               onSubmitted: (_) => _send(),
-              maxLength: 300,
               minLines: 1,
               maxLines: 4,
               keyboardType: TextInputType.text,
@@ -569,29 +511,7 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
               enableIMEPersonalizedLearning: false,
               style: TextStyle(color: CodeLockColor.white, fontSize: 15),
               decoration: InputDecoration(
-                counterText: '',
                 hintText: 'Ask, or add a record',
-                suffixIcon: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      key: const Key('assistant_photo'),
-                      tooltip: 'Read a card or document',
-                      visualDensity: VisualDensity.compact,
-                      onPressed: _addFromPhoto,
-                      icon: Icon(Icons.photo_camera_outlined,
-                          size: 22, color: CodeLockColor.accentVibrant),
-                    ),
-                    IconButton(
-                      key: const Key('assistant_voice'),
-                      tooltip: 'Ask by voice',
-                      visualDensity: VisualDensity.compact,
-                      onPressed: _askByVoice,
-                      icon: Icon(Icons.mic_none_rounded,
-                          size: 23, color: CodeLockColor.accentVibrant),
-                    ),
-                  ],
-                ),
                 hintStyle:
                     TextStyle(color: CodeLockColor.hinttext, fontSize: 14.5),
                 filled: true,

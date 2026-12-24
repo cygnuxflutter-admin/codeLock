@@ -35,9 +35,6 @@ class AssistantSuggestion {
   const AssistantSuggestion(this.label, this.topic, {this.titleId});
 }
 
-/// How the user opens the assistant from the home screen.
-enum AssistantStart { type, photo, voice }
-
 /// One value of a found record.
 class AssistantField {
   final String name;
@@ -334,9 +331,8 @@ class VaultAssistantService {
         return const AssistantReply(
           'I work without internet. I read your records on this phone to '
           'answer you, and CodeLock does not save or send your questions or my '
-          'answers. If you ask by voice, your phone\'s speech service hears it. '
-          'This chat is cleared when you close it. Backups leave the phone '
-          'only when you start one.',
+          'answers. This chat is cleared when you close it. Backups leave the '
+          'phone only when you start one.',
         );
       case AssistantTopic.forgotPasscode:
         return const AssistantReply(

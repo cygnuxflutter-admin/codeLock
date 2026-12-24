@@ -33,6 +33,7 @@ import 'package:code_lock/services/vault_share_helper.dart';
 import 'package:code_lock/widget/biometric_suggestion_sheet.dart';
 import 'package:code_lock/widget/live_totp_widgets.dart';
 import 'package:code_lock/widget/password_generator_dialog.dart';
+import 'package:code_lock/modules/vault_assistant/vault_assistant_screen.dart';
 import 'package:code_lock/widget/home_quick_actions.dart';
 import 'package:code_lock/widget/security_overview_card.dart';
 import 'package:code_lock/widget/vault_insights_widgets.dart';
@@ -897,11 +898,12 @@ class CatMainDashboard extends GetView<HomeScreenController> {
                                 padding: EdgeInsets.fromLTRB(
                                     horizontalPad, 0, horizontalPad, 18),
                                 child: HomeAssistantCard(
-                                  onAsk: (start) async {
+                                  onAsk: (question) async {
                                     detectOnTap();
                                     await Get.toNamed(
                                         AppRoutes.VaultAssistantScreen,
-                                        arguments: start);
+                                        arguments: question ??
+                                            VaultAssistantScreen.startTyping);
                                     controller.refreshVaultInsights();
                                   },
                                 ),

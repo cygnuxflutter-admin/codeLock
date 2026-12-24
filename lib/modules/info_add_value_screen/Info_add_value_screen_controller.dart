@@ -4,7 +4,6 @@ import 'package:code_lock/app_database/database_helper/database_helper.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:code_lock/models/get_database/get_catmain.dart';
 import 'package:code_lock/models/get_database/get_subcat.dart';
-import 'package:code_lock/modules/master_password/master_password_screen.dart';
 import 'package:code_lock/services/record_drafter.dart';
 import 'package:code_lock/services/record_reader.dart';
 import 'package:get/get.dart';
@@ -40,11 +39,8 @@ class InfoAddValueScreenController extends GetxController {
   /// Picked photos, by the name each field will store.
   final Map<String, File> pickedPhotos = <String, File>{};
 
-  /// Text found on a photo, for the user to compare with the form.
-  final RxList<TextLine> photoText = <TextLine>[].obs;
-
-  /// Fields the last photo or request filled. Null before the first one.
-  final RxnInt filledCount = RxnInt();
+  /// Fields that a request to the assistant filled.
+  final RxInt filledCount = 0.obs;
 
   /// A typed password or code has no place in this form.
   final RxBool hasNoFieldForSecret = false.obs;
@@ -66,14 +62,11 @@ class InfoAddValueScreenController extends GetxController {
       (field.controller ??= TextEditingController()).text = value;
       filled++;
     });
-    photoText.assignAll(prefill.isPhoto ? prefill.lines : const []);
     filledCount.value = filled;
     // Draws the form again. Its widgets stay, with what the user chose in them.
     status.refresh();
   }
 
-  /// The lock is on screen: the text of a private document must not wait there.
-  void _forgetPhotoText() => photoText.clear();
 
   String resolveHeaderTitle({String fallback = 'Add Value'}) {
     final name = catName.value.trim();
@@ -125,14 +118,7 @@ class InfoAddValueScreenController extends GetxController {
   @override
   void onInit() {
     getsubCatData();
-    MasterPassword.timesShown.addListener(_forgetPhotoText);
     super.onInit();
-  }
-
-  @override
-  void onClose() {
-    MasterPassword.timesShown.removeListener(_forgetPhotoText);
-    super.onClose();
   }
 
   void getsubCatData() {

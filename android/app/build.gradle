@@ -90,7 +90,5 @@ flutter {
 dependencies {
     implementation "androidx.appcompat:appcompat:1.6.1"
     implementation "androidx.biometric:biometric:1.2.0-alpha05"
-    // Reads Hindi and English text on a photo with a model inside the app.
-    implementation "com.google.mlkit:text-recognition-devanagari:16.0.1"
     testImplementation "junit:junit:4.13.2"
 }

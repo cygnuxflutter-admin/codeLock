@@ -90,18 +90,6 @@ class _PrivacyProofScreenState extends State<PrivacyProofScreen> {
               title: 'App statistics and crash reports, by Firebase',
               subtitle: 'Sent by Google\'s software. CodeLock cannot count it.',
             ),
-            const SafetyRow(
-              icon: Icons.document_scanner_outlined,
-              title: 'Photo reader, by Google',
-              subtitle: 'Your photo and its text stay on this phone. The '
-                  'reader tells Google how well it works and on which phone.',
-            ),
-            const SafetyRow(
-              icon: Icons.mic_none_rounded,
-              title: 'Asking by voice',
-              subtitle: 'Your phone\'s speech service hears you and may use '
-                  'the internet. CodeLock cannot count it.',
-            ),
           ],
         ),
         const SafetyNote(
