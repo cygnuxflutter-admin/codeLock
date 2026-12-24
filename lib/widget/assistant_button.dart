@@ -149,7 +149,7 @@ class AssistantButton extends StatefulWidget {
   /// Goes up when the user is back from the assistant.
   static final ValueNotifier<int> closed = ValueNotifier<int>(0);
 
-  static const double size = 54;
+  static const double size = 48;
 
   /// The smallest space between the button and an ad.
   static const double adGap = 40;
@@ -369,7 +369,7 @@ class _AssistantButtonState extends State<AssistantButton>
             ? const BorderRadius.horizontal(left: round)
             : const BorderRadius.horizontal(right: round);
     const icon =
-        Icon(Icons.question_answer_rounded, size: 25, color: Colors.white);
+        Icon(Icons.question_answer_rounded, size: 23, color: Colors.white);
     const label = Text(
       'Vault Assistant',
       style: TextStyle(

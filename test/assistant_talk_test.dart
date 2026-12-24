@@ -440,6 +440,11 @@ void main() {
     }
   });
 
+  test('a record that is not found is named by its name alone', () {
+    expect(_ask('where did I save my netflix password').text,
+        contains('"netflix"'));
+  });
+
   test('the wording changes', () {
     expect({for (var i = 0; i < 5; i++) _ask('joke').text}, hasLength(5));
   });

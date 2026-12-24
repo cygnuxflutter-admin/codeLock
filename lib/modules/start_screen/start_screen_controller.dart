@@ -26,6 +26,9 @@ class StartScreenController extends GetxController {
 
   bool _isBusy = false;
 
+  /// Digits of the second time from someone who types on without a pause.
+  String _early = '';
+
   bool get isConfirming => first.value.isNotEmpty;
 
   void switchMode() {
@@ -39,11 +42,13 @@ class StartScreenController extends GetxController {
     first.value = '';
     error.value = '';
     isReady.value = false;
+    _early = '';
     otp1.clear();
     otp2.clear();
   }
 
   Future<void> addDigit(String digit) async {
+    if (_isBusy && !isConfirming) _early += digit;
     if (_isBusy || entered.value.length >= passcodeLength) return;
     error.value = '';
     entered.value += digit;
@@ -58,6 +63,9 @@ class StartScreenController extends GetxController {
     if (!isConfirming) {
       first.value = entered.value;
       entered.value = '';
+      final early = _early;
+      _early = '';
+      early.split('').forEach(addDigit);
     } else if (first.value == entered.value) {
       isReady.value = true;
     } else {

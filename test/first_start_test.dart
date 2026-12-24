@@ -126,6 +126,18 @@ void main() {
     expect(LocalData.getIsLogin, isNot(true));
   });
 
+  testWidgets('typing both times without a pause loses no digit',
+      (tester) async {
+    await begin(tester, {});
+    for (final digit in '24682468'.split('')) {
+      await tester.tap(find.byKey(ValueKey('start_key_$digit')));
+      await tester.pump(const Duration(milliseconds: 60));
+    }
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump();
+    expect(find.text('Your passcode is ready'), findsOneWidget);
+  });
+
   testWidgets('the delete key and Back undo typed digits', (tester) async {
     await begin(tester, {});
     await _type(tester, '12');

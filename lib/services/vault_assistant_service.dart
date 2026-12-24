@@ -554,9 +554,11 @@ class VaultAssistantService {
     if (words.isEmpty) return answerTopic(AssistantTopic.findRecord);
     // Never repeats what the chat hides.
     final visible = shown(question);
+    // "Where did I save my Netflix password" looks for "Netflix".
+    final nameWords = words.where((word) => !talk.isPlain(word)).toList();
     final name = [
       for (final token in language.tokensOf(visible))
-        if (words.contains(token.text))
+        if ((nameWords.isEmpty ? words : nameWords).contains(token.text))
           visible.substring(token.start, token.end).trim(),
     ].join(' ');
     if (name.isEmpty) return answerTopic(AssistantTopic.findRecord);
