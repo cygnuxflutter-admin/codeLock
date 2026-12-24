@@ -93,7 +93,11 @@ openScreen: Open {screen}
 editAsk: I can change {name}.
 editWhich: Which record do you want to change? Tap it.
 editOpen: I could not tell the new value. The form opens with the saved values.
-noDelete: I do not delete anything. Open the record and delete it there.
+noDelete: Nothing was deleted. I delete one record at a time, when you type its full name.
+delAsk: Delete {name}? The whole record goes, with its photos. You can undo this only until you close this chat.
+delWhich: Which record do you want to delete? Tap it. Nothing is deleted yet.
+delDone: {name} is deleted.
+delButton: Delete record
 canChange: I can also change a record or a setting, such as the theme. I always ask first.
 xTheme: Choose light or dark colors for the app.
 xColor: Choose the color of buttons and icons.
@@ -218,7 +222,11 @@ openScreen: {screen} ખોલો
 editAsk: હું {name} બદલી શકું છું.
 editWhich: કયો રેકોર્ડ બદલવો છે? તેના પર ટેપ કરો.
 editOpen: નવી વિગત સમજાઈ નહીં. ફોર્મ સાચવેલી વિગતો સાથે ખુલશે.
-noDelete: હું કંઈ ડિલીટ કરતો નથી. રેકોર્ડ ખોલો અને ત્યાંથી ડિલીટ કરો.
+noDelete: કંઈ ડિલીટ થયું નથી. પૂરું નામ લખો તો હું એક વારમાં એક રેકોર્ડ ડિલીટ કરું છું.
+delAsk: {name} ડિલીટ કરવું છે? આખો રેકોર્ડ ફોટા સાથે જશે. આ ચેટ બંધ કરો ત્યાં સુધી જ તે પાછું લાવી શકાશે.
+delWhich: કયો રેકોર્ડ ડિલીટ કરવો છે? તેના પર ટૅપ કરો. હજી કંઈ ડિલીટ થયું નથી.
+delDone: {name} ડિલીટ થયું.
+delButton: રેકોર્ડ ડિલીટ કરો
 canChange: હું રેકોર્ડ અથવા થીમ જેવું સેટિંગ પણ બદલી શકું છું. દરેક વખતે પહેલાં પૂછું છું.
 xTheme: એપ માટે લાઇટ કે ડાર્ક રંગ પસંદ કરો.
 xColor: બટન અને આઇકનનો રંગ પસંદ કરો.
@@ -343,7 +351,11 @@ openScreen: {screen} kholo
 editAsk: Hu {name} badli shaku chhu.
 editWhich: Kayo record badalvo chhe? Tena par tap karo.
 editOpen: Navi vigat samjai nahi. Form sachveli vigato sathe khulshe.
-noDelete: Hu kai delete karto nathi. Record kholo ane tyathi delete karo.
+noDelete: Kai delete thayu nathi. Puru naam lakho to hu ek var ma ek record delete karu chhu.
+delAsk: {name} delete karvu chhe? Aakho record photo sathe jashe. Aa chat bandh karo tya sudhi j te pachhu lavi shakashe.
+delWhich: Kayo record delete karvo chhe? Tena par tap karo. Haji kai delete thayu nathi.
+delDone: {name} delete thayu.
+delButton: Record delete karo
 canChange: Hu record athva theme jevu setting pan badli shaku chhu. Darek vakhte pahela puchhu chhu.
 xTheme: App mate light ke dark rang pasand karo.
 xColor: Button ane icon no rang pasand karo.
@@ -468,7 +480,11 @@ openScreen: {screen} खोलें
 editAsk: मैं {name} बदल सकता हूँ।
 editWhich: कौन सा रिकॉर्ड बदलना है? उस पर टैप करें।
 editOpen: नई जानकारी समझ नहीं आई। फ़ॉर्म सहेजी हुई जानकारी के साथ खुलेगा।
-noDelete: मैं कुछ डिलीट नहीं करता। रिकॉर्ड खोलें और वहाँ से डिलीट करें।
+noDelete: कुछ डिलीट नहीं हुआ। पूरा नाम लिखें तो मैं एक बार में एक रिकॉर्ड डिलीट करता हूँ।
+delAsk: {name} डिलीट करना है? पूरा रिकॉर्ड फ़ोटो के साथ जाएगा। इसे सिर्फ़ यह चैट बंद करने तक वापस ला सकते हैं।
+delWhich: कौन सा रिकॉर्ड डिलीट करना है? उस पर टैप करें। अभी कुछ डिलीट नहीं हुआ।
+delDone: {name} डिलीट हो गया।
+delButton: रिकॉर्ड डिलीट करें
 canChange: मैं कोई रिकॉर्ड या थीम जैसी सेटिंग भी बदल सकता हूँ। हर बार पहले पूछता हूँ।
 xTheme: ऐप के लिए लाइट या डार्क रंग चुनें।
 xColor: बटन और आइकन का रंग चुनें।
@@ -593,7 +609,11 @@ openScreen: {screen} kholo
 editAsk: Main {name} badal sakta hoon.
 editWhich: Kaunsa record badalna hai? Us par tap karo.
 editOpen: Nayi jaankari samajh nahi aayi. Form saved jaankari ke saath khulega.
-noDelete: Main kuch delete nahi karta. Record kholo aur wahan se delete karo.
+noDelete: Kuch delete nahi hua. Pura naam likho to main ek baar mein ek record delete karta hoon.
+delAsk: {name} delete karna hai? Pura record photo ke saath jayega. Ise sirf yeh chat band karne tak wapas la sakte ho.
+delWhich: Kaun sa record delete karna hai? Us par tap karo. Abhi kuch delete nahi hua.
+delDone: {name} delete ho gaya.
+delButton: Record delete karo
 canChange: Main koi record ya theme jaisi setting bhi badal sakta hoon. Har baar pehle poochta hoon.
 xTheme: App ke liye light ya dark rang chuno.
 xColor: Button aur icon ka rang chuno.

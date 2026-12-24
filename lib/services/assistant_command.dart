@@ -14,6 +14,55 @@ enum AppSetting {
   autofill,
 }
 
+/// What "delete ..." is about. It never decides by itself: the user taps first.
+class DeleteRequest {
+  const DeleteRequest(this.isClear, this.name);
+
+  /// Besides the name there are only words that are part of the command.
+  final bool isClear;
+
+  /// The words that are not part of the command. For finding a record whose name
+  /// was not typed in full.
+  final String name;
+
+  static const _commandWords = {
+    AssistantWord.delete,
+    AssistantWord.filler,
+    AssistantWord.also,
+  };
+
+  /// These ask for something else than a whole record, or for nothing.
+  static const _otherWords = {
+    AssistantWord.negation,
+    AssistantWord.password,
+    AssistantWord.pin,
+    AssistantWord.user,
+  };
+
+  /// Null when [question] does not ask to delete one record: "do not delete",
+  /// "delete the password of ..." or no name at all.
+  static DeleteRequest? parse(String question, AssistantLanguage language,
+      {Set<String> recordName = const {}}) {
+    final tokens = language.tokensOf(question, isCommand: true);
+    final about = SettingRequest.wordsIn(tokens, language);
+    if (about.any((words) => words.contains(AssistantWord.negation))) {
+      return null;
+    }
+    final rest = <String>[];
+    var isClear = true, isOther = false;
+    for (var i = 0; i < tokens.length; i++) {
+      final isCommand = about[i].any(_commandWords.contains);
+      if (recordName.contains(tokens[i].text)) continue;
+      if (about[i].any(_otherWords.contains)) isOther = true;
+      if (isCommand) continue;
+      isClear = false;
+      rest.add(question.substring(tokens[i].start, tokens[i].end).trim());
+    }
+    if (isOther || recordName.isEmpty && rest.isEmpty) return null;
+    return DeleteRequest(isClear, rest.join(' '));
+  }
+}
+
 /// What a typed sentence asks about a setting.
 ///
 /// [value] is set only when every word is known, none of them says "not" and

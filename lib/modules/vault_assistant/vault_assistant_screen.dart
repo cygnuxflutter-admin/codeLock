@@ -41,7 +41,7 @@ class VaultAssistantScreen extends StatefulWidget {
 
 class _ChatEntry {
   _ChatEntry(this.question, this.reply, this.language,
-      {this.draft, this.change, this.edit});
+      {this.draft, this.change, this.edit, this.delete});
 
   final String question;
   AssistantReply reply;
@@ -57,6 +57,9 @@ class _ChatEntry {
 
   /// New values for a saved record, not checked and saved yet.
   _RecordEdit? edit;
+
+  /// A record the user has not deleted yet.
+  _RecordDelete? delete;
 
   /// What became of the draft or the change.
   String? outcome;
@@ -90,6 +93,14 @@ class _RecordEdit {
 
   /// Old and new values for the chat, by field name. Secrets are dots.
   final Map<String, List<String>> changes = {};
+}
+
+class _RecordDelete {
+  _RecordDelete({this.record, this.choices = const []});
+
+  /// Null until the user has said which record.
+  final TitleModel? record;
+  final List<TitleModel> choices;
 }
 
 class _Draft {
@@ -217,11 +228,14 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
   }
 
   void _add(String question, AssistantReply reply,
-      {_Draft? draft, _SettingChange? change, _RecordEdit? edit}) {
+      {_Draft? draft,
+      _SettingChange? change,
+      _RecordEdit? edit,
+      _RecordDelete? delete}) {
     setState(() {
       _revealed.clear();
       _chat.add(_ChatEntry(question, reply, _language,
-          draft: draft, change: change, edit: edit));
+          draft: draft, change: change, edit: edit, delete: delete));
     });
     _scrollDown();
   }
@@ -304,14 +318,7 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
 
     if (has(AssistantWord.delete) && !has(AssistantWord.password) ||
         has(AssistantWord.delete) && named.isNotEmpty) {
-      _add(
-        assistant.shown(question),
-        AssistantReply(language.text(AssistantText.noDelete), records: [
-          for (final title in named)
-            AssistantRecord(
-                title: title, note: _vault.categoryNameFor(title.catId)),
-        ]),
-      );
+      _askDelete(question, named, assistant);
       return true;
     }
     if (named.isEmpty) {
@@ -369,6 +376,136 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
       );
     }
     return true;
+  }
+
+  /// Shows what would be deleted. Only a tap on the button there deletes it, and
+  /// only one record.
+  void _askDelete(String question, List<TitleModel> named,
+      VaultAssistantService assistant) {
+    final language = _language;
+    // Simple mode can hide Delete, and then the assistant does not delete either.
+    final isHidden = SimpleMode.isOn && SimpleMode.hidesEdit;
+    final request = isHidden
+        ? null
+        : DeleteRequest.parse(question, language, recordName: {
+            for (final title in named) ...assistant.wordsOf(title),
+          });
+    if (request == null) {
+      _add(
+        assistant.shown(question),
+        AssistantReply(language.text(AssistantText.noDelete), records: [
+          for (final title in named)
+            AssistantRecord(
+                title: title, note: _vault.categoryNameFor(title.catId)),
+        ]),
+      );
+      return;
+    }
+    final choices = named.isNotEmpty
+        ? named
+        : assistant.recordsCalled(request.name).value;
+    if (choices.isEmpty) {
+      _add(
+        assistant.shown(question),
+        AssistantReply(language.text(AssistantText.notFound,
+            {'name': SecretWords.hideLoose(request.name)})),
+      );
+    } else if (named.length == 1 && request.isClear) {
+      _add(assistant.shown(question), _deleteReply(named.single, language),
+          delete: _RecordDelete(record: named.single));
+    } else {
+      _add(
+        assistant.shown(question),
+        AssistantReply(language.text(AssistantText.delWhich)),
+        delete: _RecordDelete(choices: choices),
+      );
+    }
+  }
+
+  AssistantReply _deleteReply(TitleModel record, AssistantLanguage language) =>
+      AssistantReply(
+        language.text(
+            AssistantText.delAsk, {'name': record.titleName?.trim() ?? ''}),
+        records: [
+          AssistantRecord(
+              title: record, note: _vault.categoryNameFor(record.catId)),
+        ],
+      );
+
+  void _chooseDelete(_ChatEntry entry, TitleModel record) {
+    detectOnTap();
+    if (entry.delete == null) return;
+    setState(() {
+      entry.delete = _RecordDelete(record: record);
+      entry.reply = _deleteReply(record, entry.language);
+    });
+  }
+
+  Future<void> _confirmDelete(_ChatEntry entry) async {
+    detectOnTap();
+    final record = entry.delete?.record;
+    if (record == null || entry.isBusy) return;
+    _inputFocus.unfocus();
+    entry.isBusy = true;
+    final database = widget.appDataBase ?? AppDataBase();
+    final language = entry.language;
+    final name = record.titleName?.trim() ?? '';
+    try {
+      final now = await _rowsOf(database, Tables.titles, record.titleId);
+      // Renamed since the question: the user agreed to something else.
+      final isSame =
+          now.isNotEmpty && '${now.first['TITLE_NAME']}'.trim() == name;
+      final deleted =
+          isSame ? await database.deleteRecord(record.titleId!) : null;
+      await _vault.getCatMainData();
+      await _vault.getTitleData();
+      if (!mounted) return;
+      setState(() {
+        entry.delete = null;
+        if (deleted == null) {
+          entry.reply = AssistantReply(
+              language.text(now.isEmpty
+                  ? AssistantText.notFound
+                  : AssistantText.noDelete, {'name': name}));
+          return;
+        }
+        _forgetRecord(record.titleId!, name, language);
+        entry.reply = AssistantReply(
+            language.text(AssistantText.delDone, {'name': name}));
+        entry.undo = () async {
+          final isBack = await database.putBackRecord(deleted);
+          await _vault.getCatMainData();
+          await _vault.getTitleData();
+          _endUndo(entry, isBack);
+        };
+      });
+      if (entry == _chat.last) _scrollDown();
+    } catch (_) {
+      if (mounted) {
+        showSafetyMessage(context, 'This could not be deleted. Try again.');
+      }
+    } finally {
+      entry.isBusy = false;
+    }
+  }
+
+  /// Takes a deleted record out of earlier answers, where its values could still
+  /// be shown and copied.
+  void _forgetRecord(String titleId, String name, AssistantLanguage language) {
+    _revealed.clear();
+    for (final entry in _chat) {
+      final records = entry.reply.records;
+      if (records.any((record) => record.title.titleId == titleId)) {
+        entry.reply = AssistantReply(entry.reply.text,
+            records: [
+              for (final record in records)
+                if (record.title.titleId != titleId) record,
+            ],
+            action: entry.reply.action);
+      }
+      if (entry.edit?.record?.titleId == titleId) entry.edit = null;
+      if (entry.delete?.record?.titleId == titleId) entry.delete = null;
+    }
   }
 
   void _addSetting(String question, SettingRequest request) {
@@ -833,7 +970,7 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
           child: Text(
             'Type the name of a record to find it, or ask about your security. '
             'You can also type "Add My Email, username asha", "Change My Email '
-            'password" or "Dark mode". Write in your own language. CodeLock does '
+            'password", "Delete My Email" or "Dark mode". Write in your own language. CodeLock does '
             'not save or send what you ask.',
             style: _replyStyle,
           ),
@@ -1013,6 +1150,8 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
         ],
         if (entry.change != null) ..._buildChange(entry, entry.change!),
         if (entry.edit != null) ..._buildEdit(entryIndex, entry, entry.edit!),
+        if (entry.delete != null)
+          ..._buildDelete(entryIndex, entry, entry.delete!),
         if (entry.outcome != null) SafetyNote(entry.outcome!),
         if (entry.undo != null)
           SafetyButton(
@@ -1191,6 +1330,28 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
               ].where((text) => text.isNotEmpty).join(' · '),
               isPrimary: false,
               onPressed: () => _chooseRecord(entry, record),
+            ),
+      ];
+
+  List<Widget> _buildDelete(
+          int index, _ChatEntry entry, _RecordDelete delete) =>
+      [
+        if (delete.record != null)
+          SafetyButton(
+            entry.language.text(AssistantText.delButton),
+            key: Key('delete_record_$index'),
+            color: CodeLockColor.accentRose,
+            onPressed: () => _confirmDelete(entry),
+          )
+        else
+          for (final record in delete.choices)
+            SafetyButton(
+              [
+                record.titleName?.trim() ?? '',
+                _vault.categoryNameFor(record.catId),
+              ].where((text) => text.isNotEmpty).join(' · '),
+              isPrimary: false,
+              onPressed: () => _chooseDelete(entry, record),
             ),
       ];
 

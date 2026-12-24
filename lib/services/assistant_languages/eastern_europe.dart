@@ -93,7 +93,11 @@ openScreen: Открыть: {screen}
 editAsk: Я могу изменить «{name}».
 editWhich: Какую запись вы хотите изменить? Нажмите на неё.
 editOpen: Я не понял новое значение. Форма откроется с сохранёнными данными.
-noDelete: Я ничего не удаляю. Откройте запись и удалите её там.
+noDelete: Ничего не удалено. Я удаляю по одной записи, когда вы вводите её полное название.
+delAsk: Удалить «{name}»? Запись удалится целиком, вместе с фото. Отменить можно только до закрытия этого чата.
+delWhich: Какую запись удалить? Нажмите на неё. Пока ничего не удалено.
+delDone: Запись «{name}» удалена.
+delButton: Удалить запись
 canChange: Я также могу изменить запись или настройку, например тему. Я всегда сначала спрашиваю.
 xTheme: Выберите светлые или тёмные цвета приложения.
 xColor: Выберите цвет кнопок и значков.
@@ -218,7 +222,11 @@ openScreen: Відкрити: {screen}
 editAsk: Я можу змінити «{name}».
 editWhich: Який запис ви хочете змінити? Натисніть на нього.
 editOpen: Я не зрозумів нове значення. Форма відкриється зі збереженими даними.
-noDelete: Я нічого не видаляю. Відкрийте запис і видаліть його там.
+noDelete: Нічого не видалено. Я видаляю по одному запису, коли ви вводите його повну назву.
+delAsk: Видалити «{name}»? Запис видалиться повністю, разом із фото. Скасувати можна лише до закриття цього чату.
+delWhich: Який запис видалити? Торкніться його. Поки нічого не видалено.
+delDone: Запис «{name}» видалено.
+delButton: Видалити запис
 canChange: Я також можу змінити запис або налаштування, наприклад тему. Я завжди спершу питаю.
 xTheme: Виберіть світлі або темні кольори застосунку.
 xColor: Виберіть колір кнопок і значків.
@@ -343,7 +351,11 @@ openScreen: Отваряне на {screen}
 editAsk: Мога да променя „{name}“.
 editWhich: Кой запис искате да промените? Докоснете го.
 editOpen: Не разбрах новата стойност. Формулярът се отваря със запазените стойности.
-noDelete: Аз не изтривам нищо. Отворете записа и го изтрийте там.
+noDelete: Нищо не е изтрито. Изтривам по един запис, когато напишете пълното му име.
+delAsk: Да се изтрие ли „{name}“? Целият запис ще се изтрие заедно със снимките. Можете да отмените само докато не затворите този чат.
+delWhich: Кой запис искате да изтриете? Докоснете го. Още нищо не е изтрито.
+delDone: Записът „{name}“ е изтрит.
+delButton: Изтриване на записа
 canChange: Мога също да променя запис или настройка, например темата. Винаги първо питам.
 xTheme: Изберете светли или тъмни цветове за приложението.
 xColor: Изберете цвета на бутоните и иконите.
@@ -468,7 +480,11 @@ openScreen: Отвори {screen}
 editAsk: Могу да променим „{name}“.
 editWhich: Који запис желите да промените? Додирните га.
 editOpen: Нисам разумео нову вредност. Образац се отвара са сачуваним вредностима.
-noDelete: Ја ништа не бришем. Отворите запис и обришите га тамо.
+noDelete: Ништа није обрисано. Бришем један по један запис, када упишете његово пуно име.
+delAsk: Обрисати „{name}“? Цео запис се брише заједно са сликама. Можете да опозовете само док не затворите ово ћаскање.
+delWhich: Који запис желите да обришете? Додирните га. Још ништа није обрисано.
+delDone: Запис „{name}“ је обрисан.
+delButton: Обриши запис
 canChange: Могу и да променим запис или подешавање, на пример тему. Увек прво питам.
 xTheme: Изаберите светле или тамне боје апликације.
 xColor: Изаберите боју дугмади и икона.
@@ -593,7 +609,11 @@ openScreen: Otwórz {screen}
 editAsk: Mogę zmienić „{name}”.
 editWhich: Który wpis chcesz zmienić? Dotknij go.
 editOpen: Nie rozumiem nowej wartości. Formularz otworzy się z zapisanymi wartościami.
-noDelete: Niczego nie usuwam. Otwórz wpis i usuń go tam.
+noDelete: Nic nie zostało usunięte. Usuwam po jednym wpisie, gdy wpiszesz jego pełną nazwę.
+delAsk: Usunąć {name}? Zniknie cały wpis razem ze zdjęciami. Możesz to cofnąć tylko do zamknięcia tego czatu.
+delWhich: Który wpis chcesz usunąć? Dotknij go. Nic jeszcze nie zostało usunięte.
+delDone: Usunięto: {name}.
+delButton: Usuń wpis
 canChange: Mogę też zmienić wpis lub ustawienie, na przykład motyw. Zawsze najpierw pytam.
 xTheme: Wybierz jasne lub ciemne kolory aplikacji.
 xColor: Wybierz kolor przycisków i ikon.
@@ -718,7 +738,11 @@ openScreen: Otevřít {screen}
 editAsk: Mohu změnit záznam {name}.
 editWhich: Který záznam chcete změnit? Klepněte na něj.
 editOpen: Nerozuměl jsem nové hodnotě. Formulář se otevře s uloženými hodnotami.
-noDelete: Nic nemažu. Otevřete záznam a smažte ho tam.
+noDelete: Nic nebylo smazáno. Mažu vždy jen jeden záznam, když napíšete jeho celý název.
+delAsk: Smazat {name}? Smaže se celý záznam i s fotkami. Vrátit to lze jen do zavření tohoto chatu.
+delWhich: Který záznam chcete smazat? Klepněte na něj. Zatím nebylo nic smazáno.
+delDone: Smazáno: {name}.
+delButton: Smazat záznam
 canChange: Mohu také změnit záznam nebo nastavení, třeba motiv. Vždy se nejdřív zeptám.
 xTheme: Vyberte světlé nebo tmavé barvy aplikace.
 xColor: Vyberte barvu tlačítek a ikon.
@@ -843,7 +867,11 @@ openScreen: Otvoriť {screen}
 editAsk: Môžem zmeniť záznam {name}.
 editWhich: Ktorý záznam chcete zmeniť? Ťuknite naň.
 editOpen: Nerozumel som novej hodnote. Formulár sa otvorí s uloženými hodnotami.
-noDelete: Nič nemažem. Otvorte záznam a vymažte ho tam.
+noDelete: Nič nebolo vymazané. Mažem vždy len jeden záznam, keď napíšete jeho celý názov.
+delAsk: Vymazať {name}? Vymaže sa celý záznam aj s fotkami. Vrátiť to možno len do zatvorenia tohto chatu.
+delWhich: Ktorý záznam chcete vymazať? Ťuknite naň. Zatiaľ nebolo nič vymazané.
+delDone: Vymazané: {name}.
+delButton: Vymazať záznam
 canChange: Môžem tiež zmeniť záznam alebo nastavenie, napríklad motív. Vždy sa najprv opýtam.
 xTheme: Vyberte svetlé alebo tmavé farby aplikácie.
 xColor: Vyberte farbu tlačidiel a ikon.
@@ -968,7 +996,11 @@ openScreen: Otvori {screen}
 editAsk: Mogu promijeniti „{name}”.
 editWhich: Koji zapis želite promijeniti? Dodirnite ga.
 editOpen: Nisam razumio novu vrijednost. Obrazac se otvara sa spremljenim vrijednostima.
-noDelete: Ja ništa ne brišem. Otvorite zapis i izbrišite ga ondje.
+noDelete: Ništa nije izbrisano. Brišem jedan po jedan zapis kada upišete njegovo puno ime.
+delAsk: Izbrisati {name}? Briše se cijeli zapis zajedno sa slikama. Možete poništiti samo dok ne zatvorite ovaj chat.
+delWhich: Koji zapis želite izbrisati? Dodirnite ga. Još ništa nije izbrisano.
+delDone: Izbrisano: {name}.
+delButton: Izbriši zapis
 canChange: Mogu i promijeniti zapis ili postavku, na primjer temu. Uvijek prvo pitam.
 xTheme: Odaberite svijetle ili tamne boje aplikacije.
 xColor: Odaberite boju gumba i ikona.
@@ -1093,7 +1125,11 @@ openScreen: Deschide {screen}
 editAsk: Pot schimba {name}.
 editWhich: Ce înregistrare doriți să schimbați? Atingeți-o.
 editOpen: Nu am înțeles noua valoare. Formularul se deschide cu valorile salvate.
-noDelete: Eu nu șterg nimic. Deschideți înregistrarea și ștergeți-o acolo.
+noDelete: Nu s-a șters nimic. Șterg câte o înregistrare, când scrieți numele ei complet.
+delAsk: Ștergeți {name}? Se șterge toată înregistrarea, cu tot cu fotografii. Puteți anula doar până închideți acest chat.
+delWhich: Ce înregistrare doriți să ștergeți? Atingeți-o. Încă nu s-a șters nimic.
+delDone: {name}: înregistrarea a fost ștearsă.
+delButton: Șterge înregistrarea
 canChange: Pot schimba și o înregistrare sau o setare, cum ar fi tema. Întreb întotdeauna mai întâi.
 xTheme: Alegeți culori deschise sau închise pentru aplicație.
 xColor: Alegeți culoarea butoanelor și a pictogramelor.
@@ -1218,7 +1254,11 @@ openScreen: {screen} megnyitása
 editAsk: Meg tudom változtatni ezt: {name}.
 editWhich: Melyik bejegyzést szeretnéd megváltoztatni? Koppints rá.
 editOpen: Nem értettem az új értéket. Az űrlap a mentett értékekkel nyílik meg.
-noDelete: Én semmit sem törlök. Nyisd meg a bejegyzést, és ott töröld.
+noDelete: Semmi sem lett törölve. Egyszerre egy bejegyzést törlök, ha beírod a teljes nevét.
+delAsk: Törlöd ezt: {name}? A teljes bejegyzés törlődik a fotóival együtt. Csak addig vonhatod vissza, amíg be nem zárod ezt a csevegést.
+delWhich: Melyik bejegyzést szeretnéd törölni? Koppints rá. Még semmi sincs törölve.
+delDone: Törölve: {name}.
+delButton: Bejegyzés törlése
 canChange: Bejegyzést vagy beállítást is meg tudok változtatni, például a témát. Mindig előbb kérdezek.
 xTheme: Válassz világos vagy sötét színeket az alkalmazáshoz.
 xColor: Válaszd ki a gombok és ikonok színét.
@@ -1343,7 +1383,11 @@ openScreen: Άνοιγμα: {screen}
 editAsk: Μπορώ να αλλάξω το «{name}».
 editWhich: Ποια εγγραφή θέλετε να αλλάξετε; Πατήστε την.
 editOpen: Δεν κατάλαβα τη νέα τιμή. Η φόρμα ανοίγει με τις αποθηκευμένες τιμές.
-noDelete: Δεν διαγράφω τίποτα. Ανοίξτε την εγγραφή και διαγράψτε την εκεί.
+noDelete: Δεν διαγράφηκε τίποτα. Διαγράφω μία εγγραφή κάθε φορά, όταν γράφετε το πλήρες όνομά της.
+delAsk: Διαγραφή: {name}; Θα διαγραφεί όλη η εγγραφή μαζί με τις φωτογραφίες της. Μπορείτε να το αναιρέσετε μόνο μέχρι να κλείσετε αυτή τη συνομιλία.
+delWhich: Ποια εγγραφή θέλετε να διαγράψετε; Πατήστε την. Δεν έχει διαγραφεί τίποτα ακόμη.
+delDone: Διαγράφηκε: {name}.
+delButton: Διαγραφή εγγραφής
 canChange: Μπορώ επίσης να αλλάξω μια εγγραφή ή μια ρύθμιση, όπως το θέμα. Πάντα ρωτώ πρώτα.
 xTheme: Επιλέξτε ανοιχτά ή σκούρα χρώματα για την εφαρμογή.
 xColor: Επιλέξτε το χρώμα των κουμπιών και των εικονιδίων.
@@ -1468,7 +1512,11 @@ openScreen: Obre {screen}
 editAsk: Puc canviar {name}.
 editWhich: Quin registre vols canviar? Toca'l.
 editOpen: No he entès el valor nou. El formulari s'obre amb els valors desats.
-noDelete: Jo no esborro res. Obre el registre i esborra'l allà.
+noDelete: No s'ha esborrat res. Esborro un registre cada vegada, quan n'escrius el nom complet.
+delAsk: Vols esborrar {name}? S'esborra tot el registre, amb les fotos. Només ho pots desfer fins que tanquis aquest xat.
+delWhich: Quin registre vols esborrar? Toca'l. Encara no s'ha esborrat res.
+delDone: {name} s'ha esborrat.
+delButton: Esborra el registre
 canChange: També puc canviar un registre o un ajust, com ara el tema. Sempre pregunto abans.
 xTheme: Tria colors clars o foscos per a l'aplicació.
 xColor: Tria el color dels botons i les icones.

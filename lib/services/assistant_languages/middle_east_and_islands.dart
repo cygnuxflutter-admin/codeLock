@@ -93,7 +93,11 @@ openScreen: فتح {screen}
 editAsk: يمكنني تغيير {name}.
 editWhich: أي سجل تريد تغييره؟ اضغط عليه.
 editOpen: لم أفهم القيمة الجديدة. سيُفتح النموذج بالقيم المحفوظة.
-noDelete: أنا لا أحذف شيئًا. افتح السجل واحذفه من هناك.
+noDelete: لم يُحذف أي شيء. أحذف سجلًا واحدًا في كل مرة عندما تكتب اسمه الكامل.
+delAsk: هل تريد حذف {name}؟ سيُحذف السجل كله مع صوره. يمكنك التراجع فقط حتى تغلق هذه المحادثة.
+delWhich: أي سجل تريد حذفه؟ اضغط عليه. لم يُحذف شيء بعد.
+delDone: تم حذف {name}.
+delButton: حذف السجل
 canChange: يمكنني أيضًا تغيير سجل أو إعداد مثل المظهر. أسأل دائمًا أولًا.
 xTheme: اختر ألوانًا فاتحة أو داكنة للتطبيق.
 xColor: اختر لون الأزرار والأيقونات.
@@ -218,7 +222,11 @@ openScreen: باز کردن {screen}
 editAsk: می‌توانم {name} را تغییر دهم.
 editWhich: کدام رکورد را می‌خواهید تغییر دهید؟ روی آن بزنید.
 editOpen: مقدار جدید را متوجه نشدم. فرم با مقدارهای ذخیره‌شده باز می‌شود.
-noDelete: من چیزی را حذف نمی‌کنم. رکورد را باز کنید و همان‌جا حذفش کنید.
+noDelete: چیزی حذف نشد. وقتی نام کامل را بنویسید، هر بار یک رکورد را حذف می‌کنم.
+delAsk: {name} حذف شود؟ کل رکورد همراه با عکس‌هایش حذف می‌شود. فقط تا وقتی این گفتگو را نبسته‌اید می‌توانید آن را برگردانید.
+delWhich: کدام رکورد را می‌خواهید حذف کنید؟ روی آن بزنید. هنوز چیزی حذف نشده است.
+delDone: {name} حذف شد.
+delButton: حذف رکورد
 canChange: می‌توانم یک رکورد یا تنظیمی مثل پوسته را هم تغییر دهم. همیشه اول می‌پرسم.
 xTheme: رنگ‌های روشن یا تیره را برای برنامه انتخاب کنید.
 xColor: رنگ دکمه‌ها و نمادها را انتخاب کنید.
@@ -343,7 +351,11 @@ openScreen: פתיחת {screen}
 editAsk: אני יכול לשנות את {name}.
 editWhich: איזו רשומה לשנות? יש ללחוץ עליה.
 editOpen: לא הבנתי את הערך החדש. הטופס ייפתח עם הערכים השמורים.
-noDelete: אני לא מוחק כלום. יש לפתוח את הרשומה ולמחוק אותה שם.
+noDelete: שום דבר לא נמחק. אני מוחק רשומה אחת בכל פעם, כשכותבים את השם המלא שלה.
+delAsk: למחוק את {name}? כל הרשומה תימחק עם התמונות שלה. אפשר לבטל רק עד שסוגרים את הצ'אט הזה.
+delWhich: איזו רשומה למחוק? יש להקיש עליה. עדיין לא נמחק דבר.
+delDone: הרשומה {name} נמחקה.
+delButton: מחיקת הרשומה
 canChange: אני יכול גם לשנות רשומה או הגדרה, כמו ערכת הנושא. אני תמיד שואל קודם.
 xTheme: בחירת צבעים בהירים או כהים לאפליקציה.
 xColor: בחירת הצבע של הכפתורים והסמלים.
@@ -468,7 +480,11 @@ openScreen: {screen} aç
 editAsk: {name} kaydını değiştirebilirim.
 editWhich: Hangi kaydı değiştirmek istiyorsun? Üzerine dokun.
 editOpen: Yeni değeri anlayamadım. Form kayıtlı değerlerle açılır.
-noDelete: Ben hiçbir şeyi silmem. Kaydı aç ve orada sil.
+noDelete: Hiçbir şey silinmedi. Tam adını yazdığında her seferinde bir kayıt silerim.
+delAsk: {name} silinsin mi? Kaydın tamamı fotoğraflarıyla birlikte silinir. Bunu yalnızca bu sohbeti kapatana kadar geri alabilirsin.
+delWhich: Hangi kaydı silmek istiyorsun? Ona dokun. Henüz hiçbir şey silinmedi.
+delDone: {name} silindi.
+delButton: Kaydı sil
 canChange: Bir kaydı veya tema gibi bir ayarı da değiştirebilirim. Her zaman önce sorarım.
 xTheme: Uygulama için açık veya koyu renkleri seç.
 xColor: Düğmelerin ve simgelerin rengini seç.
@@ -593,7 +609,11 @@ openScreen: Buka {screen}
 editAsk: Saya bisa mengubah {name}.
 editWhich: Catatan mana yang ingin diubah? Ketuk catatannya.
 editOpen: Saya tidak paham nilai barunya. Formulir terbuka dengan nilai yang tersimpan.
-noDelete: Saya tidak menghapus apa pun. Buka catatannya dan hapus di sana.
+noDelete: Tidak ada yang dihapus. Saya menghapus satu catatan setiap kali, jika Anda mengetik nama lengkapnya.
+delAsk: Hapus {name}? Seluruh catatan akan dihapus beserta fotonya. Ini hanya bisa dibatalkan sampai Anda menutup obrolan ini.
+delWhich: Catatan mana yang ingin dihapus? Ketuk catatannya. Belum ada yang dihapus.
+delDone: {name} sudah dihapus.
+delButton: Hapus catatan
 canChange: Saya juga bisa mengubah catatan atau pengaturan, misalnya tema. Saya selalu bertanya dulu.
 xTheme: Pilih warna terang atau gelap untuk aplikasi.
 xColor: Pilih warna tombol dan ikon.
@@ -718,7 +738,11 @@ openScreen: Buka {screen}
 editAsk: Saya boleh menukar {name}.
 editWhich: Rekod mana yang mahu ditukar? Ketik rekod itu.
 editOpen: Saya tidak faham nilai baharu itu. Borang dibuka dengan nilai yang disimpan.
-noDelete: Saya tidak memadam apa-apa. Buka rekod itu dan padam di sana.
+noDelete: Tiada apa-apa dipadam. Saya memadam satu rekod setiap kali, apabila anda menaip nama penuhnya.
+delAsk: Padam {name}? Seluruh rekod akan dipadam bersama fotonya. Ini hanya boleh dibatalkan sehingga anda menutup sembang ini.
+delWhich: Rekod mana yang ingin dipadam? Ketik padanya. Belum ada apa-apa dipadam.
+delDone: {name} telah dipadam.
+delButton: Padam rekod
 canChange: Saya juga boleh menukar rekod atau tetapan, seperti tema. Saya sentiasa bertanya dahulu.
 xTheme: Pilih warna cerah atau gelap untuk aplikasi.
 xColor: Pilih warna butang dan ikon.
@@ -843,7 +867,11 @@ openScreen: Mở {screen}
 editAsk: Tôi có thể thay đổi {name}.
 editWhich: Bạn muốn thay đổi bản ghi nào? Hãy chạm vào bản ghi đó.
 editOpen: Tôi không hiểu giá trị mới. Biểu mẫu sẽ mở với các giá trị đã lưu.
-noDelete: Tôi không xóa gì cả. Hãy mở bản ghi và xóa ở đó.
+noDelete: Chưa có gì bị xóa. Tôi chỉ xóa từng bản ghi một, khi bạn gõ tên đầy đủ của nó.
+delAsk: Xóa {name}? Toàn bộ bản ghi sẽ bị xóa cùng với ảnh. Bạn chỉ có thể hoàn tác cho đến khi đóng cuộc trò chuyện này.
+delWhich: Bạn muốn xóa bản ghi nào? Hãy chạm vào nó. Chưa có gì bị xóa.
+delDone: Đã xóa {name}.
+delButton: Xóa bản ghi
 canChange: Tôi cũng có thể thay đổi bản ghi hoặc cài đặt, ví dụ giao diện. Tôi luôn hỏi trước.
 xTheme: Chọn màu sáng hoặc tối cho ứng dụng.
 xColor: Chọn màu của nút và biểu tượng.
@@ -968,7 +996,11 @@ openScreen: Buksan ang {screen}
 editAsk: Mababago ko ang {name}.
 editWhich: Aling record ang gusto mong baguhin? I-tap ito.
 editOpen: Hindi ko naintindihan ang bagong value. Bubukas ang form na may mga naka-save na value.
-noDelete: Wala akong binubura. Buksan ang record at doon mo burahin.
+noDelete: Walang nabura. Isang record lang ang binubura ko sa bawat pagkakataon, kapag tina-type mo ang buong pangalan nito.
+delAsk: Burahin ang {name}? Mawawala ang buong record kasama ang mga litrato nito. Maibabalik mo lang ito hanggang isara mo ang chat na ito.
+delWhich: Aling record ang gusto mong burahin? I-tap ito. Wala pang nabubura.
+delDone: Nabura na ang {name}.
+delButton: Burahin ang record
 canChange: Mababago ko rin ang isang record o setting, tulad ng tema. Lagi muna akong nagtatanong.
 xTheme: Pumili ng maliwanag o madilim na kulay para sa app.
 xColor: Piliin ang kulay ng mga button at icon.
@@ -1093,7 +1125,11 @@ openScreen: Fungua {screen}
 editAsk: Ninaweza kubadilisha {name}.
 editWhich: Unataka kubadilisha rekodi ipi? Iguse.
 editOpen: Sikuelewa thamani mpya. Fomu itafunguka na thamani zilizohifadhiwa.
-noDelete: Mimi sifuti chochote. Fungua rekodi na uifute huko.
+noDelete: Hakuna kilichofutwa. Ninafuta rekodi moja kwa wakati, unapoandika jina lake kamili.
+delAsk: Futa {name}? Rekodi yote itafutwa pamoja na picha zake. Unaweza kutendua hadi utakapofunga gumzo hili tu.
+delWhich: Unataka kufuta rekodi gani? Iguse. Hakuna kilichofutwa bado.
+delDone: {name} imefutwa.
+delButton: Futa rekodi
 canChange: Ninaweza pia kubadilisha rekodi au mpangilio, kama mandhari. Huwa nauliza kwanza.
 xTheme: Chagua rangi nyepesi au nyeusi za programu.
 xColor: Chagua rangi ya vitufe na aikoni.

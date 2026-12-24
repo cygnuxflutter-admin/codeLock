@@ -304,6 +304,8 @@ class VaultAssistantService {
   List<String> _wordsOf(TitleModel title) =>
       _wordsOfTitles.putIfAbsent(title, () => _words(title.titleName ?? ''));
 
+  Iterable<String> wordsOf(TitleModel title) => _wordsOf(title);
+
   bool _isSameSound(String typed, String name) =>
       NameSound.isSame(typed, name, _sounds);
 

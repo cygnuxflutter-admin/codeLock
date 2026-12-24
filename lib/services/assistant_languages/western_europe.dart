@@ -93,7 +93,11 @@ openScreen: Abrir {screen}
 editAsk: Puedo cambiar {name}.
 editWhich: ¿Qué registro quieres cambiar? Tócalo.
 editOpen: No entendí el valor nuevo. El formulario se abre con los valores guardados.
-noDelete: Yo no borro nada. Abre el registro y bórralo allí.
+noDelete: No se ha borrado nada. Borro un registro cada vez, cuando escribes su nombre completo.
+delAsk: ¿Borrar {name}? Se borra el registro entero, con sus fotos. Solo puedes deshacerlo hasta que cierres este chat.
+delWhich: ¿Qué registro quieres borrar? Tócalo. Todavía no se ha borrado nada.
+delDone: {name} se ha borrado.
+delButton: Borrar registro
 canChange: También puedo cambiar un registro o un ajuste, como el tema. Siempre pregunto antes.
 xTheme: Elige colores claros u oscuros para la app.
 xColor: Elige el color de los botones y los iconos.
@@ -218,7 +222,11 @@ openScreen: Abrir {screen}
 editAsk: Posso mudar {name}.
 editWhich: Qual registro você quer mudar? Toque nele.
 editOpen: Não entendi o novo valor. O formulário abre com os valores salvos.
-noDelete: Eu não apago nada. Abra o registro e apague-o lá.
+noDelete: Nada foi apagado. Eu apago um registro por vez, quando você digita o nome completo.
+delAsk: Apagar {name}? O registro inteiro será apagado, com as fotos. Só dá para desfazer até você fechar esta conversa.
+delWhich: Qual registro você quer apagar? Toque nele. Nada foi apagado ainda.
+delDone: {name} foi apagado.
+delButton: Apagar registro
 canChange: Também posso mudar um registro ou uma configuração, como o tema. Sempre pergunto antes.
 xTheme: Escolha cores claras ou escuras para o app.
 xColor: Escolha a cor dos botões e ícones.
@@ -343,7 +351,11 @@ openScreen: Ouvrir {screen}
 editAsk: Je peux modifier {name}.
 editWhich: Quelle fiche voulez-vous modifier ? Touchez-la.
 editOpen: Je n'ai pas compris la nouvelle valeur. Le formulaire s'ouvre avec les valeurs enregistrées.
-noDelete: Je ne supprime rien. Ouvrez la fiche et supprimez-la là.
+noDelete: Rien n'a été supprimé. Je supprime une fiche à la fois, quand vous tapez son nom complet.
+delAsk: Supprimer {name} ? Toute la fiche sera supprimée, avec ses photos. Vous ne pouvez annuler que jusqu'à la fermeture de ce chat.
+delWhich: Quelle fiche voulez-vous supprimer ? Touchez-la. Rien n'est encore supprimé.
+delDone: {name} est supprimé.
+delButton: Supprimer la fiche
 canChange: Je peux aussi modifier une fiche ou un réglage, comme le thème. Je demande toujours avant.
 xTheme: Choisissez des couleurs claires ou sombres pour l'application.
 xColor: Choisissez la couleur des boutons et des icônes.
@@ -468,7 +480,11 @@ openScreen: {screen} öffnen
 editAsk: Ich kann {name} ändern.
 editWhich: Welchen Eintrag möchtest du ändern? Tippe ihn an.
 editOpen: Ich habe den neuen Wert nicht verstanden. Das Formular öffnet sich mit den gespeicherten Werten.
-noDelete: Ich lösche nichts. Öffne den Eintrag und lösche ihn dort.
+noDelete: Es wurde nichts gelöscht. Ich lösche immer nur einen Eintrag, wenn du seinen vollen Namen tippst.
+delAsk: {name} löschen? Der ganze Eintrag wird mit seinen Fotos gelöscht. Rückgängig machen geht nur, bis du diesen Chat schließt.
+delWhich: Welchen Eintrag möchtest du löschen? Tippe ihn an. Noch ist nichts gelöscht.
+delDone: {name} ist gelöscht.
+delButton: Eintrag löschen
 canChange: Ich kann auch einen Eintrag oder eine Einstellung ändern, zum Beispiel das Design. Ich frage immer vorher.
 xTheme: Wähle helle oder dunkle Farben für die App.
 xColor: Wähle die Farbe der Tasten und Symbole.
@@ -593,7 +609,11 @@ openScreen: Apri {screen}
 editAsk: Posso cambiare {name}.
 editWhich: Quale voce vuoi cambiare? Toccala.
 editOpen: Non ho capito il nuovo valore. Il modulo si apre con i valori salvati.
-noDelete: Io non elimino nulla. Apri la voce ed eliminala lì.
+noDelete: Non è stato eliminato nulla. Elimino una voce alla volta, quando scrivi il suo nome completo.
+delAsk: Eliminare {name}? Viene eliminata l'intera voce, con le foto. Puoi annullare solo finché non chiudi questa chat.
+delWhich: Quale voce vuoi eliminare? Toccala. Non è ancora stato eliminato nulla.
+delDone: {name} è stato eliminato.
+delButton: Elimina voce
 canChange: Posso anche cambiare una voce o un'impostazione, come il tema. Chiedo sempre prima.
 xTheme: Scegli colori chiari o scuri per l'app.
 xColor: Scegli il colore di pulsanti e icone.
@@ -718,7 +738,11 @@ openScreen: {screen} openen
 editAsk: Ik kan {name} wijzigen.
 editWhich: Welk item wil je wijzigen? Tik erop.
 editOpen: Ik begreep de nieuwe waarde niet. Het formulier opent met de opgeslagen waarden.
-noDelete: Ik verwijder niets. Open het item en verwijder het daar.
+noDelete: Er is niets verwijderd. Ik verwijder één item tegelijk, als je de volledige naam typt.
+delAsk: {name} verwijderen? Het hele item gaat weg, met de foto's. Je kunt dit alleen ongedaan maken tot je deze chat sluit.
+delWhich: Welk item wil je verwijderen? Tik erop. Er is nog niets verwijderd.
+delDone: {name} is verwijderd.
+delButton: Item verwijderen
 canChange: Ik kan ook een item of een instelling wijzigen, zoals het thema. Ik vraag het altijd eerst.
 xTheme: Kies lichte of donkere kleuren voor de app.
 xColor: Kies de kleur van knoppen en pictogrammen.
@@ -843,7 +867,11 @@ openScreen: Öppna {screen}
 editAsk: Jag kan ändra {name}.
 editWhich: Vilken post vill du ändra? Tryck på den.
 editOpen: Jag förstod inte det nya värdet. Formuläret öppnas med de sparade värdena.
-noDelete: Jag raderar ingenting. Öppna posten och radera den där.
+noDelete: Inget raderades. Jag raderar en post i taget, när du skriver hela namnet.
+delAsk: Radera {name}? Hela posten försvinner, med sina bilder. Du kan bara ångra tills du stänger den här chatten.
+delWhich: Vilken post vill du radera? Tryck på den. Inget är raderat än.
+delDone: {name} är raderad.
+delButton: Radera posten
 canChange: Jag kan också ändra en post eller en inställning, till exempel temat. Jag frågar alltid först.
 xTheme: Välj ljusa eller mörka färger för appen.
 xColor: Välj färg på knappar och ikoner.
@@ -968,7 +996,11 @@ openScreen: Åbn {screen}
 editAsk: Jeg kan ændre {name}.
 editWhich: Hvilken post vil du ændre? Tryk på den.
 editOpen: Jeg forstod ikke den nye værdi. Formularen åbner med de gemte værdier.
-noDelete: Jeg sletter ikke noget. Åbn posten, og slet den der.
+noDelete: Intet blev slettet. Jeg sletter én post ad gangen, når du skriver hele navnet.
+delAsk: Slet {name}? Hele posten forsvinder med sine billeder. Du kan kun fortryde, indtil du lukker denne chat.
+delWhich: Hvilken post vil du slette? Tryk på den. Intet er slettet endnu.
+delDone: {name} er slettet.
+delButton: Slet posten
 canChange: Jeg kan også ændre en post eller en indstilling, for eksempel temaet. Jeg spørger altid først.
 xTheme: Vælg lyse eller mørke farver til appen.
 xColor: Vælg farven på knapper og ikoner.
@@ -1093,7 +1125,11 @@ openScreen: Åpne {screen}
 editAsk: Jeg kan endre {name}.
 editWhich: Hvilken oppføring vil du endre? Trykk på den.
 editOpen: Jeg forsto ikke den nye verdien. Skjemaet åpnes med de lagrede verdiene.
-noDelete: Jeg sletter ingenting. Åpne oppføringen og slett den der.
+noDelete: Ingenting ble slettet. Jeg sletter én oppføring om gangen, når du skriver hele navnet.
+delAsk: Slette {name}? Hele oppføringen forsvinner med bildene. Du kan bare angre til du lukker denne chatten.
+delWhich: Hvilken oppføring vil du slette? Trykk på den. Ingenting er slettet ennå.
+delDone: {name} er slettet.
+delButton: Slett oppføringen
 canChange: Jeg kan også endre en oppføring eller en innstilling, for eksempel temaet. Jeg spør alltid først.
 xTheme: Velg lyse eller mørke farger for appen.
 xColor: Velg fargen på knapper og ikoner.
@@ -1218,7 +1254,11 @@ openScreen: Avaa {screen}
 editAsk: Voin muuttaa tietuetta {name}.
 editWhich: Mitä tietuetta haluat muuttaa? Napauta sitä.
 editOpen: En ymmärtänyt uutta arvoa. Lomake avautuu tallennetuilla arvoilla.
-noDelete: En poista mitään. Avaa tietue ja poista se siellä.
+noDelete: Mitään ei poistettu. Poistan yhden tietueen kerrallaan, kun kirjoitat sen koko nimen.
+delAsk: Poistetaanko {name}? Koko tietue poistuu kuvineen. Voit kumota tämän vain, kunnes suljet tämän keskustelun.
+delWhich: Minkä tietueen haluat poistaa? Napauta sitä. Mitään ei ole vielä poistettu.
+delDone: {name} on poistettu.
+delButton: Poista tietue
 canChange: Voin myös muuttaa tietuetta tai asetusta, kuten teemaa. Kysyn aina ensin.
 xTheme: Valitse sovellukselle vaaleat tai tummat värit.
 xColor: Valitse painikkeiden ja kuvakkeiden väri.

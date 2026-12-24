@@ -33,9 +33,10 @@ class AssistantAgreement extends StatelessWidget {
     ],
     [
       Icons.edit_note_rounded,
-      'It can add and change records and settings',
-      'It shows the change first, and nothing happens until you tap. Turning a '
-          'protection off needs your passcode. It never deletes anything.',
+      'It can add, change and delete records',
+      'It can change settings too. It shows what will happen first, and nothing '
+          'happens until you tap. It deletes one record at a time. Turning a '
+          'protection off needs your passcode.',
     ],
     [
       Icons.fact_check_outlined,

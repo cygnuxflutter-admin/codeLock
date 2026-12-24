@@ -5,6 +5,14 @@ import 'package:sqflite/sqflite.dart';
 import 'database_helper/database_helper.dart';
 import 'helper/database_method_helper.dart';
 
+/// The stored rows of a deleted record. Values stay encrypted here.
+class DeletedRecord {
+  const DeletedRecord(this.title, this.values);
+
+  final Map<String, dynamic> title;
+  final List<Map<String, dynamic>> values;
+}
+
 class AppDataBase implements DBHelperMethod<Map<String, dynamic>> {
   final DataBaseHelper _dataBaseHelper = DataBaseHelper();
 
@@ -58,6 +66,43 @@ class AppDataBase implements DBHelperMethod<Map<String, dynamic>> {
       whereArgs: [catId],
     );
     return rowsDeleted;
+  }
+
+  /// Deletes one record with all its fields, or nothing. Gives its rows as they
+  /// were stored, for [putBackRecord], or null when it is not there any more.
+  /// Photo files stay, as they do when a record is deleted from its list.
+  Future<DeletedRecord?> deleteRecord(String titleId) async {
+    final database = await _dataBaseHelper.dataBase;
+    return database.transaction((txn) async {
+      Future<List<Map<String, dynamic>>> take(String table) async {
+        final rows = await txn
+            .query(table, where: 'TITLE_ID = ?', whereArgs: [titleId]);
+        await txn.delete(table, where: 'TITLE_ID = ?', whereArgs: [titleId]);
+        return rows;
+      }
+
+      final titles = await take(Tables.titles);
+      if (titles.isEmpty) return null;
+      return DeletedRecord(titles.first, await take(Tables.descriptions));
+    });
+  }
+
+  /// Brings a deleted record back exactly as it was. False when its category is
+  /// gone or the record is there again.
+  Future<bool> putBackRecord(DeletedRecord record) async {
+    final database = await _dataBaseHelper.dataBase;
+    return database.transaction((txn) async {
+      final category = await txn.query(Tables.catMain,
+          where: 'CAT_ID = ?', whereArgs: [record.title['CAT_ID']]);
+      final same = await txn.query(Tables.titles,
+          where: 'TITLE_ID = ?', whereArgs: [record.title['TITLE_ID']]);
+      if (category.isEmpty || same.isNotEmpty) return false;
+      await txn.insert(Tables.titles, record.title);
+      for (final row in record.values) {
+        await txn.insert(Tables.descriptions, row);
+      }
+      return true;
+    });
   }
 
   Future<int> deleteSubCat(String subId, String tableName) async {
