@@ -1,6 +1,6 @@
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
-import 'package:code_lock/custom/extension/extension.dart';
+import 'package:code_lock/widget/field_look.dart';
 import 'package:flutter/material.dart';
 
 class TimePicker extends StatefulWidget {
@@ -37,62 +37,21 @@ class _TimePickerState extends State<TimePicker> {
             children: [
               Text(
                 widget.titleText,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                  color: CodeLockColor.white.withOpacity(0.9),
-                ),
+                style: FieldLook.label,
               ),
-              const SizedBox(height: 8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: CodeLockColor.glassBg,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: state.hasError
-                          ? const Color(0xFFFF6B6B)
-                          : CodeLockColor.glassBorder,
-                      width: state.hasError ? 1.5 : 1.2,
-                    ),
-                  ),
-                  child: IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+              const SizedBox(height: FieldLook.labelGap),
+              FieldBox(
+                hasError: state.hasError,
+                child: Row(
                       children: [
-                        Container(
-                          decoration: BoxDecoration(
-                            color: state.hasError
-                                ? const Color(0xFFFF6B6B)
-                                : CodeLockColor.accentVibrant,
-                            borderRadius: const BorderRadius.only(
-                              topLeft: Radius.circular(12),
-                              bottomLeft: Radius.circular(12),
-                            ),
-                          ),
-                          width: 4.5,
-                        ),
-                        SizedBox(width: context.getWidth * 0.04),
                         Expanded(
                           child: TextField(
                             textAlignVertical: TextAlignVertical.center,
                             controller: widget.controller,
                             cursorColor: CodeLockColor.accentVibrant,
                             enabled: widget.enabled,
-                            style: TextStyle(
-                                color: CodeLockColor.white, fontSize: 16),
-                            decoration: InputDecoration(
-                              hintText: widget.hintText,
-                              hintStyle: TextStyle(
-                                  color: CodeLockColor.white.withOpacity(0.4),
-                                  fontSize: 16),
-                              border: InputBorder.none,
-                              enabledBorder: InputBorder.none,
-                              focusedBorder: InputBorder.none,
-                              contentPadding:
-                                  const EdgeInsets.symmetric(vertical: 16),
-                            ),
+                            style: FieldLook.text,
+                            decoration: FieldLook.input(widget.hintText),
                             onChanged: (_) => detectOnTap(),
                             readOnly: true,
                             onTap: () async {
@@ -152,12 +111,10 @@ class _TimePickerState extends State<TimePicker> {
                         ),
                         Icon(
                           Icons.access_time,
+                          size: 20,
                           color: CodeLockColor.white.withOpacity(0.7),
                         ),
-                        SizedBox(width: context.getWidth * 0.04),
                       ],
-                    ),
-                  ),
                 ),
               ),
               if (state.hasError)

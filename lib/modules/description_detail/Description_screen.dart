@@ -18,6 +18,7 @@ import 'package:code_lock/widget/code_lock_passtextfield.dart';
 import 'package:code_lock/widget/code_lock_timepicker.dart';
 import 'package:code_lock/widget/code_lock_toast.dart';
 import 'package:code_lock/widget/code_lock_totp_field.dart';
+import 'package:code_lock/widget/field_look.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'Description_screen_controller.dart';
@@ -551,7 +552,7 @@ class DescriptionScreen extends GetView<DescriptionScreenController> {
                                                     _onSaveEdits(context),
                                                 child: Container(
                                                   width: double.infinity,
-                                                  height: 54,
+                                                  height: FieldLook.buttonHeight,
                                                   decoration: BoxDecoration(
                                                     borderRadius:
                                                         BorderRadius.circular(

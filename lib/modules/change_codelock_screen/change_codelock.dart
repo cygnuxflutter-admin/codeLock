@@ -8,6 +8,7 @@ import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
 import 'package:code_lock/widget/code_lock_button.dart';
 import 'package:code_lock/widget/code_lock_tetxtfield.dart';
+import 'package:code_lock/widget/field_look.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:otp_text_field/otp_field.dart';
@@ -301,7 +302,7 @@ class ChangeCodeLockScreen extends GetView<ChangeCodeLockScreenController> {
                                   const SizedBox(height: 40),
                                   Container(
                                     width: double.infinity,
-                                    height: 56,
+                                    height: FieldLook.buttonHeight,
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(18),
                                       color: CodeLockColor.accentGradientEnd,
@@ -389,7 +390,7 @@ class ChangeCodeLockScreen extends GetView<ChangeCodeLockScreenController> {
                                   const SizedBox(height: 24),
                                   Container(
                                     width: double.infinity,
-                                    height: 56,
+                                    height: FieldLook.buttonHeight,
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(18),
                                       color: CodeLockColor.accentGradientEnd,

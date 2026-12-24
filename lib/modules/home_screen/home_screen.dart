@@ -17,6 +17,7 @@ import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/widget/code_lock_container.dart';
 import 'package:code_lock/widget/first_time_guide.dart';
 import 'package:code_lock/widget/setting_focus.dart';
+import 'package:code_lock/widget/field_look.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -770,7 +771,7 @@ class CatMainDashboard extends GetView<HomeScreenController> {
                                   // Search Input
                                   Expanded(
                                     child: Container(
-                                      height: 52,
+                                      height: FieldLook.height,
                                       decoration: BoxDecoration(
                                         color: CodeLockColor.glassBg,
                                         borderRadius: BorderRadius.circular(16),
@@ -814,7 +815,7 @@ class CatMainDashboard extends GetView<HomeScreenController> {
                                           border: InputBorder.none,
                                           contentPadding:
                                               const EdgeInsets.symmetric(
-                                                  vertical: 15),
+                                                  vertical: 12),
                                         ),
                                       ),
                                     ),
@@ -822,8 +823,8 @@ class CatMainDashboard extends GetView<HomeScreenController> {
                                   const SizedBox(width: 10),
                                   // Single Grid / List Toggle Button
                                   Container(
-                                    width: 52,
-                                    height: 52,
+                                    width: FieldLook.height,
+                                    height: FieldLook.height,
                                     decoration: BoxDecoration(
                                       color: CodeLockColor.glassBg,
                                       borderRadius: BorderRadius.circular(16),

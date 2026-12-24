@@ -1,6 +1,7 @@
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/modules/safety/scam_guard.dart';
+import 'package:code_lock/widget/field_look.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -66,41 +67,14 @@ class _Info_textFieldState extends State<Info_textField> {
             children: [
               Text(
                 widget.titleText,
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: CodeLockColor.white.withOpacity(0.85),
-                  letterSpacing: 0.3,
-                ),
+                style: FieldLook.label,
               ),
-              const SizedBox(height: 8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  decoration: BoxDecoration(
-                    color: CodeLockColor.glassBg,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: state.hasError
-                          ? CodeLockColor.accentRose
-                          : (_focusNode.hasFocus
-                              ? CodeLockColor.accentVibrant
-                              : CodeLockColor.glassBorder),
-                      width: state.hasError || _focusNode.hasFocus ? 1.5 : 1.2,
-                    ),
-                    boxShadow: _focusNode.hasFocus
-                        ? [
-                            BoxShadow(
-                              color:
-                                  CodeLockColor.accentVibrant.withOpacity(0.15),
-                              blurRadius: 10,
-                              offset: const Offset(0, 2),
-                            )
-                          ]
-                        : [],
-                  ),
-                  child: Row(
+              const SizedBox(height: FieldLook.labelGap),
+              FieldBox(
+                hasError: state.hasError,
+                hasFocus: _focusNode.hasFocus,
+                padding: const EdgeInsets.only(left: 14, right: 2),
+                child: Row(
                     crossAxisAlignment:
                         widget.keyboardType == TextInputType.multiline
                             ? CrossAxisAlignment.start
@@ -136,23 +110,8 @@ class _Info_textFieldState extends State<Info_textField> {
                           cursorColor: CodeLockColor.accentVibrant,
                           enabled: widget.enabled,
                           obscureText: widget.obscureText,
-                          style: TextStyle(
-                            color: CodeLockColor.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                          ),
-                          decoration: InputDecoration(
-                            hintText: widget.hintText,
-                            hintStyle: TextStyle(
-                              color: CodeLockColor.white.withOpacity(0.4),
-                              fontSize: 15,
-                            ),
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            contentPadding:
-                                const EdgeInsets.symmetric(vertical: 16),
-                          ),
+                          style: FieldLook.text,
+                          decoration: FieldLook.input(widget.hintText),
                           onChanged: (val) {
                             state.didChange(val);
                             setState(() {});
@@ -164,7 +123,7 @@ class _Info_textFieldState extends State<Info_textField> {
                         Padding(
                           padding: EdgeInsets.only(
                             top: widget.keyboardType == TextInputType.multiline
-                                ? 8.0
+                                ? 2.0
                                 : 0.0,
                           ),
                           child: IconButton(
@@ -186,7 +145,6 @@ class _Info_textFieldState extends State<Info_textField> {
                         ),
                     ],
                   ),
-                ),
               ),
               if (state.hasError)
                 Padding(

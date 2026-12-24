@@ -604,7 +604,7 @@ class CategoryHeroCard extends StatelessWidget {
                               const SizedBox(height: 3),
                               Text(
                                 subtitle,
-                                maxLines: 1,
+                                maxLines: 3,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontSize: 13,

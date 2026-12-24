@@ -4,6 +4,7 @@ import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/custom/extension/extension.dart';
 import 'package:code_lock/custom/image/code_lock_image.dart';
+import 'package:code_lock/widget/field_look.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
@@ -35,13 +36,9 @@ class _ImageContainerState extends State<ImageContainer> {
         children: [
           Text(
             widget.titleText,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-              color: CodeLockColor.white.withOpacity(0.9),
-            ),
+            style: FieldLook.label,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: FieldLook.labelGap),
           InkWell(
             onTap: () async {
               detectOnTap();

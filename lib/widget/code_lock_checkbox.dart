@@ -2,6 +2,7 @@ import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/custom/string/code_lock_string.dart';
 import 'package:code_lock/custom/extension/extension.dart';
+import 'package:code_lock/widget/field_look.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -37,21 +38,17 @@ class _CustomCheckboxState extends State<CustomCheckbox> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(left: 4, bottom: 8),
+            padding: const EdgeInsets.only(bottom: FieldLook.labelGap),
             child: Text(
               widget.titleText,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: CodeLockColor.white.withOpacity(0.9),
-              ),
+              style: FieldLook.label,
             ),
           ),
           Container(
-            height: 56,
+            height: FieldLook.height,
             decoration: BoxDecoration(
               color: CodeLockColor.glassBg,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(FieldLook.radius),
               border: Border.all(color: CodeLockColor.glassBorder, width: 1.2),
             ),
             child: Row(

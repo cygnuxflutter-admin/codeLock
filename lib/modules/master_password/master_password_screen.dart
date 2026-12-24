@@ -12,6 +12,7 @@ import 'package:code_lock/widget/code_lock_app_title.dart';
 import 'package:code_lock/widget/code_lock_exit_dialog.dart';
 import 'package:code_lock/widget/code_lock_tetxtfield.dart';
 import 'package:flutter/gestures.dart';
+import 'package:code_lock/widget/field_look.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -806,7 +807,7 @@ class _MasterPasswordState extends State<MasterPassword>
                           },
                     borderRadius: BorderRadius.circular(18),
                     child: Container(
-                      height: 54,
+                      height: FieldLook.buttonHeight,
                       width: double.infinity,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(18),

@@ -1,4 +1,5 @@
 import 'package:code_lock/custom/colors/code_lock_color.dart';
+import 'package:code_lock/widget/field_look.dart';
 import 'package:flutter/material.dart';
 
 class CodeLockButton extends StatelessWidget {
@@ -25,7 +26,7 @@ class CodeLockButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: size?.width,
-      height: size?.height ?? 54,
+      height: size?.height ?? FieldLook.buttonHeight,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
         gradient: buttonColor != null

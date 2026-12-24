@@ -21,6 +21,7 @@ import 'package:code_lock/widget/code_lock_timepicker.dart';
 import 'package:code_lock/widget/code_lock_totp_field.dart';
 import 'package:code_lock/modules/info_add_value_screen/prefill_note.dart';
 import 'package:code_lock/modules/safety/safety_widgets.dart';
+import 'package:code_lock/widget/field_look.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'Info_add_value_screen_controller.dart';
@@ -157,7 +158,7 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                                     hasNoFieldForSecret:
                                         controller.hasNoFieldForSecret,
                                   ),
-                                  const SizedBox(height: 14),
+                                  const SizedBox(height: FieldLook.fieldGap),
                                   Info_textField(
                                     controller: controller.titleController,
                                     hintText: CodeLockString.title,
@@ -184,7 +185,7 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                                       child: NameNotEncryptedNote(),
                                     ),
                                   ),
-                                  const SizedBox(height: 14),
+                                  const SizedBox(height: FieldLook.fieldGap),
                                   ListView.separated(
                                     shrinkWrap: true,
                                     physics:
@@ -192,7 +193,7 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                                     itemCount: controller.dataIn.length,
                                     separatorBuilder:
                                         (BuildContext context, int index) =>
-                                            const SizedBox(height: 14),
+                                            const SizedBox(height: FieldLook.fieldGap),
                                     itemBuilder: (context, index) {
                                       SubCat data = controller.dataIn[index];
 
@@ -376,7 +377,7 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                                       );
                                     },
                                   ),
-                                  const SizedBox(height: 22),
+                                  const SizedBox(height: 18),
                                   Padding(
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 20),
@@ -497,7 +498,7 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                                       },
                                       child: Container(
                                         width: double.infinity,
-                                        height: 54,
+                                        height: FieldLook.buttonHeight,
                                         decoration: BoxDecoration(
                                           borderRadius:
                                               BorderRadius.circular(16),

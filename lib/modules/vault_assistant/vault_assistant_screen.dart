@@ -26,6 +26,7 @@ import 'package:code_lock/services/vault_assistant_service.dart';
 import 'package:code_lock/services/vault_insights_service.dart';
 import 'package:code_lock/widget/password_generator_dialog.dart';
 import 'package:code_lock/widget/setting_focus.dart';
+import 'package:code_lock/widget/field_look.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -1068,7 +1069,7 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
                   onTap: () => _askSuggestion(suggestion),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 13),
+                        horizontal: 14, vertical: 12),
                     child: Row(
                       children: [
                         Expanded(
@@ -1151,8 +1152,10 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
                     TextStyle(color: CodeLockColor.hinttext, fontSize: 14.5),
                 filled: true,
                 fillColor: CodeLockColor.cardGradientStart,
+                isDense: true,
+                constraints: const BoxConstraints(minHeight: FieldLook.height),
                 contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
                   borderSide: BorderSide(color: CodeLockColor.glassBorder),

@@ -5,6 +5,7 @@ import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/custom/extension/extension.dart';
 import 'package:code_lock/widget/full_screen_image_viewer.dart';
+import 'package:code_lock/widget/field_look.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
@@ -44,13 +45,9 @@ class _ImageViewerState extends State<ImageViewer> {
         children: [
           Text(
             widget.titleText,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-              color: CodeLockColor.white.withOpacity(0.9), // Light title text
-            ),
+            style: FieldLook.label,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: FieldLook.labelGap),
           ClipRRect(
             borderRadius: BorderRadius.circular(16),
             child: Container(

@@ -17,6 +17,7 @@ import 'package:code_lock/widget/code_lock_tetxtfield.dart';
 import 'package:code_lock/widget/code_lock_text.dart';
 import 'package:code_lock/widget/code_lock_toast.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:code_lock/widget/field_look.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'field_screen_controller.dart';
@@ -586,7 +587,7 @@ class _FieldScreenState extends State<FieldScreen> {
                               const SizedBox(height: 24),
                               SizedBox(
                                 width: double.infinity,
-                                height: 56,
+                                height: FieldLook.buttonHeight,
                                 child: ElevatedButton(
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor:
@@ -900,18 +901,8 @@ class _CustomTextFieldState extends State<CustomTextField> {
                 },
               );
             },
-            borderRadius: BorderRadius.circular(18),
-            child: Container(
-              height: 64,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              decoration: BoxDecoration(
-                color: CodeLockColor.glassBg,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(
-                  color: CodeLockColor.glassBorder,
-                  width: 1.2,
-                ),
-              ),
+            borderRadius: BorderRadius.circular(FieldLook.radius),
+            child: FieldBox(
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -920,10 +911,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
                       selectedValue,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: CodeLockColor.white,
-                        fontSize: 16,
-                      ),
+                      style: FieldLook.text,
                     ),
                   ),
                   const SizedBox(width: 8),

@@ -3,6 +3,7 @@ import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/services/clipboard_service.dart';
 import 'package:code_lock/services/totp_helper.dart';
+import 'package:code_lock/widget/field_look.dart';
 import 'package:flutter/material.dart';
 
 /// Displays either an editable 2FA Secret Key input (with live code preview)
@@ -198,18 +199,13 @@ class _TotpFieldCardState extends State<TotpFieldCard> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              // The live code goes to a line of its own when there is no room.
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Text(
-                    widget.titleText,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: CodeLockColor.white.withValues(alpha: 0.85),
-                      letterSpacing: 0.3,
-                    ),
-                  ),
+                  Text(widget.titleText, style: FieldLook.label),
                   if (liveCode != null)
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -230,24 +226,12 @@ class _TotpFieldCardState extends State<TotpFieldCard> {
                     ),
                 ],
               ),
-              const SizedBox(height: 8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: Container(
-                  padding: const EdgeInsets.only(left: 16, right: 6),
-                  decoration: BoxDecoration(
-                    color: CodeLockColor.glassBg,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: state.hasError
-                          ? CodeLockColor.accentRose
-                          : (_focusNode.hasFocus
-                              ? CodeLockColor.accentVibrant
-                              : CodeLockColor.glassBorder),
-                      width: state.hasError || _focusNode.hasFocus ? 1.5 : 1.2,
-                    ),
-                  ),
-                  child: Row(
+              const SizedBox(height: FieldLook.labelGap),
+              FieldBox(
+                hasError: state.hasError,
+                hasFocus: _focusNode.hasFocus,
+                padding: const EdgeInsets.only(left: 14, right: 2),
+                child: Row(
                     children: [
                       Expanded(
                         child: TextField(
@@ -255,23 +239,10 @@ class _TotpFieldCardState extends State<TotpFieldCard> {
                           controller: widget.controller,
                           obscureText: _obscureSecret,
                           cursorColor: CodeLockColor.accentVibrant,
-                          style: TextStyle(
-                            color: CodeLockColor.white,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w500,
-                          ),
-                          decoration: InputDecoration(
-                            hintText: widget.hintText.isNotEmpty
+                          style: FieldLook.text,
+                          decoration: FieldLook.input(widget.hintText.isNotEmpty
                                 ? widget.hintText
-                                : 'Paste Base32 secret (e.g. JBSWY3DPEHPK3PXP)',
-                            hintStyle: TextStyle(
-                              color: CodeLockColor.white.withValues(alpha: 0.4),
-                              fontSize: 14,
-                            ),
-                            border: InputBorder.none,
-                            contentPadding:
-                                const EdgeInsets.symmetric(vertical: 16),
-                          ),
+                                : 'Paste Base32 secret (e.g. JBSWY3DPEHPK3PXP)'),
                           onChanged: (val) {
                             state.didChange(val);
                             setState(() {});
@@ -294,7 +265,6 @@ class _TotpFieldCardState extends State<TotpFieldCard> {
                       ),
                     ],
                   ),
-                ),
               ),
               if (state.hasError)
                 Padding(

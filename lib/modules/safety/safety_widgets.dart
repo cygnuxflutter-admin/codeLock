@@ -1,5 +1,6 @@
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
+import 'package:code_lock/widget/field_look.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -139,7 +140,7 @@ class SafetyButton extends StatelessWidget {
             ? FilledButton(
                 onPressed: onPressed,
                 style: FilledButton.styleFrom(
-                  minimumSize: const Size(0, 52),
+                  minimumSize: const Size(0, FieldLook.buttonHeight),
                   backgroundColor: color ?? CodeLockColor.accentGradientEnd,
                   foregroundColor: Colors.white,
                   shape: shape,
@@ -149,7 +150,7 @@ class SafetyButton extends StatelessWidget {
             : OutlinedButton(
                 onPressed: onPressed,
                 style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(0, 52),
+                  minimumSize: const Size(0, FieldLook.buttonHeight),
                   foregroundColor: color ?? CodeLockColor.white,
                   side: BorderSide(color: CodeLockColor.glassBorder),
                   shape: shape,
@@ -296,7 +297,7 @@ class SafetyField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     OutlineInputBorder border(Color color) => OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(FieldLook.radius),
           borderSide: BorderSide(color: color),
         );
     return Padding(
@@ -317,6 +318,10 @@ class SafetyField extends StatelessWidget {
           hintText: hint,
           labelStyle: TextStyle(color: CodeLockColor.infoText),
           hintStyle: TextStyle(color: CodeLockColor.hinttext),
+          isDense: true,
+          constraints: const BoxConstraints(minHeight: FieldLook.height),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           filled: true,
           fillColor: CodeLockColor.cardGradientStart,
           suffixIcon: onTap == null
