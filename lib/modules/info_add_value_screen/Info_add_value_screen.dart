@@ -188,7 +188,7 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                                     itemBuilder: (context, index) {
                                       SubCat data = controller.dataIn[index];
 
-                                      return keyboardType(data.subFieldType) ==
+                                      final field = keyboardType(data.subFieldType) ==
                                               'CheckBox'
                                           ? CustomCheckbox(
                                               titleText:
@@ -361,6 +361,11 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                                                                       isMandatory:
                                                                           false),
                                                                 );
+                                      return FilledSecretField(
+                                        isFilled: controller.filledSecrets
+                                            .contains(index),
+                                        child: field,
+                                      );
                                     },
                                   ),
                                   const SizedBox(height: 22),

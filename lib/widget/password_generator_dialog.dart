@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/password_strength_helper.dart';
 import 'package:code_lock/services/clipboard_service.dart';
+import 'package:code_lock/services/theme_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -119,6 +120,12 @@ class _PasswordGeneratorSheetState extends State<PasswordGeneratorSheet> {
 
   @override
   Widget build(BuildContext context) {
+    // Sunset Amber is too light for white text.
+    final onAccent = ThemeController.contrastRatio(
+                Colors.white, CodeLockColor.accentGradientEnd) >=
+            3
+        ? Colors.white
+        : const Color(0xFF0F172A);
     final strength = PasswordStrengthHelper.checkStrength(_generatedPassword);
 
     return BackdropFilter(
@@ -426,12 +433,12 @@ class _PasswordGeneratorSheetState extends State<PasswordGeneratorSheet> {
                                 borderRadius: BorderRadius.circular(16),
                               ),
                             ),
-                            icon: const Icon(Icons.check_rounded,
-                                size: 18, color: Colors.white),
-                            label: const Text(
+                            icon: Icon(Icons.check_rounded,
+                                size: 18, color: onAccent),
+                            label: Text(
                               "Use This",
                               style: TextStyle(
-                                color: Colors.white,
+                                color: onAccent,
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
                               ),

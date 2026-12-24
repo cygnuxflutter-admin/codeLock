@@ -323,6 +323,45 @@ void main() {
     }
   });
 
+  test('a password that stands before its word is left for the user', () {
+    for (final entry in {
+      'tr': [
+        'Tiger42 şifresiyle Netflix ekle',
+        'tiger şifresiyle Netflix ekle'
+      ],
+      'ko': ['Tiger42 비밀번호로 Netflix 추가', 'tiger 비밀번호로 Netflix 추가'],
+      'ta': ['Tiger42 கடவுச்சொல்லுடன் Netflix சேர்'],
+      'fi': ['Lisää Tiger42 salasanalla Netflix'],
+      'hu': ['Add hozzá Tiger42 jelszóval Netflix'],
+      'zh': [
+        '添加Tiger42密码Netflix',
+        '添加密码Tiger42的Netflix',
+        '保存密码Tiger42到Netflix',
+      ],
+      'ja': ['パスワードTiger42でNetflixを追加'],
+      'th': ['เพิ่มรหัสผ่านTiger42ให้Netflix'],
+      'en': ['Add Tiger42 password Netflix', 'Add password Tiger42 Netflix'],
+      'es': ['Añade contraseña Tiger42'],
+    }.entries) {
+      for (final text in entry.value) {
+        final request = RecordRequest.parse(text, _language(entry.key))!;
+        final open = '${request.title} ${request.lines}'.toLowerCase();
+        expect(open, isNot(contains('tiger')), reason: '$text: $open');
+        expect(request.secrets, isEmpty, reason: text);
+        expect(request.isSecretUnclear, isTrue, reason: text);
+      }
+    }
+    expect(
+        RecordRequest.parse('Add Office365 password tiger', _language('en'))!
+            .secrets,
+        {SecretKind.password: 'tiger'});
+    expect(
+        RecordRequest.parse(
+                'Add contraseña tiger for Netflix', _language('en'))!
+            .title,
+        isNot(contains('tiger')));
+  });
+
   test('a password word of another language can be an English name', () {
     for (final name in [
       'Sandi Shah',

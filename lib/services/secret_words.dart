@@ -93,9 +93,30 @@ class SecretWords {
       entry.key: RegExp('$_before${entry.key}$_after', unicode: true),
   };
 
+  /// Words of other languages that are common in English names.
+  static bool isEnglishName(String word) => const {
+        'sandi', 'clave', 'claves', 'parole', 'parola', 'mdp', 'senha', //
+        'kod', 'kode', 'codi', 'cod',
+      }.contains(FoldedText.of(word));
+
   /// Whether [word] is one of the short words, which are easily something else.
   static bool isShort(String word) =>
       _onlyInLanguage.containsKey(FoldedText.of(word));
+
+  static final Set<String> _exactWords = {
+    for (final language in AssistantLanguage.all)
+      for (final about in const [AssistantWord.password, AssistantWord.pin])
+        for (final entry in language.wordsAbout(about)) entry.key,
+  };
+
+  /// Whether [word] has an ending that no word list has, as in "şifresiyle",
+  /// "with the password". Korean "는" and such only mark the word.
+  static bool isInflected(String word) {
+    final folded = FoldedText.of(word).trim();
+    return !_exactWords.contains(folded) &&
+        !_exactWords
+            .contains(folded.replaceFirst(RegExp(r'(?<=[가-힣])[은는을를이가]$'), ''));
+  }
 
   /// Languages the assistant does not speak, but takes for a related one.
   static const _otherPasswords = ['geslo', 'gesla', 'parool', 'slaptazodis'];

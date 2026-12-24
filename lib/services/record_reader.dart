@@ -615,6 +615,8 @@ class _RequestParser {
             in SecretWords.find(text, isInEnglish ? null : language))
           if (!isInEnglish ||
               !word.isForeign ||
+              !SecretWords.isEnglishName(
+                  text.substring(word.start, word.end)) ||
               text.substring(0, word.start).trim().isNotEmpty ||
               RegExp(r'^\s*[:=：]').hasMatch(text.substring(word.end)))
             word,
@@ -762,6 +764,37 @@ class _RequestParser {
         SecretWords.isShort(word);
   }
 
+  /// These languages write "with" on to the word for "password", so what stands
+  /// before it can be the password itself: "tiger şifresiyle Netflix ekle".
+  static const _endingLanguages = {
+    'tr', 'ko', 'ta', 'te', 'kn', 'ml', 'fi', 'hu', 'mr', 'ne', 'bn', 'gu', //
+  };
+
+  bool _isWithPassword(_Label label) =>
+      _endingLanguages.contains(language?.code) &&
+      SecretWords.isInflected(body.substring(label.start, label.end));
+
+  static final _yearlyNames =
+      RegExp(r'^(?:office|microsoft|windows|bet)-?\d+$', caseSensitive: false);
+
+  static final _lastWord = RegExp(r'\S+\s*$');
+
+  /// "Tiger42" at the end of what should be a name.
+  static bool _endsLikePassword(String name) {
+    final last = _lastWord.firstMatch(name)?.group(0)!.trim() ?? '';
+    return SecretWords.looksSecret(last) && !_yearlyNames.hasMatch(last);
+  }
+
+  /// Only "name, password word, password" says which word is which.
+  bool _isInOrder(_Label label) {
+    if (_isWithPassword(label)) return false;
+    final before = body.substring(0, _titleEnd ?? label.start);
+    final name = _withoutFillers(
+        before.replaceAll(RegExp(r'^[\s,;:.(，、；：،؛]+|[\s,;:.(，、；：،؛]+$'), ''));
+    return !_endsLikePassword(name) &&
+        (lines.isNotEmpty || name.isNotEmpty && !_isOtherEverydayWord(name));
+  }
+
   /// "tiger로" and "Tiger42。" have more after the password, and only the user
   /// knows where it ends.
   static final _hasEnding = RegExp(
@@ -842,7 +875,15 @@ class _RequestParser {
     if (isDigits) {
       final digits = RegExp(r'^(\d{3,12})(?=[,;.?!)]*(?:\s+(?!\d)|$))')
           .firstMatch(body.substring(start));
-      return digits == null
+      final digitsEnd = start + (digits?.end ?? 0);
+      final next = labels.where((other) => other.start >= digitsEnd);
+      final rest = body.substring(
+          digitsEnd, next.isEmpty ? body.length : next.first.start);
+      return digits == null ||
+              !_isInOrder(label) ||
+              RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(rest) &&
+                  !_isOtherEverydayWord(rest) &&
+                  !_isEverydayWord(rest.trim())
           ? _leaveOut(label, start)
           : _take(label, digits.group(1)!, start + digits.end);
     }
@@ -871,7 +912,11 @@ class _RequestParser {
         !value.contains(RegExp(r'\s')) &&
         !value.startsWith(RegExp('[:=]')) &&
         (isLast || !RegExp(r'[,;，、；،؛]$').hasMatch(value)) &&
+        _isInOrder(label) &&
         !_hasEnding.hasMatch(value) &&
+        !(RegExp(r'\p{Script=Latin}', unicode: true).hasMatch(value) &&
+            RegExp(r'(?!\p{Script=Latin})\p{L}', unicode: true)
+                .hasMatch(value)) &&
         !RegExp(r'[。．｡！？…।؟۔、，；؛]$').hasMatch(value) &&
         !(language?.code == 'tr' &&
             RegExp(r"['’]\p{L}{1,4}$", unicode: true).hasMatch(value)) &&
@@ -926,6 +971,17 @@ class _RequestParser {
   String _title() {
     var title = body.substring(0, _titleEnd ?? body.length);
     final hasSecret = labels.any((label) => label.kind != null);
+    if (hasSecret) {
+      final first = labels.firstWhere((label) => label.kind != null);
+      if (_isWithPassword(first)) {
+        _isUnclear = true;
+        return '';
+      }
+      if (_endsLikePassword(title)) {
+        _isUnclear = true;
+        title = title.replaceFirst(_lastWord, '');
+      }
+    }
     if (_isNamedBySecret || hasSecret) {
       // "Tiger42 is the password", "password for Netflix: Tiger42".
       title = _cut(

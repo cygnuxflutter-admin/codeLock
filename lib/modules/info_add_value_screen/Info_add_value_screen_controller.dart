@@ -42,6 +42,9 @@ class InfoAddValueScreenController extends GetxController {
   /// Fields that a request to the assistant filled.
   final RxInt filledCount = 0.obs;
 
+  /// Positions of the fields that got a password or code from that request.
+  final Set<int> filledSecrets = {};
+
   /// A typed password or code has no place in this form.
   final RxBool hasNoFieldForSecret = false.obs;
 
@@ -54,12 +57,13 @@ class InfoAddValueScreenController extends GetxController {
     }
     int filled = 0;
     final reader = RecordReader(prefill.lines, secrets: prefill.secrets);
-    hasNoFieldForSecret.value =
-        reader.secretPlaces(dataIn).length < prefill.secrets.length;
+    final secretPlaces = reader.secretPlaces(dataIn);
+    hasNoFieldForSecret.value = secretPlaces.length < prefill.secrets.length;
     reader.valuesFor(dataIn).forEach((index, value) {
       final field = dataIn[index];
       if ((field.controller?.text ?? '').trim().isNotEmpty) return;
       (field.controller ??= TextEditingController()).text = value;
+      if (secretPlaces.containsValue(index)) filledSecrets.add(index);
       filled++;
     });
     filledCount.value = filled;

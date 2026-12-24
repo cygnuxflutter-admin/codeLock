@@ -21,6 +21,7 @@ class _CardDb implements AppDataBase {
     'Expiry Date': '6',
     'Active': '3',
     'Card Photo': '5',
+    'Card PIN': '2',
   };
 
   @override
@@ -97,6 +98,13 @@ void main() {
         const RecordPrefill('', [], secrets: {SecretKind.password: 'x1'}));
     await tester.pump();
     expect(find.textContaining('does not fit a field here'), findsOneWidget);
+    expect(find.textContaining('Tap the eye to check it'), findsNothing);
+    controller.fillFrom(
+        const RecordPrefill('', [], secrets: {SecretKind.pin: '4821'}));
+    await tester.pump();
+    expect(controller.dataIn[4].controller?.text, '4821');
+    expect(find.textContaining('Tap the eye to check it'), findsOneWidget);
+    expect(tester.state(find.byType(ImageContainer)), same(photo));
     SingletonTimer().stopTimer();
   });
 
