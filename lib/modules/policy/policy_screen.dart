@@ -37,8 +37,9 @@ class PolicyScreen extends StatelessWidget {
     _PolicyPoint(
       Icons.chat_bubble_outline_rounded,
       'The assistant works offline',
-      'It reads your records on this phone to answer you. Your questions and '
-          'its answers are not saved or sent.',
+      'It reads your records on this phone to answer you, and changes a record '
+          'or setting only after you confirm it. Your questions and its answers '
+          'are not saved or sent.',
     ),
     _PolicyPoint(
       Icons.campaign_outlined,

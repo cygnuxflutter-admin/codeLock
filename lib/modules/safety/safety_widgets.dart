@@ -331,6 +331,20 @@ class SafetyField extends StatelessWidget {
   }
 }
 
+/// For a phone that could not make its own encryption key.
+class SharedKeyNote extends StatelessWidget {
+  const SharedKeyNote({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) => SafetyNote(
+        'This phone could not make its own encryption key. Your saved values are '
+        'encrypted with a key that is the same in every CodeLock app, which '
+        'protects them less. CodeLock tries again each time it starts.',
+        icon: Icons.warning_amber_rounded,
+        color: CodeLockColor.accentAmber,
+      );
+}
+
 /// Under a field for the name of a record.
 class NameNotEncryptedNote extends StatelessWidget {
   const NameNotEncryptedNote({Key? key}) : super(key: key);

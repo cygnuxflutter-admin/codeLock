@@ -24,6 +24,9 @@ import 'package:code_lock/widget/code_lock_native_ad.dart';
 import 'package:code_lock/widget/password_generator_dialog.dart';
 import 'package:code_lock/widget/code_lock_tost.dart';
 import 'package:code_lock/widget/settings_group.dart';
+import 'package:code_lock/modules/safety/safety_widgets.dart';
+import 'package:code_lock/modules/vault_assistant/assistant_agreement.dart';
+import 'package:code_lock/services/vault_key_service.dart';
 import 'package:code_lock/debug/sample_data.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -531,13 +534,27 @@ class _SettingscreenState extends State<Settingscreen> {
             children: [
               SettingButton(
                 key: const Key('vault_assistant_setting'),
-                onTap: () {
+                onTap: () async {
                   detectOnTap();
-                  Get.toNamed(AppRoutes.VaultAssistantScreen);
+                  await Get.toNamed(AppRoutes.VaultAssistantScreen);
+                  if (mounted) setState(() {});
                 },
                 iconData: Icons.chat_bubble_outline_rounded,
                 text: "Vault Assistant",
                 iconcolor: CodeLockColor.accentVibrant,
+                trailingWidget: Switch(
+                  key: const Key('vault_assistant_switch'),
+                  value: AssistantAgreement.isAllowed,
+                  activeThumbColor: CodeLockColor.accentVibrant,
+                  onChanged: (isOn) async {
+                    detectOnTap();
+                    // Turning it on shows what the user agrees to.
+                    isOn
+                        ? await Get.toNamed(AppRoutes.VaultAssistantScreen)
+                        : await AssistantAgreement.set(false);
+                    if (mounted) setState(() {});
+                  },
+                ),
               ),
               SettingButton(
                 key: const Key('backup_data_setting'),
@@ -617,6 +634,7 @@ class _SettingscreenState extends State<Settingscreen> {
   }
 
   Widget _buildProtectionStatus() {
+    if (VaultKeyService.usesSharedKey) return const SharedKeyNote();
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(

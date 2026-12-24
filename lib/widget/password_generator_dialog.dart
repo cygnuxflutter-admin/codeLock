@@ -123,7 +123,7 @@ class _PasswordGeneratorSheetState extends State<PasswordGeneratorSheet> {
     // Sunset Amber is too light for white text.
     final onAccent = ThemeController.contrastRatio(
                 Colors.white, CodeLockColor.accentGradientEnd) >=
-            3
+            4.5
         ? Colors.white
         : const Color(0xFF0F172A);
     final strength = PasswordStrengthHelper.checkStrength(_generatedPassword);

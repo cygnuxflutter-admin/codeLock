@@ -77,6 +77,53 @@ words.health: آمن,آمنة,أمان,الأمان,درجة,خطر,اختراق
 words.count: كم,عدد,مجموع
 words.lock: قفل,بصمة,البصمة,الوجه,لقطة,رمز
 words.hello: مرحبا,أهلا,مساعدة,ساعدني,شكرا,السلام
+setAsk: يمكنني تغيير هذا. لن يتغير شيء حتى تضغط على الزر.
+setSame: هذا مضبوط هكذا بالفعل.
+setUnclear: لم أفهم ما الذي تريد تغييره، لذلك لم يتغير شيء.
+needPasscode: هذا يجعل التطبيق أقل حماية، لذلك يلزم رمز المرور الخاص بك.
+setDone: تم.
+undo: تراجع
+undone: أُعيد كما كان.
+undoLost: تم تغييره مرة أخرى لاحقًا، لذلك تركته كما هو.
+change: تغيير
+on: مفعّل
+off: متوقف
+ownScreen: تقوم بهذا بنفسك في شاشته الخاصة. أنا أفتحها فقط.
+openScreen: فتح {screen}
+editAsk: يمكنني تغيير {name}.
+editWhich: أي سجل تريد تغييره؟ اضغط عليه.
+editOpen: لم أفهم القيمة الجديدة. سيُفتح النموذج بالقيم المحفوظة.
+noDelete: أنا لا أحذف شيئًا. افتح السجل واحذفه من هناك.
+canChange: يمكنني أيضًا تغيير سجل أو إعداد مثل المظهر. أسأل دائمًا أولًا.
+xTheme: اختر ألوانًا فاتحة أو داكنة للتطبيق.
+xColor: اختر لون الأزرار والأيقونات.
+xText: يجعل النص في التطبيق أصغر أو أكبر.
+xScreen: يمنع لقطات الشاشة ويخفي التطبيق في قائمة التطبيقات الأخيرة.
+xLock: يقفل التطبيق إذا لم يُلمس طوال المدة المختارة. ويُقفل دائمًا عند مغادرة التطبيق.
+xClip: يمسح القيمة المنسوخة من الحافظة بعد المدة المختارة.
+xFinger: يفتح الخزنة ببصمتك أو وجهك بدلًا من رمز المرور.
+xAutofill: يملأ بيانات الدخول المحفوظة في التطبيقات والمواقع الأخرى.
+words.edit: غير,غيّر,تغيير,عدل,عدّل,تعديل,حدث
+words.delete: احذف,حذف,امسح
+words.turnOn: شغل,شغّل,تشغيل,فعل,فعّل,تفعيل
+words.turnOff: أوقف,إيقاف,أطفئ,عطل,عطّل,تعطيل
+words.bigger: أكبر,كبر,كبّر,تكبير,كبير
+words.smaller: أصغر,صغر,صغّر,تصغير,صغير
+words.dark: الوضع الداكن,الوضع المظلم,الوضع الليلي,داكن,مظلم,المظهر الداكن
+words.light: الوضع الفاتح,المظهر الفاتح,فاتح
+words.theme: المظهر,السمة,الثيم
+words.color: اللون,لون
+words.textSize: حجم الخط,حجم النص,الخط,النص
+words.screenshot: لقطة الشاشة,لقطات الشاشة
+words.autoLock: القفل التلقائي,مدة القفل
+words.clipboard: الحافظة
+words.finger: البصمة,بصمة الإصبع,بصمة الوجه
+words.passcode: رمز المرور
+words.language: اللغة,لغة
+words.autofill: الملء التلقائي,التعبئة التلقائية
+words.negation: لا,لم,لن,ليس,بدون,ما
+words.seconds: ثانية,ثواني,ثوان
+words.also: اجعل,اضبط,إلى,وضع,الوضع,إعداد,الإعدادات,التطبيق,بعد,على
 ''',
   r'''
 code: fa
@@ -155,6 +202,53 @@ words.health: امن,امنیت,امتیاز,خطر,هک,بررسی
 words.count: چند,تعداد,مجموع
 words.lock: قفل,اثر انگشت,انگشت,چهره,اسکرین‌شات
 words.hello: سلام,درود,کمک,راهنما,ممنون,مرسی
+setAsk: می‌توانم این را تغییر دهم. تا دکمه را نزنید چیزی تغییر نمی‌کند.
+setSame: از قبل همین‌طور تنظیم شده است.
+setUnclear: متوجه نشدم چه چیزی باید تغییر کند، پس چیزی تغییر نکرد.
+needPasscode: این کار امنیت برنامه را کمتر می‌کند، پس رمز ورود شما لازم است.
+setDone: انجام شد.
+undo: واگرد
+undone: به حالت قبل برگشت.
+undoLost: بعداً دوباره تغییر کرده است، پس همان‌طور که هست گذاشتم.
+change: تغییر
+on: روشن
+off: خاموش
+ownScreen: این کار را خودتان در صفحهٔ آن انجام می‌دهید. من فقط بازش می‌کنم.
+openScreen: باز کردن {screen}
+editAsk: می‌توانم {name} را تغییر دهم.
+editWhich: کدام رکورد را می‌خواهید تغییر دهید؟ روی آن بزنید.
+editOpen: مقدار جدید را متوجه نشدم. فرم با مقدارهای ذخیره‌شده باز می‌شود.
+noDelete: من چیزی را حذف نمی‌کنم. رکورد را باز کنید و همان‌جا حذفش کنید.
+canChange: می‌توانم یک رکورد یا تنظیمی مثل پوسته را هم تغییر دهم. همیشه اول می‌پرسم.
+xTheme: رنگ‌های روشن یا تیره را برای برنامه انتخاب کنید.
+xColor: رنگ دکمه‌ها و نمادها را انتخاب کنید.
+xText: متن برنامه را کوچک‌تر یا بزرگ‌تر می‌کند.
+xScreen: جلوی عکس گرفتن از صفحه را می‌گیرد و برنامه را در فهرست برنامه‌های اخیر پنهان می‌کند.
+xLock: اگر در مدت انتخاب‌شده به برنامه دست نزنید قفل می‌شود. هنگام خروج از برنامه همیشه قفل می‌شود.
+xClip: مقدار کپی‌شده را پس از مدت انتخاب‌شده از کلیپ‌بورد پاک می‌کند.
+xFinger: گاوصندوق را به‌جای رمز ورود با اثر انگشت یا چهره باز می‌کند.
+xAutofill: ورودهای ذخیره‌شدهٔ شما را در برنامه‌ها و وب‌سایت‌های دیگر پر می‌کند.
+words.edit: تغییر,عوض,ویرایش,به‌روزرسانی
+words.delete: حذف,پاک
+words.turnOn: روشن کن,روشن کنید,فعال
+words.turnOff: خاموش کن,خاموش کنید,خاموش,غیرفعال
+words.bigger: بزرگ‌تر,بزرگتر,بزرگ
+words.smaller: کوچک‌تر,کوچکتر,کوچک
+words.dark: حالت تیره,حالت تاریک,پوسته تیره,تیره,تاریک,حالت شب
+words.light: حالت روشن,پوسته روشن
+words.theme: پوسته,تم,ظاهر
+words.color: رنگ
+words.textSize: اندازه متن,اندازه قلم,متن,قلم,فونت
+words.screenshot: اسکرین‌شات,اسکرین شات,عکس صفحه
+words.autoLock: قفل خودکار,زمان قفل
+words.clipboard: کلیپ‌بورد,کلیپ بورد
+words.finger: اثر انگشت,تشخیص چهره
+words.passcode: رمز ورود
+words.language: زبان
+words.autofill: تکمیل خودکار,پر کردن خودکار
+words.negation: نه,نکن,نکنید,بدون,نیست
+words.seconds: ثانیه
+words.also: کن,کنید,بده,دهید,را,به,حالت,تنظیم,تنظیمات,برنامه,بعد,از
 ''',
   r'''
 code: he
@@ -233,6 +327,53 @@ words.health: בטוחה,בטוח,אבטחה,ציון,סיכון,פריצה,בד
 words.count: מספר,סהכ
 words.lock: נעילה,טביעת,אצבע,פנים,צילום,קוד
 words.hello: שלום,היי,עזרה,תודה
+setAsk: אני יכול לשנות את זה. שום דבר לא משתנה עד שלוחצים על הכפתור.
+setSame: זה כבר מוגדר כך.
+setUnclear: לא הבנתי מה לשנות, ולכן שום דבר לא השתנה.
+needPasscode: זה הופך את האפליקציה למוגנת פחות, ולכן נדרש קוד הגישה שלך.
+setDone: בוצע.
+undo: ביטול
+undone: הוחזר למצב הקודם.
+undoLost: זה שונה שוב מאוחר יותר, ולכן השארתי את זה כמו שהוא.
+change: שינוי
+on: פועל
+off: כבוי
+ownScreen: את זה עושים לבד במסך המתאים. אני רק פותח אותו.
+openScreen: פתיחת {screen}
+editAsk: אני יכול לשנות את {name}.
+editWhich: איזו רשומה לשנות? יש ללחוץ עליה.
+editOpen: לא הבנתי את הערך החדש. הטופס ייפתח עם הערכים השמורים.
+noDelete: אני לא מוחק כלום. יש לפתוח את הרשומה ולמחוק אותה שם.
+canChange: אני יכול גם לשנות רשומה או הגדרה, כמו ערכת הנושא. אני תמיד שואל קודם.
+xTheme: בחירת צבעים בהירים או כהים לאפליקציה.
+xColor: בחירת הצבע של הכפתורים והסמלים.
+xText: מקטין או מגדיל את הטקסט באפליקציה.
+xScreen: חוסם צילומי מסך ומסתיר את האפליקציה ברשימת האפליקציות האחרונות.
+xLock: נועל את האפליקציה כשלא נוגעים בה במשך הזמן שנבחר. היא תמיד ננעלת ביציאה ממנה.
+xClip: מוחק ערך שהועתק מהלוח אחרי הזמן שנבחר.
+xFinger: פותח את הכספת עם טביעת אצבע או פנים במקום קוד הגישה.
+xAutofill: ממלא את פרטי הכניסה השמורים באפליקציות ובאתרים אחרים.
+words.edit: שנה,שני,לשנות,ערוך,לערוך,עדכן,לעדכן,החלף
+words.delete: מחק,למחוק,הסר
+words.turnOn: הפעל,להפעיל,תפעיל,הדלק
+words.turnOff: כבה,לכבות,תכבה,השבת
+words.bigger: גדול יותר,גדול,הגדל,להגדיל
+words.smaller: קטן יותר,קטן,הקטן,להקטין
+words.dark: מצב כהה,ערכת נושא כהה,כהה,מצב לילה
+words.light: מצב בהיר,ערכת נושא בהירה,בהיר
+words.theme: ערכת נושא,עיצוב
+words.color: צבע
+words.textSize: גודל טקסט,גודל הטקסט,גודל גופן,טקסט,גופן
+words.screenshot: צילום מסך,צילומי מסך
+words.autoLock: נעילה אוטומטית,זמן נעילה
+words.clipboard: לוח ההעתקה
+words.finger: טביעת אצבע,זיהוי פנים
+words.passcode: קוד גישה,קוד הגישה
+words.language: שפה
+words.autofill: מילוי אוטומטי
+words.negation: לא,אל,בלי,אין
+words.seconds: שניות,שנייה
+words.also: את,עשה,ל,מצב,הגדרה,הגדרות,אפליקציה,האפליקציה,אחרי
 ''',
   r'''
 code: tr
@@ -311,6 +452,53 @@ words.health: güvenli,güvenlik,güvende,puan,puanım,risk,hack,kontrol
 words.count: kaç,toplam,sayısı
 words.lock: kilit,kilitle,parmak,yüz,ekran,kod
 words.hello: merhaba,selam,yardım,teşekkürler,sağol
+setAsk: Bunu değiştirebilirim. Düğmeye dokunana kadar hiçbir şey değişmez.
+setSame: Zaten böyle ayarlı.
+setUnclear: Neyi değiştireceğimi anlayamadım, bu yüzden hiçbir şey değişmedi.
+needPasscode: Bu, uygulamayı daha az korumalı yapar, bu yüzden geçiş kodun gerekli.
+setDone: Tamam.
+undo: Geri al
+undone: Eski haline getirildi.
+undoLost: Daha sonra tekrar değiştirilmiş, bu yüzden olduğu gibi bıraktım.
+change: Değiştir
+on: Açık
+off: Kapalı
+ownScreen: Bunu kendi ekranında sen yaparsın. Ben sadece o ekranı açarım.
+openScreen: {screen} aç
+editAsk: {name} kaydını değiştirebilirim.
+editWhich: Hangi kaydı değiştirmek istiyorsun? Üzerine dokun.
+editOpen: Yeni değeri anlayamadım. Form kayıtlı değerlerle açılır.
+noDelete: Ben hiçbir şeyi silmem. Kaydı aç ve orada sil.
+canChange: Bir kaydı veya tema gibi bir ayarı da değiştirebilirim. Her zaman önce sorarım.
+xTheme: Uygulama için açık veya koyu renkleri seç.
+xColor: Düğmelerin ve simgelerin rengini seç.
+xText: Uygulamadaki yazıyı küçültür veya büyütür.
+xScreen: Ekran görüntülerini engeller ve uygulamayı son uygulamalar listesinde gizler.
+xLock: Seçilen süre boyunca dokunulmazsa uygulamayı kilitler. Uygulamadan çıkınca her zaman kilitlenir.
+xClip: Kopyalanan değeri seçilen süreden sonra panodan siler.
+xFinger: Kasayı geçiş kodu yerine parmak izin veya yüzünle açar.
+xAutofill: Kayıtlı girişlerini diğer uygulamalarda ve web sitelerinde doldurur.
+words.edit: değiştir,değiştirmek,düzenle,güncelle
+words.delete: sil,kaldır
+words.turnOn: aç,etkinleştir
+words.turnOff: kapat,devre dışı bırak
+words.bigger: büyüt,büyük,daha büyük,artır
+words.smaller: küçült,küçük,daha küçük,azalt
+words.dark: karanlık mod,koyu tema,koyu mod,koyu,karanlık,gece modu,karanlık modu
+words.light: aydınlık mod,açık tema,açık mod,aydınlık,açık modu
+words.theme: tema,temayı,görünüm
+words.color: renk,rengi
+words.textSize: yazı boyutu,yazı,yazıyı,yazı tipi,metin
+words.screenshot: ekran görüntüsü,ekran görüntüleri
+words.autoLock: otomatik kilit,otomatik kilidi,kilit süresi
+words.clipboard: pano
+words.finger: parmak izi,parmak izini,yüz tanıma
+words.passcode: geçiş kodu
+words.language: dil,dili
+words.autofill: otomatik doldurma
+words.negation: değil,hayır,olmasın,istemiyorum,hiç,yok
+words.seconds: saniye,sn
+words.also: yap,ayarla,ayar,ayarlar,uygulama,uygulamayı,mod,sonra
 ''',
   r'''
 code: id
@@ -389,6 +577,53 @@ words.health: aman,keamanan,skor,risiko,diretas,periksa,cek
 words.count: berapa,jumlah,total
 words.lock: kunci,sidik,wajah,tangkapan,kode
 words.hello: halo,hai,bantuan,bantu,terima kasih
+setAsk: Saya bisa mengubah ini. Tidak ada yang berubah sampai Anda mengetuk tombolnya.
+setSame: Sudah diatur seperti ini.
+setUnclear: Saya tidak paham apa yang harus diubah, jadi tidak ada yang diubah.
+needPasscode: Ini membuat aplikasi kurang terlindungi, jadi kode sandi Anda diperlukan.
+setDone: Selesai.
+undo: Urungkan
+undone: Sudah dikembalikan.
+undoLost: Ini diubah lagi setelahnya, jadi saya biarkan seperti adanya.
+change: Ubah
+on: Aktif
+off: Nonaktif
+ownScreen: Ini Anda lakukan sendiri di layarnya. Saya hanya membukanya.
+openScreen: Buka {screen}
+editAsk: Saya bisa mengubah {name}.
+editWhich: Catatan mana yang ingin diubah? Ketuk catatannya.
+editOpen: Saya tidak paham nilai barunya. Formulir terbuka dengan nilai yang tersimpan.
+noDelete: Saya tidak menghapus apa pun. Buka catatannya dan hapus di sana.
+canChange: Saya juga bisa mengubah catatan atau pengaturan, misalnya tema. Saya selalu bertanya dulu.
+xTheme: Pilih warna terang atau gelap untuk aplikasi.
+xColor: Pilih warna tombol dan ikon.
+xText: Membuat teks di aplikasi lebih kecil atau lebih besar.
+xScreen: Memblokir tangkapan layar dan menyembunyikan aplikasi di daftar aplikasi terbaru.
+xLock: Mengunci aplikasi bila tidak disentuh selama waktu yang dipilih. Aplikasi selalu terkunci saat Anda keluar.
+xClip: Menghapus nilai yang disalin dari papan klip setelah waktu yang dipilih.
+xFinger: Membuka brankas dengan sidik jari atau wajah, bukan kode sandi.
+xAutofill: Mengisi login tersimpan Anda di aplikasi dan situs web lain.
+words.edit: ubah,ganti,edit,perbarui
+words.delete: hapus
+words.turnOn: aktifkan,nyalakan,hidupkan
+words.turnOff: nonaktifkan,matikan
+words.bigger: lebih besar,besar,perbesar,besarkan
+words.smaller: lebih kecil,kecil,perkecil,kecilkan
+words.dark: mode gelap,tema gelap,gelap,mode malam
+words.light: mode terang,tema terang,terang
+words.theme: tema,tampilan
+words.color: warna
+words.textSize: ukuran teks,ukuran huruf,ukuran font,teks,huruf,tulisan
+words.screenshot: tangkapan layar,screenshot
+words.autoLock: kunci otomatis,waktu kunci
+words.clipboard: papan klip
+words.finger: sidik jari,buka dengan wajah,biometrik
+words.passcode: kode sandi
+words.language: bahasa
+words.autofill: isi otomatis
+words.negation: tidak,jangan,bukan,tanpa,belum
+words.seconds: detik
+words.also: jadi,jadikan,buat,atur,ke,mode,pengaturan,aplikasi,setelah,lebih
 ''',
   r'''
 code: ms
@@ -467,6 +702,53 @@ words.health: selamat,keselamatan,skor,risiko,godam,semak
 words.count: berapa,jumlah
 words.lock: kunci,cap jari,wajah,tangkapan,kod
 words.hello: helo,hai,bantuan,terima kasih
+setAsk: Saya boleh menukar ini. Tiada apa-apa berubah sehingga anda mengetik butang.
+setSame: Ia sudah ditetapkan begini.
+setUnclear: Saya tidak faham apa yang perlu ditukar, jadi tiada apa-apa ditukar.
+needPasscode: Ini menjadikan aplikasi kurang dilindungi, jadi kod laluan anda diperlukan.
+setDone: Selesai.
+undo: Buat asal
+undone: Sudah dikembalikan.
+undoLost: Ia ditukar lagi selepas itu, jadi saya biarkan seperti sedia ada.
+change: Tukar
+on: Hidup
+off: Mati
+ownScreen: Ini anda lakukan sendiri di skrinnya. Saya hanya membukanya.
+openScreen: Buka {screen}
+editAsk: Saya boleh menukar {name}.
+editWhich: Rekod mana yang mahu ditukar? Ketik rekod itu.
+editOpen: Saya tidak faham nilai baharu itu. Borang dibuka dengan nilai yang disimpan.
+noDelete: Saya tidak memadam apa-apa. Buka rekod itu dan padam di sana.
+canChange: Saya juga boleh menukar rekod atau tetapan, seperti tema. Saya sentiasa bertanya dahulu.
+xTheme: Pilih warna cerah atau gelap untuk aplikasi.
+xColor: Pilih warna butang dan ikon.
+xText: Menjadikan teks dalam aplikasi lebih kecil atau lebih besar.
+xScreen: Menyekat tangkapan skrin dan menyembunyikan aplikasi dalam senarai aplikasi terkini.
+xLock: Mengunci aplikasi apabila tidak disentuh selama masa yang dipilih. Ia sentiasa terkunci apabila anda keluar.
+xClip: Memadam nilai yang disalin daripada papan klip selepas masa yang dipilih.
+xFinger: Membuka peti dengan cap jari atau wajah anda, bukan kod laluan.
+xAutofill: Mengisi log masuk anda yang disimpan dalam aplikasi dan laman web lain.
+words.edit: tukar,ubah,edit,kemas kini
+words.delete: padam,buang
+words.turnOn: hidupkan,aktifkan
+words.turnOff: matikan,nyahaktifkan
+words.bigger: lebih besar,besar,besarkan
+words.smaller: lebih kecil,kecil,kecilkan
+words.dark: mod gelap,tema gelap,gelap,mod malam
+words.light: mod cerah,tema cerah,cerah
+words.theme: tema,penampilan
+words.color: warna
+words.textSize: saiz teks,saiz tulisan,saiz fon,teks,tulisan,huruf
+words.screenshot: tangkapan skrin,screenshot
+words.autoLock: kunci automatik,masa kunci
+words.clipboard: papan klip
+words.finger: cap jari,buka dengan wajah,biometrik
+words.passcode: kod laluan
+words.language: bahasa
+words.autofill: autoisi,isi automatik
+words.negation: tidak,jangan,bukan,tanpa,tak
+words.seconds: saat
+words.also: jadi,jadikan,buat,tetapkan,ke,mod,tetapan,aplikasi,selepas,lebih
 ''',
   r'''
 code: vi
@@ -545,6 +827,53 @@ words.health: an toàn,bảo mật,điểm,rủi ro,hack,kiểm tra
 words.count: bao nhiêu,tổng,mấy
 words.lock: khóa,vân tay,khuôn mặt,chụp,mã
 words.hello: xin chào,chào,trợ giúp,cảm ơn
+setAsk: Tôi có thể thay đổi điều này. Không có gì thay đổi cho đến khi bạn chạm vào nút.
+setSame: Đã được đặt như vậy rồi.
+setUnclear: Tôi không hiểu cần thay đổi gì, nên chưa có gì thay đổi.
+needPasscode: Việc này làm ứng dụng kém an toàn hơn, nên cần mật mã của bạn.
+setDone: Xong.
+undo: Hoàn tác
+undone: Đã trở lại như cũ.
+undoLost: Sau đó nó lại được thay đổi, nên tôi để nguyên như vậy.
+change: Thay đổi
+on: Bật
+off: Tắt
+ownScreen: Bạn tự làm việc này trên màn hình riêng. Tôi chỉ mở màn hình đó.
+openScreen: Mở {screen}
+editAsk: Tôi có thể thay đổi {name}.
+editWhich: Bạn muốn thay đổi bản ghi nào? Hãy chạm vào bản ghi đó.
+editOpen: Tôi không hiểu giá trị mới. Biểu mẫu sẽ mở với các giá trị đã lưu.
+noDelete: Tôi không xóa gì cả. Hãy mở bản ghi và xóa ở đó.
+canChange: Tôi cũng có thể thay đổi bản ghi hoặc cài đặt, ví dụ giao diện. Tôi luôn hỏi trước.
+xTheme: Chọn màu sáng hoặc tối cho ứng dụng.
+xColor: Chọn màu của nút và biểu tượng.
+xText: Làm chữ trong ứng dụng nhỏ hơn hoặc lớn hơn.
+xScreen: Chặn chụp màn hình và ẩn ứng dụng trong danh sách ứng dụng gần đây.
+xLock: Khóa ứng dụng khi không chạm vào trong thời gian đã chọn. Ứng dụng luôn khóa khi bạn rời đi.
+xClip: Xóa giá trị đã sao chép khỏi bảng nhớ tạm sau thời gian đã chọn.
+xFinger: Mở két bằng vân tay hoặc khuôn mặt thay cho mật mã.
+xAutofill: Điền thông tin đăng nhập đã lưu vào ứng dụng và trang web khác.
+words.edit: thay đổi,đổi,sửa,chỉnh sửa,cập nhật
+words.delete: xóa,xoá
+words.turnOn: bật
+words.turnOff: tắt
+words.bigger: lớn hơn,to hơn,lớn,to,tăng,phóng to
+words.smaller: nhỏ hơn,nhỏ,giảm,thu nhỏ
+words.dark: chế độ tối,giao diện tối,tối,chế độ ban đêm
+words.light: chế độ sáng,giao diện sáng,sáng
+words.theme: giao diện,chủ đề
+words.color: màu,màu sắc
+words.textSize: cỡ chữ,kích thước chữ,chữ,văn bản,phông chữ
+words.screenshot: chụp màn hình,ảnh chụp màn hình
+words.autoLock: tự động khóa,tự động khoá,khóa tự động,thời gian khóa
+words.clipboard: bảng nhớ tạm
+words.finger: vân tay,mở khóa khuôn mặt,sinh trắc học
+words.passcode: mật mã
+words.language: ngôn ngữ
+words.autofill: tự động điền
+words.negation: không,đừng,chưa,chẳng
+words.seconds: giây
+words.also: làm,đặt,cho,thành,sang,chế độ,cài đặt,ứng dụng,sau,hơn
 ''',
   r'''
 code: fil
@@ -623,6 +952,53 @@ words.health: ligtas,kaligtas,seguridad,score,delikado,suriin
 words.count: ilan,ilang,kabuuan
 words.lock: lock,fingerprint,mukha,screenshot,passcode
 words.hello: kumusta,kamusta,tulong,salamat
+setAsk: Mababago ko ito. Walang magbabago hangga't hindi mo pinipindot ang button.
+setSame: Ganito na ang kasalukuyang setting.
+setUnclear: Hindi ko naintindihan kung ano ang babaguhin, kaya walang binago.
+needPasscode: Mababawasan nito ang proteksyon ng app, kaya kailangan ang passcode mo.
+setDone: Tapos na.
+undo: I-undo
+undone: Naibalik na sa dati.
+undoLost: Binago ulit ito pagkatapos, kaya iniwan ko na lang kung ano ito.
+change: Baguhin
+on: Naka-on
+off: Naka-off
+ownScreen: Ikaw mismo ang gagawa nito sa sarili nitong screen. Bubuksan ko lang iyon.
+openScreen: Buksan ang {screen}
+editAsk: Mababago ko ang {name}.
+editWhich: Aling record ang gusto mong baguhin? I-tap ito.
+editOpen: Hindi ko naintindihan ang bagong value. Bubukas ang form na may mga naka-save na value.
+noDelete: Wala akong binubura. Buksan ang record at doon mo burahin.
+canChange: Mababago ko rin ang isang record o setting, tulad ng tema. Lagi muna akong nagtatanong.
+xTheme: Pumili ng maliwanag o madilim na kulay para sa app.
+xColor: Piliin ang kulay ng mga button at icon.
+xText: Pinaliliit o pinalalaki ang teksto sa app.
+xScreen: Hinaharang ang mga screenshot at itinatago ang app sa listahan ng mga kamakailang app.
+xLock: Ini-lock ang app kapag hindi ito nahawakan sa napiling oras. Lagi itong nagla-lock kapag umalis ka sa app.
+xClip: Binubura ang kinopyang value sa clipboard pagkatapos ng napiling oras.
+xFinger: Binubuksan ang vault gamit ang fingerprint o mukha mo sa halip na passcode.
+xAutofill: Pinupunan ang mga naka-save mong login sa ibang app at website.
+words.edit: baguhin,palitan,i-edit,ibahin,i-update
+words.delete: burahin,tanggalin,i-delete
+words.turnOn: i-on,buksan,paganahin
+words.turnOff: i-off,isara,patayin
+words.bigger: palakihin,mas malaki,lakihan,malaki
+words.smaller: paliitin,mas maliit,liitan,maliit
+words.dark: dark mode,madilim na tema,madilim,dark
+words.light: light mode,maliwanag na tema,maliwanag,light
+words.theme: tema,theme
+words.color: kulay
+words.textSize: laki ng teksto,laki ng letra,teksto,letra,text,font
+words.screenshot: screenshot,mga screenshot
+words.autoLock: auto lock,awtomatikong lock
+words.clipboard: clipboard
+words.finger: fingerprint,face unlock,biometric
+words.passcode: passcode
+words.language: wika,lengguwahe
+words.autofill: autofill
+words.negation: hindi,huwag,wag,wala
+words.seconds: segundo
+words.also: gawin,gawing,ang,sa,ng,mode,setting,app,pagkatapos,itakda
 ''',
   r'''
 code: sw
@@ -701,5 +1077,52 @@ words.health: salama,usalama,alama,hatari,kagua
 words.count: ngapi,jumla
 words.lock: funga,kidole,uso,skrini,msimbo
 words.hello: habari,jambo,hujambo,msaada,asante
+setAsk: Ninaweza kubadilisha hili. Hakuna kinachobadilika hadi uguse kitufe.
+setSame: Tayari imewekwa hivi.
+setUnclear: Sikuelewa nini cha kubadilisha, kwa hiyo hakuna kilichobadilishwa.
+needPasscode: Hii inapunguza ulinzi wa programu, kwa hiyo nambari yako ya siri inahitajika.
+setDone: Imekamilika.
+undo: Tendua
+undone: Imerudishwa kama ilivyokuwa.
+undoLost: Ilibadilishwa tena baadaye, kwa hiyo nimeiacha ilivyo.
+change: Badilisha
+on: Imewashwa
+off: Imezimwa
+ownScreen: Hili unalifanya mwenyewe kwenye skrini yake. Mimi naifungua tu.
+openScreen: Fungua {screen}
+editAsk: Ninaweza kubadilisha {name}.
+editWhich: Unataka kubadilisha rekodi ipi? Iguse.
+editOpen: Sikuelewa thamani mpya. Fomu itafunguka na thamani zilizohifadhiwa.
+noDelete: Mimi sifuti chochote. Fungua rekodi na uifute huko.
+canChange: Ninaweza pia kubadilisha rekodi au mpangilio, kama mandhari. Huwa nauliza kwanza.
+xTheme: Chagua rangi nyepesi au nyeusi za programu.
+xColor: Chagua rangi ya vitufe na aikoni.
+xText: Hufanya maandishi ya programu kuwa madogo au makubwa.
+xScreen: Huzuia picha za skrini na kuficha programu kwenye orodha ya programu za karibuni.
+xLock: Hufunga programu isipoguswa kwa muda uliochaguliwa. Hujifunga kila mara unapotoka kwenye programu.
+xClip: Hufuta thamani iliyonakiliwa kwenye ubao wa kunakili baada ya muda uliochaguliwa.
+xFinger: Hufungua hifadhi kwa alama ya kidole au uso badala ya nambari ya siri.
+xAutofill: Hujaza taarifa zako za kuingia zilizohifadhiwa kwenye programu na tovuti nyingine.
+words.edit: badilisha,badili,hariri,sasisha
+words.delete: futa,ondoa
+words.turnOn: washa
+words.turnOff: zima
+words.bigger: kubwa,makubwa,kubwa zaidi,ongeza
+words.smaller: ndogo,madogo,ndogo zaidi,punguza
+words.dark: hali nyeusi,mandhari nyeusi,hali ya giza,giza
+words.light: hali nyepesi,mandhari nyepesi,hali ya mwanga
+words.theme: mandhari
+words.color: rangi
+words.textSize: ukubwa wa maandishi,maandishi,herufi
+words.screenshot: picha ya skrini,picha za skrini
+words.autoLock: kufunga kiotomatiki,muda wa kufunga
+words.clipboard: ubao wa kunakili
+words.finger: alama ya kidole,kufungua kwa uso
+words.passcode: nambari ya siri ya programu
+words.language: lugha
+words.autofill: kujaza kiotomatiki
+words.negation: si,usi,hapana,bila
+words.seconds: sekunde
+words.also: fanya,weka,kuwa,hali,mpangilio,mipangilio,programu,baada ya,baada,zaidi,ya
 ''',
 ];

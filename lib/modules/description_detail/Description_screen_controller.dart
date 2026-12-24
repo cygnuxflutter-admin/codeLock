@@ -9,6 +9,9 @@ import 'package:code_lock/modules/home_screen/home_screen_controller.dart'
     hide Status;
 import 'package:code_lock/modules/information_screen/Information_screen_controller.dart'
     hide Status;
+import 'package:code_lock/models/get_database/get_subcat.dart';
+import 'package:code_lock/services/record_drafter.dart';
+import 'package:code_lock/services/record_reader.dart';
 import 'package:code_lock/widget/code_lock_imagepicker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
@@ -158,10 +161,44 @@ class DescriptionScreenController extends GetxController {
       }
       await _resolveCategoryMetadata();
       captureSnapshot();
+      final prefill = args['prefill'];
+      if (prefill is RecordPrefill) {
+        args.remove('prefill');
+        _fillFrom(prefill);
+      }
       _changeStatus(Status.done);
     } catch (_) {
       _changeStatus(Status.error);
     }
+  }
+
+  /// What a request to the assistant changed in this form.
+  final RxInt filledCount = 0.obs;
+  final RxBool hasNoFieldForSecret = false.obs;
+  final Set<DescriptionModel> filledSecrets = {};
+
+  /// Puts new values in the form. Nothing is saved until the user taps Save.
+  void _fillFrom(RecordPrefill prefill) {
+    final fields = [
+      for (final item in dataIn)
+        SubCat(subName: item.subName, subFieldType: item.subFieldType),
+    ];
+    final reader = RecordReader(prefill.lines,
+        secrets: prefill.secrets, isChange: true);
+    final secretPlaces = reader.secretPlaces(fields);
+    final values = reader.valuesFor(fields);
+    values.forEach((index, value) {
+      (dataIn[index].value ??= TextEditingController()).text = value;
+      if (secretPlaces.containsValue(index)) filledSecrets.add(dataIn[index]);
+    });
+    hasNoFieldForSecret.value = secretPlaces.length < prefill.secrets.length;
+    filledCount.value = values.length;
+  }
+
+  void _forgetFilled() {
+    filledCount.value = 0;
+    hasNoFieldForSecret.value = false;
+    filledSecrets.clear();
   }
 
   void getTitleData() {
@@ -245,6 +282,7 @@ class DescriptionScreenController extends GetxController {
       }
     }
     pickedPhotos.clear();
+    _forgetFilled();
     enable.value = false;
     formVersion.value++;
   }
@@ -264,6 +302,7 @@ class DescriptionScreenController extends GetxController {
       }
       final replacedPhotos = _replacedPhotos();
 
+      final descriptions = <Map<String, dynamic>>[];
       for (final item in dataIn) {
         final updatedDescription = DescriptionModel(
           catId: item.catId.toString(),
@@ -275,30 +314,27 @@ class DescriptionScreenController extends GetxController {
           valueId: item.valueId,
           value: item.value,
         );
-        await _appDataBase.updateDescription(
-          updatedDescription.toMap(),
-          Tables.descriptions,
-          item.valueId.toString(),
-        );
+        descriptions.add(updatedDescription.toMap());
       }
 
-      for (final item in titleDataIn) {
-        final updateTitle = TitleModel(
-          catId: item.catId,
-          titleId: titleId,
-          titleName: titleEdit.text,
-          openedCount: item.openedCount,
-        );
-        await _appDataBase.updateTitle(
-          updateTitle.toMap(),
-          Tables.titles,
-          titleId,
-        );
-      }
+      // Together, so a failed save leaves every old value in place.
+      await _appDataBase.updateRecord(
+        titleId,
+        titleDataIn.isEmpty
+            ? null
+            : TitleModel(
+                catId: titleDataIn.first.catId,
+                titleId: titleId,
+                titleName: titleEdit.text,
+                openedCount: titleDataIn.first.openedCount,
+              ).toMap(),
+        descriptions,
+      );
 
       currentTitle.value = titleEdit.text;
       args['titleName'] = titleEdit.text;
       pickedPhotos.clear();
+      _forgetFilled();
       captureSnapshot();
       for (final name in replacedPhotos) {
         try {

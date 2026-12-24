@@ -148,7 +148,11 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                                     padding: const EdgeInsets.all(15),
                                     titleFontSize: 16.5,
                                   ),
-                                  PrefillNote(controller: controller),
+                                  PrefillNote(
+                                    filledCount: controller.filledCount,
+                                    hasNoFieldForSecret:
+                                        controller.hasNoFieldForSecret,
+                                  ),
                                   const SizedBox(height: 14),
                                   Info_textField(
                                     controller: controller.titleController,

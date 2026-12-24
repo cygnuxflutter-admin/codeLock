@@ -10,7 +10,11 @@ import 'package:code_lock/modules/home_screen/home_screen_controller.dart';
 import 'package:code_lock/modules/master_password/master_password_screen.dart';
 import 'package:code_lock/modules/safety/safety_widgets.dart';
 import 'package:code_lock/modules/safety/scam_guard.dart';
+import 'package:code_lock/modules/safety/simple_mode.dart';
+import 'package:code_lock/modules/vault_assistant/assistant_agreement.dart';
+import 'package:code_lock/services/assistant_command.dart';
 import 'package:code_lock/services/assistant_language.dart';
+import 'package:code_lock/services/assistant_settings.dart';
 import 'package:code_lock/services/record_drafter.dart';
 import 'package:code_lock/services/record_reader.dart';
 import 'package:code_lock/services/secret_words.dart';
@@ -36,10 +40,11 @@ class VaultAssistantScreen extends StatefulWidget {
 }
 
 class _ChatEntry {
-  _ChatEntry(this.question, this.reply, this.language, {this.draft});
+  _ChatEntry(this.question, this.reply, this.language,
+      {this.draft, this.change, this.edit});
 
   final String question;
-  final AssistantReply reply;
+  AssistantReply reply;
 
   /// The language of the reply, also for its buttons.
   final AssistantLanguage language;
@@ -47,8 +52,44 @@ class _ChatEntry {
   /// A record the user has not checked and saved yet.
   _Draft? draft;
 
-  /// What became of the draft.
+  /// A setting the user has not changed yet.
+  _SettingChange? change;
+
+  /// New values for a saved record, not checked and saved yet.
+  _RecordEdit? edit;
+
+  /// What became of the draft or the change.
   String? outcome;
+
+  /// A button of this entry is at work.
+  bool isBusy = false;
+
+  /// Takes the change back.
+  Future<void> Function()? undo;
+
+  bool get holdsSecret => draft != null || edit != null;
+}
+
+class _SettingChange {
+  _SettingChange(this.setting, this.to);
+
+  final AppSetting setting;
+
+  /// Null until the user has chosen.
+  String? to;
+}
+
+class _RecordEdit {
+  _RecordEdit(this.request, {this.record, this.choices = const []});
+
+  final RecordRequest request;
+
+  /// Null until the user has said which record.
+  final TitleModel? record;
+  final List<TitleModel> choices;
+
+  /// Old and new values for the chat, by field name. Secrets are dots.
+  final Map<String, List<String>> changes = {};
 }
 
 class _Draft {
@@ -109,8 +150,31 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     MasterPassword.timesShown.addListener(_forgetSecrets);
-    final start = Get.arguments;
+    _start = Get.arguments;
+    if (_isAllowed) _begin();
+  }
+
+  Object? _start;
+  bool _isAllowed = AssistantAgreement.isAllowed;
+
+  Future<void> _allow() async {
+    detectOnTap();
+    await AssistantAgreement.set(true);
+    if (!mounted) return;
+    setState(() => _isAllowed = true);
+    _begin();
+  }
+
+  /// Does what the screen was opened for.
+  void _begin() {
+    final start = _start;
     if (start is AssistantSuggestion) {
+      if (start.topic == AssistantTopic.command) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _ask(start.label);
+        });
+        return;
+      }
       _chat.add(_ChatEntry(
           start.label, _assistant.answerSuggestion(start), _language));
     } else if (start == VaultAssistantScreen.startTyping) {
@@ -144,18 +208,25 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
       _revealed.clear();
       _input.clear();
       for (final entry in _chat) {
-        if (entry.draft == null) continue;
+        if (!entry.holdsSecret) continue;
         entry.draft = null;
+        entry.edit = null;
         entry.outcome = entry.language.text(AssistantText.cleared);
       }
     });
   }
 
-  void _add(String question, AssistantReply reply, {_Draft? draft}) {
+  void _add(String question, AssistantReply reply,
+      {_Draft? draft, _SettingChange? change, _RecordEdit? edit}) {
     setState(() {
       _revealed.clear();
-      _chat.add(_ChatEntry(question, reply, _language, draft: draft));
+      _chat.add(_ChatEntry(question, reply, _language,
+          draft: draft, change: change, edit: edit));
     });
+    _scrollDown();
+  }
+
+  void _scrollDown() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_scroll.hasClients) return;
       _scroll.animateTo(
@@ -189,6 +260,7 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
     final request = RecordRequest.parse(question, language);
     if (request == null) {
       final assistant = _assistant;
+      if (_askCommand(question, assistant)) return;
       _add(assistant.shown(question), assistant.answer(question));
       return;
     }
@@ -218,6 +290,301 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
       draft: _Draft(
           RecordPrefill(name, request.lines, secrets: request.secrets), place),
     );
+  }
+
+  // --------------------------------------------------------------- commands
+
+  /// Whether [question] asks to delete or change something.
+  bool _askCommand(String question, VaultAssistantService assistant) {
+    final language = _language;
+    final named = assistant.recordsNamedIn(question);
+    final words = SettingRequest.wordsIn(
+        language.tokensOf(question, isCommand: true), language);
+    bool has(AssistantWord word) => words.any((about) => about.contains(word));
+
+    if (has(AssistantWord.delete) && !has(AssistantWord.password) ||
+        has(AssistantWord.delete) && named.isNotEmpty) {
+      _add(
+        assistant.shown(question),
+        AssistantReply(language.text(AssistantText.noDelete), records: [
+          for (final title in named)
+            AssistantRecord(
+                title: title, note: _vault.categoryNameFor(title.catId)),
+        ]),
+      );
+      return true;
+    }
+    if (named.isEmpty) {
+      final request =
+          SettingRequest.parse(question, language, names: assistant.nameWords);
+      if (request != null) {
+        _addSetting(assistant.shown(question), request);
+        return true;
+      }
+    }
+    // Simple mode can hide editing, and then the assistant does not edit either.
+    if (!has(AssistantWord.edit) || SimpleMode.isOn && SimpleMode.hidesEdit) {
+      return false;
+    }
+    final isNegated = has(AssistantWord.negation);
+    var request =
+        isNegated ? null : RecordRequest.parseChange(question, language);
+    // The value is not clear, but one record is meant: its form opens as saved.
+    if (request == null && !isNegated && named.length == 1) {
+      request = const RecordRequest('', []);
+    }
+    if (request == null) {
+      if (named.isEmpty) return false;
+      _add(
+        assistant.shown(question),
+        AssistantReply(language.text(AssistantText.setUnclear), records: [
+          for (final title in named)
+            AssistantRecord(
+                title: title, note: _vault.categoryNameFor(title.catId)),
+        ]),
+      );
+      return true;
+    }
+    final called = assistant.recordsCalled(request.title);
+    final choices = called.value.isNotEmpty ? called.value : named;
+    if (choices.isEmpty) {
+      final name = SecretWords.hideLoose(request.title);
+      _add(
+        assistant.shown(question),
+        AssistantReply(name.isEmpty
+            ? '${language.text(AssistantText.setUnclear)} '
+                '${language.text(AssistantText.findHelp)}'
+            : language.text(AssistantText.notFound, {'name': name})),
+      );
+      return true;
+    }
+    if (called.key || request.title.isEmpty && choices.length == 1) {
+      final edit = _editOf(choices.first, request);
+      _add(assistant.shown(question), _editReply(edit, language), edit: edit);
+    } else {
+      _add(
+        assistant.shown(question),
+        AssistantReply(language.text(AssistantText.editWhich)),
+        edit: _RecordEdit(request, choices: choices),
+      );
+    }
+    return true;
+  }
+
+  void _addSetting(String question, SettingRequest request) {
+    final setting = request.setting, language = _language;
+    final explanation = AssistantSettings.explanationOf(setting);
+    String? to;
+    String text;
+    if (AssistantSettings.optionsOf(setting).isEmpty) {
+      text = [
+        if (explanation != null) language.text(explanation),
+        language.text(AssistantText.ownScreen),
+      ].join(' ');
+    } else if (request.value == null) {
+      text = [
+        if (request.isUnclear) language.text(AssistantText.setUnclear),
+        if (explanation != null) language.text(explanation),
+      ].join(' ');
+    } else {
+      to = AssistantSettings.resolve(setting, request.value!);
+      if (AssistantSettings.isLocked(setting, to)) {
+        to = null;
+        text = language.text(AssistantText.ownScreen);
+      } else if (to == AssistantSettings.current(setting)) {
+        to = null;
+        text = language.text(AssistantText.setSame);
+      } else {
+        text = language.text(AssistantText.setAsk);
+      }
+    }
+    _add(question, AssistantReply(text), change: _SettingChange(setting, to));
+  }
+
+  /// Sets [to] after the passcode, when it protects less. Returns whether the
+  /// setting was changed.
+  Future<bool> _applySetting(AppSetting setting, String to) async {
+    detectOnTap();
+    final from = AssistantSettings.current(setting);
+    if (AssistantSettings.isWeaker(setting, from, to) &&
+        !await MasterPassword.ask()) {
+      return false;
+    }
+    final problem = await AssistantSettings.apply(setting, to);
+    if (problem != null && mounted) showSafetyMessage(context, problem);
+    return problem == null;
+  }
+
+  Future<void> _confirmSetting(_ChatEntry entry) async {
+    final change = entry.change;
+    final to = change?.to;
+    if (change == null || to == null || entry.isBusy) return;
+    _inputFocus.unfocus();
+    entry.isBusy = true;
+    final setting = change.setting;
+    final from = AssistantSettings.current(setting);
+    final isDone = await _applySetting(setting, to);
+    entry.isBusy = false;
+    if (!mounted || !isDone) return;
+    String show(String value) =>
+        AssistantSettings.show(setting, value, entry.language);
+    setState(() {
+      entry.change = null;
+      entry.outcome = '${entry.language.text(AssistantText.setDone)} '
+          '${AssistantSettings.nameOf(setting)}: ${show(to)}';
+      // A color of the user's own is not in the list, so it cannot come back.
+      if (from.startsWith('-')) return;
+      entry.undo = () async {
+        final isSame = AssistantSettings.current(setting) == to;
+        if (isSame && !await _applySetting(setting, from)) return;
+        _endUndo(entry, isSame);
+      };
+    });
+  }
+
+  void _endUndo(_ChatEntry entry, bool isUndone) {
+    if (!mounted) return;
+    setState(() {
+      entry.undo = null;
+      entry.outcome = entry.language
+          .text(isUndone ? AssistantText.undone : AssistantText.undoLost);
+    });
+  }
+
+  Future<void> _undo(_ChatEntry entry) async {
+    detectOnTap();
+    final undo = entry.undo;
+    if (undo == null || entry.isBusy) return;
+    entry.isBusy = true;
+    try {
+      await undo();
+    } finally {
+      entry.isBusy = false;
+    }
+  }
+
+  _RecordEdit _editOf(TitleModel record, RecordRequest request) {
+    final edit = _RecordEdit(request, record: record);
+    final items = _vault.descriptions
+        .where((item) => item.titleId == record.titleId)
+        .toList();
+    final fields = [
+      for (final item in items)
+        SubCat(subName: item.subName, subFieldType: item.subFieldType),
+    ];
+    final reader =
+        RecordReader(request.lines, secrets: request.secrets, isChange: true);
+    final secretPlaces = reader.secretPlaces(fields);
+    final saved = VaultAssistantService.fieldsOf(record.titleId, items);
+    reader.valuesFor(fields).forEach((index, value) {
+      final name = (items[index].subName ?? '').trim();
+      final isSecret = secretPlaces.containsValue(index) ||
+          saved.any((field) => field.name == name && field.isSensitive);
+      final old = (items[index].value?.text ?? '').trim();
+      edit.changes[name] = [
+        for (final shown in [old == 'null' ? '' : old, value])
+          shown.isEmpty
+              ? '–'
+              : isSecret
+                  ? SecretWords.hidden
+                  : shown,
+      ];
+    });
+    return edit;
+  }
+
+  AssistantReply _editReply(_RecordEdit edit, AssistantLanguage language) {
+    final request = edit.request;
+    final hasNoField = request.secrets.isNotEmpty &&
+        edit.changes.values.where((c) => c[1] == SecretWords.hidden).isEmpty;
+    return AssistantReply([
+      language.text(AssistantText.editAsk,
+          {'name': edit.record!.titleName?.trim() ?? ''}),
+      if (request.isSecretUnclear)
+        language.text(AssistantText.unclearSecret)
+      else if (hasNoField)
+        language.text(AssistantText.noField)
+      else if (edit.changes.isEmpty)
+        language.text(AssistantText.editOpen),
+      language.text(AssistantText.checkFirst),
+    ].join(' '));
+  }
+
+  void _chooseRecord(_ChatEntry entry, TitleModel record) {
+    detectOnTap();
+    final edit = entry.edit;
+    if (edit == null) return;
+    setState(() {
+      entry.edit = _editOf(record, edit.request);
+      entry.reply = _editReply(entry.edit!, entry.language);
+    });
+  }
+
+  Future<List<Map<String, dynamic>>> _rowsOf(
+          AppDataBase database, String table, String? titleId) async =>
+      [
+        for (final row in await database.query(table))
+          if (row['TITLE_ID']?.toString() == titleId)
+            Map<String, dynamic>.from(row),
+      ];
+
+  /// Opens the record with the new values filled in. Only the user's Save there
+  /// changes it.
+  Future<void> _checkEdit(_ChatEntry entry) async {
+    detectOnTap();
+    final edit = entry.edit;
+    final record = edit?.record;
+    if (edit == null || record == null || entry.isBusy) return;
+    _inputFocus.unfocus();
+    entry.isBusy = true;
+    try {
+      final database = widget.appDataBase ?? AppDataBase();
+      // As stored, so encrypted values stay encrypted here.
+      Future<List<List<Map<String, dynamic>>>> rows() async => [
+            await _rowsOf(database, Tables.titles, record.titleId),
+            await _rowsOf(database, Tables.descriptions, record.titleId),
+          ];
+      final before = await rows();
+      final isSaved = await _showRecord(record,
+          prefill: RecordPrefill('', edit.request.lines,
+              secrets: edit.request.secrets));
+      if (isSaved != true) return;
+      final after = await rows();
+      if (!mounted) return;
+      setState(() {
+        entry.edit = null;
+        entry.outcome = entry.language.text(AssistantText.saved);
+        entry.undo = () async {
+          final isSame = _isSameRecord(await rows(), after);
+          if (isSame) {
+            // An old photo is gone after a save, so photos stay as they are.
+            await database.updateRecord(
+              record.titleId ?? '',
+              {'TITLE_NAME': before[0].first['TITLE_NAME']},
+              [
+                for (final row in before[1])
+                  if (row['SUB_FIELD_TYPE']?.toString() != '5') row,
+              ],
+            );
+            await _vault.getCatMainData();
+            await _vault.getTitleData();
+          }
+          _endUndo(entry, isSame);
+        };
+      });
+      if (entry == _chat.last) _scrollDown();
+    } finally {
+      entry.isBusy = false;
+    }
+  }
+
+  static bool _isSameRecord(List<List<Map<String, dynamic>>> now,
+      List<List<Map<String, dynamic>>> then) {
+    String text(List<List<Map<String, dynamic>>> rows) => [
+          for (final row in rows[0]) '${row['TITLE_NAME']}',
+          for (final row in rows[1]) '${row['VALUE_ID']}=${row['VALUE']}',
+        ].join('\n');
+    return now[0].isNotEmpty && text(now) == text(then);
   }
 
   static List<String> _placeTexts(
@@ -252,6 +619,7 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
   /// Opens the filled form. Only the user's Save there makes a record.
   Future<void> _checkDraft(_ChatEntry entry, {bool isOtherType = false}) async {
     detectOnTap();
+    _inputFocus.unfocus();
     final draft = entry.draft;
     if (draft == null) return;
     CatMainModel? type = draft.place?.type;
@@ -282,6 +650,7 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
       entry.draft = null;
       entry.outcome = entry.language.text(AssistantText.saved);
     });
+    if (entry == _chat.last) _scrollDown();
   }
 
   Future<CatMainModel?> _chooseType() => showModalBottomSheet<CatMainModel>(
@@ -316,14 +685,24 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
 
   void _askSuggestion(AssistantSuggestion suggestion) {
     detectOnTap();
-    FocusScope.of(context).unfocus();
+    _inputFocus.unfocus();
+    if (suggestion.topic == AssistantTopic.command) {
+      _ask(suggestion.label);
+      return;
+    }
     _add(suggestion.label, _assistant.answerSuggestion(suggestion));
   }
 
   Future<void> _openRecord(TitleModel title) async {
     detectOnTap();
     setState(_revealed.clear);
-    await Get.toNamed(
+    await _showRecord(title);
+  }
+
+  /// With [prefill] the record opens for editing. Returns true once saved there.
+  Future<Object?> _showRecord(TitleModel title,
+      {RecordPrefill? prefill}) async {
+    final result = await Get.toNamed(
       AppRoutes.DescriptionScreen,
       arguments: {
         'titleId': title.titleId,
@@ -331,12 +710,14 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
         'catId': title.catId,
         'catName': _vault.categoryNameFor(title.catId),
         'imgId': _vault.categoryImgIdFor(title.catId),
-        'isEditMode': false,
+        'isEditMode': prefill != null,
+        if (prefill != null) 'prefill': prefill,
       },
     );
     await _vault.getCatMainData();
     await _vault.getTitleData();
     if (mounted) setState(() {});
+    return result;
   }
 
   void _runAction(AssistantAction action) {
@@ -418,23 +799,25 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 760),
-              child: Column(
-                children: [
-                  Expanded(
-                    child: ListView(
-                      controller: _scroll,
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: !_isAllowed
+                  ? AssistantAgreement(onAllow: _allow, onNotNow: Get.back)
+                  : Column(
                       children: [
-                        _buildWelcome(),
-                        for (int i = 0; i < _chat.length; i++)
-                          _buildEntry(i, _chat[i]),
+                        Expanded(
+                          child: ListView(
+                            controller: _scroll,
+                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                            children: [
+                              _buildWelcome(),
+                              for (int i = 0; i < _chat.length; i++)
+                                _buildEntry(i, _chat[i]),
+                            ],
+                          ),
+                        ),
+                        if (_chat.isNotEmpty) _buildSuggestionStrip(),
+                        _buildInput(),
                       ],
                     ),
-                  ),
-                  if (_chat.isNotEmpty) _buildSuggestionStrip(),
-                  _buildInput(),
-                ],
-              ),
             ),
           ),
         ),
@@ -449,8 +832,9 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
         _bubble(
           child: Text(
             'Type the name of a record to find it, or ask about your security. '
-            'To add one, type "Add Netflix, username asha". You can write in '
-            'your own language. CodeLock does not save or send what you ask.',
+            'You can also type "Add My Email, username asha", "Change My Email '
+            'password" or "Dark mode". Write in your own language. CodeLock does '
+            'not save or send what you ask.',
             style: _replyStyle,
           ),
         ),
@@ -548,7 +932,7 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
               enableIMEPersonalizedLearning: false,
               style: TextStyle(color: CodeLockColor.white, fontSize: 15),
               decoration: InputDecoration(
-                hintText: 'Ask, or add a record',
+                hintText: 'Ask, add or change something',
                 hintStyle:
                     TextStyle(color: CodeLockColor.hinttext, fontSize: 14.5),
                 filled: true,
@@ -627,7 +1011,16 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
           const SizedBox(height: 8),
           _buildRecord('$entryIndex/$r', reply.records[r]),
         ],
+        if (entry.change != null) ..._buildChange(entry, entry.change!),
+        if (entry.edit != null) ..._buildEdit(entryIndex, entry, entry.edit!),
         if (entry.outcome != null) SafetyNote(entry.outcome!),
+        if (entry.undo != null)
+          SafetyButton(
+            entry.language.text(AssistantText.undo),
+            key: Key('undo_$entryIndex'),
+            isPrimary: false,
+            onPressed: () => _undo(entry),
+          ),
         if (entry.draft != null) ...[
           SafetyButton(
             entry.language.text(entry.draft!.place == null
@@ -661,6 +1054,145 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
       ],
     );
   }
+
+  /// What changes, with the old and the new value.
+  Widget _buildValues(String name, String from, String? to) => Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(top: 8),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: CodeLockColor.cardGradientStart,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: CodeLockColor.glassBorder),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(name,
+                style:
+                    TextStyle(fontSize: 12.5, color: CodeLockColor.infoText)),
+            const SizedBox(height: 4),
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              children: [
+                Text(
+                  from,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: to == null ? FontWeight.w700 : FontWeight.w500,
+                    color: to == null
+                        ? CodeLockColor.white
+                        : CodeLockColor.infoText,
+                  ),
+                ),
+                if (to != null) ...[
+                  Icon(Icons.arrow_forward_rounded,
+                      size: 18, color: CodeLockColor.accentVibrant),
+                  Text(
+                    to,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: CodeLockColor.white,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ],
+        ),
+      );
+
+  List<Widget> _buildChange(_ChatEntry entry, _SettingChange change) {
+    final setting = change.setting, language = entry.language, to = change.to;
+    final options = AssistantSettings.optionsOf(setting);
+    final from = AssistantSettings.current(setting);
+    String show(String value) =>
+        AssistantSettings.show(setting, value, language);
+    return [
+      if (options.isNotEmpty)
+        _buildValues(AssistantSettings.nameOf(setting), show(from),
+            to == null ? null : show(to)),
+      if (options.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Wrap(
+            spacing: 8,
+            children: [
+              for (final option in options)
+                if (option != from)
+                  ChoiceChip(
+                    label: _inLanguage(
+                      language,
+                      show(option),
+                      TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: CodeLockColor.white,
+                      ),
+                    ),
+                    selected: option == to,
+                    showCheckmark: false,
+                    selectedColor:
+                        CodeLockColor.accentVibrant.withValues(alpha: 0.25),
+                    backgroundColor: CodeLockColor.cardGradientStart,
+                    side: BorderSide(color: CodeLockColor.glassBorder),
+                    shape: const StadiumBorder(),
+                    onSelected: (_) {
+                      detectOnTap();
+                      setState(() => change.to = option);
+                    },
+                  ),
+            ],
+          ),
+        ),
+      if (to != null) ...[
+        if (AssistantSettings.isWeaker(setting, from, to))
+          SafetyNote(
+            language.text(AssistantText.needPasscode),
+            icon: Icons.lock_outline_rounded,
+            color: CodeLockColor.accentAmber,
+          ),
+        SafetyButton(
+          language.text(AssistantText.change),
+          key: const Key('change_setting'),
+          onPressed: () => _confirmSetting(entry),
+        ),
+      ] else
+        SafetyButton(
+          language.text(AssistantText.openScreen,
+              {'screen': AssistantSettings.screenNameOf(setting)}),
+          isPrimary: false,
+          onPressed: () async {
+            detectOnTap();
+            await Get.toNamed(AssistantSettings.screenOf(setting));
+            if (mounted) setState(() {});
+          },
+        ),
+    ];
+  }
+
+  List<Widget> _buildEdit(int index, _ChatEntry entry, _RecordEdit edit) => [
+        for (final change in edit.changes.entries)
+          _buildValues(change.key, change.value[0], change.value[1]),
+        if (edit.record != null)
+          SafetyButton(
+            entry.language.text(AssistantText.checkAndSave),
+            key: Key('check_edit_$index'),
+            onPressed: () => _checkEdit(entry),
+          )
+        else
+          for (final record in edit.choices)
+            SafetyButton(
+              [
+                record.titleName?.trim() ?? '',
+                _vault.categoryNameFor(record.catId),
+              ].where((text) => text.isNotEmpty).join(' · '),
+              isPrimary: false,
+              onPressed: () => _chooseRecord(entry, record),
+            ),
+      ];
 
   Widget _buildRecord(String position, AssistantRecord record) {
     return Material(

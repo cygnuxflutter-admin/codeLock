@@ -86,6 +86,7 @@ class HomeAssistantCard extends StatelessWidget {
 
   static const _questions = [
     AssistantSuggestion('How safe is my vault?', AssistantTopic.health),
+    AssistantSuggestion('Turn on dark mode', AssistantTopic.command),
     AssistantSuggestion('What is expiring soon?', AssistantTopic.expiring),
     AssistantSuggestion('Is my backup up to date?', AssistantTopic.backup),
   ];
@@ -137,7 +138,7 @@ class HomeAssistantCard extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            'Finds your records by name and adds new ones',
+                            'Find, add or change things by typing',
                             style: TextStyle(
                                 fontSize: 13, color: CodeLockColor.infoText),
                           ),
@@ -161,7 +162,7 @@ class HomeAssistantCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        'Ask, or add a record',
+                        'Ask, add or change something',
                         style: TextStyle(
                             fontSize: 14, color: CodeLockColor.infoText),
                       ),

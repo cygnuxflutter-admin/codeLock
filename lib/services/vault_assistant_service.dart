@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:code_lock/models/get_database/get_description.dart';
 import 'package:code_lock/models/get_database/get_titles.dart';
+import 'package:code_lock/services/assistant_command.dart';
 import 'package:code_lock/services/assistant_language.dart';
 import 'package:code_lock/services/folded_text.dart';
 import 'package:code_lock/services/name_sound.dart';
@@ -24,6 +25,9 @@ enum AssistantTopic {
   appLock,
   findRecord,
   help,
+
+  /// The label is asked as if the user typed it.
+  command,
 }
 
 /// A button offered under a reply.
@@ -313,6 +317,9 @@ class VaultAssistantService {
         AssistantSuggestion(_text(text), topic);
     return [
       about(AssistantText.askHealth, AssistantTopic.health),
+      if (language == AssistantLanguage.english)
+        const AssistantSuggestion(
+            'Turn on dark mode', AssistantTopic.command),
       if (audit.weakCount > 0)
         AssistantSuggestion(
             '${_text(AssistantText.askWeak)} (${audit.weakCount})',
@@ -400,6 +407,41 @@ class VaultAssistantService {
       at = token.end;
     }
     return text.toString();
+  }
+
+  /// Records that [name] can mean, and whether only the first one can be meant.
+  /// A name that is close, sounds alike or fits several records is not sure.
+  MapEntry<bool, List<TitleModel>> recordsCalled(String name) {
+    final typed = _words(name);
+    if (typed.isEmpty) return const MapEntry(false, []);
+    final folded = FoldedText.of(name).trim();
+    final same = titles
+        .where((title) => FoldedText.of(title.titleName ?? '').trim() == folded)
+        .toList();
+    if (same.length == 1) return MapEntry(true, same);
+    if (same.isNotEmpty) return MapEntry(false, same);
+    final found = _findTitles(typed);
+    final isSure = found.length == 1 &&
+        typed.every(_wordsOf(found.first).contains) &&
+        titles.where((title) => typed.any(_wordsOf(title).contains)).length ==
+            1;
+    return MapEntry(isSure, found.take(_maxRecords).toList());
+  }
+
+  /// Records whose whole name is typed in [question], word for word. A name made
+  /// of command words, such as "Theme", does not count.
+  List<TitleModel> recordsNamedIn(String question) {
+    final tokens = language.tokensOf(question, isCommand: true);
+    final about = SettingRequest.wordsIn(tokens, language);
+    final typed = {for (final token in tokens) token.text};
+    final free = {
+      for (var i = 0; i < tokens.length; i++)
+        if (about[i].isEmpty) tokens[i].text,
+    };
+    return titles.where((title) {
+      final words = _wordsOf(title);
+      return words.any(free.contains) && words.every(typed.contains);
+    }).toList();
   }
 
   /// Answers typed text: a record that is named wins over a general topic.
@@ -500,10 +542,12 @@ class VaultAssistantService {
       case AssistantTopic.appLock:
         return AssistantReply(_text(AssistantText.lock),
             action: AssistantAction.openSettings);
+      case AssistantTopic.command:
       case AssistantTopic.findRecord:
         return AssistantReply(_text(AssistantText.findHelp));
       case AssistantTopic.help:
-        return AssistantReply(_text(AssistantText.help));
+        return AssistantReply(
+            '${_text(AssistantText.help)} ${_text(AssistantText.canChange)}');
     }
   }
 

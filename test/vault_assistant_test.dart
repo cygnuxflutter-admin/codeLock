@@ -81,7 +81,7 @@ List<String?> _names(AssistantReply reply) =>
 
 void main() {
   setUp(() async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({SharedKey.assistantAllowed: true});
     await LocalData.init();
   });
 

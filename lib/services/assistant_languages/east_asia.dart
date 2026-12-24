@@ -77,6 +77,53 @@ words.health: 安全,评分,分数,风险,黑客,检查,保险库
 words.count: 多少,几个,几条,总共
 words.lock: 锁定,指纹,面部,截屏,截图,密码锁
 words.hello: 你好,您好,帮助,谢谢
+setAsk: 我可以更改这一项。您点按按钮之前，不会有任何改变。
+setSame: 已经是这样设置的了。
+setUnclear: 我没看懂要更改什么，所以什么都没有改。
+needPasscode: 这会降低应用的保护程度，因此需要您的密码。
+setDone: 完成。
+undo: 撤销
+undone: 已改回原样。
+undoLost: 之后又被更改过，所以我保持现状。
+change: 更改
+on: 开
+off: 关
+ownScreen: 这需要您在对应的页面上自己操作。我只负责打开它。
+openScreen: 打开{screen}
+editAsk: 我可以更改“{name}”。
+editWhich: 您想更改哪条记录？请点按它。
+editOpen: 我没看懂新的内容。表单会显示已保存的内容。
+noDelete: 我不会删除任何内容。请打开该记录，在那里删除。
+canChange: 我还可以更改记录或设置，例如主题。每次都会先询问您。
+xTheme: 为应用选择浅色或深色。
+xColor: 选择按钮和图标的颜色。
+xText: 让应用中的文字变小或变大。
+xScreen: 阻止截屏，并在最近使用的应用列表中隐藏本应用。
+xLock: 在所选时间内没有触摸时锁定应用。离开应用时总会锁定。
+xClip: 在所选时间后从剪贴板清除已复制的内容。
+xFinger: 用指纹或面部代替密码打开保险库。
+xAutofill: 在其他应用和网站中填写您保存的登录信息。
+words.edit: 更改,修改,改成,改为,改,换成,换,编辑,更新
+words.delete: 删除,删掉,移除
+words.turnOn: 打开,开启,启用
+words.turnOff: 关闭,关掉,停用
+words.bigger: 变大,放大,大一点,调大,更大
+words.smaller: 变小,缩小,小一点,调小,更小
+words.dark: 深色模式,暗色模式,深色主题,夜间模式,深色,暗色,黑暗模式
+words.light: 浅色模式,亮色模式,浅色主题,浅色,亮色
+words.theme: 主题,外观
+words.color: 颜色
+words.textSize: 字体大小,文字大小,字体,文字,字号
+words.screenshot: 截屏,截图
+words.autoLock: 自动锁定,锁定时间,自动上锁
+words.clipboard: 剪贴板
+words.finger: 指纹,面部解锁,人脸解锁,生物识别
+words.passcode: 应用密码,主密码
+words.language: 语言
+words.autofill: 自动填充,自动填写
+words.negation: 不要,不,别,没,无需
+words.seconds: 秒
+words.also: 把,请,设为,设置为,设置,设成,切换到,切换,应用,后,到,成,一下,调,模式,的
 ''',
   r'''
 code: zh-Hant
@@ -155,6 +202,53 @@ words.health: 安全,評分,分數,風險,駭客,檢查,保險庫
 words.count: 多少,幾個,幾筆,總共
 words.lock: 鎖定,指紋,臉部,截圖,密碼鎖
 words.hello: 你好,您好,幫助,謝謝
+setAsk: 我可以變更這一項。您點按按鈕之前，不會有任何改變。
+setSame: 已經是這樣設定的了。
+setUnclear: 我沒看懂要變更什麼，所以什麼都沒有改。
+needPasscode: 這會降低應用程式的保護程度，因此需要您的密碼。
+setDone: 完成。
+undo: 復原
+undone: 已改回原樣。
+undoLost: 之後又被變更過，所以我保持現狀。
+change: 變更
+on: 開
+off: 關
+ownScreen: 這需要您在對應的畫面上自己操作。我只負責開啟它。
+openScreen: 開啟{screen}
+editAsk: 我可以變更「{name}」。
+editWhich: 您想變更哪筆記錄？請點按它。
+editOpen: 我沒看懂新的內容。表單會顯示已儲存的內容。
+noDelete: 我不會刪除任何內容。請開啟該記錄，在那裡刪除。
+canChange: 我還可以變更記錄或設定，例如主題。每次都會先詢問您。
+xTheme: 為應用程式選擇淺色或深色。
+xColor: 選擇按鈕和圖示的顏色。
+xText: 讓應用程式中的文字變小或變大。
+xScreen: 阻止螢幕截圖，並在最近使用的應用程式清單中隱藏本應用程式。
+xLock: 在所選時間內沒有觸碰時鎖定應用程式。離開應用程式時一定會鎖定。
+xClip: 在所選時間後從剪貼簿清除已複製的內容。
+xFinger: 用指紋或臉部代替密碼開啟保險庫。
+xAutofill: 在其他應用程式和網站中填入您儲存的登入資訊。
+words.edit: 變更,修改,改成,改為,改,換成,換,編輯,更新
+words.delete: 刪除,刪掉,移除
+words.turnOn: 打開,開啟,啟用
+words.turnOff: 關閉,關掉,停用
+words.bigger: 變大,放大,大一點,調大,更大
+words.smaller: 變小,縮小,小一點,調小,更小
+words.dark: 深色模式,暗色模式,深色主題,夜間模式,深色,暗色
+words.light: 淺色模式,亮色模式,淺色主題,淺色,亮色
+words.theme: 主題,外觀
+words.color: 顏色
+words.textSize: 字體大小,文字大小,字體,文字,字型
+words.screenshot: 螢幕截圖,截圖
+words.autoLock: 自動鎖定,鎖定時間,自動上鎖
+words.clipboard: 剪貼簿
+words.finger: 指紋,臉部解鎖,生物辨識
+words.passcode: 應用程式密碼,主密碼
+words.language: 語言
+words.autofill: 自動填入,自動填寫
+words.negation: 不要,不,別,沒,無需
+words.seconds: 秒
+words.also: 把,請,設為,設定為,設定,設成,切換到,切換,應用程式,後,到,成,一下,調,模式,的
 ''',
   r'''
 code: ja
@@ -233,6 +327,53 @@ words.health: 安全,セキュリティ,スコア,点数,危険,ハッキング,
 words.count: いくつ,何件,合計
 words.lock: ロック,指紋,顔,スクリーンショット,パスコード
 words.hello: こんにちは,ヘルプ,助けて,ありがとう
+setAsk: これを変更できます。ボタンをタップするまで何も変わりません。
+setSame: すでにそのように設定されています。
+setUnclear: 何を変更するのか分からなかったため、何も変更していません。
+needPasscode: アプリの保護が弱くなるため、パスコードが必要です。
+setDone: 完了しました。
+undo: 元に戻す
+undone: 元に戻しました。
+undoLost: その後また変更されたため、そのままにしました。
+change: 変更
+on: オン
+off: オフ
+ownScreen: これは専用の画面でご自身で行ってください。私はその画面を開くだけです。
+openScreen: {screen}を開く
+editAsk: 「{name}」を変更できます。
+editWhich: どの記録を変更しますか？タップしてください。
+editOpen: 新しい内容が分かりませんでした。保存済みの内容でフォームが開きます。
+noDelete: 私は何も削除しません。記録を開いて、そこで削除してください。
+canChange: 記録やテーマなどの設定も変更できます。必ず先に確認します。
+xTheme: アプリの明るい色か暗い色を選びます。
+xColor: ボタンとアイコンの色を選びます。
+xText: アプリの文字を小さく、または大きくします。
+xScreen: スクリーンショットを防ぎ、最近使ったアプリの一覧でアプリを隠します。
+xLock: 選んだ時間アプリに触れないとロックします。アプリを離れると必ずロックします。
+xClip: コピーした値を、選んだ時間の後にクリップボードから消します。
+xFinger: パスコードの代わりに指紋や顔で保管庫を開きます。
+xAutofill: ほかのアプリやウェブサイトで、保存したログイン情報を入力します。
+words.edit: 変更,編集,変えて,変える,更新
+words.delete: 削除,消して,消去
+words.turnOn: オン,有効
+words.turnOff: オフ,無効
+words.bigger: 大きく,拡大
+words.smaller: 小さく,縮小
+words.dark: ダークモード,ダークテーマ,ダーク,夜間モード,暗く
+words.light: ライトモード,ライトテーマ,ライト,明るく
+words.theme: テーマ,外観
+words.color: 色,カラー
+words.textSize: 文字サイズ,文字の大きさ,文字,フォント
+words.screenshot: スクリーンショット,スクショ
+words.autoLock: 自動ロック,オートロック,ロック時間
+words.clipboard: クリップボード
+words.finger: 指紋,指紋認証,顔認証,生体認証
+words.passcode: パスコード
+words.language: 言語
+words.autofill: 自動入力
+words.negation: ない,しない,ないで,しないで,なし,ません,やめて
+words.seconds: 秒
+words.also: にして,にする,してください,ください,して,する,に,を,の,は,モード,設定,アプリ,後,で
 ''',
   r'''
 code: ko
@@ -311,6 +452,53 @@ words.health: 안전*,보안*,점수,위험*,해킹*,확인
 words.count: 몇,몇개,총
 words.lock: 잠금,지문,얼굴,스크린샷,암호
 words.hello: 안녕,안녕하세요,도움말,도와줘,고마워
+setAsk: 이것을 변경할 수 있습니다. 버튼을 누르기 전에는 아무것도 바뀌지 않습니다.
+setSame: 이미 그렇게 설정되어 있습니다.
+setUnclear: 무엇을 바꿀지 이해하지 못해서 아무것도 바꾸지 않았습니다.
+needPasscode: 앱의 보호가 약해지므로 암호 코드가 필요합니다.
+setDone: 완료했습니다.
+undo: 실행 취소
+undone: 이전 상태로 되돌렸습니다.
+undoLost: 나중에 다시 변경되어서 그대로 두었습니다.
+change: 변경
+on: 켜짐
+off: 꺼짐
+ownScreen: 이것은 해당 화면에서 직접 하셔야 합니다. 저는 화면만 열어 드립니다.
+openScreen: {screen} 열기
+editAsk: "{name}" 항목을 변경할 수 있습니다.
+editWhich: 어떤 기록을 변경할까요? 눌러 주세요.
+editOpen: 새 값을 이해하지 못했습니다. 저장된 값으로 양식이 열립니다.
+noDelete: 저는 아무것도 삭제하지 않습니다. 기록을 열어 거기에서 삭제하세요.
+canChange: 기록이나 테마 같은 설정도 변경할 수 있습니다. 항상 먼저 물어봅니다.
+xTheme: 앱의 밝은 색이나 어두운 색을 고릅니다.
+xColor: 버튼과 아이콘의 색을 고릅니다.
+xText: 앱의 글자를 작게 또는 크게 합니다.
+xScreen: 스크린샷을 막고 최근 앱 목록에서 앱을 숨깁니다.
+xLock: 선택한 시간 동안 건드리지 않으면 앱을 잠급니다. 앱을 나가면 항상 잠깁니다.
+xClip: 복사한 값을 선택한 시간 후에 클립보드에서 지웁니다.
+xFinger: 암호 코드 대신 지문이나 얼굴로 보관함을 엽니다.
+xAutofill: 다른 앱과 웹사이트에 저장된 로그인을 채웁니다.
+words.edit: 변경,변경해,바꿔,바꿔줘,바꾸기,수정,수정해
+words.delete: 삭제,삭제해,지워,지워줘
+words.turnOn: 켜,켜줘,켜기,켜세요
+words.turnOff: 꺼,꺼줘,끄기,끄세요
+words.bigger: 크게,확대
+words.smaller: 작게,축소
+words.dark: 다크 모드,다크모드,어두운 테마,다크,어둡게,야간 모드
+words.light: 라이트 모드,라이트모드,밝은 테마,라이트,밝게
+words.theme: 테마
+words.color: 색상,색깔,색
+words.textSize: 글자 크기,글씨 크기,글자,글씨,글꼴
+words.screenshot: 스크린샷,화면 캡처
+words.autoLock: 자동 잠금,자동잠금,잠금 시간
+words.clipboard: 클립보드
+words.finger: 지문,얼굴 인식,생체 인증
+words.passcode: 암호 코드
+words.language: 언어
+words.autofill: 자동 완성,자동완성,자동 입력
+words.negation: 안,말고,마,마세요,말아,말아줘,않게,못
+words.seconds: 초
+words.also: 해,해줘,하기,으로,로,모드,설정,앱,후,후에,을,를
 ''',
   r'''
 code: th
@@ -389,5 +577,52 @@ words.health: ปลอดภัย,คะแนน,เสี่ยง,แฮก
 words.count: กี่,เท่าไหร่,จำนวน
 words.lock: ล็อก,ลายนิ้วมือ,ใบหน้า,จับภาพ
 words.hello: สวัสดี,ช่วยเหลือ,ช่วยด้วย,ขอบคุณ
+setAsk: ฉันเปลี่ยนสิ่งนี้ได้ จะไม่มีอะไรเปลี่ยนจนกว่าคุณจะแตะปุ่ม
+setSame: ตั้งค่าไว้แบบนี้อยู่แล้ว
+setUnclear: ฉันไม่เข้าใจว่าต้องเปลี่ยนอะไร จึงไม่ได้เปลี่ยนอะไรเลย
+needPasscode: การทำแบบนี้ทำให้แอปปลอดภัยน้อยลง จึงต้องใช้รหัสผ่านเข้าแอปของคุณ
+setDone: เรียบร้อย
+undo: เลิกทำ
+undone: เปลี่ยนกลับแล้ว
+undoLost: มีการเปลี่ยนอีกครั้งหลังจากนั้น ฉันจึงปล่อยไว้ตามเดิม
+change: เปลี่ยน
+on: เปิด
+off: ปิด
+ownScreen: สิ่งนี้คุณต้องทำเองในหน้าจอของมัน ฉันแค่เปิดให้
+openScreen: เปิด {screen}
+editAsk: ฉันเปลี่ยน {name} ได้
+editWhich: คุณต้องการเปลี่ยนรายการไหน แตะที่รายการนั้น
+editOpen: ฉันไม่เข้าใจค่าใหม่ แบบฟอร์มจะเปิดพร้อมค่าที่บันทึกไว้
+noDelete: ฉันไม่ลบอะไรเลย เปิดรายการแล้วลบที่นั่น
+canChange: ฉันเปลี่ยนรายการหรือการตั้งค่า เช่น ธีม ได้ด้วย ฉันจะถามก่อนเสมอ
+xTheme: เลือกสีสว่างหรือสีเข้มสำหรับแอป
+xColor: เลือกสีของปุ่มและไอคอน
+xText: ทำให้ตัวอักษรในแอปเล็กลงหรือใหญ่ขึ้น
+xScreen: บล็อกการจับภาพหน้าจอและซ่อนแอปในรายการแอปล่าสุด
+xLock: ล็อกแอปเมื่อไม่มีการแตะตามเวลาที่เลือก แอปจะล็อกเสมอเมื่อคุณออกจากแอป
+xClip: ลบค่าที่คัดลอกออกจากคลิปบอร์ดหลังเวลาที่เลือก
+xFinger: เปิดตู้นิรภัยด้วยลายนิ้วมือหรือใบหน้าแทนรหัสผ่านเข้าแอป
+xAutofill: กรอกข้อมูลเข้าสู่ระบบที่บันทึกไว้ในแอปและเว็บไซต์อื่น
+words.edit: เปลี่ยน,แก้ไข,แก้,อัปเดต
+words.delete: ลบ
+words.turnOn: เปิด,เปิดใช้
+words.turnOff: ปิด,ปิดใช้
+words.bigger: ใหญ่ขึ้น,ใหญ่,เพิ่ม
+words.smaller: เล็กลง,เล็ก,ลด
+words.dark: โหมดมืด,ธีมมืด,โหมดกลางคืน,มืด
+words.light: โหมดสว่าง,ธีมสว่าง,สว่าง
+words.theme: ธีม
+words.color: สี
+words.textSize: ขนาดตัวอักษร,ขนาดข้อความ,ตัวอักษร,ตัวหนังสือ,ฟอนต์
+words.screenshot: ภาพหน้าจอ,แคปหน้าจอ,จับภาพหน้าจอ
+words.autoLock: ล็อกอัตโนมัติ,เวลาล็อก
+words.clipboard: คลิปบอร์ด
+words.finger: ลายนิ้วมือ,สแกนนิ้ว,สแกนใบหน้า
+words.passcode: รหัสเข้าแอป
+words.language: ภาษา
+words.autofill: กรอกอัตโนมัติ,ป้อนอัตโนมัติ
+words.negation: ไม่,อย่า,ห้าม
+words.seconds: วินาที
+words.also: ให้,เป็น,ทำ,ตั้งค่า,ตั้ง,โหมด,แอป,หลัง,ที,หน่อย
 ''',
 ];

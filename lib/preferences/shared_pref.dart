@@ -460,6 +460,7 @@ class SharedKey {
   static String appLaunchCount = 'appLaunchCount';
   static String isOnboardingDone = 'isOnboardingDone';
   static String acceptedPolicyVersion = 'acceptedPolicyVersion';
+  static String assistantAllowed = 'assistantAllowed';
   static String isHomeCoachDone = 'isHomeCoachDone';
   static String lastBackupTest = 'lastBackupTest';
   static String lostPhonePlan = 'lostPhonePlan';

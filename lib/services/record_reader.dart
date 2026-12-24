@@ -35,7 +35,8 @@ class DocumentKind {
 /// Works with fixed rules on the phone and never saves anything: the user checks
 /// the filled form and saves it.
 class RecordReader {
-  RecordReader(List<String> lines, {this.secrets = const {}})
+  RecordReader(List<String> lines,
+      {this.secrets = const {}, this.isChange = false})
       : lines = lines
             .map((line) => line.trim())
             .where((line) => line.isNotEmpty)
@@ -45,6 +46,9 @@ class RecordReader {
 
   /// Secrets the user typed, exactly as typed.
   final Map<SecretKind, String> secrets;
+
+  /// For a saved record: only a field that the user named gets a value.
+  final bool isChange;
 
   late final String _all = lines.join('\n');
   late final String _upper = _all.toUpperCase();
@@ -168,6 +172,7 @@ class RecordReader {
     if (FieldValidationHelper.isPinField(name) ||
         FieldValidationHelper.isCvvField(name)) return null;
     if (type == '6') return _dateFor(name.toLowerCase());
+    if (isChange) return _byName(name);
 
     if (FieldValidationHelper.isCardNumberField(name)) return _cardNumber;
     if (FieldValidationHelper.isBankAccountField(name)) {
@@ -232,6 +237,7 @@ class RecordReader {
     {'website', 'url', 'web address', 'link'},
     {'email', 'e-mail', 'email id', 'mail id', 'email address'},
     {'note', 'notes'},
+    {'phone', 'phone number', 'mobile', 'mobile number'},
     {'network name (ssid)', 'network name', 'ssid'},
   ];
 
@@ -426,6 +432,15 @@ class RecordRequest {
       r'\s+(?:add|save|umero|umeri|jodo)\s*(?:karo|kari|kar|karvu|karna|do|aap|de|aapo)*\s*[.!]?\s*$',
       caseSensitive: false);
 
+  static final _changeStart = RegExp(
+      r'^(?:change|edit|update|replace|modify|correct|set)\b',
+      caseSensitive: false);
+
+  /// "password of Netflix to abc" as "Netflix password to abc".
+  static final _labelFirst = RegExp(
+      r'^\s*(?:the\s+|my\s+)*(.{2,30}?)\s+(?:of|for|in|on)\s+(.+?)\s+(?:to|=|:)\s*(\S+)\s*$',
+      caseSensitive: false);
+
   static final _question = RegExp(
       r'^\s*(?:how|what|where|why|when|who|which|can|could|do|does|is|kem|kevi|kaise|shu)\b',
       caseSensitive: false);
@@ -449,6 +464,10 @@ class RecordRequest {
   /// What stands between a label and its value.
   static final _separator = RegExp(
       r'^(?:\s+(?:is|[:=：])\s+|\s*[:=：]\s+|[:=：]|\s+)',
+      caseSensitive: false);
+
+  static final _changeSeparator = RegExp(
+      r'^(?:\s+(?:is|to|as|[:=：])\s+|\s*[:=：]\s+|[:=：]|\s+)',
       caseSensitive: false);
 
   /// "is" in other languages, in "tiger es la contraseña".
@@ -495,28 +514,62 @@ class RecordRequest {
       language: language,
     ).parse();
   }
+
+  /// "Change the Netflix password to abc": the record that is meant, and its new
+  /// values. Null when [text] does not ask for a change.
+  static RecordRequest? parseChange(String text,
+      [AssistantLanguage? language]) {
+    final asked = text.replaceFirst(_polite, '');
+    final start = _changeStart.firstMatch(asked);
+    if (start == null) {
+      return language == null || language == AssistantLanguage.english
+          ? null
+          : _OtherLanguage(language, isChange: true).parse(text);
+    }
+    var rest = asked.substring(start.end).trimLeft();
+    final turned = _labelFirst.firstMatch(rest);
+    if (turned != null) {
+      final label = turned.group(1)!;
+      final secrets = SecretWords.find(label);
+      final isLabel = _plainLabels.firstMatch(label)?.group(0) == label ||
+          secrets.length == 1 &&
+              secrets.first.start == 0 &&
+              secrets.first.end == label.length;
+      if (isLabel) rest = '${turned.group(2)} $label to ${turned.group(3)}';
+    }
+    return _RequestParser(
+      rest,
+      isQuestion: _question.hasMatch(text),
+      isInEnglish: true,
+      isChange: true,
+      language: language,
+    ).parse();
+  }
 }
 
-/// Finds the request to add something in a sentence of another language. Only
-/// that word is taken out, so everything else stays as typed.
+/// Finds the request to add or change something in a sentence of another
+/// language. Only that word is taken out, so everything else stays as typed.
 class _OtherLanguage {
-  const _OtherLanguage(this.language);
+  const _OtherLanguage(this.language, {this.isChange = false});
 
   final AssistantLanguage language;
+  final bool isChange;
 
   static const _marks = ' \t,;.!:，、。；！：،؛।';
 
   RecordRequest? parse(String text) {
     if (RegExp(r'[?？؟;]\s*$').hasMatch(text)) return null;
-    final tokens = language.tokensOf(text);
-    final hits = language.hitsIn(tokens);
-    bool isAdd(WordHit hit) => hit.about.contains(AssistantWord.add);
+    final tokens = language.tokensOf(text, isCommand: isChange);
+    final hits = language.hitsIn(tokens, isCommand: isChange);
+    bool isAdd(WordHit hit) =>
+        hit.about.contains(isChange ? AssistantWord.edit : AssistantWord.add);
     bool isFiller(int from, int to) => [
           for (var i = from; i < to; i++)
             hits.any((hit) =>
                 hit.start <= i &&
                 i < hit.end &&
-                hit.about.contains(AssistantWord.filler))
+                (hit.about.contains(AssistantWord.filler) ||
+                    hit.about.contains(AssistantWord.also)))
         ].every((isFiller) => isFiller);
 
     var rest = text;
@@ -537,12 +590,19 @@ class _OtherLanguage {
               (next.about.contains(AssistantWord.user) ||
                   next.about.contains(AssistantWord.password) ||
                   next.about.contains(AssistantWord.pin)));
-      if (!isFirst && !isLast && !isBeforeLabel) continue;
       // "保存的密码" are saved passwords.
       if (language.isUnspaced && RegExp('^[的しさ済]').hasMatch(after)) continue;
       // Nothing after a password may be taken for a part of the sentence.
       final secrets = SecretWords.find(text.substring(0, start), language);
-      if (secrets.isNotEmpty && (!isLast || isStarted)) continue;
+      // In "Netflix no password badlo: abc" nothing stands between the two.
+      final isRightAfter = isChange &&
+          secrets.isNotEmpty &&
+          RegExp(r'^\s*[:=：]').hasMatch(after) &&
+          text.substring(secrets.last.end, start).trim().isEmpty;
+      if (!isFirst && !isLast && !isBeforeLabel && !isRightAfter) continue;
+      if (secrets.isNotEmpty && !isRightAfter && (!isLast || isStarted)) {
+        continue;
+      }
       isRequest = true;
       rest = isFirst && !isLast
           ? rest.substring(end)
@@ -555,6 +615,7 @@ class _OtherLanguage {
     final request = _RequestParser(
       rest.replaceFirst(RegExp('^[${RegExp.escape(_marks)}]+'), ''),
       isQuestion: false,
+      isChange: isChange,
       language: language,
     ).parse();
     // "How do I add a record" names nothing.
@@ -581,6 +642,7 @@ class _RequestParser {
   _RequestParser(String rest,
       {required this.isQuestion,
       this.isInEnglish = false,
+      this.isChange = false,
       AssistantLanguage? language})
       : language = language == AssistantLanguage.english ? null : language {
     var text = rest.replaceFirst(RecordRequest._articles, '');
@@ -604,6 +666,9 @@ class _RequestParser {
 
   /// Set for a language other than English.
   final AssistantLanguage? language;
+
+  /// Whether a saved record is changed, so "to" can stand before a value.
+  final bool isChange;
 
   /// Whether the word for "add" was English.
   final bool isInEnglish;
@@ -697,7 +762,8 @@ class _RequestParser {
   /// Where the value after [label] starts, or null when nothing divides them.
   int? _valueStart(_Label label) {
     final match =
-        RecordRequest._separator.firstMatch(body.substring(label.end));
+        (isChange ? RecordRequest._changeSeparator : RecordRequest._separator)
+            .firstMatch(body.substring(label.end));
     if (match != null) return label.end + match.end;
     // Chinese, Japanese and Thai: "密码abc123".
     return RegExp(r'[\u0E00-\u0E7F\u3041-\u30FF\u4E00-\u9FFF][!-~]')
@@ -970,6 +1036,11 @@ class _RequestParser {
 
   String _title() {
     var title = body.substring(0, _titleEnd ?? body.length);
+    // "change Netflix to abc" does not say what abc is.
+    if (isChange && _titleEnd == null) {
+      title = _cut(title,
+          RegExp(r'\s+(?:to|as)\s.*$|\s*[:=：].*$', caseSensitive: false));
+    }
     final hasSecret = labels.any((label) => label.kind != null);
     if (hasSecret) {
       final first = labels.firstWhere((label) => label.kind != null);

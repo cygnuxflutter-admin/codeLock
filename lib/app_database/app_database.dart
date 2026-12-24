@@ -130,6 +130,31 @@ class AppDataBase implements DBHelperMethod<Map<String, dynamic>> {
     );
   }
 
+  /// Saves a changed record, all or nothing. [title] is null when only values
+  /// change.
+  Future<void> updateRecord(String titleId, Map<String, dynamic>? title,
+      List<Map<String, dynamic>> descriptions) async {
+    Database dataBase = await _dataBaseHelper.dataBase;
+    await dataBase.transaction((txn) async {
+      for (final row in descriptions) {
+        await txn.update(
+          Tables.descriptions,
+          row,
+          where: 'VALUE_ID = ?',
+          whereArgs: ['${row['VALUE_ID']}'],
+        );
+      }
+      if (title != null) {
+        await txn.update(
+          Tables.titles,
+          title,
+          where: 'TITLE_ID = ?',
+          whereArgs: [titleId],
+        );
+      }
+    });
+  }
+
   Future<int> updateCount(
       Map<String, dynamic> data, String table, String id) async {
     Database dataBase = await _dataBaseHelper.dataBase;

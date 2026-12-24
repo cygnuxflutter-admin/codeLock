@@ -77,6 +77,53 @@ words.health: безопасн*,защищен*,защищён*,оценка,р�
 words.count: сколько,количество,всего
 words.lock: блокировка,блокировку,отпечаток,отпечатку,лицо,лицу,скриншот,код
 words.hello: привет,здравствуйте,помощь,помоги,спасибо
+setAsk: Я могу это изменить. Ничего не изменится, пока вы не нажмёте кнопку.
+setSame: Уже так и настроено.
+setUnclear: Я не понял, что нужно изменить, поэтому ничего не изменено.
+needPasscode: Приложение станет менее защищённым, поэтому нужен ваш код доступа.
+setDone: Готово.
+undo: Отменить
+undone: Возвращено как было.
+undoLost: Позже это снова изменили, поэтому я оставил всё как есть.
+change: Изменить
+on: Вкл.
+off: Выкл.
+ownScreen: Это вы делаете сами на отдельном экране. Я только открываю его.
+openScreen: Открыть: {screen}
+editAsk: Я могу изменить «{name}».
+editWhich: Какую запись вы хотите изменить? Нажмите на неё.
+editOpen: Я не понял новое значение. Форма откроется с сохранёнными данными.
+noDelete: Я ничего не удаляю. Откройте запись и удалите её там.
+canChange: Я также могу изменить запись или настройку, например тему. Я всегда сначала спрашиваю.
+xTheme: Выберите светлые или тёмные цвета приложения.
+xColor: Выберите цвет кнопок и значков.
+xText: Делает текст в приложении меньше или больше.
+xScreen: Запрещает снимки экрана и скрывает приложение в списке недавних.
+xLock: Блокирует приложение, если его не касаться выбранное время. При выходе оно блокируется всегда.
+xClip: Удаляет скопированное значение из буфера обмена через выбранное время.
+xFinger: Открывает хранилище по отпечатку пальца или лицу вместо кода доступа.
+xAutofill: Подставляет сохранённые логины в других приложениях и на сайтах.
+words.edit: измени,изменить,измените,поменяй,поменять,смени,сменить,обнови,обновить,редактировать
+words.delete: удали,удалить,удалите,сотри
+words.turnOn: включи,включить,включите
+words.turnOff: выключи,выключить,выключите,отключи,отключить,отключите
+words.bigger: крупнее,больше,увеличь,увеличить,увеличьте
+words.smaller: мельче,меньше,уменьши,уменьшить,уменьшите
+words.dark: тёмная тема,темная тема,тёмную тему,темную тему,тёмный режим,темный режим,ночной режим
+words.light: светлая тема,светлую тему,светлый режим
+words.theme: тема,тему,оформление
+words.color: цвет
+words.textSize: размер текста,размер шрифта,шрифт,текст
+words.screenshot: снимки экрана,скриншоты,скриншот
+words.autoLock: автоблокировка,автоблокировку,время блокировки
+words.clipboard: буфер обмена
+words.finger: отпечаток,отпечаток пальца,вход по отпечатку,распознавание лица
+words.passcode: код доступа
+words.language: язык
+words.autofill: автозаполнение
+words.negation: не,нет,без,никогда
+words.seconds: секунд,секунды,секунду,сек
+words.also: сделай,сделать,сделайте,поставь,установи,режим,настройки,настройка,приложение,через,на,в
 ''',
   r'''
 code: uk
@@ -155,6 +202,53 @@ words.health: безпе*,захищен*,оцінка,ризик,злам*,пе
 words.count: скільки,кількість,всього
 words.lock: блокування,відбиток,відбитком,обличчя,скриншот,код
 words.hello: привіт,вітаю,допомога,допоможи,дякую
+setAsk: Я можу це змінити. Нічого не зміниться, доки ви не натиснете кнопку.
+setSame: Уже так і налаштовано.
+setUnclear: Я не зрозумів, що змінити, тому нічого не змінено.
+needPasscode: Застосунок стане менш захищеним, тому потрібен ваш код доступу.
+setDone: Готово.
+undo: Скасувати
+undone: Повернуто як було.
+undoLost: Пізніше це знову змінили, тому я залишив усе як є.
+change: Змінити
+on: Увімк.
+off: Вимк.
+ownScreen: Це ви робите самі на окремому екрані. Я лише відкриваю його.
+openScreen: Відкрити: {screen}
+editAsk: Я можу змінити «{name}».
+editWhich: Який запис ви хочете змінити? Натисніть на нього.
+editOpen: Я не зрозумів нове значення. Форма відкриється зі збереженими даними.
+noDelete: Я нічого не видаляю. Відкрийте запис і видаліть його там.
+canChange: Я також можу змінити запис або налаштування, наприклад тему. Я завжди спершу питаю.
+xTheme: Виберіть світлі або темні кольори застосунку.
+xColor: Виберіть колір кнопок і значків.
+xText: Робить текст у застосунку меншим або більшим.
+xScreen: Забороняє знімки екрана й приховує застосунок у списку нещодавніх.
+xLock: Блокує застосунок, якщо його не торкатися вибраний час. Під час виходу він блокується завжди.
+xClip: Видаляє скопійоване значення з буфера обміну через вибраний час.
+xFinger: Відкриває сховище за відбитком пальця або обличчям замість коду доступу.
+xAutofill: Підставляє збережені логіни в інших застосунках і на сайтах.
+words.edit: зміни,змінити,змініть,поміняй,поміняти,онови,оновити,редагувати
+words.delete: видали,видалити,видаліть,зітри
+words.turnOn: увімкни,увімкнути,увімкніть,ввімкни
+words.turnOff: вимкни,вимкнути,вимкніть
+words.bigger: більший,більше,збільш,збільшити,збільште
+words.smaller: менший,менше,зменш,зменшити,зменште
+words.dark: темна тема,темну тему,темний режим,нічний режим
+words.light: світла тема,світлу тему,світлий режим
+words.theme: тема,тему,оформлення
+words.color: колір
+words.textSize: розмір тексту,розмір шрифту,шрифт,текст
+words.screenshot: знімки екрана,скріншоти,скріншот
+words.autoLock: автоблокування,час блокування
+words.clipboard: буфер обміну
+words.finger: відбиток,відбиток пальця,розпізнавання обличчя
+words.passcode: код доступу
+words.language: мова,мову
+words.autofill: автозаповнення
+words.negation: не,ні,без,ніколи
+words.seconds: секунд,секунди,секунду,сек
+words.also: зроби,зробити,зробіть,постав,встанови,режим,налаштування,застосунок,через,на,в,у
 ''',
   r'''
 code: bg
@@ -233,6 +327,53 @@ words.health: сигурен,сигурно,сигурност,защитен,о
 words.count: колко са,брой,общо
 words.lock: заключване,отпечатък,лице,снимка,код
 words.hello: здравей,здравейте,помощ,благодаря
+setAsk: Мога да променя това. Нищо не се променя, докато не докоснете бутона.
+setSame: Вече е настроено така.
+setUnclear: Не разбрах какво да променя, затова нищо не е променено.
+needPasscode: Това прави приложението по-малко защитено, затова е нужен вашият код за достъп.
+setDone: Готово.
+undo: Отмяна
+undone: Върнато както беше.
+undoLost: По-късно е променено отново, затова го оставих както е.
+change: Промяна
+on: Вкл.
+off: Изкл.
+ownScreen: Това правите сами на отделния екран. Аз само го отварям.
+openScreen: Отваряне на {screen}
+editAsk: Мога да променя „{name}“.
+editWhich: Кой запис искате да промените? Докоснете го.
+editOpen: Не разбрах новата стойност. Формулярът се отваря със запазените стойности.
+noDelete: Аз не изтривам нищо. Отворете записа и го изтрийте там.
+canChange: Мога също да променя запис или настройка, например темата. Винаги първо питам.
+xTheme: Изберете светли или тъмни цветове за приложението.
+xColor: Изберете цвета на бутоните и иконите.
+xText: Прави текста в приложението по-малък или по-голям.
+xScreen: Блокира екранните снимки и скрива приложението в списъка със скорошни приложения.
+xLock: Заключва приложението, ако не го докосвате за избраното време. Винаги се заключва при излизане.
+xClip: Изчиства копирана стойност от клипборда след избраното време.
+xFinger: Отваря трезора с пръстов отпечатък или лице вместо с кода за достъп.
+xAutofill: Попълва запазените ви данни за вход в други приложения и сайтове.
+words.edit: промени,променете,смени,сменете,редактирай,обнови
+words.delete: изтрий,изтрийте,премахни
+words.turnOn: включи,включете
+words.turnOff: изключи,изключете
+words.bigger: по-голям,по голям,увеличи,увеличете
+words.smaller: по-малък,по малък,намали,намалете
+words.dark: тъмна тема,тъмен режим,тъмната тема,нощен режим
+words.light: светла тема,светъл режим,светлата тема
+words.theme: тема,темата,облик
+words.color: цвят,цвета
+words.textSize: размер на текста,размер на шрифта,текст,текста,шрифт
+words.screenshot: екранни снимки,екранна снимка,скрийншот
+words.autoLock: автоматично заключване,време за заключване
+words.clipboard: клипборд
+words.finger: пръстов отпечатък,отпечатък,разпознаване на лице
+words.passcode: код за достъп
+words.language: език,езика
+words.autofill: автоматично попълване
+words.negation: не,без,никога,недей
+words.seconds: секунди,секунда,сек
+words.also: направи,направете,сложи,режим,настройка,настройки,приложение,приложението,след,на
 ''',
   r'''
 code: sr
@@ -311,6 +452,53 @@ words.health: безбедан,безбедно,безбедност,сигур�
 words.count: колико имам,број,укупно
 words.lock: закључавање,отисак,лице,снимак,код
 words.hello: здраво,помоћ,хвала
+setAsk: Могу ово да променим. Ништа се не мења док не додирнете дугме.
+setSame: Већ је тако подешено.
+setUnclear: Нисам разумео шта треба променити, па ништа није промењено.
+needPasscode: Апликација тиме постаје мање заштићена, па је потребан ваш приступни код.
+setDone: Готово.
+undo: Опозови
+undone: Враћено како је било.
+undoLost: Касније је поново промењено, па сам оставио како јесте.
+change: Промени
+on: Укључено
+off: Искључено
+ownScreen: Ово радите сами на посебном екрану. Ја га само отварам.
+openScreen: Отвори {screen}
+editAsk: Могу да променим „{name}“.
+editWhich: Који запис желите да промените? Додирните га.
+editOpen: Нисам разумео нову вредност. Образац се отвара са сачуваним вредностима.
+noDelete: Ја ништа не бришем. Отворите запис и обришите га тамо.
+canChange: Могу и да променим запис или подешавање, на пример тему. Увек прво питам.
+xTheme: Изаберите светле или тамне боје апликације.
+xColor: Изаберите боју дугмади и икона.
+xText: Смањује или повећава текст у апликацији.
+xScreen: Спречава снимке екрана и скрива апликацију на списку недавних.
+xLock: Закључава апликацију ако је не додирујете изабрано време. Увек се закључава кад изађете.
+xClip: Брише копирану вредност из привремене меморије после изабраног времена.
+xFinger: Отвара сеф отиском прста или лицем уместо приступног кода.
+xAutofill: Попуњава сачуване пријаве у другим апликацијама и на сајтовима.
+words.edit: промени,измени,уреди,ажурирај
+words.delete: обриши,избриши,уклони
+words.turnOn: укључи,упали
+words.turnOff: искључи,угаси
+words.bigger: већи,веће,повећај
+words.smaller: мањи,мање,смањи
+words.dark: тамна тема,тамну тему,тамни режим,ноћни режим
+words.light: светла тема,светлу тему,светли режим
+words.theme: тема,тему,изглед
+words.color: боја,боју
+words.textSize: величина текста,величину текста,величина слова,текст,слова,фонт
+words.screenshot: снимак екрана,снимци екрана,снимке екрана
+words.autoLock: аутоматско закључавање,време закључавања
+words.clipboard: привремена меморија,клипборд
+words.finger: отисак прста,отисак,препознавање лица
+words.passcode: приступни код
+words.language: језик
+words.autofill: аутоматско попуњавање
+words.negation: не,немој,без,никад
+words.seconds: секунди,секунде,секунда,сек
+words.also: стави,постави,учини,режим,подешавање,подешавања,апликација,апликацију,после,на
 ''',
   r'''
 code: pl
@@ -389,6 +577,53 @@ words.health: bezpieczny,bezpieczne,bezpieczeństwo,wynik,ryzyko,zhakowane,spraw
 words.count: ile,liczba,razem
 words.lock: blokada,blokadę,odcisk,twarz,zrzut,kod
 words.hello: cześć,hej,witaj,pomoc,pomóż,dziękuję
+setAsk: Mogę to zmienić. Nic się nie zmieni, dopóki nie dotkniesz przycisku.
+setSame: Już tak jest ustawione.
+setUnclear: Nie wiem, co zmienić, więc nic nie zostało zmienione.
+needPasscode: Aplikacja będzie słabiej chroniona, dlatego potrzebny jest Twój kod dostępu.
+setDone: Gotowe.
+undo: Cofnij
+undone: Przywrócono poprzedni stan.
+undoLost: Później znów to zmieniono, więc zostawiam tak, jak jest.
+change: Zmień
+on: Wł.
+off: Wył.
+ownScreen: To robisz samodzielnie na osobnym ekranie. Ja go tylko otwieram.
+openScreen: Otwórz {screen}
+editAsk: Mogę zmienić „{name}”.
+editWhich: Który wpis chcesz zmienić? Dotknij go.
+editOpen: Nie rozumiem nowej wartości. Formularz otworzy się z zapisanymi wartościami.
+noDelete: Niczego nie usuwam. Otwórz wpis i usuń go tam.
+canChange: Mogę też zmienić wpis lub ustawienie, na przykład motyw. Zawsze najpierw pytam.
+xTheme: Wybierz jasne lub ciemne kolory aplikacji.
+xColor: Wybierz kolor przycisków i ikon.
+xText: Zmniejsza lub powiększa tekst w aplikacji.
+xScreen: Blokuje zrzuty ekranu i ukrywa aplikację na liście ostatnich aplikacji.
+xLock: Blokuje aplikację, gdy nie jest dotykana przez wybrany czas. Zawsze blokuje się po wyjściu.
+xClip: Usuwa skopiowaną wartość ze schowka po wybranym czasie.
+xFinger: Otwiera sejf odciskiem palca lub twarzą zamiast kodu dostępu.
+xAutofill: Wypełnia zapisane loginy w innych aplikacjach i na stronach.
+words.edit: zmień,zmienić,edytuj,edytować,zaktualizuj
+words.delete: usuń,usunąć,skasuj
+words.turnOn: włącz,włączyć
+words.turnOff: wyłącz,wyłączyć
+words.bigger: większy,większe,powiększ,zwiększ
+words.smaller: mniejszy,mniejsze,zmniejsz,pomniejsz
+words.dark: tryb ciemny,ciemny motyw,ciemny tryb,ciemny,tryb nocny
+words.light: tryb jasny,jasny motyw,jasny tryb,jasny
+words.theme: motyw,wygląd
+words.color: kolor
+words.textSize: rozmiar tekstu,wielkość tekstu,rozmiar czcionki,tekst,czcionka,czcionkę,litery
+words.screenshot: zrzut ekranu,zrzuty ekranu,screenshot
+words.autoLock: automatyczna blokada,automatyczną blokadę,autoblokada,czas blokady
+words.clipboard: schowek
+words.finger: odcisk palca,rozpoznawanie twarzy,biometria
+words.passcode: kod dostępu
+words.language: język
+words.autofill: autouzupełnianie
+words.negation: nie,bez,nigdy
+words.seconds: sekund,sekundy,sekunda,sek
+words.also: zrób,ustaw,na,tryb,ustawienie,ustawienia,aplikacja,aplikację,po
 ''',
   r'''
 code: cs
@@ -467,6 +702,53 @@ words.health: bezpečný,bezpečné,bezpečnost,zabezpečení,skóre,riziko,hack
 words.count: kolik,počet,celkem
 words.lock: zámek,zamknout,otisk,obličej,snímek,kód
 words.hello: ahoj,pomoc,děkuji,díky
+setAsk: Mohu to změnit. Nic se nezmění, dokud neklepnete na tlačítko.
+setSame: Už je to tak nastavené.
+setUnclear: Nerozuměl jsem, co změnit, takže se nic nezměnilo.
+needPasscode: Aplikace tím bude méně chráněná, proto je potřeba váš přístupový kód.
+setDone: Hotovo.
+undo: Zpět
+undone: Vráceno do původního stavu.
+undoLost: Později se to znovu změnilo, takže jsem to nechal tak, jak to je.
+change: Změnit
+on: Zapnuto
+off: Vypnuto
+ownScreen: To uděláte sami na příslušné obrazovce. Já ji jen otevřu.
+openScreen: Otevřít {screen}
+editAsk: Mohu změnit záznam {name}.
+editWhich: Který záznam chcete změnit? Klepněte na něj.
+editOpen: Nerozuměl jsem nové hodnotě. Formulář se otevře s uloženými hodnotami.
+noDelete: Nic nemažu. Otevřete záznam a smažte ho tam.
+canChange: Mohu také změnit záznam nebo nastavení, třeba motiv. Vždy se nejdřív zeptám.
+xTheme: Vyberte světlé nebo tmavé barvy aplikace.
+xColor: Vyberte barvu tlačítek a ikon.
+xText: Zmenší nebo zvětší text v aplikaci.
+xScreen: Blokuje snímky obrazovky a skrývá aplikaci v seznamu posledních aplikací.
+xLock: Zamkne aplikaci, když se jí po zvolenou dobu nedotknete. Při odchodu se zamkne vždy.
+xClip: Po zvolené době smaže zkopírovanou hodnotu ze schránky.
+xFinger: Otevře trezor otiskem prstu nebo obličejem místo přístupového kódu.
+xAutofill: Vyplní vaše uložené přihlašovací údaje v jiných aplikacích a na webech.
+words.edit: změň,změnit,změňte,uprav,upravit,aktualizuj
+words.delete: smaž,smazat,odstraň,odstranit
+words.turnOn: zapni,zapnout,zapněte
+words.turnOff: vypni,vypnout,vypněte
+words.bigger: větší,zvětši,zvětšit
+words.smaller: menší,zmenši,zmenšit
+words.dark: tmavý režim,tmavý motiv,tmavý,noční režim
+words.light: světlý režim,světlý motiv,světlý
+words.theme: motiv,vzhled
+words.color: barva,barvu
+words.textSize: velikost textu,velikost písma,text,písmo
+words.screenshot: snímek obrazovky,snímky obrazovky,screenshot
+words.autoLock: automatické zamykání,automatický zámek,doba zamčení
+words.clipboard: schránka
+words.finger: otisk prstu,rozpoznání obličeje,biometrie
+words.passcode: přístupový kód
+words.language: jazyk
+words.autofill: automatické vyplňování
+words.negation: ne,není,bez,nikdy
+words.seconds: sekund,sekundy,sekunda,sek
+words.also: udělej,nastav,nastavit,na,režim,nastavení,aplikace,aplikaci,po
 ''',
   r'''
 code: sk
@@ -545,6 +827,53 @@ words.health: bezpečný,bezpečné,bezpečnosť,zabezpečenie,skóre,riziko,hac
 words.count: koľko,počet,spolu
 words.lock: zámok,zamknúť,odtlačok,tvár,snímka,kód
 words.hello: ahoj,pomoc,ďakujem,vďaka
+setAsk: Môžem to zmeniť. Nič sa nezmení, kým neťuknete na tlačidlo.
+setSame: Už je to tak nastavené.
+setUnclear: Nerozumel som, čo zmeniť, takže sa nič nezmenilo.
+needPasscode: Aplikácia tým bude menej chránená, preto je potrebný váš prístupový kód.
+setDone: Hotovo.
+undo: Späť
+undone: Vrátené do pôvodného stavu.
+undoLost: Neskôr sa to znova zmenilo, takže som to nechal tak, ako to je.
+change: Zmeniť
+on: Zapnuté
+off: Vypnuté
+ownScreen: Toto urobíte sami na príslušnej obrazovke. Ja ju len otvorím.
+openScreen: Otvoriť {screen}
+editAsk: Môžem zmeniť záznam {name}.
+editWhich: Ktorý záznam chcete zmeniť? Ťuknite naň.
+editOpen: Nerozumel som novej hodnote. Formulár sa otvorí s uloženými hodnotami.
+noDelete: Nič nemažem. Otvorte záznam a vymažte ho tam.
+canChange: Môžem tiež zmeniť záznam alebo nastavenie, napríklad motív. Vždy sa najprv opýtam.
+xTheme: Vyberte svetlé alebo tmavé farby aplikácie.
+xColor: Vyberte farbu tlačidiel a ikon.
+xText: Zmenší alebo zväčší text v aplikácii.
+xScreen: Blokuje snímky obrazovky a skrýva aplikáciu v zozname posledných aplikácií.
+xLock: Zamkne aplikáciu, keď sa jej počas zvoleného času nedotknete. Pri odchode sa zamkne vždy.
+xClip: Po zvolenom čase vymaže skopírovanú hodnotu zo schránky.
+xFinger: Otvorí trezor odtlačkom prsta alebo tvárou namiesto prístupového kódu.
+xAutofill: Vyplní vaše uložené prihlasovacie údaje v iných aplikáciách a na weboch.
+words.edit: zmeň,zmeniť,zmeňte,uprav,upraviť,aktualizuj
+words.delete: vymaž,vymazať,odstráň,odstrániť,zmaž
+words.turnOn: zapni,zapnúť,zapnite
+words.turnOff: vypni,vypnúť,vypnite
+words.bigger: väčší,väčšie,zväčši,zväčšiť
+words.smaller: menší,menšie,zmenši,zmenšiť
+words.dark: tmavý režim,tmavý motív,tmavý,nočný režim
+words.light: svetlý režim,svetlý motív,svetlý
+words.theme: motív,vzhľad
+words.color: farba,farbu
+words.textSize: veľkosť textu,veľkosť písma,text,písmo
+words.screenshot: snímka obrazovky,snímky obrazovky,screenshot
+words.autoLock: automatické zamykanie,automatický zámok,čas zamknutia
+words.clipboard: schránka
+words.finger: odtlačok prsta,rozpoznanie tváre,biometria
+words.passcode: prístupový kód
+words.language: jazyk
+words.autofill: automatické vypĺňanie
+words.negation: nie,ne,bez,nikdy
+words.seconds: sekúnd,sekundy,sekunda,sek
+words.also: urob,nastav,nastaviť,na,režim,nastavenie,nastavenia,aplikácia,aplikáciu,po
 ''',
   r'''
 code: hr
@@ -623,6 +952,53 @@ words.health: siguran,sigurno,sigurnost,bezbedan,ocjena,rizik,hakiran,provjeri
 words.count: broj,ukupno,koliko imam
 words.lock: zaključavanje,otisak,lice,snimka,kod
 words.hello: bok,zdravo,pomoć,hvala
+setAsk: Mogu ovo promijeniti. Ništa se ne mijenja dok ne dodirnete gumb.
+setSame: Već je tako postavljeno.
+setUnclear: Nisam razumio što promijeniti, pa ništa nije promijenjeno.
+needPasscode: Aplikacija time postaje manje zaštićena, pa je potreban vaš pristupni kod.
+setDone: Gotovo.
+undo: Poništi
+undone: Vraćeno kako je bilo.
+undoLost: Kasnije je ponovno promijenjeno, pa sam ostavio kako jest.
+change: Promijeni
+on: Uključeno
+off: Isključeno
+ownScreen: Ovo radite sami na zasebnom zaslonu. Ja ga samo otvaram.
+openScreen: Otvori {screen}
+editAsk: Mogu promijeniti „{name}”.
+editWhich: Koji zapis želite promijeniti? Dodirnite ga.
+editOpen: Nisam razumio novu vrijednost. Obrazac se otvara sa spremljenim vrijednostima.
+noDelete: Ja ništa ne brišem. Otvorite zapis i izbrišite ga ondje.
+canChange: Mogu i promijeniti zapis ili postavku, na primjer temu. Uvijek prvo pitam.
+xTheme: Odaberite svijetle ili tamne boje aplikacije.
+xColor: Odaberite boju gumba i ikona.
+xText: Smanjuje ili povećava tekst u aplikaciji.
+xScreen: Sprječava snimke zaslona i skriva aplikaciju na popisu nedavnih.
+xLock: Zaključava aplikaciju ako je ne dodirujete odabrano vrijeme. Uvijek se zaključava kad izađete.
+xClip: Briše kopiranu vrijednost iz međuspremnika nakon odabranog vremena.
+xFinger: Otvara trezor otiskom prsta ili licem umjesto pristupnog koda.
+xAutofill: Ispunjava spremljene prijave u drugim aplikacijama i na web-stranicama.
+words.edit: promijeni,promijenite,izmijeni,uredi,ažuriraj
+words.delete: izbriši,obriši,ukloni
+words.turnOn: uključi,uključite,upali
+words.turnOff: isključi,isključite,ugasi
+words.bigger: veći,veće,povećaj
+words.smaller: manji,manje,smanji
+words.dark: tamna tema,tamnu temu,tamni način,noćni način
+words.light: svijetla tema,svijetlu temu,svijetli način
+words.theme: tema,temu,izgled
+words.color: boja,boju
+words.textSize: veličina teksta,veličinu teksta,veličina slova,tekst,slova,font
+words.screenshot: snimka zaslona,snimke zaslona,screenshot
+words.autoLock: automatsko zaključavanje,vrijeme zaključavanja
+words.clipboard: međuspremnik
+words.finger: otisak prsta,prepoznavanje lica,biometrija
+words.passcode: pristupni kod
+words.language: jezik
+words.autofill: automatsko ispunjavanje
+words.negation: ne,nemoj,bez,nikad
+words.seconds: sekundi,sekunde,sekunda,sek
+words.also: postavi,stavi,učini,na,način,postavka,postavke,aplikacija,aplikaciju,nakon
 ''',
   r'''
 code: ro
@@ -701,6 +1077,53 @@ words.health: sigur,sigură,siguranță,securitate,scor,risc,spart,verifică
 words.count: câte,câți,total
 words.lock: blocare,amprentă,față,captură,cod
 words.hello: salut,bună,ajutor,mulțumesc
+setAsk: Pot schimba asta. Nimic nu se schimbă până nu atingeți butonul.
+setSame: Este deja setat așa.
+setUnclear: Nu am înțeles ce să schimb, așa că nu s-a schimbat nimic.
+needPasscode: Aplicația va fi mai puțin protejată, de aceea este nevoie de codul dvs. de acces.
+setDone: Gata.
+undo: Anulează
+undone: A revenit la cum era.
+undoLost: A fost schimbat din nou mai târziu, așa că l-am lăsat așa cum este.
+change: Schimbă
+on: Pornit
+off: Oprit
+ownScreen: Asta faceți dvs. pe ecranul respectiv. Eu doar îl deschid.
+openScreen: Deschide {screen}
+editAsk: Pot schimba {name}.
+editWhich: Ce înregistrare doriți să schimbați? Atingeți-o.
+editOpen: Nu am înțeles noua valoare. Formularul se deschide cu valorile salvate.
+noDelete: Eu nu șterg nimic. Deschideți înregistrarea și ștergeți-o acolo.
+canChange: Pot schimba și o înregistrare sau o setare, cum ar fi tema. Întreb întotdeauna mai întâi.
+xTheme: Alegeți culori deschise sau închise pentru aplicație.
+xColor: Alegeți culoarea butoanelor și a pictogramelor.
+xText: Face textul din aplicație mai mic sau mai mare.
+xScreen: Blochează capturile de ecran și ascunde aplicația în lista celor recente.
+xLock: Blochează aplicația când nu este atinsă pe durata aleasă. Se blochează întotdeauna când ieșiți.
+xClip: Șterge o valoare copiată din clipboard după timpul ales.
+xFinger: Deschide seiful cu amprenta sau fața în locul codului de acces.
+xAutofill: Completează datele de conectare salvate în alte aplicații și site-uri.
+words.edit: schimbă,schimba,modifică,modifica,editează,actualizează
+words.delete: șterge,elimină
+words.turnOn: pornește,activează,activeaza
+words.turnOff: oprește,dezactivează,dezactiveaza
+words.bigger: mai mare,mărește,mare
+words.smaller: mai mic,micșorează,mic
+words.dark: mod întunecat,modul întunecat,temă întunecată,tema întunecată,întunecat,mod noapte
+words.light: mod luminos,modul luminos,temă luminoasă,tema luminoasă,luminos
+words.theme: tema,temă,aspect
+words.color: culoare,culoarea
+words.textSize: mărimea textului,dimensiunea textului,text,textul,font,litere
+words.screenshot: captură de ecran,capturi de ecran,capturile de ecran,screenshot
+words.autoLock: blocare automată,blocarea automată,timp de blocare
+words.clipboard: clipboard
+words.finger: amprentă,amprenta,deblocare facială,biometrie
+words.passcode: cod de acces,codul de acces
+words.language: limba,limbă
+words.autofill: completare automată,completarea automată
+words.negation: nu,fără,niciodată
+words.seconds: secunde,secundă,sec
+words.also: pune,fă,setează,setare,setări,aplicația,aplicație,mod,modul,după,la,pe,mai
 ''',
   r'''
 code: hu
@@ -779,6 +1202,53 @@ words.health: biztonság*,biztonságos,pontszám,kockázat,feltört*,ellenőrizd
 words.count: hány,összesen
 words.lock: zár,zárolás,ujjlenyomat,arc,képernyőkép,kód
 words.hello: szia,helló,segítség,köszönöm
+setAsk: Ezt meg tudom változtatni. Semmi sem változik, amíg meg nem érinted a gombot.
+setSame: Már így van beállítva.
+setUnclear: Nem értettem, mit kell megváltoztatni, ezért semmi sem változott.
+needPasscode: Így az alkalmazás kevésbé lesz védett, ezért szükség van a belépőkódodra.
+setDone: Kész.
+undo: Visszavonás
+undone: Visszaállítva az előző állapotra.
+undoLost: Később újra megváltozott, ezért úgy hagytam, ahogy van.
+change: Módosítás
+on: Be
+off: Ki
+ownScreen: Ezt te végzed el a saját képernyőjén. Én csak megnyitom.
+openScreen: {screen} megnyitása
+editAsk: Meg tudom változtatni ezt: {name}.
+editWhich: Melyik bejegyzést szeretnéd megváltoztatni? Koppints rá.
+editOpen: Nem értettem az új értéket. Az űrlap a mentett értékekkel nyílik meg.
+noDelete: Én semmit sem törlök. Nyisd meg a bejegyzést, és ott töröld.
+canChange: Bejegyzést vagy beállítást is meg tudok változtatni, például a témát. Mindig előbb kérdezek.
+xTheme: Válassz világos vagy sötét színeket az alkalmazáshoz.
+xColor: Válaszd ki a gombok és ikonok színét.
+xText: Kisebbre vagy nagyobbra állítja az alkalmazás szövegét.
+xScreen: Letiltja a képernyőképeket, és elrejti az alkalmazást a legutóbbiak listájában.
+xLock: Zárolja az alkalmazást, ha a választott ideig nem érintik meg. Kilépéskor mindig zárolódik.
+xClip: A választott idő után törli a másolt értéket a vágólapról.
+xFinger: A belépőkód helyett ujjlenyomattal vagy arccal nyitja meg a széfet.
+xAutofill: Kitölti a mentett belépési adataidat más alkalmazásokban és webhelyeken.
+words.edit: változtasd meg,módosítsd,módosítás,cseréld,szerkeszd,frissítsd
+words.delete: töröld,törlés,távolítsd el
+words.turnOn: kapcsold be,bekapcsolás,be
+words.turnOff: kapcsold ki,kikapcsolás,ki
+words.bigger: nagyobb,nagyobbra,növeld
+words.smaller: kisebb,kisebbre,csökkentsd
+words.dark: sötét mód,sötét téma,sötét módot,sötét témát,sötét,éjszakai mód
+words.light: világos mód,világos téma,világos módot,világos témát,világos
+words.theme: téma,témát,megjelenés
+words.color: szín,színt
+words.textSize: szövegméret,betűméret,szöveg,szöveget,betű,betűk
+words.screenshot: képernyőkép,képernyőképek,képernyőképeket
+words.autoLock: automatikus zárolás,automatikus zárolást,zárolási idő
+words.clipboard: vágólap
+words.finger: ujjlenyomat,ujjlenyomatot,arcfelismerés
+words.passcode: belépőkód
+words.language: nyelv,nyelvet
+words.autofill: automatikus kitöltés
+words.negation: ne,nem,nincs,nélkül,soha
+words.seconds: másodperc,mp
+words.also: legyen,állítsd,tedd,a,az,mód,beállítás,beállítások,alkalmazás,után,kapcsold
 ''',
   r'''
 code: el
@@ -857,6 +1327,53 @@ words.health: ασφαλές,ασφαλής,ασφάλεια,βαθμολογί�
 words.count: πόσοι,πόσους,πόσες,πόσα,σύνολο
 words.lock: κλείδωμα,αποτύπωμα,πρόσωπο,στιγμιότυπο
 words.hello: γεια,καλημέρα,βοήθεια,ευχαριστώ
+setAsk: Μπορώ να το αλλάξω. Τίποτα δεν αλλάζει μέχρι να πατήσετε το κουμπί.
+setSame: Είναι ήδη ρυθμισμένο έτσι.
+setUnclear: Δεν κατάλαβα τι να αλλάξω, οπότε δεν άλλαξε τίποτα.
+needPasscode: Η εφαρμογή θα προστατεύεται λιγότερο, γι' αυτό χρειάζεται ο κωδικός πρόσβασής σας.
+setDone: Έγινε.
+undo: Αναίρεση
+undone: Επανήλθε όπως ήταν.
+undoLost: Άλλαξε ξανά αργότερα, οπότε το άφησα όπως είναι.
+change: Αλλαγή
+on: Ενεργό
+off: Ανενεργό
+ownScreen: Αυτό το κάνετε εσείς στη δική του οθόνη. Εγώ απλώς την ανοίγω.
+openScreen: Άνοιγμα: {screen}
+editAsk: Μπορώ να αλλάξω το «{name}».
+editWhich: Ποια εγγραφή θέλετε να αλλάξετε; Πατήστε την.
+editOpen: Δεν κατάλαβα τη νέα τιμή. Η φόρμα ανοίγει με τις αποθηκευμένες τιμές.
+noDelete: Δεν διαγράφω τίποτα. Ανοίξτε την εγγραφή και διαγράψτε την εκεί.
+canChange: Μπορώ επίσης να αλλάξω μια εγγραφή ή μια ρύθμιση, όπως το θέμα. Πάντα ρωτώ πρώτα.
+xTheme: Επιλέξτε ανοιχτά ή σκούρα χρώματα για την εφαρμογή.
+xColor: Επιλέξτε το χρώμα των κουμπιών και των εικονιδίων.
+xText: Κάνει το κείμενο της εφαρμογής μικρότερο ή μεγαλύτερο.
+xScreen: Αποκλείει τα στιγμιότυπα οθόνης και κρύβει την εφαρμογή στη λίστα πρόσφατων.
+xLock: Κλειδώνει την εφαρμογή όταν δεν την αγγίζετε για τον επιλεγμένο χρόνο. Κλειδώνει πάντα όταν βγαίνετε.
+xClip: Σβήνει μια αντιγραμμένη τιμή από το πρόχειρο μετά τον επιλεγμένο χρόνο.
+xFinger: Ανοίγει το θησαυροφυλάκιο με το δακτυλικό αποτύπωμα ή το πρόσωπο αντί για τον κωδικό πρόσβασης.
+xAutofill: Συμπληρώνει τα αποθηκευμένα στοιχεία σύνδεσης σε άλλες εφαρμογές και ιστοτόπους.
+words.edit: άλλαξε,αλλαγή,αλλάξτε,επεξεργασία,ενημέρωσε
+words.delete: διάγραψε,διαγραφή,σβήσε
+words.turnOn: ενεργοποίησε,ενεργοποίηση,άνοιξε,άναψε
+words.turnOff: απενεργοποίησε,απενεργοποίηση,κλείσε,σβήστο
+words.bigger: μεγαλύτερο,μεγαλύτερα,μεγάλωσε,αύξησε
+words.smaller: μικρότερο,μικρότερα,μίκρυνε,μείωσε
+words.dark: σκούρο θέμα,σκοτεινό θέμα,σκούρα λειτουργία,σκοτεινή λειτουργία,νυχτερινή λειτουργία
+words.light: ανοιχτό θέμα,φωτεινό θέμα,φωτεινή λειτουργία
+words.theme: θέμα,εμφάνιση
+words.color: χρώμα
+words.textSize: μέγεθος κειμένου,μέγεθος γραμμάτων,κείμενο,γράμματα
+words.screenshot: στιγμιότυπο οθόνης,στιγμιότυπα οθόνης,screenshot
+words.autoLock: αυτόματο κλείδωμα,χρόνος κλειδώματος
+words.clipboard: πρόχειρο
+words.finger: δακτυλικό αποτύπωμα,αποτύπωμα,αναγνώριση προσώπου
+words.passcode: κωδικός πρόσβασης,κωδικό πρόσβασης
+words.language: γλώσσα
+words.autofill: αυτόματη συμπλήρωση
+words.negation: μην,μη,δεν,όχι,χωρίς,ποτέ
+words.seconds: δευτερόλεπτα,δευτερόλεπτο,δευτ
+words.also: κάνε,βάλε,ρύθμισε,ρύθμιση,ρυθμίσεις,εφαρμογή,λειτουργία,μετά,το,τη,την,τα,σε,πιο
 ''',
   r'''
 code: ca
@@ -935,5 +1452,52 @@ words.health: segur,segura,seguretat,puntuació,risc,hackejar,comprova
 words.count: quants,quantes,total
 words.lock: bloqueig,empremta,cara,captura,codi
 words.hello: hola,ajuda,gràcies
+setAsk: Puc canviar això. No canvia res fins que toquis el botó.
+setSame: Ja està configurat així.
+setUnclear: No he entès què cal canviar, així que no s'ha canviat res.
+needPasscode: Això fa que l'aplicació estigui menys protegida, per això cal el teu codi d'accés.
+setDone: Fet.
+undo: Desfés
+undone: S'ha tornat a deixar com estava.
+undoLost: Després s'ha tornat a canviar, així que ho he deixat com està.
+change: Canvia
+on: Activat
+off: Desactivat
+ownScreen: Això ho fas tu a la seva pantalla. Jo només l'obro.
+openScreen: Obre {screen}
+editAsk: Puc canviar {name}.
+editWhich: Quin registre vols canviar? Toca'l.
+editOpen: No he entès el valor nou. El formulari s'obre amb els valors desats.
+noDelete: Jo no esborro res. Obre el registre i esborra'l allà.
+canChange: També puc canviar un registre o un ajust, com ara el tema. Sempre pregunto abans.
+xTheme: Tria colors clars o foscos per a l'aplicació.
+xColor: Tria el color dels botons i les icones.
+xText: Fa el text de l'aplicació més petit o més gran.
+xScreen: Bloqueja les captures de pantalla i amaga l'aplicació a la llista de recents.
+xLock: Bloqueja l'aplicació quan no es toca durant el temps triat. Sempre es bloqueja quan en surts.
+xClip: Esborra del porta-retalls un valor copiat després del temps triat.
+xFinger: Obre la caixa forta amb l'empremta o la cara en lloc del codi d'accés.
+xAutofill: Omple els teus inicis de sessió desats en altres aplicacions i webs.
+words.edit: canvia,canviar,edita,editar,actualitza,modifica,modificar
+words.delete: esborra,esborrar,elimina,eliminar
+words.turnOn: activa,activar,encén,encendre
+words.turnOff: desactiva,desactivar,apaga,apagar
+words.bigger: més gran,gran,augmenta,engrandeix
+words.smaller: més petit,petit,redueix
+words.dark: mode fosc,tema fosc,fosc,mode nocturn
+words.light: mode clar,tema clar,clar
+words.theme: tema,aparença
+words.color: color
+words.textSize: mida del text,mida de la lletra,text,lletra,lletres
+words.screenshot: captura de pantalla,captures de pantalla
+words.autoLock: bloqueig automàtic,temps de bloqueig
+words.clipboard: porta-retalls,porta retalls
+words.finger: empremta,empremta digital,desbloqueig facial,biometria
+words.passcode: codi d'accés
+words.language: idioma,llengua
+words.autofill: emplenament automàtic
+words.negation: no,mai,sense
+words.seconds: segons,segon,seg
+words.also: posa,posar,fes,fer,ajust,ajustos,aplicació,app,mode,després,més,el,la,els,les,l,a,al,en,de,del
 ''',
 ];

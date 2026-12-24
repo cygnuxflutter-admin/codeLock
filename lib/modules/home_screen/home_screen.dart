@@ -23,7 +23,9 @@ import 'package:code_lock/widget/code_lock_empty_state.dart';
 import 'package:code_lock/widget/code_lock_alertdialogbox.dart';
 import 'package:code_lock/widget/code_lock_native_ad.dart';
 import 'package:code_lock/widget/code_lock_exit_dialog.dart';
+import 'package:code_lock/modules/safety/safety_widgets.dart';
 import 'package:code_lock/modules/safety/simple_mode.dart';
+import 'package:code_lock/services/vault_key_service.dart';
 import 'package:code_lock/services/analytics_service.dart';
 import 'package:code_lock/services/biometric_service.dart';
 import 'package:code_lock/services/shortcut_service.dart';
@@ -909,6 +911,14 @@ class CatMainDashboard extends GetView<HomeScreenController> {
                                 ),
                               ),
                             ),
+                            if (VaultKeyService.usesSharedKey)
+                              SliverToBoxAdapter(
+                                child: Padding(
+                                  padding: EdgeInsets.fromLTRB(
+                                      horizontalPad, 0, horizontalPad, 18),
+                                  child: const SharedKeyNote(),
+                                ),
+                              ),
                             SliverToBoxAdapter(
                               child: Padding(
                                 padding: EdgeInsets.fromLTRB(

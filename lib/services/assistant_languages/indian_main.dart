@@ -77,6 +77,53 @@ words.health: secure,security,safe,safety,score,health,audit,check,hack,hacked,r
 words.count: many,count,total
 words.lock: lock,autolock,fingerprint,face,biometric,screenshot,screenshots,passcode
 words.hello: hi,hello,hey,help,thanks
+setAsk: I can change this. Nothing changes until you tap the button.
+setSame: It is already set like this.
+setUnclear: I could not tell what to change, so nothing was changed.
+needPasscode: This makes the app less protected, so your passcode is needed.
+setDone: Done.
+undo: Undo
+undone: Changed back.
+undoLost: It was changed again later, so I left it as it is.
+change: Change
+on: On
+off: Off
+ownScreen: You do this yourself on its own screen. I only open it.
+openScreen: Open {screen}
+editAsk: I can change {name}.
+editWhich: Which record do you want to change? Tap it.
+editOpen: I could not tell the new value. The form opens with the saved values.
+noDelete: I do not delete anything. Open the record and delete it there.
+canChange: I can also change a record or a setting, such as the theme. I always ask first.
+xTheme: Choose light or dark colors for the app.
+xColor: Choose the color of buttons and icons.
+xText: Makes the text in the app smaller or bigger.
+xScreen: Blocks screenshots and hides the app in the list of recent apps.
+xLock: Locks the app when it is not touched for the chosen time. It always locks when you leave the app.
+xClip: Clears a copied value from the clipboard after the chosen time.
+xFinger: Opens the vault with your fingerprint or face instead of the passcode.
+xAutofill: Fills your saved logins in other apps and websites.
+words.edit: change,edit,update,replace,modify
+words.delete: delete,remove,erase
+words.turnOn: on,enable,activate,allow
+words.turnOff: off,disable,deactivate,block
+words.bigger: bigger,larger,large,big,increase
+words.smaller: smaller,small,decrease,reduce
+words.dark: dark mode,dark theme,dark,night mode
+words.light: light mode,light theme,light,day mode
+words.theme: theme,appearance
+words.color: color,colour,accent color,accent colour,accent
+words.textSize: text size,font size,text,font,letters
+words.screenshot: screenshot,screenshots
+words.autoLock: auto lock,autolock,auto-lock,lock timer,lock time,lock after,lock interval
+words.clipboard: clipboard
+words.finger: fingerprint,fingerprint unlock,face unlock,biometric,biometric unlock,biometrics
+words.passcode: passcode,master password,app pin
+words.language: language
+words.autofill: autofill,auto fill
+words.negation: not,no,never,don't,dont,doesn't,without,isn't,stop,cancel
+words.seconds: seconds,second,sec,secs,s
+words.also: make,set,switch,turn,clear,put,mode,setting,settings,use,change,it,app,after,size,mode,them,now
 ''',
   r'''
 code: gu
@@ -155,6 +202,53 @@ words.health: સુરક્ષા,સુરક્ષિત,સલામત,સ
 words.count: કેટલા,કેટલી,કેટલાં,કુલ
 words.lock: લોક,ફિંગરપ્રિન્ટ,ફેસ,સ્ક્રીનશોટ,પાસકોડ,લૉક
 words.hello: નમસ્તે,હેલો,હાય,મદદ,કેમ છો,આભાર
+setAsk: હું આ બદલી શકું છું. તમે બટન દબાવો ત્યાં સુધી કંઈ બદલાશે નહીં.
+setSame: આ પહેલેથી જ આવું સેટ છે.
+setUnclear: શું બદલવું છે તે સમજાયું નહીં, તેથી કંઈ બદલ્યું નથી.
+needPasscode: આનાથી એપની સુરક્ષા ઓછી થાય છે, તેથી તમારો પાસકોડ જોઈશે.
+setDone: થઈ ગયું.
+undo: પાછું કરો
+undone: પહેલાં જેવું કરી દીધું.
+undoLost: પછી તેમાં ફરી ફેરફાર થયો છે, તેથી મેં તેને જેમ છે તેમ રાખ્યું છે.
+change: બદલો
+on: ચાલુ
+off: બંધ
+ownScreen: આ તમારે પોતે તેની સ્ક્રીન પર કરવાનું છે. હું ફક્ત તે ખોલી આપું છું.
+openScreen: {screen} ખોલો
+editAsk: હું {name} બદલી શકું છું.
+editWhich: કયો રેકોર્ડ બદલવો છે? તેના પર ટેપ કરો.
+editOpen: નવી વિગત સમજાઈ નહીં. ફોર્મ સાચવેલી વિગતો સાથે ખુલશે.
+noDelete: હું કંઈ ડિલીટ કરતો નથી. રેકોર્ડ ખોલો અને ત્યાંથી ડિલીટ કરો.
+canChange: હું રેકોર્ડ અથવા થીમ જેવું સેટિંગ પણ બદલી શકું છું. દરેક વખતે પહેલાં પૂછું છું.
+xTheme: એપ માટે લાઇટ કે ડાર્ક રંગ પસંદ કરો.
+xColor: બટન અને આઇકનનો રંગ પસંદ કરો.
+xText: એપનું લખાણ નાનું કે મોટું કરે છે.
+xScreen: સ્ક્રીનશોટ રોકે છે અને તાજેતરની એપની યાદીમાં એપ છુપાવે છે.
+xLock: પસંદ કરેલા સમય સુધી એપને અડો નહીં તો તે લોક થાય છે. એપ છોડો ત્યારે તે હંમેશાં લોક થાય છે.
+xClip: કૉપિ કરેલી વિગત પસંદ કરેલા સમય પછી ક્લિપબોર્ડમાંથી ભૂંસે છે.
+xFinger: પાસકોડને બદલે ફિંગરપ્રિન્ટ કે ચહેરાથી તિજોરી ખોલે છે.
+xAutofill: બીજી એપ અને વેબસાઇટમાં તમારા સાચવેલા લોગિન ભરી આપે છે.
+words.edit: બદલો,બદલવો,બદલવી,બદલવું,બદલી,બદલ,ફેરફાર,સુધારો,અપડેટ
+words.delete: ડિલીટ,ડીલીટ,કાઢી નાખો,ભૂંસો,ભૂંસી નાખો
+words.turnOn: ચાલુ,ઓન
+words.turnOff: બંધ,ઓફ
+words.bigger: મોટા,મોટું,મોટો,મોટી,વધારો
+words.smaller: નાના,નાનું,નાનો,નાની,ઘટાડો
+words.dark: ડાર્ક મોડ,ડાર્ક થીમ,ડાર્ક,નાઇટ મોડ
+words.light: લાઇટ મોડ,લાઇટ થીમ,લાઇટ,લાઈટ મોડ,લાઈટ
+words.theme: થીમ
+words.color: રંગ,કલર
+words.textSize: અક્ષર,લખાણ,ફોન્ટ,અક્ષરનું કદ
+words.screenshot: સ્ક્રીનશોટ,સ્ક્રીનશૉટ
+words.autoLock: ઓટો લોક,ઓટોલોક,ઑટો લૉક,લોક ટાઇમ,લોક ટાઇમર
+words.clipboard: ક્લિપબોર્ડ
+words.finger: ફિંગરપ્રિન્ટ,ફિંગર પ્રિન્ટ,ફેસ અનલોક,બાયોમેટ્રિક
+words.passcode: પાસકોડ
+words.language: ભાષા
+words.autofill: ઓટોફિલ,ઓટો ફિલ
+words.negation: નહીં,નહિ,ન,ના,નથી,મત,રહેવા
+words.seconds: સેકન્ડ,સેકંડ
+words.also: કરો,કરી,દો,આપો,કર,કરવું,કરવો,કરવી,સેટ,મોડ,સેટિંગ,એપ,એપનું,એપની,પછી,રાખો,ને
 ''',
   r'''
 code: gu-Latn
@@ -233,6 +327,53 @@ words.health: surakshit,suraksha,salamat,safe,secure,security,score,hack,jokham,
 words.count: ketla,ketli,kul
 words.lock: lock,fingerprint,face,screenshot,passcode
 words.hello: kem chho,namaste,madad,aabhar
+setAsk: Hu aa badli shaku chhu. Tame button dabavo tya sudhi kai badlashe nahi.
+setSame: Aa pahelethi j aavu set chhe.
+setUnclear: Shu badalvu chhe te samjayu nahi, tethi kai badlyu nathi.
+needPasscode: Aanathi app ni suraksha ochhi thay chhe, tethi tamaro passcode joishe.
+setDone: Thai gayu.
+undo: Pachhu karo
+undone: Pahela jevu kari didhu.
+undoLost: Pachhi tema fari ferfar thayo chhe, tethi me tene jem chhe tem rakhyu chhe.
+change: Badlo
+on: Chalu
+off: Bandh
+ownScreen: Aa tamare pote teni screen par karvanu chhe. Hu fakt te kholi aapu chhu.
+openScreen: {screen} kholo
+editAsk: Hu {name} badli shaku chhu.
+editWhich: Kayo record badalvo chhe? Tena par tap karo.
+editOpen: Navi vigat samjai nahi. Form sachveli vigato sathe khulshe.
+noDelete: Hu kai delete karto nathi. Record kholo ane tyathi delete karo.
+canChange: Hu record athva theme jevu setting pan badli shaku chhu. Darek vakhte pahela puchhu chhu.
+xTheme: App mate light ke dark rang pasand karo.
+xColor: Button ane icon no rang pasand karo.
+xText: App nu lakhan nanu ke motu kare chhe.
+xScreen: Screenshot roke chhe ane tajetar ni app ni yadi ma app chhupave chhe.
+xLock: Pasand karela samay sudhi app ne ado nahi to te lock thay chhe. App chhodo tyare te hammesha lock thay chhe.
+xClip: Copy kareli vigat pasand karela samay pachhi clipboard mathi bhuse chhe.
+xFinger: Passcode ne badle fingerprint ke chahera thi tijori khole chhe.
+xAutofill: Biji app ane website ma tamara sachvela login bhari aape chhe.
+words.edit: badlo,badalvo,badalvi,badalvu,badli,badal,badlavo,change,chagne,edit,update,ferfar,sudharo
+words.delete: delete,kadhi nakho,bhuso
+words.turnOn: chalu,on,start
+words.turnOff: bandh,off
+words.bigger: mota,motu,moto,moti,vadharo
+words.smaller: nana,nanu,nano,nani,ghatado
+words.dark: dark mode,dark theme,dark,night mode
+words.light: light mode,light theme,light
+words.theme: theme,theam,thim
+words.color: rang,color,colour
+words.textSize: akshar,lakhan,font,text,font size,text size
+words.screenshot: screenshot,screenshots
+words.autoLock: auto lock,autolock,lock time,lock timer
+words.clipboard: clipboard
+words.finger: fingerprint,finger print,finger,face unlock,biometric
+words.passcode: passcode
+words.language: bhasha,language
+words.autofill: autofill,auto fill
+words.negation: nahi,nahin,na,nathi,mat,raheva,not,dont,don't,no nahi
+words.seconds: second,seconds,sec
+words.also: karo,kari,kar,karvu,karvo,karvi,do,de,aapo,aap,set,mode,setting,app,pachhi,rakho,ne,nu,no,ni
 ''',
   r'''
 code: hi
@@ -311,6 +452,53 @@ words.health: सुरक्षा,सुरक्षित,सिक्यो�
 words.count: कितने,कितनी,कुल
 words.lock: लॉक,फिंगरप्रिंट,फेस,स्क्रीनशॉट,पासकोड
 words.hello: नमस्ते,हेलो,हाय,मदद,धन्यवाद,शुक्रिया
+setAsk: मैं इसे बदल सकता हूँ। जब तक आप बटन नहीं दबाते, कुछ नहीं बदलेगा।
+setSame: यह पहले से ही ऐसे सेट है।
+setUnclear: क्या बदलना है यह समझ नहीं आया, इसलिए कुछ नहीं बदला।
+needPasscode: इससे ऐप की सुरक्षा कम होती है, इसलिए आपका पासकोड चाहिए।
+setDone: हो गया।
+undo: वापस करें
+undone: पहले जैसा कर दिया।
+undoLost: बाद में इसे फिर बदला गया, इसलिए मैंने इसे वैसा ही रहने दिया।
+change: बदलें
+on: चालू
+off: बंद
+ownScreen: यह आपको उसकी स्क्रीन पर खुद करना है। मैं केवल उसे खोलता हूँ।
+openScreen: {screen} खोलें
+editAsk: मैं {name} बदल सकता हूँ।
+editWhich: कौन सा रिकॉर्ड बदलना है? उस पर टैप करें।
+editOpen: नई जानकारी समझ नहीं आई। फ़ॉर्म सहेजी हुई जानकारी के साथ खुलेगा।
+noDelete: मैं कुछ डिलीट नहीं करता। रिकॉर्ड खोलें और वहाँ से डिलीट करें।
+canChange: मैं कोई रिकॉर्ड या थीम जैसी सेटिंग भी बदल सकता हूँ। हर बार पहले पूछता हूँ।
+xTheme: ऐप के लिए लाइट या डार्क रंग चुनें।
+xColor: बटन और आइकन का रंग चुनें।
+xText: ऐप के अक्षर छोटे या बड़े करता है।
+xScreen: स्क्रीनशॉट रोकता है और हाल के ऐप की सूची में ऐप को छिपाता है।
+xLock: चुने हुए समय तक ऐप को न छूने पर उसे लॉक करता है। ऐप छोड़ने पर वह हमेशा लॉक होता है।
+xClip: कॉपी की गई जानकारी को चुने हुए समय के बाद क्लिपबोर्ड से मिटाता है।
+xFinger: पासकोड की जगह फिंगरप्रिंट या चेहरे से तिजोरी खोलता है।
+xAutofill: दूसरे ऐप और वेबसाइट में आपके सहेजे हुए लॉगिन भरता है।
+words.edit: बदलो,बदलें,बदलना,बदल,बदलिए,अपडेट,सुधारो
+words.delete: डिलीट,हटाओ,हटाएं,मिटाओ,मिटाएं
+words.turnOn: चालू,ऑन,शुरू
+words.turnOff: बंद,ऑफ,बन्द
+words.bigger: बड़ा,बड़े,बड़ी,बढ़ाओ,बढ़ाएं
+words.smaller: छोटा,छोटे,छोटी,घटाओ,घटाएं
+words.dark: डार्क मोड,डार्क थीम,डार्क,नाइट मोड
+words.light: लाइट मोड,लाइट थीम,लाइट
+words.theme: थीम
+words.color: रंग,कलर
+words.textSize: अक्षर,फॉन्ट,फ़ॉन्ट,टेक्स्ट
+words.screenshot: स्क्रीनशॉट,स्क्रीनशाट
+words.autoLock: ऑटो लॉक,ऑटोलॉक,लॉक टाइम,लॉक टाइमर
+words.clipboard: क्लिपबोर्ड
+words.finger: फिंगरप्रिंट,फ़िंगरप्रिंट,फेस अनलॉक,बायोमेट्रिक
+words.passcode: पासकोड
+words.language: भाषा
+words.autofill: ऑटोफिल,ऑटो फिल
+words.negation: नहीं,न,ना,मत,नही
+words.seconds: सेकंड,सेकेंड
+words.also: करो,करें,कर,दो,दें,कीजिए,करना,सेट,मोड,सेटिंग,ऐप,एप,बाद,रखो,को,का,की,के
 ''',
   r'''
 code: hi-Latn
@@ -389,5 +577,52 @@ words.health: surakshit,suraksha,safe,secure,security,score,hack,khatra,jaancho
 words.count: kitne,kitni,kul
 words.lock: lock,fingerprint,face,screenshot,passcode
 words.hello: namaste,madad,dhanyavad,shukriya
+setAsk: Main ise badal sakta hoon. Jab tak aap button nahi dabate, kuch nahi badlega.
+setSame: Yeh pehle se hi aise set hai.
+setUnclear: Kya badalna hai yeh samajh nahi aaya, isliye kuch nahi badla.
+needPasscode: Isse app ki suraksha kam hoti hai, isliye aapka passcode chahiye.
+setDone: Ho gaya.
+undo: Wapas karo
+undone: Pehle jaisa kar diya.
+undoLost: Baad mein ise phir badla gaya, isliye maine ise waisa hi rehne diya.
+change: Badlo
+on: Chalu
+off: Band
+ownScreen: Yeh aapko uski screen par khud karna hai. Main sirf use kholta hoon.
+openScreen: {screen} kholo
+editAsk: Main {name} badal sakta hoon.
+editWhich: Kaunsa record badalna hai? Us par tap karo.
+editOpen: Nayi jaankari samajh nahi aayi. Form saved jaankari ke saath khulega.
+noDelete: Main kuch delete nahi karta. Record kholo aur wahan se delete karo.
+canChange: Main koi record ya theme jaisi setting bhi badal sakta hoon. Har baar pehle poochta hoon.
+xTheme: App ke liye light ya dark rang chuno.
+xColor: Button aur icon ka rang chuno.
+xText: App ke akshar chhote ya bade karta hai.
+xScreen: Screenshot rokta hai aur haal ke apps ki list mein app ko chhupata hai.
+xLock: Chune hue samay tak app ko na chhoone par use lock karta hai. App chhodne par woh hamesha lock hota hai.
+xClip: Copy ki gayi jaankari ko chune hue samay ke baad clipboard se mitata hai.
+xFinger: Passcode ki jagah fingerprint ya chehre se tijori kholta hai.
+xAutofill: Doosre app aur website mein aapke saved login bharta hai.
+words.edit: badlo,badle,badalna,badal,badliye,change,edit,update,sudharo
+words.delete: delete,hatao,mitao
+words.turnOn: chalu,on,shuru
+words.turnOff: band,off,bandh
+words.bigger: bada,bade,badi,badhao
+words.smaller: chhota,chhote,chhoti,chota,chote,ghatao
+words.dark: dark mode,dark theme,dark,night mode
+words.light: light mode,light theme,light
+words.theme: theme,thim
+words.color: rang,color,colour
+words.textSize: akshar,font,text,font size,text size
+words.screenshot: screenshot,screenshots
+words.autoLock: auto lock,autolock,lock time,lock timer
+words.clipboard: clipboard
+words.finger: fingerprint,finger print,face unlock,biometric
+words.passcode: passcode
+words.language: bhasha,language
+words.autofill: autofill,auto fill
+words.negation: nahi,nahin,na,mat,not,dont,don't
+words.seconds: second,seconds,sec
+words.also: karo,karen,kare,kar,do,de,kijiye,karna,set,mode,setting,app,baad,rakho,ko,ka,ki,ke
 ''',
 ];

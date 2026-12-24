@@ -36,6 +36,15 @@ class _FakeAppDataBase implements AppDataBase {
   }
 
   @override
+  Future<void> updateRecord(String titleId, Map<String, dynamic>? title,
+      List<Map<String, dynamic>> descriptions) async {
+    for (final row in descriptions) {
+      await updateDescription(row, Tables.descriptions, '${row['VALUE_ID']}');
+    }
+    if (title != null) await updateTitle(title, Tables.titles, titleId);
+  }
+
+  @override
   Future<int> updateTitle(
       Map<String, dynamic> data, String table, String id) async {
     updatedTitles.add(Map<String, dynamic>.from(data));

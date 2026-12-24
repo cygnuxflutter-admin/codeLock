@@ -6,6 +6,7 @@ import 'package:code_lock/custom/field_validation_helper.dart';
 import 'package:code_lock/custom/string/code_lock_string.dart';
 import 'package:code_lock/models/get_database/get_description.dart';
 import 'package:code_lock/modules/language_select/language_screen_controller.dart';
+import 'package:code_lock/modules/info_add_value_screen/prefill_note.dart';
 import 'package:code_lock/modules/safety/safety_widgets.dart';
 import 'package:code_lock/services/vault_share_helper.dart';
 import 'package:code_lock/widget/code_lock_checkbox.dart';
@@ -210,7 +211,10 @@ class DescriptionScreen extends GetView<DescriptionScreenController> {
 
     return KeyedSubtree(
       key: ValueKey(data.valueId ?? '${data.subId}_$index'),
-      child: fieldWidget,
+      child: FilledSecretField(
+        isFilled: controller.filledSecrets.contains(data),
+        child: fieldWidget,
+      ),
     );
   }
 
@@ -242,7 +246,7 @@ class DescriptionScreen extends GetView<DescriptionScreenController> {
     void finishAfterSave() {
       FocusManager.instance.primaryFocus?.unfocus();
       if (controller.startedInEditMode) {
-        Get.back();
+        Get.back(result: true);
       } else {
         controller.enable.value = false;
       }
@@ -466,6 +470,13 @@ class DescriptionScreen extends GetView<DescriptionScreenController> {
                                               ),
                                             ),
                                           ],
+                                          if (controller.enable.value)
+                                            PrefillNote(
+                                              filledCount:
+                                                  controller.filledCount,
+                                              hasNoFieldForSecret: controller
+                                                  .hasNoFieldForSecret,
+                                            ),
                                           const SizedBox(height: 10),
                                           if (!hideTitleField) ...[
                                             Info_textField(

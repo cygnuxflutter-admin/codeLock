@@ -56,16 +56,10 @@ class _PhotoDb implements AppDataBase {
   }
 
   @override
-  Future<int> updateDescription(
-      Map<String, dynamic> values, String table, String id) async {
+  Future<void> updateRecord(String titleId, Map<String, dynamic>? title,
+      List<Map<String, dynamic>> descriptions) async {
     if (isBroken) throw const FileSystemException('disk full');
-    return 1;
   }
-
-  @override
-  Future<int> updateTitle(
-          Map<String, dynamic> values, String table, String id) async =>
-      1;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -193,7 +187,8 @@ void main() {
       await deleteBackupCopiesIn(folder);
       expect(file('backup.zip').existsSync(), isFalse);
       expect(file('restore.zip').existsSync(), isFalse);
-      expect(file('CodeLock_Backup_20260101_101010.cdlk').existsSync(), isFalse);
+      expect(
+          file('CodeLock_Backup_20260101_101010.cdlk').existsSync(), isFalse);
       expect(file('other.txt').existsSync(), isTrue);
       expect(file('app_data/Pocket.sqlite').existsSync(), isTrue);
     });
@@ -303,7 +298,8 @@ void main() {
           GetPage(
             name: AppRoutes.ChangeCodeLockScreen,
             page: () => const ChangeCodeLockScreen(),
-            binding: BindingsBuilder.put(() => ChangeCodeLockScreenController()),
+            binding:
+                BindingsBuilder.put(() => ChangeCodeLockScreenController()),
           ),
         ],
       ));
@@ -319,8 +315,7 @@ void main() {
     testWidgets('a finished backup closes its own window, not the lock',
         (tester) async {
       await start(tester);
-      final progress =
-          ProgressDialog.show(Get.key.currentState!, 'Backing up');
+      final progress = ProgressDialog.show(Get.key.currentState!, 'Backing up');
       await settle(tester);
       MasterPassword.ask();
       await settle(tester);

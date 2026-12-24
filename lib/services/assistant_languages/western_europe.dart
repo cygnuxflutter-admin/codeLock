@@ -77,6 +77,53 @@ words.health: seguro,segura,seguros,seguras,seguridad,puntuación,riesgo,hackear
 words.count: cuántos,cuántas,total
 words.lock: bloqueo,bloquear,huella,rostro,cara,captura,capturas,código
 words.hello: hola,ayuda,gracias,buenas
+setAsk: Puedo cambiar esto. Nada cambia hasta que toques el botón.
+setSame: Ya está configurado así.
+setUnclear: No entendí qué cambiar, así que no se cambió nada.
+needPasscode: Esto hace que la app esté menos protegida, por eso necesito tu código de acceso.
+setDone: Hecho.
+undo: Deshacer
+undone: Se ha vuelto a como estaba.
+undoLost: Se cambió de nuevo más tarde, así que lo dejé como está.
+change: Cambiar
+on: Activado
+off: Desactivado
+ownScreen: Esto lo haces tú en su propia pantalla. Yo solo la abro.
+openScreen: Abrir {screen}
+editAsk: Puedo cambiar {name}.
+editWhich: ¿Qué registro quieres cambiar? Tócalo.
+editOpen: No entendí el valor nuevo. El formulario se abre con los valores guardados.
+noDelete: Yo no borro nada. Abre el registro y bórralo allí.
+canChange: También puedo cambiar un registro o un ajuste, como el tema. Siempre pregunto antes.
+xTheme: Elige colores claros u oscuros para la app.
+xColor: Elige el color de los botones y los iconos.
+xText: Hace el texto de la app más pequeño o más grande.
+xScreen: Bloquea las capturas de pantalla y oculta la app en la lista de apps recientes.
+xLock: Bloquea la app cuando no se toca durante el tiempo elegido. Siempre se bloquea al salir de la app.
+xClip: Borra del portapapeles un valor copiado después del tiempo elegido.
+xFinger: Abre la bóveda con tu huella o tu cara en lugar del código de acceso.
+xAutofill: Rellena tus datos de acceso guardados en otras apps y sitios web.
+words.edit: cambia,cambiar,cambie,edita,editar,actualiza,actualizar,modifica,modificar
+words.delete: borra,borrar,elimina,eliminar
+words.turnOn: activa,activar,enciende,encender,activado
+words.turnOff: desactiva,desactivar,apaga,apagar,desactivado
+words.bigger: más grande,grande,grandes,aumenta,aumentar,agranda
+words.smaller: más pequeño,más pequeña,pequeño,pequeña,reduce,reducir
+words.dark: modo oscuro,tema oscuro,oscuro,modo noche
+words.light: modo claro,tema claro,claro
+words.theme: tema,apariencia
+words.color: color
+words.textSize: tamaño del texto,tamaño de letra,tamaño de la letra,texto,letra,letras,fuente
+words.screenshot: captura de pantalla,capturas de pantalla,capturas
+words.autoLock: bloqueo automático,tiempo de bloqueo,autobloqueo
+words.clipboard: portapapeles
+words.finger: huella,huella digital,desbloqueo facial,biometría
+words.passcode: código de acceso
+words.language: idioma
+words.autofill: autocompletar,autorrelleno
+words.negation: no,nunca,sin,tampoco
+words.seconds: segundos,segundo,seg
+words.also: pon,poner,haz,hacer,ajuste,ajustes,app,modo,después,más,el,la,los,las,a,en,de,del
 ''',
   r'''
 code: pt
@@ -155,6 +202,53 @@ words.health: seguro,segura,seguros,seguras,segurança,pontuação,risco,hackear
 words.count: quantos,quantas,total
 words.lock: bloqueio,bloquear,digital,rosto,captura,capturas,código
 words.hello: olá,oi,ajuda,obrigado,obrigada
+setAsk: Posso mudar isto. Nada muda até você tocar no botão.
+setSame: Já está definido assim.
+setUnclear: Não entendi o que mudar, então nada foi mudado.
+needPasscode: Isto deixa o app menos protegido, por isso preciso do seu código de acesso.
+setDone: Pronto.
+undo: Desfazer
+undone: Voltou a ser como antes.
+undoLost: Isto foi mudado de novo depois, então deixei como está.
+change: Mudar
+on: Ativado
+off: Desativado
+ownScreen: Isto você faz na tela própria. Eu apenas a abro.
+openScreen: Abrir {screen}
+editAsk: Posso mudar {name}.
+editWhich: Qual registro você quer mudar? Toque nele.
+editOpen: Não entendi o novo valor. O formulário abre com os valores salvos.
+noDelete: Eu não apago nada. Abra o registro e apague-o lá.
+canChange: Também posso mudar um registro ou uma configuração, como o tema. Sempre pergunto antes.
+xTheme: Escolha cores claras ou escuras para o app.
+xColor: Escolha a cor dos botões e ícones.
+xText: Deixa o texto do app menor ou maior.
+xScreen: Bloqueia capturas de tela e oculta o app na lista de apps recentes.
+xLock: Bloqueia o app quando ele não é tocado durante o tempo escolhido. Ele sempre bloqueia quando você sai do app.
+xClip: Apaga um valor copiado da área de transferência depois do tempo escolhido.
+xFinger: Abre o cofre com sua digital ou seu rosto em vez do código de acesso.
+xAutofill: Preenche seus logins salvos em outros apps e sites.
+words.edit: mude,mudar,muda,altere,alterar,altera,edite,editar,atualize,atualizar,trocar,troque
+words.delete: apague,apagar,exclua,excluir,remova,remover
+words.turnOn: ative,ativar,ativa,ligue,ligar,liga,ativado
+words.turnOff: desative,desativar,desativa,desligue,desligar,desliga,desativado
+words.bigger: maior,aumente,aumentar,grande
+words.smaller: menor,diminua,diminuir,reduza,reduzir,pequeno
+words.dark: modo escuro,tema escuro,escuro,modo noturno
+words.light: modo claro,tema claro,claro
+words.theme: tema,aparência
+words.color: cor
+words.textSize: tamanho do texto,tamanho da letra,tamanho da fonte,texto,letra,letras,fonte
+words.screenshot: captura de tela,capturas de tela,capturas de ecrã
+words.autoLock: bloqueio automático,tempo de bloqueio
+words.clipboard: área de transferência
+words.finger: digital,impressão digital,desbloqueio facial,biometria
+words.passcode: código de acesso
+words.language: idioma
+words.autofill: preenchimento automático
+words.negation: não,nunca,sem,nem
+words.seconds: segundos,segundo,seg
+words.also: coloque,colocar,deixe,deixar,faça,configuração,configurações,app,modo,depois,mais,o,a,os,as,em,de,do,da,para
 ''',
   r'''
 code: fr
@@ -233,6 +327,53 @@ words.health: sûr,sûre,sécurité,sécurisé,protégé,protégée,score,risque
 words.count: combien,total
 words.lock: verrouillage,verrouiller,empreinte,visage,capture,captures,code
 words.hello: bonjour,salut,aide,merci
+setAsk: Je peux changer cela. Rien ne change tant que vous ne touchez pas le bouton.
+setSame: C'est déjà réglé ainsi.
+setUnclear: Je n'ai pas compris quoi changer, donc rien n'a été modifié.
+needPasscode: L'application sera moins protégée, votre code d'accès est donc nécessaire.
+setDone: C'est fait.
+undo: Annuler
+undone: Remis comme avant.
+undoLost: Cela a été modifié à nouveau ensuite, je l'ai donc laissé tel quel.
+change: Changer
+on: Activé
+off: Désactivé
+ownScreen: Vous faites cela vous-même sur son écran. Je ne fais que l'ouvrir.
+openScreen: Ouvrir {screen}
+editAsk: Je peux modifier {name}.
+editWhich: Quelle fiche voulez-vous modifier ? Touchez-la.
+editOpen: Je n'ai pas compris la nouvelle valeur. Le formulaire s'ouvre avec les valeurs enregistrées.
+noDelete: Je ne supprime rien. Ouvrez la fiche et supprimez-la là.
+canChange: Je peux aussi modifier une fiche ou un réglage, comme le thème. Je demande toujours avant.
+xTheme: Choisissez des couleurs claires ou sombres pour l'application.
+xColor: Choisissez la couleur des boutons et des icônes.
+xText: Rend le texte de l'application plus petit ou plus grand.
+xScreen: Bloque les captures d'écran et masque l'application dans la liste des applications récentes.
+xLock: Verrouille l'application quand elle n'est pas touchée pendant la durée choisie. Elle se verrouille toujours quand vous la quittez.
+xClip: Efface une valeur copiée du presse-papiers après la durée choisie.
+xFinger: Ouvre le coffre avec votre empreinte ou votre visage au lieu du code d'accès.
+xAutofill: Remplit vos identifiants enregistrés dans d'autres applications et sites web.
+words.edit: change,changer,changez,modifie,modifier,modifiez,mets à jour,mettre à jour
+words.delete: supprime,supprimer,supprimez,efface,effacer
+words.turnOn: active,activer,activez,allume,allumer,activé
+words.turnOff: désactive,désactiver,désactivez,éteins,éteindre,désactivé
+words.bigger: plus grand,plus grande,plus gros,agrandir,agrandis,augmente,augmenter
+words.smaller: plus petit,plus petite,réduire,réduis,diminue,diminuer
+words.dark: mode sombre,thème sombre,sombre,mode nuit
+words.light: mode clair,thème clair,clair
+words.theme: thème,apparence
+words.color: couleur
+words.textSize: taille du texte,taille de la police,texte,police,lettres
+words.screenshot: capture d'écran,captures d'écran
+words.autoLock: verrouillage automatique,délai de verrouillage
+words.clipboard: presse-papiers,presse papiers
+words.finger: empreinte,empreinte digitale,déverrouillage facial,biométrie
+words.passcode: code d'accès
+words.language: langue
+words.autofill: remplissage automatique,saisie automatique
+words.negation: ne,pas,n,jamais,sans,non,aucun
+words.seconds: secondes,seconde,sec
+words.also: mets,mettre,mettez,rends,rendre,réglage,réglages,application,appli,mode,après,le,la,les,l,en,de,du,des,à,sur,au
 ''',
   r'''
 code: de
@@ -311,6 +452,53 @@ words.health: sicher,sichere,sicheres,sicherheit,risiko,gehackt,hacken,prüfe,pr
 words.count: viele,anzahl,insgesamt
 words.lock: sperre,sperren,fingerabdruck,gesicht,screenshot,screenshots,code
 words.hello: hallo,hilfe,danke,moin,servus
+setAsk: Ich kann das ändern. Es ändert sich nichts, bis du auf die Taste tippst.
+setSame: Das ist bereits so eingestellt.
+setUnclear: Ich habe nicht verstanden, was geändert werden soll, deshalb wurde nichts geändert.
+needPasscode: Die App ist dann weniger geschützt, deshalb wird dein Zugangscode gebraucht.
+setDone: Erledigt.
+undo: Rückgängig
+undone: Wieder wie vorher.
+undoLost: Das wurde später noch einmal geändert, deshalb habe ich es so gelassen.
+change: Ändern
+on: Ein
+off: Aus
+ownScreen: Das machst du selbst auf dem eigenen Bildschirm dafür. Ich öffne ihn nur.
+openScreen: {screen} öffnen
+editAsk: Ich kann {name} ändern.
+editWhich: Welchen Eintrag möchtest du ändern? Tippe ihn an.
+editOpen: Ich habe den neuen Wert nicht verstanden. Das Formular öffnet sich mit den gespeicherten Werten.
+noDelete: Ich lösche nichts. Öffne den Eintrag und lösche ihn dort.
+canChange: Ich kann auch einen Eintrag oder eine Einstellung ändern, zum Beispiel das Design. Ich frage immer vorher.
+xTheme: Wähle helle oder dunkle Farben für die App.
+xColor: Wähle die Farbe der Tasten und Symbole.
+xText: Macht den Text in der App kleiner oder größer.
+xScreen: Verhindert Screenshots und verbirgt die App in der Liste der letzten Apps.
+xLock: Sperrt die App, wenn sie für die gewählte Zeit nicht berührt wird. Beim Verlassen der App wird sie immer gesperrt.
+xClip: Löscht einen kopierten Wert nach der gewählten Zeit aus der Zwischenablage.
+xFinger: Öffnet den Tresor mit Fingerabdruck oder Gesicht statt mit dem Zugangscode.
+xAutofill: Füllt deine gespeicherten Zugangsdaten in anderen Apps und Websites aus.
+words.edit: ändere,ändern,änder,bearbeite,bearbeiten,aktualisiere,aktualisieren
+words.delete: lösche,löschen,entferne,entfernen
+words.turnOn: ein,einschalten,aktiviere,aktivieren,an,anschalten
+words.turnOff: aus,ausschalten,deaktiviere,deaktivieren,abschalten
+words.bigger: größer,vergrößern,vergrößere,groß
+words.smaller: kleiner,verkleinern,verkleinere,klein
+words.dark: dunkelmodus,dunkler modus,dunkles design,dunkel,nachtmodus,dark mode
+words.light: hellmodus,heller modus,helles design,hell,light mode
+words.theme: design,theme,thema,darstellung
+words.color: farbe
+words.textSize: textgröße,schriftgröße,schrift,text
+words.screenshot: screenshot,screenshots,bildschirmfotos
+words.autoLock: automatische sperre,sperrzeit
+words.clipboard: zwischenablage
+words.finger: fingerabdruck,gesichtserkennung,biometrie
+words.passcode: zugangscode
+words.language: sprache
+words.autofill: autofill,automatisches ausfüllen
+words.negation: nicht,kein,keine,nie,ohne,nein
+words.seconds: sekunden,sekunde,sek
+words.also: schalte,schalten,stelle,stell,mach,mache,setze,auf,einstellung,einstellungen,app,modus,nach,den,die,das,der,dem,zu
 ''',
   r'''
 code: it
@@ -389,6 +577,53 @@ words.health: sicuro,sicura,sicuri,sicure,sicurezza,punteggio,rischio,hackerare,
 words.count: quanti,quante,totale
 words.lock: blocco,bloccare,impronta,volto,screenshot,codice
 words.hello: ciao,aiuto,grazie,salve
+setAsk: Posso cambiarlo. Non cambia nulla finché non tocchi il pulsante.
+setSame: È già impostato così.
+setUnclear: Non ho capito cosa cambiare, quindi non è stato cambiato nulla.
+needPasscode: Così l'app è meno protetta, quindi serve il tuo codice di accesso.
+setDone: Fatto.
+undo: Annulla
+undone: Tornato come prima.
+undoLost: È stato cambiato di nuovo in seguito, quindi l'ho lasciato com'è.
+change: Cambia
+on: Attivo
+off: Disattivato
+ownScreen: Questo lo fai tu nella sua schermata. Io la apro soltanto.
+openScreen: Apri {screen}
+editAsk: Posso cambiare {name}.
+editWhich: Quale voce vuoi cambiare? Toccala.
+editOpen: Non ho capito il nuovo valore. Il modulo si apre con i valori salvati.
+noDelete: Io non elimino nulla. Apri la voce ed eliminala lì.
+canChange: Posso anche cambiare una voce o un'impostazione, come il tema. Chiedo sempre prima.
+xTheme: Scegli colori chiari o scuri per l'app.
+xColor: Scegli il colore di pulsanti e icone.
+xText: Rende il testo dell'app più piccolo o più grande.
+xScreen: Blocca gli screenshot e nasconde l'app nell'elenco delle app recenti.
+xLock: Blocca l'app quando non viene toccata per il tempo scelto. Si blocca sempre quando esci dall'app.
+xClip: Cancella un valore copiato dagli appunti dopo il tempo scelto.
+xFinger: Apre la cassaforte con l'impronta o il volto invece del codice di accesso.
+xAutofill: Compila i tuoi accessi salvati in altre app e siti web.
+words.edit: cambia,cambiare,modifica,modificare,aggiorna,aggiornare
+words.delete: elimina,eliminare,cancella,cancellare,rimuovi
+words.turnOn: attiva,attivare,accendi,accendere,attivo
+words.turnOff: disattiva,disattivare,spegni,spegnere,disattivato
+words.bigger: più grande,ingrandisci,ingrandire,aumenta,aumentare,grande
+words.smaller: più piccolo,rimpicciolisci,riduci,ridurre,piccolo
+words.dark: modalità scura,tema scuro,scuro,scura,modalità notte
+words.light: modalità chiara,tema chiaro,chiaro,chiara
+words.theme: tema,aspetto
+words.color: colore
+words.textSize: dimensione del testo,dimensione testo,dimensione carattere,testo,carattere,caratteri
+words.screenshot: screenshot,schermate
+words.autoLock: blocco automatico,tempo di blocco
+words.clipboard: appunti
+words.finger: impronta,impronta digitale,sblocco con il volto,biometria
+words.passcode: codice di accesso
+words.language: lingua
+words.autofill: compilazione automatica,riempimento automatico
+words.negation: non,no,mai,senza
+words.seconds: secondi,secondo,sec
+words.also: metti,mettere,rendi,fai,imposta,impostazione,impostazioni,app,modalità,dopo,il,la,lo,le,i,gli,l,di,del,su,a
 ''',
   r'''
 code: nl
@@ -467,6 +702,53 @@ words.health: veilig,veilige,veiligheid,beveiliging,risico,gehackt,controleer
 words.count: hoeveel,aantal,totaal
 words.lock: vergrendelen,vergrendeling,vingerafdruk,gezicht,schermafbeelding,code
 words.hello: hallo,hoi,help,dank,bedankt
+setAsk: Ik kan dit wijzigen. Er verandert niets totdat je op de knop tikt.
+setSame: Het is al zo ingesteld.
+setUnclear: Ik begreep niet wat ik moest wijzigen, dus er is niets gewijzigd.
+needPasscode: Hierdoor is de app minder beschermd, dus je toegangscode is nodig.
+setDone: Klaar.
+undo: Ongedaan maken
+undone: Weer zoals het was.
+undoLost: Het is later nog eens gewijzigd, dus ik heb het zo gelaten.
+change: Wijzigen
+on: Aan
+off: Uit
+ownScreen: Dit doe je zelf op het eigen scherm ervan. Ik open het alleen.
+openScreen: {screen} openen
+editAsk: Ik kan {name} wijzigen.
+editWhich: Welk item wil je wijzigen? Tik erop.
+editOpen: Ik begreep de nieuwe waarde niet. Het formulier opent met de opgeslagen waarden.
+noDelete: Ik verwijder niets. Open het item en verwijder het daar.
+canChange: Ik kan ook een item of een instelling wijzigen, zoals het thema. Ik vraag het altijd eerst.
+xTheme: Kies lichte of donkere kleuren voor de app.
+xColor: Kies de kleur van knoppen en pictogrammen.
+xText: Maakt de tekst in de app kleiner of groter.
+xScreen: Blokkeert schermafbeeldingen en verbergt de app in de lijst met recente apps.
+xLock: Vergrendelt de app als die gedurende de gekozen tijd niet wordt aangeraakt. De app vergrendelt altijd als je hem verlaat.
+xClip: Wist een gekopieerde waarde na de gekozen tijd van het klembord.
+xFinger: Opent de kluis met je vingerafdruk of gezicht in plaats van de toegangscode.
+xAutofill: Vult je opgeslagen logins in bij andere apps en websites.
+words.edit: wijzig,wijzigen,verander,veranderen,bewerk,bewerken,bijwerken
+words.delete: verwijder,verwijderen,wis,wissen
+words.turnOn: aan,aanzetten,inschakelen,schakel in,activeer
+words.turnOff: uit,uitzetten,uitschakelen,schakel uit
+words.bigger: groter,vergroot,vergroten,groot
+words.smaller: kleiner,verklein,verkleinen,klein
+words.dark: donkere modus,donker thema,donker,nachtmodus,dark mode
+words.light: lichte modus,licht thema,licht,light mode
+words.theme: thema,weergave
+words.color: kleur
+words.textSize: tekstgrootte,lettergrootte,tekst,letters,lettertype
+words.screenshot: schermafbeelding,schermafbeeldingen,screenshot,screenshots
+words.autoLock: automatisch vergrendelen,automatische vergrendeling,vergrendeltijd
+words.clipboard: klembord
+words.finger: vingerafdruk,gezichtsherkenning,biometrie
+words.passcode: toegangscode
+words.language: taal
+words.autofill: automatisch invullen,autofill
+words.negation: niet,geen,nooit,zonder,nee
+words.seconds: seconden,seconde,sec
+words.also: zet,zetten,maak,maken,stel,instelling,instellingen,app,modus,na,de,het,op,naar
 ''',
   r'''
 code: sv
@@ -545,6 +827,53 @@ words.health: säker,säkert,säkra,säkerhet,poäng,risk,hackad,hacka,kontrolle
 words.count: många,antal,totalt
 words.lock: lås,låsa,låser,fingeravtryck,ansikte,skärmbild,kod
 words.hello: hej,hjälp,tjena
+setAsk: Jag kan ändra det här. Inget ändras förrän du trycker på knappen.
+setSame: Det är redan inställt så.
+setUnclear: Jag förstod inte vad som skulle ändras, så inget ändrades.
+needPasscode: Det här gör appen mindre skyddad, så din lösenkod behövs.
+setDone: Klart.
+undo: Ångra
+undone: Ändrat tillbaka.
+undoLost: Det ändrades igen senare, så jag lät det vara som det är.
+change: Ändra
+on: På
+off: Av
+ownScreen: Det här gör du själv på dess egen skärm. Jag öppnar den bara.
+openScreen: Öppna {screen}
+editAsk: Jag kan ändra {name}.
+editWhich: Vilken post vill du ändra? Tryck på den.
+editOpen: Jag förstod inte det nya värdet. Formuläret öppnas med de sparade värdena.
+noDelete: Jag raderar ingenting. Öppna posten och radera den där.
+canChange: Jag kan också ändra en post eller en inställning, till exempel temat. Jag frågar alltid först.
+xTheme: Välj ljusa eller mörka färger för appen.
+xColor: Välj färg på knappar och ikoner.
+xText: Gör texten i appen mindre eller större.
+xScreen: Blockerar skärmbilder och döljer appen i listan över senaste appar.
+xLock: Låser appen när den inte rörs under den valda tiden. Den låses alltid när du lämnar appen.
+xClip: Rensar ett kopierat värde från urklipp efter den valda tiden.
+xFinger: Öppnar valvet med ditt fingeravtryck eller ansikte i stället för lösenkoden.
+xAutofill: Fyller i dina sparade inloggningar i andra appar och på webbplatser.
+words.edit: ändra,byt,byta,redigera,uppdatera
+words.delete: radera,ta bort
+words.turnOn: på,sätt på,slå på,aktivera
+words.turnOff: av,stäng av,slå av,inaktivera
+words.bigger: större,förstora,öka
+words.smaller: mindre,förminska,minska
+words.dark: mörkt läge,mörkt tema,mörkt,mörk,nattläge
+words.light: ljust läge,ljust tema,ljust,ljus
+words.theme: tema,utseende
+words.color: färg
+words.textSize: textstorlek,teckenstorlek,text,texten,bokstäver
+words.screenshot: skärmbild,skärmbilder,skärmdump,skärmdumpar
+words.autoLock: automatiskt lås,autolås,låstid
+words.clipboard: urklipp
+words.finger: fingeravtryck,ansiktsupplåsning,biometri
+words.passcode: lösenkod
+words.language: språk
+words.autofill: autofyll
+words.negation: inte,ej,aldrig,utan,nej
+words.seconds: sekunder,sekund,sek
+words.also: gör,göra,sätt,slå,inställning,inställningar,app,appen,läge,efter,till,den,det
 ''',
   r'''
 code: da
@@ -623,6 +952,53 @@ words.health: sikker,sikkert,sikre,sikkerhed,score,risiko,hacket,tjek
 words.count: mange,antal,total
 words.lock: lås,låse,låser,fingeraftryk,ansigt,skærmbillede,kode
 words.hello: hej,hjælp
+setAsk: Jeg kan ændre dette. Intet ændres, før du trykker på knappen.
+setSame: Det er allerede indstillet sådan.
+setUnclear: Jeg forstod ikke, hvad der skulle ændres, så intet blev ændret.
+needPasscode: Det gør appen mindre beskyttet, så din adgangskode til appen er nødvendig.
+setDone: Færdig.
+undo: Fortryd
+undone: Ændret tilbage.
+undoLost: Det blev ændret igen senere, så jeg lod det være, som det er.
+change: Skift
+on: Til
+off: Fra
+ownScreen: Det gør du selv på dens egen skærm. Jeg åbner den kun.
+openScreen: Åbn {screen}
+editAsk: Jeg kan ændre {name}.
+editWhich: Hvilken post vil du ændre? Tryk på den.
+editOpen: Jeg forstod ikke den nye værdi. Formularen åbner med de gemte værdier.
+noDelete: Jeg sletter ikke noget. Åbn posten, og slet den der.
+canChange: Jeg kan også ændre en post eller en indstilling, for eksempel temaet. Jeg spørger altid først.
+xTheme: Vælg lyse eller mørke farver til appen.
+xColor: Vælg farven på knapper og ikoner.
+xText: Gør teksten i appen mindre eller større.
+xScreen: Blokerer skærmbilleder og skjuler appen på listen over seneste apps.
+xLock: Låser appen, når den ikke berøres i den valgte tid. Den låser altid, når du forlader appen.
+xClip: Rydder en kopieret værdi fra udklipsholderen efter den valgte tid.
+xFinger: Åbner boksen med dit fingeraftryk eller ansigt i stedet for koden.
+xAutofill: Udfylder dine gemte login i andre apps og på websteder.
+words.edit: skift,skifte,ændr,ændre,rediger,redigere,opdater,opdatere
+words.delete: slet,slette,fjern,fjerne
+words.turnOn: til,tænd,tænde,slå til,aktiver,aktivere
+words.turnOff: fra,sluk,slukke,slå fra,deaktiver,deaktivere
+words.bigger: større,forstør,forstørre,øg
+words.smaller: mindre,formindsk,formindske
+words.dark: mørk tilstand,mørkt tema,mørk,mørkt,nattilstand
+words.light: lys tilstand,lyst tema,lys,lyst
+words.theme: tema,udseende
+words.color: farve
+words.textSize: tekststørrelse,skriftstørrelse,tekst,teksten,skrift,bogstaver
+words.screenshot: skærmbillede,skærmbilleder
+words.autoLock: automatisk lås,autolås,låsetid
+words.clipboard: udklipsholder
+words.finger: fingeraftryk,ansigtsoplåsning,biometri
+words.passcode: kode til appen
+words.language: sprog
+words.autofill: autofyld
+words.negation: ikke,ingen,aldrig,uden,nej
+words.seconds: sekunder,sekund,sek
+words.also: gør,gøre,sæt,slå,indstilling,indstillinger,app,appen,tilstand,efter,den,det
 ''',
   r'''
 code: no
@@ -701,6 +1077,53 @@ words.health: trygt,trygg,trygge,sikker,sikkert,sikkerhet,poeng,risiko,hacket,sj
 words.count: mange,antall,totalt
 words.lock: lås,låse,låser,fingeravtrykk,ansikt,skjermbilde,kode
 words.hello: hei,hjelp
+setAsk: Jeg kan endre dette. Ingenting endres før du trykker på knappen.
+setSame: Det er allerede stilt inn slik.
+setUnclear: Jeg forsto ikke hva som skulle endres, så ingenting ble endret.
+needPasscode: Dette gjør appen mindre beskyttet, så koden din trengs.
+setDone: Ferdig.
+undo: Angre
+undone: Endret tilbake.
+undoLost: Det ble endret igjen senere, så jeg lot det være som det er.
+change: Endre
+on: På
+off: Av
+ownScreen: Dette gjør du selv på den egne skjermen. Jeg bare åpner den.
+openScreen: Åpne {screen}
+editAsk: Jeg kan endre {name}.
+editWhich: Hvilken oppføring vil du endre? Trykk på den.
+editOpen: Jeg forsto ikke den nye verdien. Skjemaet åpnes med de lagrede verdiene.
+noDelete: Jeg sletter ingenting. Åpne oppføringen og slett den der.
+canChange: Jeg kan også endre en oppføring eller en innstilling, for eksempel temaet. Jeg spør alltid først.
+xTheme: Velg lyse eller mørke farger for appen.
+xColor: Velg fargen på knapper og ikoner.
+xText: Gjør teksten i appen mindre eller større.
+xScreen: Blokkerer skjermbilder og skjuler appen i listen over nylige apper.
+xLock: Låser appen når den ikke berøres i den valgte tiden. Den låses alltid når du forlater appen.
+xClip: Fjerner en kopiert verdi fra utklippstavlen etter den valgte tiden.
+xFinger: Åpner hvelvet med fingeravtrykk eller ansikt i stedet for koden.
+xAutofill: Fyller ut de lagrede innloggingene dine i andre apper og på nettsteder.
+words.edit: endre,bytt,bytte,rediger,redigere,oppdater,oppdatere
+words.delete: slett,slette,fjern,fjerne
+words.turnOn: på,slå på,skru på,aktiver,aktivere
+words.turnOff: av,slå av,skru av,deaktiver,deaktivere
+words.bigger: større,forstørr,forstørre,øk
+words.smaller: mindre,forminsk,forminske
+words.dark: mørk modus,mørkt tema,mørk,mørkt,nattmodus
+words.light: lys modus,lyst tema,lys,lyst
+words.theme: tema,utseende
+words.color: farge
+words.textSize: tekststørrelse,skriftstørrelse,tekst,teksten,skrift,bokstaver
+words.screenshot: skjermbilde,skjermbilder
+words.autoLock: automatisk lås,autolås,låsetid
+words.clipboard: utklippstavle
+words.finger: fingeravtrykk,ansiktsopplåsing,biometri
+words.passcode: appkode
+words.language: språk
+words.autofill: autofyll
+words.negation: ikke,ingen,aldri,uten,nei
+words.seconds: sekunder,sekund,sek
+words.also: gjør,gjøre,sett,slå,skru,innstilling,innstillinger,app,appen,modus,etter,til,den,det
 ''',
   r'''
 code: fi
@@ -779,5 +1202,52 @@ words.health: turvalli*,turvassa,turva,pisteet,riski,hakkeroi*,tarkista
 words.count: montako,monta,yhteensä
 words.lock: lukitus,lukitse,lukittuu,sormenjälki,sormenjäljellä,kasvot,kuvakaappaus,koodi
 words.hello: hei,moi,apua,terve
+setAsk: Voin muuttaa tämän. Mikään ei muutu, ennen kuin napautat painiketta.
+setSame: Se on jo asetettu näin.
+setUnclear: En ymmärtänyt, mitä pitäisi muuttaa, joten mitään ei muutettu.
+needPasscode: Tämä heikentää sovelluksen suojausta, joten tarvitaan pääsykoodisi.
+setDone: Valmis.
+undo: Kumoa
+undone: Palautettu ennalleen.
+undoLost: Sitä muutettiin myöhemmin uudelleen, joten jätin sen ennalleen.
+change: Muuta
+on: Päällä
+off: Pois
+ownScreen: Teet tämän itse sen omassa näkymässä. Minä vain avaan sen.
+openScreen: Avaa {screen}
+editAsk: Voin muuttaa tietuetta {name}.
+editWhich: Mitä tietuetta haluat muuttaa? Napauta sitä.
+editOpen: En ymmärtänyt uutta arvoa. Lomake avautuu tallennetuilla arvoilla.
+noDelete: En poista mitään. Avaa tietue ja poista se siellä.
+canChange: Voin myös muuttaa tietuetta tai asetusta, kuten teemaa. Kysyn aina ensin.
+xTheme: Valitse sovellukselle vaaleat tai tummat värit.
+xColor: Valitse painikkeiden ja kuvakkeiden väri.
+xText: Tekee sovelluksen tekstistä pienempää tai suurempaa.
+xScreen: Estää kuvakaappaukset ja piilottaa sovelluksen viimeisimpien sovellusten luettelosta.
+xLock: Lukitsee sovelluksen, kun siihen ei kosketa valittuna aikana. Se lukittuu aina, kun poistut sovelluksesta.
+xClip: Tyhjentää kopioidun arvon leikepöydältä valitun ajan kuluttua.
+xFinger: Avaa holvin sormenjäljellä tai kasvoilla pääsykoodin sijaan.
+xAutofill: Täyttää tallennetut kirjautumistietosi muissa sovelluksissa ja verkkosivustoilla.
+words.edit: muuta,vaihda,muokkaa,päivitä
+words.delete: poista
+words.turnOn: päälle,ota käyttöön,laita päälle,käyttöön
+words.turnOff: pois päältä,pois,ota pois käytöstä,poista käytöstä
+words.bigger: suuremmaksi,isommaksi,suurempi,isompi,suurenna
+words.smaller: pienemmäksi,pienempi,pienennä
+words.dark: tumma tila,tumma teema,tumma,yötila
+words.light: vaalea tila,vaalea teema,vaalea
+words.theme: teema,ulkoasu
+words.color: väri
+words.textSize: tekstin koko,fonttikoko,teksti,fontti,kirjaimet
+words.screenshot: kuvakaappaus,kuvakaappaukset
+words.autoLock: automaattinen lukitus,automaattilukitus,lukitusaika
+words.clipboard: leikepöytä
+words.finger: sormenjälki,kasvojentunnistus,biometriikka
+words.passcode: pääsykoodi
+words.language: kieli
+words.autofill: automaattinen täyttö
+words.negation: ei,älä,ilman,en,koskaan
+words.seconds: sekuntia,sekunti,sek
+words.also: laita,aseta,tee,ota,asetus,asetukset,sovellus,tila,jälkeen
 ''',
 ];

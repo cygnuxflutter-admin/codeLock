@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:code_lock/services/assistant_languages/east_asia.dart';
 import 'package:code_lock/services/assistant_languages/eastern_europe.dart';
 import 'package:code_lock/services/assistant_languages/indian_main.dart';
@@ -65,7 +66,33 @@ enum AssistantText {
   openBackup,
   openGenerator,
   openSettings,
-  closest, //
+  closest,
+  setAsk,
+  setSame,
+  setUnclear,
+  needPasscode,
+  setDone,
+  undo,
+  undone,
+  undoLost,
+  change,
+  on,
+  off,
+  ownScreen,
+  openScreen,
+  editAsk,
+  editWhich,
+  editOpen,
+  noDelete,
+  canChange,
+  xTheme,
+  xColor,
+  xText,
+  xScreen,
+  xLock,
+  xClip,
+  xFinger,
+  xAutofill, //
 }
 
 /// What a word that the assistant understands is about.
@@ -85,7 +112,32 @@ enum AssistantWord {
   health,
   count,
   lock,
-  hello, //
+  hello,
+
+  // Only for commands, see [AssistantLanguage.hitsIn].
+  edit,
+  delete,
+  turnOn,
+  turnOff,
+  bigger,
+  smaller,
+  dark,
+  light,
+  theme,
+  color,
+  textSize,
+  screenshot,
+  autoLock,
+  clipboard,
+  finger,
+  passcode,
+  language,
+  autofill,
+  negation,
+  seconds,
+
+  /// Small words of a command, such as "make" and "set".
+  also, //
 }
 
 /// A word of a question, folded, and where it stands in the question.
@@ -127,7 +179,12 @@ class _Phrase {
 /// is a text with a line for its code, its name, every [AssistantText] and every
 /// [AssistantWord]. Words are divided by commas, and `*` stands for any ending.
 class AssistantLanguage {
-  AssistantLanguage._(this.code, this.name, this._texts, this._phrases);
+  AssistantLanguage._(this.code, this.name, this._texts, List<_Phrase> phrases)
+      : _phrases = [
+          for (final phrase in phrases)
+            if (phrase.about.index < AssistantWord.edit.index) phrase,
+        ],
+        _commandPhrases = phrases;
 
   factory AssistantLanguage.parse(String source) {
     final lines = {
@@ -153,6 +210,31 @@ class AssistantLanguage {
 
   /// Longest first.
   final List<_Phrase> _phrases;
+
+  /// The same with the words for commands. They are kept apart, so they change
+  /// nothing about finding and adding records.
+  final List<_Phrase> _commandPhrases;
+
+  @visibleForTesting
+  List<String> commandWords(AssistantWord about) => [
+        for (final phrase in _commandPhrases)
+          if (phrase.about == about) phrase.words.join(' '),
+      ];
+
+  /// Command words that may have an ending. The others decide what happens, so
+  /// they must be exactly as listed: "kapatma" is not "kapat".
+  static const _endingAllowed = {
+    AssistantWord.theme,
+    AssistantWord.color,
+    AssistantWord.textSize,
+    AssistantWord.screenshot,
+    AssistantWord.autoLock,
+    AssistantWord.clipboard,
+    AssistantWord.finger,
+    AssistantWord.passcode,
+    AssistantWord.language,
+    AssistantWord.autofill,
+  };
 
   static final List<AssistantLanguage> all = [
     for (final source in const [
@@ -198,7 +280,8 @@ class AssistantLanguage {
   /// Words, also divided where the script changes, as in "Gmailનો".
   static Iterable<Match> _runs(String folded) => _run.allMatches(folded);
 
-  List<WordToken> tokensOf(String question) {
+  List<WordToken> tokensOf(String question, {bool isCommand = false}) {
+    final phrases = isCommand ? _commandPhrases : _phrases;
     final folded = FoldedText(question);
     final tokens = <WordToken>[];
     for (final run in _runs(folded.text)) {
@@ -219,7 +302,7 @@ class AssistantLanguage {
         var at = 0;
         while (at < word.length) {
           var length = 0;
-          for (final phrase in _phrases) {
+          for (final phrase in phrases) {
             if (phrase.words.length == 1 &&
                 phrase.words.first.length > length &&
                 word.startsWith(phrase.words.first, at)) {
@@ -241,14 +324,15 @@ class AssistantLanguage {
   }
 
   /// The known words among [tokens], longest first and without overlaps.
-  List<WordHit> hitsIn(List<WordToken> tokens, {String? question}) {
+  List<WordHit> hitsIn(List<WordToken> tokens,
+      {String? question, bool isCommand = false}) {
     final hits = <WordHit>[];
     var at = 0;
     while (at < tokens.length) {
       final about = <AssistantWord>{};
       var length = 0;
       var isExact = false;
-      for (final phrase in _phrases) {
+      for (final phrase in isCommand ? _commandPhrases : _phrases) {
         if (phrase.words.length < length) break;
         if (!_matches(phrase, tokens, at)) continue;
         length = phrase.words.length;
@@ -279,7 +363,10 @@ class AssistantLanguage {
     }
     final typed = tokens[at + words.length - 1].text, word = words.last;
     if (typed == word || phrase.isPrefix && typed.startsWith(word)) return true;
-    if (phrase.about == AssistantWord.add || isUnspaced) return false;
+    if (phrase.about == AssistantWord.add ||
+        isUnspaced ||
+        phrase.about.index >= AssistantWord.edit.index &&
+            !_endingAllowed.contains(phrase.about)) return false;
     final extra = typed.length - word.length;
     switch (_script) {
       case _Script.latin:
@@ -356,6 +443,30 @@ class AssistantLanguage {
       final length =
           typed.fold<int>(0, (sum, token) => sum + token.text.length);
       score += isFiller ? (length < 3 ? 0.5 : 1) : 2;
+      if (hit.isExact) score += 0.25;
+    }
+    return score + _commandScore(question, names);
+  }
+
+  /// The same for words that only commands use, such as "dark mode".
+  double _commandScore(String question, Set<String> names) {
+    final tokens = tokensOf(question, isCommand: true);
+    double score = 0;
+    for (final hit in hitsIn(tokens, question: question, isCommand: true)) {
+      final typed = tokens.sublist(hit.start, hit.end);
+      final isSmall = hit.about.every(const {
+        AssistantWord.filler,
+        AssistantWord.also,
+        AssistantWord.negation
+      }.contains);
+      // Those were counted already. "On" is a small word, but also a command.
+      final isCounted = hit.about.any((word) =>
+          word.index < AssistantWord.edit.index &&
+          (isSmall || word != AssistantWord.filler));
+      if (isCounted || typed.every((token) => names.contains(token.text))) {
+        continue;
+      }
+      score += isSmall ? 0.5 : 2;
       if (hit.isExact) score += 0.25;
     }
     return score;

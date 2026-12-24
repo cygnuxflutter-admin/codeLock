@@ -13,6 +13,10 @@ class VaultKeyService {
   static const MethodChannel _channel =
       MethodChannel('com.neev.codelock/security');
 
+  /// This phone could not make a key of its own, so the vault still uses the one
+  /// that all phones share. Home and Settings tell the user.
+  static bool usesSharedKey = false;
+
   /// Loads the key and moves old data. Returns false when this phone has a
   /// vault key that cannot be opened: nothing may be read or saved then.
   static Future<bool> start() async {
@@ -21,15 +25,20 @@ class VaultKeyService {
     try {
       hadKey = await _channel.invokeMethod<bool>('hasVaultKey') ?? false;
     } catch (_) {
+      usesSharedKey = true;
       return true;
     }
     if (!hadKey && await _hasLockedData()) return false;
     try {
       final key = await _channel.invokeMethod<Uint8List>('loadVaultKey');
-      if (key == null || key.length != 32) return !hadKey;
+      if (key == null || key.length != 32) {
+        usesSharedKey = true;
+        return !hadKey;
+      }
       EncryptionHelper.useVaultKey(key);
     } catch (e) {
       debugPrint('[VaultKey] Not available: ${e.runtimeType}');
+      usesSharedKey = true;
       // Without a key of its own the app keeps working as before.
       return !hadKey;
     }
