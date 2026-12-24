@@ -153,7 +153,8 @@ class _LanguagescreenState extends State<Languagescreen> {
                           languageScreenController.languagechange(
                               context, index);
                           controller.time.stopTimer();
-                          Get.offAndToNamed(AppRoutes.MasterPassword);
+                          Get.offAndToNamed(AppRoutes.MasterPassword,
+                              arguments: const {'askFingerprint': false});
                         },
                         borderRadius: BorderRadius.circular(18), // Radius 18dp
                         child: AnimatedContainer(

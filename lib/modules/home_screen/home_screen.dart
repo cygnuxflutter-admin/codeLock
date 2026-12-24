@@ -453,7 +453,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 tooltip: 'Lock vault',
                 onPressed: () {
                   homeScreen.time.stopTimer();
-                  Get.offAllNamed(AppRoutes.MasterPassword);
+                  Get.offAllNamed(AppRoutes.MasterPassword,
+                      arguments: const {'askFingerprint': false});
                 },
                 icon: Icon(Icons.lock_outline_rounded,
                     size: 23, color: CodeLockColor.white),

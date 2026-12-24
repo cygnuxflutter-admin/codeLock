@@ -6,6 +6,7 @@ import 'package:code_lock/lifecycle.dart';
 import 'package:code_lock/modules/home_screen/home_screen.dart';
 import 'package:code_lock/modules/home_screen/home_screen_controller.dart';
 import 'package:code_lock/modules/language_select/language_screen_controller.dart';
+import 'package:code_lock/modules/master_password/master_passsword_screen_binding.dart';
 import 'package:code_lock/modules/master_password/master_password_screen.dart';
 import 'package:code_lock/modules/master_password/master_password_screen_controller.dart';
 import 'package:code_lock/modules/setting_screen/Setting_screen.dart';
@@ -286,7 +287,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       expect(find.byKey(const Key('biometric_keypad_button')), findsOneWidget);
-      expect(find.byKey(const Key('biometric_unlock_pill')), findsOneWidget);
+      expect(find.textContaining('Unlock with'), findsNothing);
       expect(find.text('Enter passcode or use Fingerprint'), findsOneWidget);
 
     // Wait for the 350ms auto-prompt timer to fire and unlock to Home
@@ -334,6 +335,119 @@ void main() {
       BiometricService.instance.resetForTesting();
     });
 
+    group('the fingerprint window', () {
+      Future<void> open(WidgetTester tester) async {
+        await LocalData.setIsBiometric(true);
+        await LocalData.setIsAutoLockEnabled(true);
+        await LocalData.setIsSec(10.0);
+        MasterPassword.resetLockVisibilityForTesting();
+        mockLocalAuth.authResult = false;
+        Get.put<AdService>(_FakeAdService());
+        await tester.pumpWidget(GetMaterialApp(
+          initialRoute: '/inside',
+          getPages: [
+            GetPage(
+              name: '/inside',
+              page: () => const Scaffold(body: Text('Inside')),
+            ),
+            GetPage(
+              name: AppRoutes.MasterPassword,
+              page: () => const MasterPassword(),
+              binding: MasterPasswordScreenBinding(),
+            ),
+          ],
+        ));
+      }
+
+      Future<void> wait(WidgetTester tester) async {
+        for (var i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+      }
+
+      void send(WidgetTester tester, List<AppLifecycleState> states) =>
+          states.forEach(tester.binding.handleAppLifecycleStateChanged);
+
+      const leave = [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ];
+      const comeBack = [
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ];
+
+      Future<void> close(WidgetTester tester) async {
+        SingletonTimer().stopTimer();
+        BiometricService.instance.resetForTesting();
+        MasterPassword.markUnlocked();
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(seconds: 3));
+      }
+
+      testWidgets('waits for a tap after a lock inside the app',
+          (tester) async {
+        await open(tester);
+        Get.offAllNamed(AppRoutes.MasterPassword,
+            arguments: const {'askFingerprint': false});
+        await wait(tester);
+        expect(find.byType(MasterPassword), findsOneWidget);
+        expect(mockLocalAuth.authenticateCalls, 0);
+
+        // Coming back from another app asks by itself.
+        send(tester, leave);
+        send(tester, comeBack);
+        await wait(tester);
+        expect(mockLocalAuth.authenticateCalls, 1);
+
+        // The window closing must not open it again.
+        send(tester, leave);
+        send(tester, comeBack);
+        await wait(tester);
+        expect(mockLocalAuth.authenticateCalls, 1);
+
+        await tester.tap(find.byKey(const Key('biometric_keypad_button')));
+        await wait(tester);
+        expect(mockLocalAuth.authenticateCalls, 2);
+        await close(tester);
+      });
+
+      testWidgets('waits for a tap when the lock timer runs out',
+          (tester) async {
+        await open(tester);
+        SingletonTimer().startTimer();
+        await tester.pump(const Duration(seconds: 11));
+        await wait(tester);
+        expect(find.byType(MasterPassword), findsOneWidget);
+        expect(mockLocalAuth.authenticateCalls, 0);
+        await close(tester);
+      });
+
+      testWidgets('opens on return when the timer ran out while away',
+          (tester) async {
+        await open(tester);
+        SingletonTimer().startTimer();
+        send(tester, leave);
+        await tester.pump(const Duration(seconds: 11));
+        send(tester, comeBack);
+        await wait(tester);
+        expect(find.byType(MasterPassword), findsOneWidget);
+        expect(mockLocalAuth.authenticateCalls, 1);
+        await close(tester);
+      });
+
+      testWidgets('waits for a tap before a protected change', (tester) async {
+        await open(tester);
+        MasterPassword.ask();
+        await wait(tester);
+        expect(find.byType(MasterPassword), findsOneWidget);
+        expect(mockLocalAuth.authenticateCalls, 0);
+        await close(tester);
+      });
+    });
+
     testWidgets(
         'Password mode shows biometric button and respects 3-attempt lockout',
         (WidgetTester tester) async {
@@ -366,7 +480,7 @@ void main() {
 
       expect(
           find.byKey(const Key('biometric_password_button')), findsOneWidget);
-      expect(find.text('Unlock with Face Unlock'), findsOneWidget);
+      expect(find.textContaining('Unlock with'), findsNothing);
       expect(find.text('Enter password or use Face Unlock'), findsOneWidget);
 
       // Simulate 3-attempt lockout before tapping biometric button

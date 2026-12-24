@@ -30,7 +30,6 @@ class MasterPasswordScreenController extends GetxController {
   final RxBool isBiometricSetupQueued = false.obs;
   final RxString biometricLabel = 'Biometrics'.obs;
   final Rx<IconData> biometricIcon = Icons.fingerprint_rounded.obs;
-  bool _hasAutoPromptedBiometric = false;
   bool _returnOnUnlock = false;
 
   static const int maxFailedAttempts = LocalData.maxFailedAttempts;
@@ -80,10 +79,8 @@ class MasterPasswordScreenController extends GetxController {
   }
 
   Future<void> maybeAutoPromptBiometrics(BuildContext context) async {
-    if (_hasAutoPromptedBiometric) return;
     await refreshBiometricState();
     if (!context.mounted || !canUseBiometricUnlock) return;
-    _hasAutoPromptedBiometric = true;
     await authenticateWithBiometrics(context, isAutoPrompt: true);
   }
 

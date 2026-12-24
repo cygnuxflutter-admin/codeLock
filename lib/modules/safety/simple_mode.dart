@@ -6,6 +6,7 @@ import 'package:code_lock/modules/home_screen/home_screen_controller.dart'
     hide Status;
 import 'package:code_lock/modules/safety/safety_widgets.dart';
 import 'package:code_lock/modules/safety/scam_guard.dart';
+import 'package:code_lock/modules/master_password/master_password_screen.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
 import 'package:code_lock/services/lost_phone_plan.dart';
 import 'package:code_lock/services/vault_assistant_service.dart';
@@ -254,11 +255,7 @@ class _SimpleHomeScreenState extends State<SimpleHomeScreen> {
       Get.to(() => SimpleListScreen(title: title, records: records));
 
   Future<void> _backToNormal() async {
-    final isUnlocked = await Get.toNamed(
-      AppRoutes.MasterPassword,
-      arguments: const {'returnOnUnlock': true},
-    );
-    if (isUnlocked == true) await SimpleMode.set(false);
+    if (await MasterPassword.ask()) await SimpleMode.set(false);
   }
 
   @override

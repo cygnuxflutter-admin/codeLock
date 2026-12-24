@@ -3,6 +3,7 @@ import 'package:code_lock/app_routes.dart';
 import 'package:code_lock/modules/master_password/master_password_screen.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
 import 'package:code_lock/services/biometric_service.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
 class SingletonTimer {
@@ -34,9 +35,15 @@ class SingletonTimer {
         AppRoutes.isOnboardingRoute(Get.currentRoute)) {
       return;
     }
+    // The time can also run out after the user has left the app.
+    final isInApp = WidgetsBinding.instance.lifecycleState !=
+            AppLifecycleState.paused &&
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.hidden;
     Get.toNamed(
       AppRoutes.MasterPassword,
-      arguments: const {'returnOnUnlock': true},
+      arguments: isInApp
+          ? MasterPassword.whileInApp
+          : const {'returnOnUnlock': true},
     );
   }
 

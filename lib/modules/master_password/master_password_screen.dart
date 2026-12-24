@@ -6,6 +6,7 @@ import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/string/code_lock_string.dart';
 import 'package:code_lock/modules/language_select/language_screen_controller.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
+import 'package:code_lock/services/biometric_service.dart';
 import 'package:code_lock/services/theme_controller.dart';
 import 'package:code_lock/widget/code_lock_app_title.dart';
 import 'package:code_lock/widget/code_lock_exit_dialog.dart';
@@ -38,10 +39,14 @@ class MasterPassword extends StatefulWidget {
     }
   }
 
+  /// Arguments for a lock that appears while the user is in the app. The
+  /// fingerprint window opens by itself only when the user opens the app or
+  /// comes back to it, so here it waits for a tap on its button.
+  static const whileInApp = {'returnOnUnlock': true, 'askFingerprint': false};
+
   /// Shows the lock and returns true once the user has unlocked it.
   static Future<bool> ask() async =>
-      await Get.toNamed(AppRoutes.MasterPassword,
-          arguments: const {'returnOnUnlock': true}) ==
+      await Get.toNamed(AppRoutes.MasterPassword, arguments: whileInApp) ==
       true;
 
   /// Puts the lock back when something else closed it without a passcode.
@@ -73,7 +78,7 @@ class MasterPassword extends StatefulWidget {
 }
 
 class _MasterPasswordState extends State<MasterPassword>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, WidgetsBindingObserver {
   late final MasterPasswordScreenController controller =
       Get.isRegistered<MasterPasswordScreenController>()
           ? Get.find<MasterPasswordScreenController>()
@@ -89,10 +94,12 @@ class _MasterPasswordState extends State<MasterPassword>
   int _lastFailedCount = 0;
   bool _isErrorFlash = false;
   bool _isSubmitting = false;
+  bool _wasAway = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     MasterPassword._activeInstanceCount++;
     WidgetsBinding.instance.addPostFrameCallback(
         (_) => MasterPassword.timesShown.value++);
@@ -118,14 +125,38 @@ class _MasterPasswordState extends State<MasterPassword>
       _lastFailedCount = count;
     });
 
-    if (LocalData.getIsBiometric && !controller.isLocked.value) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        _autoPromptTimer = Timer(const Duration(milliseconds: 350), () {
-          if (!mounted) return;
-          controller.maybeAutoPromptBiometrics(context);
-        });
-      });
+    final arguments = Get.arguments;
+    if (arguments is! Map || arguments['askFingerprint'] != false) {
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => _askFingerprintSoon());
+    }
+  }
+
+  void _askFingerprintSoon() {
+    if (!mounted || !LocalData.getIsBiometric || controller.isLocked.value) {
+      return;
+    }
+    _autoPromptTimer?.cancel();
+    _autoPromptTimer = Timer(const Duration(milliseconds: 350), () {
+      if (mounted) controller.maybeAutoPromptBiometrics(context);
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) {
+      _wasAway = true;
+      _autoPromptTimer?.cancel();
+    } else if (state == AppLifecycleState.resumed && _wasAway) {
+      _wasAway = false;
+      // On some phones the fingerprint window itself pauses the app. Asking
+      // again right after the user closed it would never let them out.
+      final fingerprint = BiometricService.instance;
+      if (fingerprint.isAuthenticating ||
+          fingerprint.wasRecentlyAuthenticating) {
+        return;
+      }
+      _askFingerprintSoon();
     }
   }
 
@@ -141,6 +172,7 @@ class _MasterPasswordState extends State<MasterPassword>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     MasterPassword._activeInstanceCount =
         math.max(0, MasterPassword._activeInstanceCount - 1);
     if (!MasterPassword.isLockVisible) {
@@ -437,17 +469,7 @@ class _MasterPasswordState extends State<MasterPassword>
                                             showBiometric: showBiometric,
                                             biometricIcon: biometricIcon,
                                           ),
-                                          if (showBiometric) ...[
-                                            const SizedBox(height: 14),
-                                            _buildBiometricUnlockPill(
-                                              isLocked: isLocked,
-                                              isAuthenticating:
-                                                  isBiometricAuthenticating,
-                                              biometricLabel: biometricLabel,
-                                              biometricIcon: biometricIcon,
-                                              accent: accent,
-                                            ),
-                                          ] else if (showBiometricSetupHint) ...[
+                                          if (showBiometricSetupHint) ...[
                                             const SizedBox(height: 12),
                                             _buildBiometricSetupHintPill(
                                               isQueued: isSetupQueued,
@@ -842,63 +864,24 @@ class _MasterPasswordState extends State<MasterPassword>
                   ),
                   if (showBiometric) ...[
                     const SizedBox(height: 12),
-                    InkWell(
-                      key: const Key('biometric_password_button'),
-                      onTap: isLocked || isAuthenticating
-                          ? null
-                          : () {
-                              FocusScope.of(context).unfocus();
-                              controller.authenticateWithBiometrics(context);
-                            },
-                      borderRadius: BorderRadius.circular(16),
-                      child: Container(
-                        height: 48,
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          color: isLocked
-                              ? CodeLockColor.glassBg.withValues(alpha: 0.45)
-                              : accent.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: isLocked
-                                ? CodeLockColor.glassBorder
-                                : accent.withValues(alpha: 0.38),
-                            width: 1.3,
-                          ),
-                        ),
-                        alignment: Alignment.center,
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              biometricIcon,
-                              size: 21,
-                              color: isLocked
-                                  ? CodeLockColor.infoText
-                                      .withValues(alpha: 0.5)
-                                  : accent,
-                            ),
-                            const SizedBox(width: 8),
-                            Flexible(
-                              child: Text(
-                                isAuthenticating
-                                    ? "Verifying $biometricLabel..."
-                                    : "Unlock with $biometricLabel",
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: isLocked
-                                      ? CodeLockColor.infoText
-                                          .withValues(alpha: 0.5)
-                                      : accent,
-                                  fontSize: 14.5,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.3,
-                                ),
-                              ),
-                            ),
-                          ],
+                    Center(
+                      child: IconButton(
+                        key: const Key('biometric_password_button'),
+                        tooltip: 'Biometric unlock',
+                        onPressed: isLocked || isAuthenticating
+                            ? null
+                            : () {
+                                FocusScope.of(context).unfocus();
+                                controller.authenticateWithBiometrics(context);
+                              },
+                        icon: Icon(biometricIcon, size: 30),
+                        style: IconButton.styleFrom(
+                          fixedSize: const Size(56, 56),
+                          foregroundColor: accent,
+                          backgroundColor: accent.withValues(alpha: 0.12),
+                          side: BorderSide(
+                              color: accent.withValues(alpha: 0.38),
+                              width: 1.3),
                         ),
                       ),
                     ),
@@ -999,70 +982,6 @@ class _MasterPasswordState extends State<MasterPassword>
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: pill,
-    );
-  }
-
-  Widget _buildBiometricUnlockPill({
-    required bool isLocked,
-    required bool isAuthenticating,
-    required String biometricLabel,
-    required IconData biometricIcon,
-    required Color accent,
-  }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        key: const Key('biometric_unlock_pill'),
-        onTap: isLocked || isAuthenticating
-            ? null
-            : () => controller.authenticateWithBiometrics(context),
-        borderRadius: BorderRadius.circular(24),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-          decoration: BoxDecoration(
-            color: isLocked
-                ? CodeLockColor.glassBg.withValues(alpha: 0.5)
-                : accent.withValues(alpha: 0.13),
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(
-              color: isLocked
-                  ? CodeLockColor.glassBorder
-                  : accent.withValues(alpha: 0.4),
-              width: 1.2,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                biometricIcon,
-                size: 19,
-                color: isLocked
-                    ? CodeLockColor.infoText.withValues(alpha: 0.5)
-                    : accent,
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  isAuthenticating
-                      ? "Verifying $biometricLabel..."
-                      : "Unlock with $biometricLabel",
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
-                    color: isLocked
-                        ? CodeLockColor.infoText.withValues(alpha: 0.5)
-                        : accent,
-                    letterSpacing: 0.3,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 
