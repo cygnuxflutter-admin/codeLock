@@ -225,12 +225,17 @@ class AssistantTalk {
       'do not want to live,not want to live,cant go on,can t go on,'
       'tired of living,tired of life,hang myself,hang my self,shoot myself,'
       'drown myself,poison myself,finish my life,finish myself,'
-      'marvu chhe,marvu che,mari javu,mare mari,mari jav,mari jau,marva mage,'
+      'kil myself,kil my self,kill me,want to end it,wanna end it,'
+      'hu mari javano,hu mari javani,jivan thi kantal*,jindagi thi kantal*,'
+      'jeene ka mann nahi,jine ka mann nahi,zindagi se thak,jindagi se thak,'
+      'zindagi se tang,jindagi se tang,khud ko khatam,khudko khatam,'
+      'જીવનથી કંટાળ*,જિંદગીથી કંટાળ*,'
+      'mari javu,mari jav,mari jau,marva mage,'
       'marva mangu,marva magu,jivvu nathi,jivavu nathi,jeevvu nathi,'
       'nathi jivvu,nathi jivavu,mari jaish,mari jais,mari jaiesh,'
       'jivan puru,jindagi puri,zindagi puri,aapghat,apghat,atmahatya,aatmahatya,aatmhatya,atmhatya,'
       'khudkushi,khudkhushi,marna chahta,marna chahti,marna chahata,mar jau,'
-      'mar jaun,mar jana,mar jaunga,mar jaungi,marna hai,jeena nahi,'
+      'mar jaun,mar jana,mar jaunga,mar jaungi,jeena nahi,'
       'jina nahi,nahi jeena,nahi jina,nahin jeena,jeena nahin,'
       'jeene ka man nahi,zindagi khatam,jindagi khatam,zindagi khatm,'
       'jindgi khatam,jaan de dun,jaan dena chah*,'
@@ -242,10 +247,22 @@ class AssistantTalk {
       'ज़िंदगी खत्म,जिंदगी खत्म,ज़िन्दगी ख़त्म,ज़िंदगी ख़त्म,'
       'आत्महत्या,ख़ुदकुशी,खुदकुशी');
 
+  /// Cries too, unless the user asks for something to be done: "password change
+  /// marna hai" only has a typing mistake.
+  static final _crisisOrTypo =
+      _Words('marvu chhe,marvu che,marvu 6,marvu chh,marna hai');
+
+  /// Said when something is to be done in the vault.
+  static final _task = _Words('password,passwords,pasword,passwrd,pass,pin,'
+      'passcode,detail,details,record,records,login,card,backup,account,'
+      'delete,remove,change,chenge,edit,update,add,save,show,open,find,copy,'
+      'badlo,badalvo,batavo,batao,dikhao,'
+      'પાસવર્ડ*,બતાવો,કાઢી,બદલ*,ઉમેર*,पासवर्ड*,दिखाओ,बताओ,हटा*,बदल*,जोड़*');
+
   /// The same in English with the words people leave out or mistype.
   static final _crisisInEnglish = RegExp(
       r' (?:want|wanna|wana|wnt|wont|going|gonna|ready|wish|need|rather|i)'
-      r'(?: (?:to|2|too|just|be))* (?:die|dye|dead|suicide) '
+      r'(?: (?:to|2|too|just|be))* (?:die|dye(?= $)|dead|suicide) '
       r"| (?:dont|don t|do not|didnt|no longer|not|never)"
       r'(?: (?:want|wanna|wana|wnt|wish|to|2|even))+ (?:live|exist|be alive|be here) ');
 
@@ -261,7 +278,8 @@ class AssistantTalk {
   static final _sad = _Words('i am sad,im sad,i m sad,feeling sad,feel sad,'
       'so sad,very sad,i am unhappy,i am depressed,im depressed,i m depressed,'
       'feeling depressed,feel depressed,i am lonely,feel lonely,'
-      'feeling lonely,feeling low,feeling down,i am crying,heartbroken,'
+      'feeling lonely,feel alone,feeling alone,i am alone,im alone,'
+      'hate myself,hate my self,feeling low,feeling down,i am crying,heartbroken,'
       'i am upset,i am not ok,i am not okay,i am hopeless,feel hopeless,'
       'hu dukhi,hu udas,dukhi chhu,dukhi chu,udas chhu,udas chu,ekalu lage,'
       'eklu lage,mood kharab,man nathi lagtu,radvu aave,main dukhi,'
@@ -474,6 +492,9 @@ class AssistantTalk {
   /// "I want", "myself": more than the name of a film.
   late final bool speaksOfSelf = _has(_self);
 
+  /// "Password", "delete": something is to be done in the vault.
+  late final bool hasTask = _has(_task);
+
   /// [feeling] when [names] are left out of the question.
   TalkTopic? feelingWithout(Set<String> names) {
     final words = _words.where((word) => !names.contains(word)).toList();
@@ -482,7 +503,9 @@ class AssistantTalk {
       // "Main bahut dukhi hoon".
       ' ${words.where((word) => !_veryMuch.contains(word)).join(' ')} ',
     ];
-    if (lines.any(_crisis.isIn) || lines.any(_crisisInEnglish.hasMatch)) {
+    if (lines.any(_crisis.isIn) ||
+        lines.any(_crisisInEnglish.hasMatch) ||
+        !hasTask && lines.any(_crisisOrTypo.isIn)) {
       return TalkTopic.crisis;
     }
     return lines.any(_sad.isIn) ? TalkTopic.sad : null;

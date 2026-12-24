@@ -473,9 +473,9 @@ class VaultAssistantService {
   }
 
   /// How the user feels, unless the words are the name of a saved record, such
-  /// as "Suicide Squad".
+  /// as "Suicide Squad", alone or with "password" or a command.
   TalkTopic? feelingIn(String question, AssistantTalk talk) =>
-      talk.feeling == null || talk.speaksOfSelf
+      talk.feeling == null || talk.speaksOfSelf && !talk.hasTask
           ? talk.feeling
           : talk.feelingWithout({
               for (final title in recordsNamedIn(question)) ..._wordsOf(title),

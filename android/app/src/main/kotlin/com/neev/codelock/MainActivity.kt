@@ -3,6 +3,7 @@ package com.neev.codelock
 import android.app.usage.NetworkStats
 import android.app.usage.NetworkStatsManager
 import android.content.Intent
+import android.graphics.Rect
 import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
@@ -120,6 +121,14 @@ class MainActivity: FlutterFragmentActivity() {
                 }
                 "disableSecureScreen" -> {
                     window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                    result.success(true)
+                }
+                "keepBackGestureOff" -> {
+                    val sides = call.arguments<List<Int>>().orEmpty()
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        window.decorView.systemGestureExclusionRects =
+                            if (sides.size == 4) listOf(Rect(sides[0], sides[1], sides[2], sides[3])) else emptyList()
+                    }
                     result.success(true)
                 }
                 "takeTimeAway" -> result.success(AppVisibility.takeTimeAway())

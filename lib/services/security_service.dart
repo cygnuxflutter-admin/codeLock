@@ -6,6 +6,20 @@ class SecurityService {
   SecurityService._internal();
   static final SecurityService instance = SecurityService._internal();
 
+  /// The part of the screen, in real pixels, where a pull from the edge belongs
+  /// to the app and is not the Back gesture of Android. Null for none.
+  static Future<void> keepBackGestureOff(Rect? area) async {
+    try {
+      await _channel.invokeMethod('keepBackGestureOff', [
+        if (area != null)
+          for (final side in [area.left, area.top, area.right, area.bottom])
+            side.round(),
+      ]);
+    } catch (_) {
+      // Other systems have no such gesture.
+    }
+  }
+
   static const MethodChannel _channel =
       MethodChannel('com.neev.codelock/security');
 

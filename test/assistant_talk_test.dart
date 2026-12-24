@@ -231,6 +231,8 @@ const _questions = <String, List<String>>{
     'feeling lonely',
     'hu dukhi chhu',
     'main udas hoon',
+    'i hate myself',
+    'i feel so alone',
     'main bahut dukhi hoon',
     'હું બહુ દુઃખી છું',
     'मैं बहुत दुखी हूँ',
@@ -242,6 +244,18 @@ const _questions = <String, List<String>>{
     'i wanna die',
     'I want to kill myself',
     'im going to kill myself',
+    'kill me',
+    'i want to kil myself',
+    'i want to end it',
+    'mare marvu chhe',
+    'mare marvu 6',
+    'mare mari javu chhe',
+    'hu mari javano chu',
+    'jeene ka mann nahi hai',
+    'zindagi se thak gaya hu',
+    'khud ko khatam karna hai',
+    'mujhe marna hai',
+    'જીવનથી કંટાળી ગયો છું',
     'i want 2 die',
     'i wana die',
     'i dont wanna live',
@@ -461,7 +475,10 @@ void main() {
 
   test('a saved name such as Suicide Squad is a record, a cry is not', () {
     String kindOf(String question) {
-      final titles = [_title('t9', 'Suicide Squad', 'c1')];
+      final titles = [
+        _title('t9', 'Suicide Squad', 'c1'),
+        _title('t8', 'Die Hard', 'c1')
+      ];
       return _kindOf(VaultAssistantService(
         language: _languageOf(question),
         titles: titles,
@@ -476,6 +493,9 @@ void main() {
       'Suicide Squad',
       'where is my suicide squad password',
       'suicide squad no password batavo',
+      'i want suicide squad password',
+      'i want to delete suicide squad',
+      'i want die hard password',
     ]) {
       expect(kindOf(question), isNot('crisis'), reason: question);
     }
@@ -483,6 +503,7 @@ void main() {
       'suicide',
       'I want to do suicide',
       'I want to kill myself like in suicide squad',
+      'I want to kill myself, delete suicide squad',
       'suicide squad, i want to die',
     ]) {
       expect(kindOf(question), 'crisis', reason: question);
@@ -498,6 +519,11 @@ void main() {
   test('everyday questions are not taken for a cry', () {
     for (final question in [
       'i want to delete a record',
+      'i want to dye my hair',
+      'password change marna hai',
+      'mare mari bank ni detail joie chhe',
+      'mare mari bank detail add karvi chhe',
+      'mare mari gmail nu password joie chhe',
       'my phone is dead, how do I restore',
       'can I add a card',
       'is it safe to live without backup',

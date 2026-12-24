@@ -8,6 +8,7 @@ import 'package:code_lock/modules/home_screen/home_screen_controller.dart';
 import 'package:code_lock/modules/master_password/master_password_screen.dart';
 import 'package:code_lock/modules/vault_assistant/assistant_agreement.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
+import 'package:code_lock/services/security_service.dart';
 import 'package:code_lock/widget/first_time_guide.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -179,6 +180,7 @@ class _AssistantButtonState extends State<AssistantButton>
   double _place = LocalData.getAssistantButtonPlace;
   double _top = 0;
   Offset? _dragged;
+  Rect? _edge;
   List<Rect> _ads = const [];
 
   @override
@@ -295,6 +297,7 @@ class _AssistantButtonState extends State<AssistantButton>
   void _afterFrame(Duration _) {
     if (!mounted) return;
     WidgetsBinding.instance.addPostFrameCallback(_afterFrame);
+    _keepEdge();
     final ads = KeepsAssistantAway._areas;
     final hasMoved = !listEquals(ads, _ads);
     _ads = ads;
@@ -303,6 +306,24 @@ class _AssistantButtonState extends State<AssistantButton>
       _hide();
     }
     if (!_isShown) _waitThenShow();
+  }
+
+  /// Pulling the button in from the side must move it, not go back.
+  void _keepEdge() {
+    if (_dragged != null) return;
+    final media = MediaQuery.of(context);
+    Rect? edge;
+    if (_isShown && media.viewInsets.bottom == 0) {
+      final scale = media.devicePixelRatio;
+      edge = Rect.fromLTWH(
+          _isRight ? (media.size.width - AssistantButton.size) * scale : 0,
+          _top * scale,
+          AssistantButton.size * scale,
+          AssistantButton.size * scale);
+    }
+    if (edge == _edge) return;
+    _edge = edge;
+    SecurityService.keepBackGestureOff(edge);
   }
 
   Future<void> _open() async {
