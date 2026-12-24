@@ -925,7 +925,7 @@ void main() {
     });
 
     testWidgets(
-        'waits for first-time spotlight tour to finish before showing biometric suggestion',
+        'waits for a requested tour to finish before showing biometric suggestion',
         (WidgetTester tester) async {
       tester.view.physicalSize = const Size(420, 900);
       tester.view.devicePixelRatio = 1.0;
@@ -949,11 +949,16 @@ void main() {
         ),
       );
 
-      await tester.pumpWidget(const GetMaterialApp(home: HomeScreen()));
+      await tester.pumpWidget(GetMaterialApp(
+        home: const SizedBox(),
+        getPages: [GetPage(name: '/home', page: () => const HomeScreen())],
+      ));
+      Get.offAllNamed('/home', arguments: {'startTour': true});
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
+      await tester.pump(const Duration(milliseconds: 600));
 
-      // Spotlight tour appears first; biometric suggestion does not overlap
+      // The tour appears first; biometric suggestion does not overlap
       expect(find.text('STEP 1 OF 4'), findsOneWidget);
       expect(find.text('Enable Fingerprint Unlock?'), findsNothing);
 

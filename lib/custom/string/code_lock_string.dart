@@ -2,8 +2,6 @@ class CodeLockString {
   static const String codeLock = "CodeLock";
   static const String abc = "🔢  Number";
   static const String addValue = "Add Value";
-  static String pas = "";
-  static String pas2 = "";
   static String pas3 = "";
   static String pas4 = "";
   static String pas5 = "";

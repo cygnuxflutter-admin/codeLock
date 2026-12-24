@@ -1,3 +1,4 @@
+import 'package:code_lock/widget/assistant_button.dart';
 import 'package:code_lock/app_database/app_database.dart';
 import 'package:code_lock/app_database/database_helper/database_helper.dart';
 import 'package:code_lock/app_routes.dart';
@@ -42,7 +43,8 @@ class Settingscreen extends StatefulWidget {
   State<Settingscreen> createState() => _SettingscreenState();
 }
 
-class _SettingscreenState extends State<Settingscreen> {
+class _SettingscreenState extends State<Settingscreen>
+    with RefreshesAfterAssistant {
   final SingletonTimer time = SingletonTimer();
   BiometricAvailability? _biometricAvailability;
   bool _isTogglingBiometric = false;

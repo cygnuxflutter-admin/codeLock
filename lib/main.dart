@@ -23,6 +23,7 @@ import 'package:code_lock/services/security_service.dart';
 import 'package:code_lock/services/shortcut_service.dart';
 import 'package:code_lock/services/theme_controller.dart';
 import 'package:code_lock/services/vault_key_service.dart';
+import 'package:code_lock/widget/assistant_button.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -75,6 +76,7 @@ class MyApp extends StatelessWidget {
   MyApp({super.key});
 
   final SingletonTimer time = SingletonTimer();
+  final AssistantButtonObserver _openScreens = AssistantButtonObserver();
 
   static ThemeData buildTheme() {
     return ThemeController.instance.buildThemeData(
@@ -99,6 +101,7 @@ class MyApp extends StatelessWidget {
           title: 'Code Lock',
           navigatorObservers: [
             AnalyticsService.routeObserver,
+            _openScreens,
           ],
           theme: themeController.buildThemeData(
             brightnessOverride: Brightness.light,
@@ -119,7 +122,10 @@ class MyApp extends StatelessWidget {
                 child: AnimatedTheme(
                   data: activeTheme,
                   duration: const Duration(milliseconds: 220),
-                  child: child ?? const SizedBox.shrink(),
+                  child: AssistantButton(
+                    observer: _openScreens,
+                    child: child ?? const SizedBox.shrink(),
+                  ),
                 ),
               ),
             );

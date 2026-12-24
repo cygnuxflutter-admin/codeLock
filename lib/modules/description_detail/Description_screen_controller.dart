@@ -12,6 +12,7 @@ import 'package:code_lock/modules/information_screen/Information_screen_controll
 import 'package:code_lock/models/get_database/get_subcat.dart';
 import 'package:code_lock/services/record_drafter.dart';
 import 'package:code_lock/services/record_reader.dart';
+import 'package:code_lock/widget/assistant_button.dart';
 import 'package:code_lock/widget/code_lock_imagepicker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
@@ -96,6 +97,57 @@ class DescriptionScreenController extends GetxController {
     startedInEditMode = args['isEditMode'] == true;
     enable.value = startedInEditMode;
     loadRecordData();
+    AssistantButton.closed.addListener(refreshAfterAssistant);
+  }
+
+  @override
+  void onClose() {
+    AssistantButton.closed.removeListener(refreshAfterAssistant);
+    super.onClose();
+  }
+
+  /// The record was deleted while this screen was open.
+  bool isGone = false;
+
+  /// The assistant can have changed this record. Takes over the new values, but
+  /// keeps every field the user has typed in and not saved.
+  Future<void> refreshAfterAssistant() async {
+    if (status.value != Status.done || isSaving.value) return;
+    try {
+      final results = await Future.wait([
+        _appDataBase.query(Tables.titles),
+        _appDataBase.query(Tables.descriptions),
+      ]);
+      if (isClosed) return;
+      titles = [for (final row in results[0]) TitleModel.fromMap(row)];
+      if (getTitleDataContain().isEmpty) {
+        isGone = true;
+        _changeStatus(Status.error);
+        return;
+      }
+      final title = titleDataIn.first.titleName ?? '';
+      if (titleEdit.text == _snapshotTitle) titleEdit.text = title;
+      _snapshotTitle = title;
+      currentTitle.value = title;
+      args['titleName'] = title;
+
+      final saved = {
+        for (final row in results[1].map((row) => DescriptionModel.fromMap(row)))
+          if (row.titleId == titleIdData && row.valueId != null)
+            row.valueId!: row.value?.text ?? '',
+      };
+      for (int i = 0; i < dataIn.length; i++) {
+        final value = saved[dataIn[i].valueId];
+        if (value == null) continue;
+        final key = _snapshotKey(dataIn[i], i);
+        final field = dataIn[i].value ??= TextEditingController();
+        if (field.text == (_snapshotValues[key] ?? '')) field.text = value;
+        _snapshotValues[key] = value;
+      }
+      formVersion.value++;
+    } catch (_) {
+      // The screen keeps what it had.
+    }
   }
 
   Future<void> _resolveCategoryMetadata() async {

@@ -26,7 +26,11 @@ import 'package:get/get.dart';
 import 'Info_add_value_screen_controller.dart';
 
 class Infoaddvalue extends GetView<InfoAddValueScreenController> {
-  Infoaddvalue({Key? key}) : super(key: key);
+  Infoaddvalue({Key? key, this.tag}) : super(key: key);
+
+  @override
+  // ignore: overridden_fields
+  final String? tag;
   final _formKey = GlobalKey<FormState>();
 
   @override

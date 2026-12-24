@@ -7,7 +7,7 @@ import 'package:code_lock/widget/brand_launch_view.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-/// Decides where a launch goes: onboarding, setup or the lock screen. It looks
+/// Decides where a launch goes: the first-time start, setup or the lock screen. It looks
 /// the same as the splash screen and adds no waiting time of its own.
 class LoadingScreen extends StatefulWidget {
   const LoadingScreen({Key? key}) : super(key: key);
@@ -29,20 +29,17 @@ class _LoadingScreenState extends State<LoadingScreen> {
         .ensureConnectionAndNoAdBlocker(context);
     if (!mounted) return;
 
-    if (!PolicyScreen.isAccepted) {
-      Get.offAndToNamed(AppRoutes.PolicyScreen);
-      return;
-    }
-
     if (LocalData.getIsLogin == true) {
+      if (!PolicyScreen.isAccepted) {
+        Get.offAndToNamed(AppRoutes.PolicyScreen);
+        return;
+      }
       dashBoardMenu.value = DashBoardMenu.masterPassword;
       Get.offAndToNamed(AppRoutes.MasterPassword);
       return;
     }
     dashBoardMenu.value = DashBoardMenu.startScreen;
-    Get.offAndToNamed(LocalData.getIsOnboardingDone
-        ? AppRoutes.StartScreen
-        : AppRoutes.OnboardingScreen);
+    Get.offAndToNamed(AppRoutes.StartScreen);
   }
 
   @override

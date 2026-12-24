@@ -36,7 +36,6 @@ import 'package:code_lock/services/vault_share_helper.dart';
 import 'package:code_lock/widget/biometric_suggestion_sheet.dart';
 import 'package:code_lock/widget/live_totp_widgets.dart';
 import 'package:code_lock/widget/password_generator_dialog.dart';
-import 'package:code_lock/modules/vault_assistant/vault_assistant_screen.dart';
 import 'package:code_lock/widget/home_quick_actions.dart';
 import 'package:code_lock/widget/security_overview_card.dart';
 import 'package:code_lock/widget/vault_insights_widgets.dart';
@@ -107,12 +106,10 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  void _maybeAutoStartTour(int totalItems, bool hasCategories) {
-    final bool shouldForceTour = _forceTourFromArgs;
-    final bool willStartTour = !_tourAutoTriggered &&
-        (shouldForceTour ||
-            (!LocalData.getIsHomeCoachDone && totalItems == 0)) &&
-        hasCategories;
+  /// The tour starts only when asked for: from the quick guide card or Help.
+  void _startRequestedTour(bool hasCategories) {
+    final bool willStartTour =
+        !_tourAutoTriggered && _forceTourFromArgs && hasCategories;
 
     if (!willStartTour) {
       if (homeScreen.hasLoadedCategories && !_tourAutoTriggered) {
@@ -142,7 +139,6 @@ class _HomeScreenState extends State<HomeScreen> {
     _tourDelayTimer = Timer(const Duration(milliseconds: 450), () {
       if (!mounted) return;
       if (ModalRoute.of(context)?.isCurrent != true) return;
-      if (!shouldForceTour && LocalData.getIsHomeCoachDone) return;
       _startSpotlightTour();
     });
   }
@@ -531,7 +527,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         detectOnTap();
                         Get.toNamed(AppRoutes.FieldScreen);
                       },
-                      onMaybeAutoStartTour: _maybeAutoStartTour,
+                      onCategoriesShown: _startRequestedTour,
                       scrollController: _scrollController,
                       searchController: _searchController,
                     ),
@@ -559,7 +555,7 @@ class CatMainDashboard extends GetView<HomeScreenController> {
   final ValueChanged<String> onQuickAction;
   final ValueChanged<CatMainModel> onQuickAddCategory;
   final VoidCallback onCreateCategory;
-  final void Function(int totalItems, bool hasCategories) onMaybeAutoStartTour;
+  final void Function(bool hasCategories) onCategoriesShown;
   final ScrollController scrollController;
   final TextEditingController searchController;
 
@@ -576,7 +572,7 @@ class CatMainDashboard extends GetView<HomeScreenController> {
     required this.onQuickAction,
     required this.onQuickAddCategory,
     required this.onCreateCategory,
-    required this.onMaybeAutoStartTour,
+    required this.onCategoriesShown,
     required this.scrollController,
     required this.searchController,
     Key? key,
@@ -747,7 +743,7 @@ class CatMainDashboard extends GetView<HomeScreenController> {
                       ? const <TitleModel>[]
                       : controller.searchTitles(searchQuery);
                   WidgetsBinding.instance.addPostFrameCallback((_) {
-                    onMaybeAutoStartTour(totalItems, filteredList.isNotEmpty);
+                    onCategoriesShown(filteredList.isNotEmpty);
                   });
 
                   return LayoutBuilder(
@@ -899,22 +895,6 @@ class CatMainDashboard extends GetView<HomeScreenController> {
                                     horizontalPad, 16, horizontalPad, 18),
                                 child:
                                     HomeQuickActions(onAction: onQuickAction),
-                              ),
-                            ),
-                            SliverToBoxAdapter(
-                              child: Padding(
-                                padding: EdgeInsets.fromLTRB(
-                                    horizontalPad, 0, horizontalPad, 18),
-                                child: HomeAssistantCard(
-                                  onAsk: (question) async {
-                                    detectOnTap();
-                                    await Get.toNamed(
-                                        AppRoutes.VaultAssistantScreen,
-                                        arguments: question ??
-                                            VaultAssistantScreen.startTyping);
-                                    controller.refreshVaultInsights();
-                                  },
-                                ),
                               ),
                             ),
                             if (VaultKeyService.usesSharedKey)

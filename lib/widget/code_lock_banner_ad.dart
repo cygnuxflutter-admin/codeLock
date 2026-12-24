@@ -1,3 +1,4 @@
+import 'package:code_lock/widget/assistant_button.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -22,7 +23,8 @@ class CodeLockBannerAd extends StatefulWidget {
   State<CodeLockBannerAd> createState() => _CodeLockBannerAdState();
 }
 
-class _CodeLockBannerAdState extends State<CodeLockBannerAd> {
+class _CodeLockBannerAdState extends State<CodeLockBannerAd>
+    with KeepsAssistantAway {
   BannerAd? _bannerAd;
   bool _isLoaded = false;
   bool _isLoading = false;

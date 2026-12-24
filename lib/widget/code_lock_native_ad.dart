@@ -1,3 +1,4 @@
+import 'package:code_lock/widget/assistant_button.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -57,7 +58,10 @@ class CodeLockNativeAd extends StatefulWidget {
 }
 
 class _CodeLockNativeAdState extends State<CodeLockNativeAd>
-    with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin {
+    with
+        SingleTickerProviderStateMixin,
+        AutomaticKeepAliveClientMixin,
+        KeepsAssistantAway {
   NativeAd? _nativeAd;
   bool _isLoaded = false;
   bool _isLoading = false;

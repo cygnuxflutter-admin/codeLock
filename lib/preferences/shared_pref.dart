@@ -104,6 +104,26 @@ class LocalData {
     await _sharedPreferences.setBool(key, value);
   }
 
+  /// Switched off in Settings. A user who was never asked has not done that.
+  static bool get isAssistantTurnedOff =>
+      !getFlag(SharedKey.assistantAllowed, orElse: true);
+
+  static bool get isAssistantButtonLeft =>
+      getFlag(SharedKey.assistantButtonLeft);
+
+  /// How far down the side, from 0 to 1.
+  static double get getAssistantButtonPlace => _isInitialized
+      ? (_sharedPreferences.getDouble(SharedKey.assistantButtonPlace) ?? 0.6)
+          .clamp(0.0, 1.0)
+      : 0.6;
+
+  static Future<void> setAssistantButton(
+      {required bool isLeft, required double place}) async {
+    if (!_isInitialized) return;
+    await setFlag(SharedKey.assistantButtonLeft, isLeft);
+    await _sharedPreferences.setDouble(SharedKey.assistantButtonPlace, place);
+  }
+
   static bool get getIsHomeCoachDone =>
       _sharedPreferences.getBool(SharedKey.isHomeCoachDone) ?? false;
 
@@ -461,6 +481,8 @@ class SharedKey {
   static String isOnboardingDone = 'isOnboardingDone';
   static String acceptedPolicyVersion = 'acceptedPolicyVersion';
   static String assistantAllowed = 'assistantAllowed';
+  static String assistantButtonLeft = 'assistantButtonLeft';
+  static String assistantButtonPlace = 'assistantButtonPlace';
   static String isHomeCoachDone = 'isHomeCoachDone';
   static String lastBackupTest = 'lastBackupTest';
   static String lostPhonePlan = 'lostPhonePlan';

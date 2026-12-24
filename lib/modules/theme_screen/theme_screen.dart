@@ -1,3 +1,4 @@
+import 'package:code_lock/widget/assistant_button.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/modules/language_select/language_screen_controller.dart';
@@ -20,7 +21,8 @@ class ThemeScreen extends StatefulWidget {
   State<ThemeScreen> createState() => _ThemeScreenState();
 }
 
-class _ThemeScreenState extends State<ThemeScreen> {
+class _ThemeScreenState extends State<ThemeScreen>
+    with RefreshesAfterAssistant {
   final ThemeController _tc = ThemeController.instance;
   final String? _focus = SettingFocus.requested;
 

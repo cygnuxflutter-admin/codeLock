@@ -30,6 +30,8 @@ class CoachStepData {
 /// Interactive spotlight coach-mark overlay that highlights live widgets on
 /// [HomeScreen] and walks first-time users through core actions step-by-step.
 class HomeCoachTourOverlay {
+  static final ValueNotifier<bool> isShowing = ValueNotifier<bool>(false);
+
   static OverlayEntry? show(
     BuildContext context, {
     required List<CoachStepData> steps,
@@ -102,8 +104,10 @@ class _CoachTourOverlayViewState extends State<_CoachTourOverlayView>
     )
       ..addListener(_followTarget)
       ..repeat(reverse: true);
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => _ensureCurrentTargetVisible());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) HomeCoachTourOverlay.isShowing.value = true;
+      _ensureCurrentTargetVisible();
+    });
   }
 
   /// The page can move under the guide, for example when an ad space closes, so
@@ -152,6 +156,8 @@ class _CoachTourOverlayViewState extends State<_CoachTourOverlayView>
   @override
   void dispose() {
     _pulseController.dispose();
+    WidgetsBinding.instance.addPostFrameCallback(
+        (_) => HomeCoachTourOverlay.isShowing.value = false);
     super.dispose();
   }
 

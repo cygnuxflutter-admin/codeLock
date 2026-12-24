@@ -139,8 +139,7 @@ List<GetPage> getpages = [
   ),
   GetPage(
     name: AppRoutes.Infoaddvalue,
-    page: () => Infoaddvalue(),
-    binding: InfoAddValueScreenBinding(),
+    page: () => Infoaddvalue(tag: InfoAddValueScreenBinding.put()),
   ),
   GetPage(
     name: AppRoutes.ChangeCodeLockScreen,
@@ -149,8 +148,7 @@ List<GetPage> getpages = [
   ),
   GetPage(
     name: AppRoutes.DescriptionScreen,
-    page: () => DescriptionScreen(),
-    binding: DescriptionScreenBinding(),
+    page: () => DescriptionScreen(tag: DescriptionScreenBinding.put()),
   ),
   GetPage(
     name: AppRoutes.DisclaimerScreen,

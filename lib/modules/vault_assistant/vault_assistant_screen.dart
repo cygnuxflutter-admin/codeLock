@@ -34,9 +34,6 @@ import 'package:get/get.dart';
 class VaultAssistantScreen extends StatefulWidget {
   const VaultAssistantScreen({Key? key, this.appDataBase}) : super(key: key);
 
-  /// Route argument that opens the keyboard at once.
-  static const startTyping = 'startTyping';
-
   final AppDataBase? appDataBase;
 
   @override
@@ -218,11 +215,8 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     MasterPassword.timesShown.addListener(_forgetSecrets);
-    _start = Get.arguments;
-    if (_isAllowed) _begin();
   }
 
-  Object? _start;
   bool _isAllowed = AssistantAgreement.isAllowed;
 
   Future<void> _allow() async {
@@ -230,26 +224,6 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
     await AssistantAgreement.set(true);
     if (!mounted) return;
     setState(() => _isAllowed = true);
-    _begin();
-  }
-
-  /// Does what the screen was opened for.
-  void _begin() {
-    final start = _start;
-    if (start is AssistantSuggestion) {
-      if (start.topic == AssistantTopic.command) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _ask(start.label);
-        });
-        return;
-      }
-      _chat.add(_ChatEntry(
-          start.label, _assistant.answerSuggestion(start), _language));
-    } else if (start == VaultAssistantScreen.startTyping) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _inputFocus.requestFocus();
-      });
-    }
   }
 
   @override

@@ -14,8 +14,12 @@ class AssistantAgreement extends StatelessWidget {
 
   static bool get isAllowed => LocalData.getFlag(SharedKey.assistantAllowed);
 
-  static Future<void> set(bool isAllowed) =>
-      LocalData.setFlag(SharedKey.assistantAllowed, isAllowed);
+  static Future<void> set(bool isAllowed) async {
+    await LocalData.setFlag(SharedKey.assistantAllowed, isAllowed);
+    changes.value++;
+  }
+
+  static final ValueNotifier<int> changes = ValueNotifier<int>(0);
 
   /// Every line describes what the code does. Change both together.
   static const _points = [

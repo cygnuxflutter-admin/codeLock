@@ -413,7 +413,7 @@ void main() {
     SingletonTimer().stopTimer();
   });
 
-  testWidgets('the home card fits large text on a small phone', (tester) async {
+  testWidgets('the safety card fits large text on a small phone', (tester) async {
     tester.view.physicalSize = const Size(320, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -422,7 +422,6 @@ void main() {
         data: const MediaQueryData(textScaler: TextScaler.linear(1.6)),
         child: Scaffold(
           body: Column(children: [
-            HomeAssistantCard(onAsk: (_) {}),
             HomeSafetyCard(onTap: () {}),
           ]),
         ),
@@ -431,48 +430,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a question on the home card is answered at once',
-      (tester) async {
-    tester.view.physicalSize = const Size(320, 640);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-
-    Get.put<HomeScreenController>(
-        HomeScreenController(appDataBase: _EmptyDb()));
-    final asked = <AssistantSuggestion?>[];
-    await tester.pumpWidget(GetMaterialApp(
-      home: Scaffold(
-        body: HomeAssistantCard(onAsk: (question) {
-          asked.add(question);
-          Get.to(() => const VaultAssistantScreen(),
-              arguments: question ?? VaultAssistantScreen.startTyping);
-        }),
-      ),
-    ));
-    await tester.tap(find.text('How safe is my vault?'));
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-    expect(asked.single!.topic, AssistantTopic.health);
-    expect(find.byType(ActionChip), findsWidgets,
-        reason: 'the questions move to the strip once a chat has started');
-
-    Get.back();
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Vault Assistant'));
-    await tester.pumpAndSettle();
-    expect(asked.last, isNull);
-    expect(
-        tester
-            .widget<TextField>(find.byKey(const Key('assistant_input')))
-            .focusNode!
-            .hasFocus,
-        isTrue);
-    expect(find.byType(ActionChip), findsNothing);
-    SingletonTimer().stopTimer();
-  });
-
   testWidgets('policy is shown first, must be accepted and is then remembered',
       (tester) async {
+    await LocalData.setIsLogin(true);
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -485,8 +445,8 @@ void main() {
                   page.name == AppRoutes.PolicyScreen)
                 page,
             GetPage(
-              name: AppRoutes.OnboardingScreen,
-              page: () => const Scaffold(body: Text('Onboarding')),
+              name: AppRoutes.MasterPassword,
+              page: () => const Scaffold(body: Text('Lock')),
             ),
           ],
         );
@@ -502,7 +462,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
     }
     expect(PolicyScreen.isAccepted, isTrue);
-    expect(find.text('Onboarding'), findsOneWidget);
+    expect(find.text('Lock'), findsOneWidget);
     expect(find.byType(PolicyScreen), findsNothing);
     expect(tester.takeException(), isNull);
   });

@@ -1,3 +1,4 @@
+import 'package:code_lock/widget/assistant_button.dart';
 import 'package:code_lock/app_database/app_database.dart';
 import 'package:code_lock/custom/extension/extension.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
@@ -33,7 +34,8 @@ class InformationScreen extends StatefulWidget {
   State<InformationScreen> createState() => _InformationScreenState();
 }
 
-class _InformationScreenState extends State<InformationScreen> {
+class _InformationScreenState extends State<InformationScreen>
+    with RefreshesAfterAssistant {
   final InformationScreenController controller =
       Get.find<InformationScreenController>();
   final AppDataBase _appDataBase = AppDataBase();
@@ -56,6 +58,10 @@ class _InformationScreenState extends State<InformationScreen> {
     _searchController.dispose();
     super.dispose();
   }
+
+  @override
+  void onAssistantClosed() =>
+      controller.getTitleData(catId: args['catId']?.toString());
 
   Future<void> _openAddValueScreen() async {
     detectOnTap();

@@ -23,7 +23,11 @@ import 'package:get/get.dart';
 import 'Description_screen_controller.dart';
 
 class DescriptionScreen extends GetView<DescriptionScreenController> {
-  DescriptionScreen({Key? key}) : super(key: key);
+  DescriptionScreen({Key? key, this.tag}) : super(key: key);
+
+  @override
+  // ignore: overridden_fields
+  final String? tag;
 
   final _formKey = GlobalKey<FormState>();
 
@@ -346,7 +350,9 @@ class DescriptionScreen extends GetView<DescriptionScreenController> {
                                 case Status.error:
                                   return Center(
                                     child: Text(
-                                      CodeLockString.error,
+                                      controller.isGone
+                                          ? 'This record was deleted.'
+                                          : CodeLockString.error,
                                       style:
                                           TextStyle(color: CodeLockColor.white),
                                     ),
