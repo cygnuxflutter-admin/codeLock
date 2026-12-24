@@ -306,7 +306,7 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
     final talk = AssistantTalk(question, language);
     // Someone who may be in danger gets an answer to that, whatever else the
     // words could mean.
-    final isCrisis = talk.feeling == TalkTopic.crisis;
+    final isCrisis = _assistant.feelingIn(question, talk) == TalkTopic.crisis;
     var request = isCrisis ? null : RecordRequest.parse(question, language);
     if (request == null && talk.appQuestion == TalkTopic.howToAdd) {
       request = RecordRequest.parseHowTo(question, language);
@@ -406,7 +406,7 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
       }
     }
     // Simple mode can hide editing, and then the assistant does not edit either.
-    if (!has(AssistantWord.edit) || SimpleMode.isOn && SimpleMode.hidesEdit) {
+    if (!has(AssistantWord.edit) || SimpleMode.blocksEdit) {
       return false;
     }
     final isNegated = has(AssistantWord.negation);
@@ -460,7 +460,7 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
       VaultAssistantService assistant) {
     final language = _language;
     // Simple mode can hide Delete, and then the assistant does not delete either.
-    final isHidden = SimpleMode.isOn && SimpleMode.hidesEdit;
+    final isHidden = SimpleMode.blocksEdit;
     final request = isHidden
         ? null
         : DeleteRequest.parse(question, language, recordName: {

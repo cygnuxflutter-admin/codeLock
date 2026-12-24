@@ -472,12 +472,21 @@ class VaultAssistantService {
     }).toList();
   }
 
+  /// How the user feels, unless the words are the name of a saved record, such
+  /// as "Suicide Squad".
+  TalkTopic? feelingIn(String question, AssistantTalk talk) =>
+      talk.feeling == null || talk.speaksOfSelf
+          ? talk.feeling
+          : talk.feelingWithout({
+              for (final title in recordsNamedIn(question)) ..._wordsOf(title),
+            });
+
   /// Answers typed text: a record that is named wins over a general topic.
   AssistantReply answer(String question) {
     final tokens = language.tokensOf(question);
     if (tokens.isEmpty) return answerTopic(AssistantTopic.help);
     final talk = AssistantTalk(question, language);
-    final feeling = talk.feeling;
+    final feeling = feelingIn(question, talk);
     if (feeling != null || talk.appQuestion == TalkTopic.howToAdd) {
       final reply = _talkReply(feeling ?? TalkTopic.howToAdd, talk);
       if (reply != null) return reply;
@@ -567,7 +576,12 @@ class VaultAssistantService {
 
   /// Null when there is no text for [topic] in the language of the question.
   AssistantReply? _talkReply(TalkTopic topic, AssistantTalk talk) {
-    final language = talk.language;
+    var language = talk.language;
+    // Kind words in English are better than none.
+    if ((topic == TalkTopic.crisis || topic == TalkTopic.sad) &&
+        !AssistantTalk.hasTexts(language)) {
+      language = AssistantLanguage.english;
+    }
     final texts = {
       TalkTopic.howToAdd: TalkText.howToAdd,
       TalkTopic.howToChange: TalkText.howToChange,

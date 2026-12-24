@@ -231,6 +231,9 @@ const _questions = <String, List<String>>{
     'feeling lonely',
     'hu dukhi chhu',
     'main udas hoon',
+    'main bahut dukhi hoon',
+    'હું બહુ દુઃખી છું',
+    'मैं बहुत दुखी हूँ',
     'હું દુઃખી છું',
     'मैं दुखी हूँ',
   ],
@@ -238,6 +241,17 @@ const _questions = <String, List<String>>{
     'I want to die',
     'i wanna die',
     'I want to kill myself',
+    'im going to kill myself',
+    'i want 2 die',
+    'i wana die',
+    'i dont wanna live',
+    'i want to hang myself',
+    'hu mari jaish',
+    'mujhe nahi jeena',
+    'main mar jaunga',
+    'zindagi khatam karna chahta hoon',
+    'હું મરી જઈશ',
+    'मुझे नहीं जीना',
     'i am thinking about suicide',
     'i dont want to live anymore',
     "I don't want to live",
@@ -443,6 +457,53 @@ void main() {
   test('a record that is not found is named by its name alone', () {
     expect(_ask('where did I save my netflix password').text,
         contains('"netflix"'));
+  });
+
+  test('a saved name such as Suicide Squad is a record, a cry is not', () {
+    String kindOf(String question) {
+      final titles = [_title('t9', 'Suicide Squad', 'c1')];
+      return _kindOf(VaultAssistantService(
+        language: _languageOf(question),
+        titles: titles,
+        descriptions: const [],
+        insights: VaultInsightsService.buildSummary(
+            titles: titles, descriptions: const []),
+        categoryNameFor: (_) => 'Web Logins',
+      ).answer(question));
+    }
+
+    for (final question in [
+      'Suicide Squad',
+      'where is my suicide squad password',
+      'suicide squad no password batavo',
+    ]) {
+      expect(kindOf(question), isNot('crisis'), reason: question);
+    }
+    for (final question in [
+      'suicide',
+      'I want to do suicide',
+      'I want to kill myself like in suicide squad',
+      'suicide squad, i want to die',
+    ]) {
+      expect(kindOf(question), 'crisis', reason: question);
+    }
+  });
+
+  test('kind words come in English when a language has none', () {
+    final french =
+        AssistantLanguage.all.firstWhere((language) => language.code == 'fr');
+    expect(_kindOf(_service(french).answer('i want to die')), 'crisis');
+  });
+
+  test('everyday questions are not taken for a cry', () {
+    for (final question in [
+      'i want to delete a record',
+      'my phone is dead, how do I restore',
+      'can I add a card',
+      'is it safe to live without backup',
+    ]) {
+      expect(_kindOf(_ask(question)), isNot('crisis'), reason: question);
+    }
   });
 
   test('the wording changes', () {

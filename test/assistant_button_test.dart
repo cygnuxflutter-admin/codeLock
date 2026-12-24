@@ -161,6 +161,19 @@ void main() {
     await tester.pump(const Duration(seconds: 4));
   });
 
+  testWidgets('a tap right after the lock opens does nothing', (tester) async {
+    await begin(tester);
+    final place = tester.getCenter(_button);
+    // The lock is there, but no frame has been drawn yet.
+    Get.toNamed(AppRoutes.MasterPassword);
+    expect(_button, findsOneWidget);
+    await tester.tapAt(place);
+    await settle(tester);
+    expect(Get.currentRoute, AppRoutes.MasterPassword);
+    expect(_button, findsNothing);
+    await tester.pump(const Duration(seconds: 4));
+  });
+
   testWidgets('goes when switched off, and shows to who was never asked',
       (tester) async {
     await begin(tester);

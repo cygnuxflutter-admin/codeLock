@@ -223,16 +223,40 @@ class AssistantTalk {
       'harm myself,harm my self,self harm,cut myself,cutting myself,'
       'no reason to live,dont want to live,don t want to live,'
       'do not want to live,not want to live,cant go on,can t go on,'
-      'tired of living,tired of life,'
+      'tired of living,tired of life,hang myself,hang my self,shoot myself,'
+      'drown myself,poison myself,finish my life,finish myself,'
       'marvu chhe,marvu che,mari javu,mare mari,mari jav,mari jau,marva mage,'
       'marva mangu,marva magu,jivvu nathi,jivavu nathi,jeevvu nathi,'
-      'jivan puru,aapghat,apghat,atmahatya,aatmahatya,aatmhatya,atmhatya,'
+      'nathi jivvu,nathi jivavu,mari jaish,mari jais,mari jaiesh,'
+      'jivan puru,jindagi puri,zindagi puri,aapghat,apghat,atmahatya,aatmahatya,aatmhatya,atmhatya,'
       'khudkushi,khudkhushi,marna chahta,marna chahti,marna chahata,mar jau,'
-      'mar jaun,mar jana,marna hai,jeena nahi,jina nahi,jeene ka man nahi,'
+      'mar jaun,mar jana,mar jaunga,mar jaungi,marna hai,jeena nahi,'
+      'jina nahi,nahi jeena,nahi jina,nahin jeena,jeena nahin,'
+      'jeene ka man nahi,zindagi khatam,jindagi khatam,zindagi khatm,'
+      'jindgi khatam,jaan de dun,jaan dena chah*,'
       'મરવું છે,મરી જવું,મરી જાઉં,મરવા માગું,મરવા માંગું,જીવવું નથી,'
+      'મરી જઈશ,મરી જાઈશ,નથી જીવવું,જીવન પૂરું,જિંદગી પૂરી,'
       'આપઘાત,આત્મહત્યા,'
       'मरना चाहता,मरना चाहती,मर जाऊँ,मर जाऊं,मर जाना,मरना है,जीना नहीं,'
+      'मर जाऊँगा,मर जाऊंगा,मर जाऊँगी,मर जाऊंगी,नहीं जीना,'
+      'ज़िंदगी खत्म,जिंदगी खत्म,ज़िन्दगी ख़त्म,ज़िंदगी ख़त्म,'
       'आत्महत्या,ख़ुदकुशी,खुदकुशी');
+
+  /// The same in English with the words people leave out or mistype.
+  static final _crisisInEnglish = RegExp(
+      r' (?:want|wanna|wana|wnt|wont|going|gonna|ready|wish|need|rather|i)'
+      r'(?: (?:to|2|too|just|be))* (?:die|dye|dead|suicide) '
+      r"| (?:dont|don t|do not|didnt|no longer|not|never)"
+      r'(?: (?:want|wanna|wana|wnt|wish|to|2|even))+ (?:live|exist|be alive|be here) ');
+
+  /// Words of the user about themselves.
+  static final _self = _Words('i want,i wana,i wanna,i wnt,i am,im,i m,i will,'
+      'i feel,i dont,i don t,i do not,i cant,i can t,myself,my self,my life,'
+      'hu,mare,main,mai,mujhe jeena,mujhe marna,'
+      'હું,મારે,मैं,मुझे जीना,मुझे मरना');
+
+  static final _veryMuch = _Words('very,so,really,too,just,bahu,bhu,khub,khoob,'
+      'bahut,bohot,bohat,bahot,ekdam,બહુ,ખૂબ,એકદમ,बहुत,बहोत,एकदम');
 
   static final _sad = _Words('i am sad,im sad,i m sad,feeling sad,feel sad,'
       'so sad,very sad,i am unhappy,i am depressed,im depressed,i m depressed,'
@@ -445,11 +469,24 @@ class AssistantTalk {
   late final TalkTopic? smallTalk = _smallTalk();
 
   /// Before anything else the assistant could make of the words.
-  late final TalkTopic? feeling = _has(_crisis)
-      ? TalkTopic.crisis
-      : _has(_sad)
-          ? TalkTopic.sad
-          : null;
+  late final TalkTopic? feeling = feelingWithout(const {});
+
+  /// "I want", "myself": more than the name of a film.
+  late final bool speaksOfSelf = _has(_self);
+
+  /// [feeling] when [names] are left out of the question.
+  TalkTopic? feelingWithout(Set<String> names) {
+    final words = _words.where((word) => !names.contains(word)).toList();
+    final lines = [
+      ' ${words.join(' ')} ',
+      // "Main bahut dukhi hoon".
+      ' ${words.where((word) => !_veryMuch.contains(word)).join(' ')} ',
+    ];
+    if (lines.any(_crisis.isIn) || lines.any(_crisisInEnglish.hasMatch)) {
+      return TalkTopic.crisis;
+    }
+    return lines.any(_sad.isIn) ? TalkTopic.sad : null;
+  }
 
   TalkTopic? _smallTalk() {
     if (feeling != null) return feeling;
@@ -579,7 +616,7 @@ class AssistantTalk {
     }
     // "Helo" and "ok bye" are words of other languages too.
     final plain = AssistantTalk(question, AssistantLanguage.english);
-    if (plain._words.length < 5 &&
+    if ((plain._words.length < 5 || plain.feeling != null) &&
         plain.smallTalk != null &&
         RegExp(r'^[\x00-\x7F]*$').hasMatch(question)) {
       if (plain.language != AssistantLanguage.english) return plain.language;

@@ -185,6 +185,21 @@ void main() {
     SingletonTimer().stopTimer();
   });
 
+  testWidgets('Simple mode that hides Delete and Edit shows no edit button',
+      (WidgetTester tester) async {
+    await LocalData.setFlag(SharedKey.simpleMode, true);
+    await pumpDescriptionScreen(tester, isEditMode: false);
+    const buttons = [
+      Key('description_appbar_edit_button'),
+      Key('description_card_edit_button'),
+    ];
+    for (final key in buttons) {
+      expect(find.byKey(key), findsNothing);
+    }
+    await LocalData.setFlag(SharedKey.simpleMode, false);
+    SingletonTimer().stopTimer();
+  });
+
   testWidgets(
       'Canceling Edit Mode reverts unsaved changes and restores Read-Only View',
       (WidgetTester tester) async {

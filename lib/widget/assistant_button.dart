@@ -306,6 +306,9 @@ class _AssistantButtonState extends State<AssistantButton>
   }
 
   Future<void> _open() async {
+    // The button goes one frame after the lock comes: a tap in between must
+    // not open the vault on top of it.
+    if (!_isAllowed) return;
     detectOnTap();
     await Get.toNamed(AppRoutes.VaultAssistantScreen);
     if (Get.isRegistered<HomeScreenController>()) {

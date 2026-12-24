@@ -20,6 +20,9 @@ class SimpleMode {
   static bool get isVeryBig => LocalData.getFlag(SharedKey.simpleVeryBig);
   static bool get hidesEdit =>
       LocalData.getFlag(SharedKey.simpleHideEdit, orElse: true);
+
+  /// Simple mode is on, and it hides Edit and Delete.
+  static bool get blocksEdit => isOn && hidesEdit;
   static bool get _warns =>
       LocalData.getFlag(SharedKey.simpleScamWarning, orElse: true);
 

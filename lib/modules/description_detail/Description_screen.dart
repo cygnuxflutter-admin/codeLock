@@ -19,6 +19,7 @@ import 'package:code_lock/widget/code_lock_timepicker.dart';
 import 'package:code_lock/widget/code_lock_toast.dart';
 import 'package:code_lock/widget/code_lock_totp_field.dart';
 import 'package:code_lock/widget/field_look.dart';
+import 'package:code_lock/modules/safety/simple_mode.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'Description_screen_controller.dart';
@@ -38,6 +39,7 @@ class DescriptionScreen extends GetView<DescriptionScreenController> {
         return const SizedBox.shrink();
       }
       final isEditing = controller.enable.value;
+      if (!isEditing && SimpleMode.blocksEdit) return const SizedBox.shrink();
       return Padding(
         padding: const EdgeInsets.only(right: 16.0),
         child: Center(
@@ -99,6 +101,7 @@ class DescriptionScreen extends GetView<DescriptionScreenController> {
       );
     }
 
+    if (SimpleMode.blocksEdit) return const SizedBox.shrink();
     return TextButton.icon(
       key: const Key('description_card_edit_button'),
       style: TextButton.styleFrom(foregroundColor: CodeLockColor.accentVibrant),
