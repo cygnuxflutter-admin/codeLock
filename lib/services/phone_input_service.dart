@@ -8,6 +8,11 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
+/// The vault stayed locked for so long that the result was thrown away.
+class LockedTooLong implements Exception {
+  const LockedTooLong();
+}
+
 /// Text from a photo or from the user's voice.
 ///
 /// Photos are read by a reader inside the app. Voice goes to the speech service
@@ -26,7 +31,7 @@ class PhoneInputService {
     final photo = await _outsideTheApp(() => ImagePicker().pickImage(
         source: fromCamera ? ImageSource.camera : ImageSource.gallery));
     if (photo == null) return null;
-    final List<Map>? lines;
+    List<Map>? lines;
     try {
       lines = await _channel
           .invokeListMethod<Map>('readPhoto', {'path': photo.path});
@@ -35,7 +40,11 @@ class PhoneInputService {
         await File(photo.path).delete();
       } catch (_) {}
     }
-    if (!await _isUnlocked()) return null;
+    if (!await _isUnlocked()) {
+      lines = null;
+      await MasterPassword.waitUntilUnlocked();
+      throw const LockedTooLong();
+    }
     return [
       for (final line in lines ?? const <Map>[])
         TextLine(
@@ -50,9 +59,14 @@ class PhoneInputService {
 
   /// What the user said, or null when they cancelled or nothing was heard.
   Future<String?> listen() async {
-    final words =
+    var words =
         await _outsideTheApp(() => _channel.invokeMethod<String>('listen'));
-    return words != null && await _isUnlocked() ? words : null;
+    if (words != null && !await _isUnlocked()) {
+      words = null;
+      await MasterPassword.waitUntilUnlocked();
+      throw const LockedTooLong();
+    }
+    return words;
   }
 
   /// The vault often locks while the camera is open. The result then waits here,

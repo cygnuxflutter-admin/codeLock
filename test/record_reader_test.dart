@@ -153,6 +153,21 @@ void main() {
         'Add Netflix password4821': 'Netflix',
         'Add Netflix (password Tiger4821)': 'Netflix',
         'Add Netflix otp 4821': 'Netflix',
+        'Add Netflix tiger4821 password': 'Netflix',
+        'Add 4821 SBI mpin': 'SBI mpin',
+        'Add SBI 4821 pin': 'SBI pin',
+        'Tiger4821 Netflix password add karo': 'Netflix',
+        'Add Netflix paswad Tiger4821': 'Netflix',
+        'Add Netflix psswd Tiger4821': 'Netflix',
+        'Add SBI pinn 4821': 'SBI',
+        'Add SBI cv 4821': 'SBI',
+        'Add Netflix पास्वर्ड Tiger4821': 'Netflix',
+        'Add SBI पीन 4821': 'SBI',
+        'Add SBI પીન 4821': 'SBI',
+        'Add SBI गुप्त कोड 4821': 'SBI',
+        'Add SBI ગુપ્ત કોડ 4821': 'SBI',
+        'Add SBI कोड 4821': 'SBI',
+        'Add SBI કોડ 4821': 'SBI',
         'Add Netflix P@ssword Tiger4821': 'Netflix',
         'Add Netflix p/w Tiger4821': 'Netflix',
         'Add SBI ccv 4821': 'SBI',
@@ -213,9 +228,9 @@ void main() {
           final request = RecordRequest.parse(text)!;
           final kept = request.secrets[SecretKind.password];
           if (kept == null) {
-            // Only allowed where a comma may belong to the sentence.
+            // Only allowed where the comma or the next word may belong to it.
             expect(request.isSecretUnclear, isTrue, reason: text);
-            expect(text, contains(RegExp(r'[,;] username asha$')),
+            expect(text, contains(RegExp(r'(?:[,;]| [a-z]+) username asha$')),
                 reason: text);
           } else {
             expect(kept, password, reason: text);
@@ -236,6 +251,12 @@ void main() {
         'Can you add Netflix password Tiger42?',
         'Add Netflix password please',
         'Add Netflix password one password two',
+        'Add Netflix password blue user asha',
+        'Add Netflix password blue email a@b.c',
+        'Add Netflix password blue website a.b',
+        'Add Netflix password blue7 username horse staple',
+        'Add Netflix tiger password',
+        'Add Netflix pw tiger',
       ]) {
         final request = RecordRequest.parse(text)!;
         expect(request.secrets, isEmpty, reason: text);
@@ -269,10 +290,34 @@ void main() {
       String? title(String text) => RecordRequest.parse(text)?.title;
       for (final name in [
         'house key', 'SBI pin', 'Passport', 'Phone Pe', 'Home Wifi 5G',
-        'Bank passbook', 'QR code scanner', 'Password', //
+        'Bank passbook', 'QR code scanner', 'Password', 'Postcode 380015',
+        'Bus pass 2025', 'Metro pass card', 'State Bank Savings', //
       ]) {
         expect(title('Add $name'), name == 'Password' ? '' : name,
             reason: name);
+      }
+    });
+
+    test('a name with an app called PW fills no password', () {
+      expect(RecordRequest.parse('Add PW Skills')!.secrets, isEmpty);
+    });
+
+    test('names before the word password stay when they are names', () {
+      String? title(String text) => RecordRequest.parse(text)?.title;
+      expect(title('Add Home Wifi password'), 'Home Wifi');
+      expect(title('Add SBI net banking password'), 'SBI net banking');
+      expect(title('Add password for Gmail Work'), 'Gmail Work');
+    });
+
+    test('a loose password in a name is noticed', () {
+      for (final word in ['Tiger42', 'abc123', 'ti#er', 'P@ss1']) {
+        expect(SecretWords.hideLoose('Netflix $word'), 'Netflix ••••');
+      }
+      for (final name in [
+        'Home Wifi 5G', 'Tax 2025', 'Car GJ05AB1234', 'AT&T Mobile',
+        'Mail asha1@example.com', 'Wi-Fi 6E', 'Windows 11', //
+      ]) {
+        expect(SecretWords.hideLoose(name), name);
       }
     });
 

@@ -49,6 +49,9 @@ Future<List<TextLine>?> readTextFromPhoto(BuildContext context) async {
       problem = 'No text was found. Hold the phone straight above the card, '
           'in good light.';
     }
+  } on LockedTooLong {
+    problem = 'CodeLock was locked, so the photo was not used. Please try '
+        'again.';
   } catch (_) {
     problem = 'The photo could not be read. Please try another one.';
   }
@@ -92,6 +95,12 @@ class FillFromPhoto extends StatelessWidget {
                     : '$filled ${filled == 1 ? 'field was' : 'fields were'} '
                         'filled for you. Check every value before you save.',
                 icon: Icons.fact_check_outlined,
+              ),
+            if (controller.hasNoFieldForSecret.value)
+              const SafetyNote(
+                'The password or code you typed does not fit a field here, so '
+                'it was left out.',
+                icon: Icons.info_outline_rounded,
               ),
             if (lines.isNotEmpty)
               Theme(

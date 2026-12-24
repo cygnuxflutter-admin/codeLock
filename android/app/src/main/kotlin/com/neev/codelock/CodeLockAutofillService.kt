@@ -48,8 +48,9 @@ class CodeLockAutofillService : AutofillService() {
         }
 
         val form = parseStructure(structure)
-        // Never offer to fill or save CodeLock's own passcode.
-        if (form.packageName == packageName) {
+        // Never offer to fill or save CodeLock's own passcode, or the screen lock of
+        // the phone.
+        if (form.packageName == packageName || asksForScreenLock(structure)) {
             callback.onSuccess(null)
             return
         }
@@ -127,6 +128,11 @@ class CodeLockAutofillService : AutofillService() {
             callback.onFailure("Unable to save credential to CodeLock")
         }
     }
+
+    /** Settings has its own screens for the PIN of the phone, apart from Wi-Fi. */
+    private fun asksForScreenLock(structure: AssistStructure): Boolean =
+        structure.activityComponent?.className
+            ?.startsWith("com.android.settings.password.") == true
 
     private fun parseStructure(structure: AssistStructure): ParsedForm {
         val form = ParsedForm(

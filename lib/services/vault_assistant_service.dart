@@ -229,7 +229,7 @@ class VaultAssistantService {
   /// hidden too, as in "Tiger#42 is my password".
   String shown(String question) {
     final secrets = SecretWords.find(question);
-    if (secrets.isEmpty) return question;
+    if (secrets.isEmpty) return SecretWords.hideLoose(question);
     final known = {
       ..._fillerWords,
       ..._everydayWords,
@@ -261,7 +261,7 @@ class VaultAssistantService {
           (isAfter ||
               RegExp(r"[^\p{L}\p{M}.,!?'-]", unicode: true).hasMatch(word));
       text.write(question.substring(at, token.start));
-      text.write(isHidden ? '••••' : word);
+      text.write(isHidden ? SecretWords.hidden : word);
       // A password can have spaces.
       if (isHidden && isAfter) return text.toString();
       at = token.end;

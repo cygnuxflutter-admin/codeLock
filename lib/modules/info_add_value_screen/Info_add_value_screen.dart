@@ -167,6 +167,20 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                                       return null;
                                     },
                                   ),
+                                  Padding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                        24, 6, 24, 0),
+                                    child: Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: Text(
+                                        'The name is not encrypted. Do not put '
+                                        'a password here.',
+                                        style: TextStyle(
+                                            fontSize: 12.5,
+                                            color: CodeLockColor.infoText),
+                                      ),
+                                    ),
+                                  ),
                                   const SizedBox(height: 14),
                                   ListView.separated(
                                     shrinkWrap: true,

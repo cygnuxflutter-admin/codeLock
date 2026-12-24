@@ -527,6 +527,18 @@ class RecordRequest {
   static const _titleJunk =
       'with|record|login|account|entry|details?|and|for|of|is|no|nu|ni|na|ka|ki';
 
+  /// Words that belong to a name. Another word right before "password", as in
+  /// "Netflix tiger password", can be the password itself.
+  static const _nameWords = {
+    'home', 'work', 'office', 'personal', 'family', 'main', 'bank', 'card',
+    'account', 'wifi', 'wi-fi', 'router', 'mail', 'email', 'netbanking',
+    'banking', 'mobile', 'phone', 'online', 'website', 'login', 'business',
+    'school', 'college', 'savings', 'salary', 'current', 'credit', 'debit',
+    'laptop', 'computer', 'tablet', 'guest', 'admin', 'server', 'cloud',
+    'drive', 'state', 'national', 'india', 'indian', 'insurance', 'record',
+    'entry', 'details', 'locker', 'shop', 'store', 'pay', 'wallet', //
+  };
+
   /// Null when [text] does not ask to add a record.
   static RecordRequest? parse(String text, {bool isSpoken = false}) {
     final asked = text.replaceFirst(_polite, '');
@@ -583,6 +595,9 @@ class _RequestParser {
   late final List<_Label> labels;
   bool _isNamedBySecret = false;
 
+  /// The last secret word that no value follows.
+  _Label? _bareSecret;
+
   final lines = <TextLine>[];
   final secrets = <SecretKind, String>{};
   bool _leftOut = false;
@@ -625,8 +640,33 @@ class _RequestParser {
   /// Labels that nobody has inside a password, so they end one.
   static bool _endsSecret(_Label label) =>
       label.kind == null &&
-      !RegExp(r'^(?:note|number|phone|mobile)', caseSensitive: false)
+      !RegExp(r'^(?:note|number|phone|mobile|user$)', caseSensitive: false)
           .hasMatch(label.name);
+
+  /// "blue tiger username horse staple" is one long password, not a password
+  /// and a user name.
+  bool _isPlainlyNext(String secret, _Label next) {
+    if (secret.isNotEmpty &&
+        RegExp(r'^\p{L}+$', unicode: true).hasMatch(secret)) {
+      return false;
+    }
+    if (!RegExp('^(?:user|login)', caseSensitive: false).hasMatch(next.name)) {
+      return true;
+    }
+    final start = _valueStart(next)!;
+    final firstEnd = _firstSpace(body, start);
+    return body.substring(firstEnd).trim().isEmpty ||
+        labels.any((label) =>
+            label.start >= firstEnd &&
+            body.substring(firstEnd, label.start).trim().length <= 3 &&
+            _hasValue(label)) ||
+        RegExp(r'[,;]$').hasMatch(body.substring(start, firstEnd));
+  }
+
+  /// "pass" and "pw" are also parts of names, as in "PW Skills".
+  bool _isShortWord(_Label label) =>
+      RegExp(r'^(?:pass|pw)$', caseSensitive: false)
+          .hasMatch(body.substring(label.start, label.end));
 
   RecordRequest parse() {
     var at = 0;
@@ -677,10 +717,10 @@ class _RequestParser {
       final next = label.end + gap;
       final isLabelNext = gap > 0 &&
           labels.any((other) => other.start == next && _hasValue(other));
-      if (next >= body.length || isLabelNext) return label.end;
+      if (next >= body.length || isLabelNext) return _pass(label);
       return _leaveOut(label, label.end);
     }
-    if (body.substring(start).trim().isEmpty) return label.end;
+    if (body.substring(start).trim().isEmpty) return _pass(label);
     if (isSpoken) return _leaveOut(label, start);
 
     if (isDigits) {
@@ -699,7 +739,16 @@ class _RequestParser {
           .trimRight()
           .replaceFirst(RegExp(r'\s+and$', caseSensitive: false), '');
     }
+    if (_isEverydayWord(value)) _bareSecret = label;
+    final looksTyped = RegExp(r'\p{L}', unicode: true).hasMatch(value) &&
+        RegExp(r'[^\p{L}\p{M}]', unicode: true).hasMatch(value);
+    final next = isLast ? null : labels.firstWhere((l) => l.start == end);
     final isClear = label.kind == SecretKind.password &&
+        (!_isShortWord(label) ||
+            looksTyped ||
+            lines.isNotEmpty ||
+            RegExp(r'^\s*[:=]').hasMatch(after)) &&
+        (next == null || _isPlainlyNext(value, next)) &&
         value.isNotEmpty &&
         !value.contains(RegExp(r'\s')) &&
         !value.startsWith(RegExp('[:=]')) &&
@@ -725,6 +774,12 @@ class _RequestParser {
     return body.length;
   }
 
+  /// Goes past a secret word that no value follows.
+  int _pass(_Label label) {
+    _bareSecret = label;
+    return label.end;
+  }
+
   int _take(_Label label, String value, int end) {
     _titleEnd ??= label.start;
     if (secrets.containsKey(label.kind)) {
@@ -739,11 +794,7 @@ class _RequestParser {
 
   int _leaveOut(_Label label, int start) {
     _titleEnd ??= label.start;
-    if (isSpoken) {
-      _leftOut = true;
-    } else {
-      _isUnclear = true;
-    }
+    _note();
     return _secretEnd(start);
   }
 
@@ -758,12 +809,10 @@ class _RequestParser {
               ? RegExp(r'\s+(?:is|to|as)\s.*$|\s*[:=].*$', caseSensitive: false)
               : RegExp(r'\S+\s+(?:is|as)(?:\s.*)?$', caseSensitive: false));
     }
-    if (_isNamedBySecret || hasSecret && secrets.isEmpty) {
-      // "Netflix Tiger42 password": a word with a digit or symbol can be it.
-      title = _cut(
-          title,
-          RegExp(r"(?<=\S\s+)[^\s]*[^\p{L}\p{M}\s&.,;:'()/-].*$",
-              unicode: true));
+    final bare = _bareSecret;
+    if (_isNamedBySecret || bare != null) {
+      title = _withoutSecretBefore(
+          title, bare == null ? SecretKind.password : bare.kind!);
     }
     String before;
     do {
@@ -784,15 +833,42 @@ class _RequestParser {
     return title;
   }
 
-  String _cut(String title, RegExp pattern) {
-    final cut = title.replaceFirst(pattern, '');
-    if (cut != title) {
-      if (isSpoken) {
-        _leftOut = true;
+  /// "Netflix tiger password" and "4821 SBI mpin": the secret came first.
+  String _withoutSecretBefore(String title, SecretKind kind) {
+    final words = title.split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
+    final kept = <String>[];
+    var nameWords = 0;
+    for (final word in words) {
+      final core = word.toLowerCase().replaceAll(RegExp(r'[,;:.()]'), '');
+      final isDigits = RegExp(r'^\p{Nd}{3,}$', unicode: true).hasMatch(core);
+      final isSecret = isDigits ||
+          SecretWords.looksSecret(word) ||
+          kind == SecretKind.password &&
+              nameWords > 0 &&
+              core.length > 3 &&
+              !RecordRequest._nameWords.contains(core) &&
+              SecretWords.find(word).isEmpty;
+      if (isSecret) {
+        _note();
       } else {
-        _isUnclear = true;
+        kept.add(word);
+        if (core.isNotEmpty) nameWords++;
       }
     }
+    return kept.join(' ');
+  }
+
+  void _note() {
+    if (isSpoken) {
+      _leftOut = true;
+    } else {
+      _isUnclear = true;
+    }
+  }
+
+  String _cut(String title, RegExp pattern) {
+    final cut = title.replaceFirst(pattern, '');
+    if (cut != title) _note();
     return cut;
   }
 }

@@ -8,6 +8,7 @@ import 'package:code_lock/preferences/shared_pref.dart';
 import 'package:code_lock/services/ad_service.dart';
 import 'package:code_lock/services/record_drafter.dart';
 import 'package:code_lock/services/record_reader.dart';
+import 'package:code_lock/services/secret_words.dart';
 import 'package:code_lock/services/vault_share_helper.dart';
 import 'package:code_lock/widget/code_lock_checkbox.dart';
 import 'package:code_lock/widget/code_lock_imagepicker.dart';
@@ -94,6 +95,15 @@ void main() {
     expect(controller.dataIn[2].controller?.text.toLowerCase(), 'yes');
     expect(tester.state(find.byType(ImageContainer)), same(photo));
     expect(find.text('Text on the photo'), findsOneWidget);
+
+    expect(controller.hasNoFieldForSecret.value, isFalse);
+    controller.fillFrom(
+        const RecordPrefill('', [], secrets: {SecretKind.password: 'x1'}));
+    await tester.pump();
+    expect(find.textContaining('does not fit a field here'), findsOneWidget);
+    controller.fillFrom(
+        const RecordPrefill('', [TextLine('Some text')], isPhoto: true));
+    await tester.pump();
 
     MasterPassword.timesShown.value++;
     await tester.pump();

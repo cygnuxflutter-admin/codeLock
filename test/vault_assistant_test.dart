@@ -321,6 +321,9 @@ void main() {
       'my Netflix pasword: Tiger4821',
       'Tiger4821 is my Netflix password',
       'change SBI પિન 4821',
+      'Add Netflix\npassword: Tiger4821',
+      'Add Netflix Tiger4821',
+      'Netflix Tiger4821',
     ]) {
       await tester.enterText(
           find.byKey(const Key('assistant_input')), question);

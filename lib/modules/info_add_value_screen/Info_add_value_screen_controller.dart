@@ -46,6 +46,9 @@ class InfoAddValueScreenController extends GetxController {
   /// Fields the last photo or request filled. Null before the first one.
   final RxnInt filledCount = RxnInt();
 
+  /// A typed password or code has no place in this form.
+  final RxBool hasNoFieldForSecret = false.obs;
+
   RecordPrefill? _prefill;
 
   /// Fills empty fields only: what the user typed stays.
@@ -54,9 +57,10 @@ class InfoAddValueScreenController extends GetxController {
       titleController.text = prefill.title;
     }
     int filled = 0;
-    RecordReader(prefill.lines, secrets: prefill.secrets)
-        .valuesFor(dataIn)
-        .forEach((index, value) {
+    final reader = RecordReader(prefill.lines, secrets: prefill.secrets);
+    hasNoFieldForSecret.value =
+        reader.secretPlaces(dataIn).length < prefill.secrets.length;
+    reader.valuesFor(dataIn).forEach((index, value) {
       final field = dataIn[index];
       if ((field.controller?.text ?? '').trim().isNotEmpty) return;
       (field.controller ??= TextEditingController()).text = value;

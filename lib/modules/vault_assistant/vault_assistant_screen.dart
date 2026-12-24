@@ -159,7 +159,9 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
     _ask(question);
   }
 
-  Future<void> _ask(String question, {bool isSpoken = false}) async {
+  Future<void> _ask(String text, {bool isSpoken = false}) async {
+    // Pasted text can have several lines.
+    final question = text.replaceAll(RegExp(r'\s*[\r\n]+\s*'), ' ').trim();
     final request = RecordRequest.parse(question, isSpoken: isSpoken);
     if (request == null) {
       final assistant = _assistant;
@@ -178,8 +180,9 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
         request.secrets.keys.any((kind) => !place.heldSecrets.contains(kind));
     if (!mounted) return;
     // The typed text may hold a password, so the chat shows only the name.
+    final shownName = SecretWords.hideLoose(name);
     _add(
-      name.isEmpty ? 'Add a record' : 'Add $name',
+      name.isEmpty ? 'Add a record' : 'Add $shownName',
       AssistantReply([
         _placeText(place),
         if (request.leftOutSecret)
@@ -187,6 +190,9 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
         if (request.isSecretUnclear)
           'I could not tell where the password or code starts or ends, so I '
               'left it empty. Type it yourself.',
+        if (shownName != name)
+          'A word in the name looks like a password. The name is not '
+              'encrypted, so take that word out if it is one.',
         if (hasNoField)
           'The password or code does not fit a field of this type, so I left '
               'it out.',
@@ -233,6 +239,11 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
       final words = (await PhoneInputService.instance.listen())?.trim() ?? '';
       if (!mounted || words.isEmpty) return;
       await _ask(words, isSpoken: true);
+    } on LockedTooLong {
+      if (mounted) {
+        showSafetyMessage(context,
+            'CodeLock was locked, so your words were not used. Please try again.');
+      }
     } catch (_) {
       if (mounted) {
         showSafetyMessage(context,
@@ -547,7 +558,10 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
               textInputAction: TextInputAction.send,
               onChanged: (_) => detectOnTap(),
               onSubmitted: (_) => _send(),
-              maxLength: 200,
+              maxLength: 300,
+              minLines: 1,
+              maxLines: 4,
+              keyboardType: TextInputType.text,
               // Asks the keyboard not to learn what is typed here.
               autocorrect: false,
               autofillHints: null,
