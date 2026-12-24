@@ -4,8 +4,10 @@ import 'package:code_lock/models/get_database/get_description.dart';
 import 'package:code_lock/models/get_database/get_titles.dart';
 import 'package:code_lock/services/assistant_command.dart';
 import 'package:code_lock/services/assistant_language.dart';
+import 'package:code_lock/services/assistant_talk.dart';
 import 'package:code_lock/services/folded_text.dart';
 import 'package:code_lock/services/name_sound.dart';
+import 'package:code_lock/services/record_reader.dart';
 import 'package:code_lock/services/secret_words.dart';
 import 'package:code_lock/services/vault_insights_service.dart';
 import 'package:intl/intl.dart';
@@ -77,8 +79,20 @@ class AssistantReply {
   /// The row of Settings that [action] is about, if it is one.
   final String? settingRow;
 
+  /// Questions to tap, for when this one was not understood.
+  final List<AssistantSuggestion> examples;
+
+  /// Offers an empty form for a new record, of type [newKind] if that is known.
+  final bool offersNew;
+  final DocumentKind? newKind;
+
   const AssistantReply(this.text,
-      {this.records = const [], this.action, this.settingRow});
+      {this.records = const [],
+      this.action,
+      this.settingRow,
+      this.examples = const [],
+      this.offersNew = false,
+      this.newKind});
 }
 
 /// Answers questions about the open vault with fixed rules, on the device, in
@@ -364,6 +378,14 @@ class VaultAssistantService {
   String shown(String question) {
     final secrets = SecretWords.find(question, language);
     if (secrets.isEmpty) return SecretWords.hideLoose(question);
+    // "How do I save a password": every word is one of the app's own.
+    final talk = AssistantTalk(question, language);
+    if (talk.isAllKnown &&
+        talk.appQuestion != null &&
+        RegExp(r'^[\p{L}\p{M}\s,]*[?.!]?$', unicode: true)
+            .hasMatch(question)) {
+      return question;
+    }
     final known = {
       ..._fillerWords,
       ..._everydayWords,
@@ -454,6 +476,11 @@ class VaultAssistantService {
   AssistantReply answer(String question) {
     final tokens = language.tokensOf(question);
     if (tokens.isEmpty) return answerTopic(AssistantTopic.help);
+    final talk = AssistantTalk(question, language);
+    if (talk.appQuestion == TalkTopic.howToAdd) {
+      final reply = _talkReply(TalkTopic.howToAdd, talk);
+      if (reply != null) return reply;
+    }
 
     // What each word is about in the language of the question.
     final about = [for (final _ in tokens) <AssistantWord>{}];
@@ -493,6 +520,15 @@ class VaultAssistantService {
     });
     if (named.isNotEmpty) return _foundReply(named, typed: words);
 
+    final talkTopic = talk.smallTalk ??
+        talk.appQuestion ??
+        (talk.isGeneral ? TalkTopic.general : null);
+    if (talkTopic != null) {
+      final reply = _talkReply(talkTopic, talk);
+      if (reply != null) return reply;
+      if (talkTopic == TalkTopic.okay) return answerTopic(AssistantTopic.help);
+    }
+
     final searchWords = topic == null
         ? words
         : [
@@ -502,10 +538,18 @@ class VaultAssistantService {
                   _everydayWords.contains(tokens[i].text)))
                 tokens[i].text,
           ];
-    final matches = _findTitles(searchWords);
+    final matches = _findTitles([
+      for (final word in searchWords)
+        if (!talk.isPlain(word)) word,
+    ]);
     if (matches.isNotEmpty) return _foundReply(matches, typed: searchWords);
 
     if (topic != null) return answerTopic(topic);
+    final otherwise = talk.otherwise;
+    if (otherwise != null) {
+      final reply = _talkReply(otherwise, talk);
+      if (reply != null) return reply;
+    }
     if (words.isEmpty) return answerTopic(AssistantTopic.findRecord);
     // Never repeats what the chat hides.
     final visible = shown(question);
@@ -516,6 +560,104 @@ class VaultAssistantService {
     ].join(' ');
     if (name.isEmpty) return answerTopic(AssistantTopic.findRecord);
     return AssistantReply(_text(AssistantText.notFound, {'name': name}));
+  }
+
+  /// Null when there is no text for [topic] in the language of the question.
+  AssistantReply? _talkReply(TalkTopic topic, AssistantTalk talk) {
+    final language = talk.language;
+    final texts = {
+      TalkTopic.howToAdd: TalkText.howToAdd,
+      TalkTopic.howToChange: TalkText.howToChange,
+      TalkTopic.howToDelete: TalkText.howToDelete,
+      TalkTopic.howToBackUp: TalkText.howToBackUp,
+      TalkTopic.greeting: TalkText.greeting,
+      TalkTopic.howAreYou: TalkText.howAreYou,
+      TalkTopic.thanks: TalkText.thanks,
+      TalkTopic.bye: TalkText.bye,
+      TalkTopic.whoAreYou: TalkText.whoAreYou,
+      TalkTopic.joke: TalkText.joke,
+      TalkTopic.fun: TalkText.fun,
+      TalkTopic.praise: TalkText.praise,
+      TalkTopic.complaint: TalkText.complaint,
+      TalkTopic.okay: TalkText.okay,
+      TalkTopic.languages: TalkText.languages,
+      TalkTopic.general: TalkText.general,
+      TalkTopic.unclear: TalkText.unclear,
+    };
+    if (AssistantTalk.text(TalkText.perType, language) == null) return null;
+    switch (topic) {
+      case TalkTopic.countRecords:
+      case TalkTopic.listRecords:
+        return _countReply(language, isList: topic == TalkTopic.listRecords);
+      case TalkTopic.whereIsData:
+        return AssistantReply(language.text(AssistantText.privacy));
+      case TalkTopic.howToFind:
+        return AssistantReply(language.text(AssistantText.findHelp));
+      case TalkTopic.whatCanYouDo:
+        return AssistantReply(
+            '${language.text(AssistantText.help)} '
+            '${language.text(AssistantText.canChange)}',
+            examples: _examples(language));
+      default:
+        return AssistantReply(
+          AssistantTalk.text(texts[topic]!, language)!,
+          action: topic == TalkTopic.howToBackUp
+              ? AssistantAction.openBackup
+              : null,
+          examples: const {
+            TalkTopic.complaint,
+            TalkTopic.general,
+            TalkTopic.unclear,
+          }.contains(topic)
+              ? _examples(language)
+              : const [],
+          offersNew: topic == TalkTopic.howToAdd,
+          newKind: topic == TalkTopic.howToAdd ? talk.kind : null,
+        );
+    }
+  }
+
+  List<AssistantSuggestion> _examples(AssistantLanguage language) => [
+        for (final text in const [TalkText.askCount, TalkText.askHowToAdd])
+          AssistantSuggestion(
+              AssistantTalk.text(text, language)!, AssistantTopic.command),
+        AssistantSuggestion(
+            language.text(AssistantText.askHealth), AssistantTopic.command),
+      ];
+
+  /// How many records there are, in all and of every type.
+  AssistantReply _countReply(AssistantLanguage language,
+      {bool isList = false}) {
+    if (titles.isEmpty) {
+      final text = AssistantTalk.text(TalkText.empty, language);
+      if (text != null) return AssistantReply(text, offersNew: true);
+    }
+    final types = <String, int>{};
+    for (final title in titles) {
+      final name = categoryNameFor(title.catId).trim();
+      types[name] = (types[name] ?? 0) + 1;
+    }
+    final names = types.keys.where((name) => name.isNotEmpty).toList()
+      ..sort((a, b) => types[b]!.compareTo(types[a]!));
+    final heading = AssistantTalk.text(TalkText.perType, language);
+    return AssistantReply(
+      [
+        language.text(AssistantText.count, {
+          'n': titles.length,
+          'p': insights.auditReport.total,
+        }),
+        if (names.isNotEmpty) ...[
+          '',
+          if (heading != null) heading,
+          for (final name in names) '•  $name: ${types[name]}',
+        ],
+      ].join('\n'),
+      records: [
+        if (isList)
+          for (final title in titles.take(_maxRecords))
+            AssistantRecord(title: title, note: categoryNameFor(title.catId)),
+      ],
+    );
   }
 
   AssistantReply answerTopic(AssistantTopic topic) {
@@ -533,10 +675,7 @@ class VaultAssistantService {
       case AssistantTopic.twoFactor:
         return _twoFactorReply();
       case AssistantTopic.count:
-        return AssistantReply(_text(AssistantText.count, {
-          'n': titles.length,
-          'p': insights.auditReport.total,
-        }));
+        return _countReply(language);
       case AssistantTopic.strongPassword:
         return AssistantReply(_text(AssistantText.strong),
             action: AssistantAction.openGenerator);

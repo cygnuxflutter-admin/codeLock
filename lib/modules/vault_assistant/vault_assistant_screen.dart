@@ -17,6 +17,7 @@ import 'package:code_lock/modules/vault_assistant/assistant_agreement.dart';
 import 'package:code_lock/services/assistant_command.dart';
 import 'package:code_lock/services/assistant_language.dart';
 import 'package:code_lock/services/assistant_settings.dart';
+import 'package:code_lock/services/assistant_talk.dart';
 import 'package:code_lock/services/record_drafter.dart';
 import 'package:code_lock/services/record_reader.dart';
 import 'package:code_lock/services/secret_words.dart';
@@ -73,7 +74,7 @@ class _ChatEntry {
   /// Takes the change back.
   Future<void> Function()? undo;
 
-  bool get holdsSecret => draft != null || edit != null;
+  bool get holdsSecret => draft != null && !draft!.isBlank || edit != null;
 }
 
 class _SettingChange {
@@ -148,8 +149,22 @@ class _RecordDelete {
 class _Draft {
   _Draft(this.prefill, this.place);
 
+  /// An empty form, after a question about how to add a record.
+  _Draft.blank(this.place) : prefill = const RecordPrefill('', []);
+
   final RecordPrefill prefill;
   final RecordPlace? place;
+
+  bool get isBlank =>
+      prefill.title.isEmpty &&
+      prefill.lines.isEmpty &&
+      prefill.secrets.isEmpty;
+
+  String buttonIn(AssistantLanguage language) => place == null
+      ? language.text(AssistantText.chooseTheType)
+      : isBlank
+          ? language.text(AssistantText.openScreen, {'screen': place!.name})
+          : language.text(AssistantText.checkAndSave);
 }
 
 class _VaultAssistantScreenState extends State<VaultAssistantScreen>
@@ -310,14 +325,24 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
   Future<void> _ask(String text) async {
     // Pasted text can have several lines.
     final question = text.replaceAll(RegExp(r'\s*[\r\n]+\s*'), ' ').trim();
-    _language = AssistantLanguage.of(question,
+    _language = AssistantTalk.languageOf(question,
         current: _language, names: _assistant.nameWords, phone: _phoneLanguage);
     final language = _language;
-    final request = RecordRequest.parse(question, language);
+    final talk = AssistantTalk(question, language);
+    var request = RecordRequest.parse(question, language);
+    // "How do I save a password" asks how, as long as no value was typed.
+    if (request != null &&
+        (talk.isOnlyAsking ||
+            talk.isHowTo &&
+                talk.appQuestion == TalkTopic.howToAdd &&
+                request.lines.isEmpty &&
+                request.secrets.isEmpty)) {
+      request = null;
+    }
     if (request == null) {
-      final assistant = _assistant;
-      if (_askCommand(question, assistant)) return;
-      _add(assistant.shown(question), assistant.answer(question));
+      if (_askCommand(question, _assistant, talk)) return;
+      _language = talk.language;
+      await _answer(question);
       return;
     }
     final name = request.title;
@@ -348,16 +373,44 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
     );
   }
 
+  Future<void> _answer(String question) async {
+    final assistant = _assistant, language = _language;
+    final shown = assistant.shown(question);
+    var reply = assistant.answer(question);
+    if (!reply.offersNew) {
+      _add(shown, reply);
+      return;
+    }
+    final draft =
+        _Draft.blank((await _drafter()).placeFor(reply.newKind, const []));
+    if (!mounted) return;
+    final newType = draft.place?.newType;
+    if (newType != null) {
+      final text = language.text(AssistantText.newType, {
+        'type': newType.categoryName,
+        'button': draft.buttonIn(language),
+      });
+      reply = AssistantReply('${reply.text}\n\n$text');
+    }
+    _add(shown, reply, draft: draft);
+  }
+
   // --------------------------------------------------------------- commands
 
   /// Whether [question] asks to delete or change something.
-  bool _askCommand(String question, VaultAssistantService assistant) {
+  bool _askCommand(
+      String question, VaultAssistantService assistant, AssistantTalk talk) {
     final language = _language;
     final named = assistant.recordsNamedIn(question);
     final words = SettingRequest.wordsIn(
         language.tokensOf(question, isCommand: true), language);
     bool has(AssistantWord word) => words.any((about) => about.contains(word));
+    // "How do I delete a record" wants to know how, and names none.
+    final isHowTo = named.isEmpty &&
+        const {TalkTopic.howToDelete, TalkTopic.howToChange}
+            .contains(talk.appQuestion);
 
+    if (isHowTo) return false;
     if (has(AssistantWord.delete) && !has(AssistantWord.password) ||
         has(AssistantWord.delete) && named.isNotEmpty) {
       _askDelete(question, named, assistant);
@@ -818,7 +871,7 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
         'catId': typeId,
         'catName': type?.catName ?? newType?.categoryName,
         'imgId': type?.imgId ?? newType?.imgId,
-        'prefill': draft.prefill,
+        if (!draft.isBlank) 'prefill': draft.prefill,
       },
     );
     await _vault.getCatMainData();
@@ -1206,9 +1259,7 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
           ),
         if (entry.draft != null) ...[
           SafetyButton(
-            entry.language.text(entry.draft!.place == null
-                ? AssistantText.chooseTheType
-                : AssistantText.checkAndSave),
+            entry.draft!.buttonIn(entry.language),
             key: Key('check_draft_$entryIndex'),
             onPressed: () => _checkDraft(entry),
           ),
@@ -1219,6 +1270,31 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
               onPressed: () => _checkDraft(entry, isOtherType: true),
             ),
         ],
+        if (reply.examples.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Wrap(
+              spacing: 8,
+              children: [
+                for (final example in reply.examples)
+                  ActionChip(
+                    label: _inLanguage(
+                      entry.language,
+                      example.label,
+                      TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: CodeLockColor.white,
+                      ),
+                    ),
+                    backgroundColor: CodeLockColor.cardGradientStart,
+                    side: BorderSide(color: CodeLockColor.glassBorder),
+                    shape: const StadiumBorder(),
+                    onPressed: () => _askSuggestion(example),
+                  ),
+              ],
+            ),
+          ),
         if (reply.action != null)
           Align(
             alignment: Alignment.centerLeft,

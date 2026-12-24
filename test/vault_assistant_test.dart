@@ -176,7 +176,7 @@ void main() {
         'does it work without internet': AssistantTopic.privacy,
         'I forgot my passcode': AssistantTopic.forgotPasscode,
         'how many passwords do I have': AssistantTopic.count,
-        'hello': AssistantTopic.help,
+        'help': AssistantTopic.help,
         'password': AssistantTopic.findRecord,
       };
       expected.forEach((question, topic) {
@@ -211,6 +211,8 @@ void main() {
       'lib/services/record_drafter.dart',
       'lib/services/secret_words.dart',
       'lib/services/assistant_language.dart',
+      'lib/services/assistant_talk.dart',
+      'lib/services/assistant_talk_texts.dart',
       'lib/services/folded_text.dart',
       'lib/services/plain_text.dart',
       'lib/services/name_sound.dart',
@@ -317,6 +319,71 @@ void main() {
     expect(prefill.title, 'Netflix');
     expect(prefill.lines, ['username: asha']);
     expect(prefill.secrets, {SecretKind.password: 'Tiger42x'});
+    // The next test opens the same screen, and Get remembers where it is.
+    Get.back();
+    await tester.pumpAndSettle();
+    SingletonTimer().stopTimer();
+  });
+
+  testWidgets('asking how to add a bank account opens its empty form',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final vault = HomeScreenController(appDataBase: _EmptyDb());
+    Get.put<HomeScreenController>(vault);
+    Object? opened;
+    await tester.pumpWidget(GetMaterialApp(
+      home: VaultAssistantScreen(appDataBase: _EmptyDb()),
+      getPages: [
+        GetPage(
+          name: AppRoutes.Infoaddvalue,
+          page: () {
+            opened = Get.arguments;
+            return const Scaffold();
+          },
+        ),
+      ],
+    ));
+    await tester.pump(const Duration(milliseconds: 50));
+    vault.catMainTable = [CatMainModel(catId: '7', catName: 'Bank Accounts')];
+
+    Future<void> ask(String question) async {
+      await tester.enterText(
+          find.byKey(const Key('assistant_input')), question);
+      await tester.tap(find.byKey(const Key('assistant_send')));
+      await tester.pumpAndSettle();
+    }
+
+    // Not understood: an example can be tapped instead.
+    await ask('give me your id and password save ....');
+    expect(find.textContaining('could not find'), findsNothing);
+    final example = find.widgetWithText(
+        ActionChip, 'How do I add a bank account?');
+    await tester.ensureVisible(example);
+    await tester.pumpAndSettle();
+    await tester.tap(example);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Tap + at the top of Home'), findsOneWidget);
+
+    // Nothing was typed that a lock would have to clear.
+    MasterPassword.timesShown.value++;
+    await tester.pump();
+    expect(find.textContaining('Not saved.'), findsNothing);
+
+    await tester.ensureVisible(find.text('Open Bank Accounts'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open Bank Accounts'));
+    await tester.pumpAndSettle();
+    expect((opened! as Map)['catId'], '7');
+    expect((opened! as Map).containsKey('prefill'), isFalse);
+    Get.back();
+    await tester.pumpAndSettle();
+
+    // Explains, and deletes nothing.
+    await ask('how to delete a record');
+    expect(find.textContaining('nothing is deleted until'), findsOneWidget);
+    expect(tester.takeException(), isNull);
     SingletonTimer().stopTimer();
   });
 
