@@ -535,6 +535,25 @@ class RecordRequest {
     ).parse();
   }
 
+  static final _howTo = RegExp(
+      r'^\s*(?:please\s+)?(?:how|hw|where)\s+(?:(?:do|can|could|should|to)\s+)?'
+      r'(?:(?:i|we)\s+)?(?=\S)',
+      caseSensitive: false);
+
+  /// "How do I add SBI password Tiger42": asks how, but the value is there
+  /// already. Null when nothing in it looks like one, as in "how do I add a
+  /// password for SBI".
+  static RecordRequest? parseHowTo(String text, [AssistantLanguage? language]) {
+    final start = _howTo.firstMatch(text);
+    if (start == null) return null;
+    final request = parse(text.substring(start.end), language);
+    final hasValue = request != null &&
+        request.secrets.values
+            .any((value) => RegExp(r'[^\p{L}\p{M}\s?.!]', unicode: true)
+                .hasMatch(value));
+    return hasValue ? request : null;
+  }
+
   /// "Change the Netflix password to abc": the record that is meant, and its new
   /// values. Null when [text] does not ask for a change.
   static RecordRequest? parseChange(String text,

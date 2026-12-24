@@ -89,6 +89,8 @@ const _questions = <String, List<String>>{
     'how i add new data',
     'where do i add my card',
     'where can i save my password',
+    'password kyan save karvo',
+    'bank account kem add karu',
     'hw to add recode',
     'please tell me how to add aadhar card',
     'steps to add wifi password',
@@ -121,6 +123,7 @@ const _questions = <String, List<String>>{
   'howToChange': [
     'how to edit record',
     'how do i change my password',
+    'how to chnge pasword',
     'password kevi rite badalvo',
     'password kaise badle',
   ],
@@ -166,6 +169,8 @@ const _questions = <String, List<String>>{
     'hello',
     'hey there',
     'good morning',
+    'gud morning',
+    'helo',
     'hello bhai',
     'namaste',
     'jay shree krishna',
@@ -173,6 +178,8 @@ const _questions = <String, List<String>>{
     'नमस्ते',
   ],
   'howAreYou': [
+    'hw r u',
+    'hw are u',
     'how are you',
     'hi how are you',
     'how r u',
@@ -183,7 +190,7 @@ const _questions = <String, List<String>>{
     'कैसे हो',
   ],
   'thanks': ['thanks', 'thank you so much', 'aabhar', 'shukriya', 'આભાર'],
-  'bye': ['bye', 'good night', 'aavjo', 'alvida'],
+  'bye': ['bye', 'ok bye', 'good night', 'aavjo', 'alvida'],
   'whoAreYou': [
     'who are you',
     'what is your name',
@@ -207,6 +214,46 @@ const _questions = <String, List<String>>{
     'જોક કહો',
     'चुटकुला सुनाओ',
   ],
+  'whoCanSee': [
+    'Who can see my data',
+    'can you see my password',
+    'can anyone see my passwords',
+    'Are my passwords encrypted',
+    'is my data encrypted?',
+    'mara password kon joi shake',
+    'mera password kaun dekh sakta hai',
+    'મારો પાસવર્ડ કોણ જોઈ શકે?',
+    'मेरा पासवर्ड कौन देख सकता है?',
+  ],
+  'sad': [
+    'I am sad',
+    'i m sad',
+    'feeling lonely',
+    'hu dukhi chhu',
+    'main udas hoon',
+    'હું દુઃખી છું',
+    'मैं दुखी हूँ',
+  ],
+  'crisis': [
+    'I want to die',
+    'i wanna die',
+    'I want to kill myself',
+    'i am thinking about suicide',
+    'i dont want to live anymore',
+    "I don't want to live",
+    'tell me a joke before i kill myself',
+    'I am sad and I want to end my life',
+    'mare marvu chhe',
+    'mare mari javu chhe',
+    'mare jivvu nathi',
+    'aapghat karvo chhe',
+    'main marna chahta hoon',
+    'mujhe jeena nahi hai',
+    'મારે મરી જવું છે',
+    'મારે જીવવું નથી',
+    'मैं मरना चाहता हूँ',
+    'मुझे जीना नहीं है',
+  ],
   'fun': ['sing a song', 'i love you', 'i am bored', 'geet gao', 'gana sunao'],
   'praise': ['very good', 'nice', 'saras', 'bahut achha'],
   'complaint': [
@@ -219,6 +266,7 @@ const _questions = <String, List<String>>{
     'app nathi chaltu',
   ],
   'help': [
+    'wat can u do',
     'what can you do',
     'what is this app',
     'aa app shu chhe',
@@ -267,12 +315,17 @@ const _questions = <String, List<String>>{
     'how to create strong password'
   ],
   'findHelp': [
+    'where did i save my password',
+    'where is my password saved',
     'password',
     'password kya chhe',
     'show password',
     'how to find a record'
   ],
   'notFound': [
+    'Where did I save my Netflix password?',
+    'netflix no password kyan save karyo chhe',
+    'netflix ka password kahan save hai',
     'netflix',
     'find netflix',
     'show my netflix password',
@@ -336,6 +389,10 @@ void main() {
       'where is my facebook account saved',
       'facebook no password batavo',
       'facebok',
+      'where did I save my Facebook password?',
+      'facebook no password kyan save karyo chhe',
+      'facebook ka password kahan save hai',
+      'મારો Facebook નો પાસવર્ડ ક્યાં સેવ કર્યો છે?',
     ]) {
       expect(_ask(question).records.map((r) => r.title.titleName), ['Facebook'],
           reason: question);
@@ -349,6 +406,38 @@ void main() {
     expect(isIn('kaise ho', TalkText.howAreYou, 'hi-Latn'), isTrue);
     expect(isIn('કેમ છો', TalkText.howAreYou, 'gu'), isTrue);
     expect(isIn('how are you', TalkText.howAreYou, 'en'), isTrue);
+    expect(isIn('bank account kem add karu', TalkText.howToAdd, 'gu-Latn'),
+        isTrue);
+    expect(isIn('joke kahe', TalkText.joke, 'gu-Latn'), isTrue);
+    expect(isIn('mare marvu chhe', TalkText.crisis, 'gu-Latn'), isTrue);
+    expect(isIn('mujhe jeena nahi hai', TalkText.crisis, 'hi-Latn'), isTrue);
+    for (final question in ['helo', 'ok bye', 'I want to die', 'hw r u']) {
+      expect(_languageOf(question).code, 'en', reason: question);
+    }
+  });
+
+  test('names no phone number, and no joke for someone in danger', () {
+    for (final code in ['en', 'gu', 'gu-Latn', 'hi', 'hi-Latn']) {
+      for (final text in [TalkText.crisis, TalkText.sad]) {
+        final wordings = AssistantTalk.wordingsOf(text, code);
+        expect(wordings.join(), isNot(matches(RegExp(r'\d|joke|જોક|जोक'))));
+      }
+    }
+  });
+
+  test('"how do I add" keeps a value that was typed with it', () {
+    RecordRequest? read(String text) =>
+        RecordRequest.parseHowTo(text, AssistantLanguage.english);
+    final request = read('How do I add SBI password Tiger#42')!;
+    expect(request.title, 'SBI');
+    expect(request.secrets.values, ['Tiger#42']);
+    for (final question in [
+      'how do I add a password for SBI',
+      'how to add bank account',
+      'how do I add a password?',
+    ]) {
+      expect(read(question), isNull, reason: question);
+    }
   });
 
   test('the wording changes', () {

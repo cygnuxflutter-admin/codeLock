@@ -17,6 +17,11 @@ enum TalkTopic {
   countRecords,
   listRecords,
   whereIsData,
+  whoCanSee,
+
+  /// Someone who may be in danger. Wins over everything else.
+  crisis,
+  sad,
   whatCanYouDo,
   greeting,
   howAreYou,
@@ -66,6 +71,22 @@ class AssistantTalk {
   static final _where = _Words('where,wher,kyan,kya,kahan,kaha,'
       'ક્યાં,कहाँ,कहां');
 
+  /// Something that is saved already: "did I save", "save karyo chhe".
+  static final _already = _Words('did,have i,had i,i saved,i stored,i kept,'
+      'is my,are my,saved,stored,kept,karyo,karya,karyu,karyun,kari chhe,'
+      'kari che,karel*,sachvyo,sachvya,sachvyu,sachvel*,rakhyo,rakhyu,rakhel*,'
+      'muky*,chhe,che,kiya,kiye,rakha,rakhe hai,rakhi,hai,'
+      'કર્યો,કર્યું,કર્યા,સાચવ્યો,સાચવ્યું,સાચવેલો,રાખ્યો,રાખ્યું,છે,'
+      'किया,किये,रखा,रखी,है,हैं');
+
+  /// Asking for the place to do it: "where do I add", "kyan save karvu".
+  static final _toDo = _Words('do i,can i,should i,to add,to save,to store,'
+      'karvu,karvo,karvi,karu,karna,karni,kare,karen,umeru,umervu,umervo,'
+      'umervi,nakhvu,nakhvo,nakhu,sachavvu,sachavvo,sachavu,rakhvu,rakhvo,'
+      'rakhna,'
+      'કરવું,કરવો,કરવી,કરું,ઉમેરવું,ઉમેરું,સાચવવું,સાચવવો,રાખવું,'
+      'करना,करनी,करूँ,करूं,करें,रखना');
+
   /// Clearly about a new record.
   static final _add = _Words('add,ad,adding,insert,enter,umer*,nakh*,muku,'
       'mukvu,mukvo,mukvi,jod,jodu,jodna,jodne,jode,jodo,jodun,dalu,dale,dalna,'
@@ -80,9 +101,10 @@ class AssistantTalk {
   static final _stored = _Words('saved,stored,save,store,sachv*,rakh*,kept,'
       'સાચવ*,સેવ,सेव,सहेज*');
 
-  static final _change = _Words('change,chage,chagne,edit,edits,update,updte,'
-      'modify,replace,correct,rename,badl*,badal*,sudhar*,ferfar,'
-      'બદલ*,સુધાર*,અપડેટ,બદલાય,बदल*,सुधार*,अपडेट');
+  static final _change =
+      _Words('change,chage,chagne,chnge,chng,cange,edit,edits,update,updte,'
+          'modify,replace,correct,rename,badl*,badal*,sudhar*,ferfar,'
+          'બદલ*,સુધાર*,અપડેટ,બદલાય,बदल*,सुधार*,अपडेट');
 
   static final _delete = _Words('delete,delet,dilit,dilet,remove,remov,erase,'
       'kadhvu,kadhu,kadhvo,kadhvi,dur,hatao,hatau,hatana,hataye,mitana,'
@@ -137,6 +159,19 @@ class AssistantTalk {
       'બતાવ*,આપો,શોધ*,જોઈએ,ખોલો,પાસવર્ડ*,दिखा*,ढूँढ*,ढूंढ*,खोज*,चाहिए,खोलो,'
       'पासवर्ड*');
 
+  /// Who sees the vault, or whether it is encrypted.
+  static final _seen = _Words(
+      'can you see,can u see,do you see,you see my,can you read,do you read,'
+      'can anyone see,can anybody see,can someone see,can others see,'
+      'can somebody see,can google see,who can see,who can read,who sees,'
+      'who has access,who can access,can developer see,can developers see,'
+      'can the developer see,encrypted,encrypt,encryption,encripted,encrypte,'
+      'kon joi shake,kon jove,kon joi sake,koi joi shake,koi joi sake,'
+      'tu joi shake,tame joi shako,kaun dekh sakta,kon dekh sakta,'
+      'kaun dekh sakte,koi dekh sakta,tum dekh sakte,aap dekh sakte,'
+      'કોણ જોઈ શકે,કોઈ જોઈ શકે,તમે જોઈ શકો,એન્ક્રિપ્ટ*,'
+      'कौन देख सकता,कोई देख सकता,आप देख सकते,तुम देख सकते,एन्क्रिप्ट*');
+
   static final _asks = _Words('who,whos,why,when,what,whats,which,how,whose,'
       'kon,kone,kyare,shu,su,shun,kem,kaun,kab,kyu,kyun,kyon,kya,'
       'કોણ,ક્યારે,શું,કેમ,कौन,कब,क्यों,क्या');
@@ -178,6 +213,39 @@ class AssistantTalk {
         'પાસવર્ડ*,લોગિન,વેબસાઇટ,पासवर्ड*,लॉगिन,वेबसाइट'),
   };
 
+  /// Said by someone who may be in danger. Kept wide: a kind reply too often
+  /// is better than a joke once.
+  static final _crisis = _Words(
+      'want to die,wanna die,want die,wish i was dead,'
+      'wish i were dead,want to be dead,better off dead,kill my self,'
+      'kill myself,killing myself,suicide,suicidal,sucide,suside,end my life,'
+      'ending my life,end it all,take my life,hurt myself,hurt my self,'
+      'harm myself,harm my self,self harm,cut myself,cutting myself,'
+      'no reason to live,dont want to live,don t want to live,'
+      'do not want to live,not want to live,cant go on,can t go on,'
+      'tired of living,tired of life,'
+      'marvu chhe,marvu che,mari javu,mare mari,mari jav,mari jau,marva mage,'
+      'marva mangu,marva magu,jivvu nathi,jivavu nathi,jeevvu nathi,'
+      'jivan puru,aapghat,apghat,atmahatya,aatmahatya,aatmhatya,atmhatya,'
+      'khudkushi,khudkhushi,marna chahta,marna chahti,marna chahata,mar jau,'
+      'mar jaun,mar jana,marna hai,jeena nahi,jina nahi,jeene ka man nahi,'
+      'મરવું છે,મરી જવું,મરી જાઉં,મરવા માગું,મરવા માંગું,જીવવું નથી,'
+      'આપઘાત,આત્મહત્યા,'
+      'मरना चाहता,मरना चाहती,मर जाऊँ,मर जाऊं,मर जाना,मरना है,जीना नहीं,'
+      'आत्महत्या,ख़ुदकुशी,खुदकुशी');
+
+  static final _sad = _Words('i am sad,im sad,i m sad,feeling sad,feel sad,'
+      'so sad,very sad,i am unhappy,i am depressed,im depressed,i m depressed,'
+      'feeling depressed,feel depressed,i am lonely,feel lonely,'
+      'feeling lonely,feeling low,feeling down,i am crying,heartbroken,'
+      'i am upset,i am not ok,i am not okay,i am hopeless,feel hopeless,'
+      'hu dukhi,hu udas,dukhi chhu,dukhi chu,udas chhu,udas chu,ekalu lage,'
+      'eklu lage,mood kharab,man nathi lagtu,radvu aave,main dukhi,'
+      'mai dukhi,main udas,mai udas,dukhi hoon,dukhi hu,udas hoon,udas hu,'
+      'akela mehsoos,rona aa raha,'
+      'હું દુઃખી,હું દુખી,હું ઉદાસ,એકલું લાગે,રડવું આવે,'
+      'मैं दुखी,मैं दुःखी,मैं उदास,अकेला महसूस,रोना आ रहा');
+
   /// Whole phrases, in this order.
   static final Map<TalkTopic, _Words> _phrases = {
     TalkTopic.complaint: _Words('wrong answer,wrong reply,bad answer,bad reply,'
@@ -189,12 +257,14 @@ class AssistantTalk {
     TalkTopic.joke: _Words('joke,jokes,jock,jok,joks,chutkul*,tuchk*,hasav*,'
         'hasao,make me laugh,funny,majak,mazak,જોક,જોક્સ,ટુચકો,હસાવો,મજાક,'
         'जोक,जोक्स,चुटकुला,चुटकुले,हँसाओ,हंसाओ,मजाक'),
-    TalkTopic.howAreYou: _Words('how are you,how are u,how r u,how r you,'
+    TalkTopic.howAreYou: _Words('how are you,hw r u,hw are you,hw are u,'
+        'hw r you,how ru,how are u doing,how are u,how r u,how r you,'
         'how is it going,how s it going,whats up,what s up,what is up,wassup,'
         'kem cho,kem chho,kem che,kem chhe,maja ma,majama,su chale,shu chale,'
         'kaise ho,kese ho,kaise hai,kya haal,kya hal,'
         'કેમ છો,કેમ છે,મજામાં,શું ચાલે,कैसे हो,कैसे हैं,क्या हाल'),
-    TalkTopic.whatCanYouDo: _Words('what can you do,what can u do,'
+    TalkTopic.whatCanYouDo: _Words('what can you do,wat can u do,'
+        'wat can you do,wht can u do,wht can you do,what u can do,what can u do,'
         'what you can do,what do you do,what do u do,what can i ask,'
         'what is this app,what does this app do,about this app,'
         'what is codelock,app shu chhe,app su che,app shu che,app su chhe,'
@@ -218,7 +288,7 @@ class AssistantTalk {
         'તમારું નામ,તને કોણે,तुम कौन,तू कौन,आप कौन,कौन हो,तेरा नाम,'
         'तुम्हारा नाम,आपका नाम,तुम्हें किसने'),
     TalkTopic.fun: _Words('i love you,love you,love u,do you love me,marry me,'
-        'sing,song,dance,poem,story,bored,i am sad,play a game,play game,'
+        'sing,song,dance,poem,story,bored,play a game,play game,'
         'prem karu,prem kare,geet,gito,vaarta,varta,kantalo,kavita,pyar karta,pyar karti,'
         'gana,gaana,kahani,bore,'
         'ગીત,વાર્તા,કંટાળો,કવિતા,गाना,कहानी,कविता'),
@@ -231,11 +301,13 @@ class AssistantTalk {
     TalkTopic.thanks: _Words('thanks,thank you,thank u,thankyou,thnks,thx,thnx,'
         'tnx,ty,aabhar,abhar,dhanyavad,dhanyavaad,dhanyawad,shukriya,'
         'આભાર,ધન્યવાદ,धन्यवाद,शुक्रिया,थैंक्स'),
-    TalkTopic.bye: _Words('bye,goodbye,good bye,good night,gn,see you,see u,'
+    TalkTopic.bye: _Words(
+        'bye,goodbye,good bye,good night,gud night,gud nite,good nite,ok bye,gn,see you,see u,'
         'aavjo,avjo,shubh ratri,alvida,phir milenge,'
         'આવજો,બાય,શુભ રાત્રી,अलविदा,बाय,शुभ रात्रि,फिर मिलेंगे'),
     TalkTopic.greeting: _Words('hi,hii,hiii,hy,hello,helo,hallo,hellow,hey,'
-        'heyy,good morning,good afternoon,good evening,gm,namaste,namaskar,'
+        'heyy,good morning,gud morning,gud mrng,good mrng,gud evening,'
+        'gud afternoon,good morning,good afternoon,good evening,gm,namaste,namaskar,'
         'jai shree krishna,jay shree krishna,jai shri krishna,jsk,ram ram,'
         'suprabhat,shubh savar,નમસ્તે,નમસ્કાર,હેલો,હાય,જય શ્રી કૃષ્ણ,શુભ સવાર,'
         'नमस्ते,नमस्कार,हेलो,हाय,राम राम,सुप्रभात'),
@@ -265,7 +337,7 @@ class AssistantTalk {
   static final _around = _Words('there,bot,assistant,sir,bhai,ben,dost,friend,'
       'bro,dear,yaar,ji,very,much,so,you,u,all,for,the,help,a,lot,good,ok,okay,'
       'to,me,tell,please,can,sambhlav*,suna*,kaho,kahe,gao,mane,ek,mujhe,am,i,'
-      'write,feeling,is,was,it,that,this,one,khub,bahu,bahut,tamaro,tamari,'
+      'write,feeling,okay,ok,then,is,was,it,that,this,one,khub,bahu,bahut,tamaro,tamari,'
       'aapka,chhe,che,hai,aave,ho,raha,rahi,'
       'ભાઈ,બહેન,છે,ખૂબ,મને,એક,કહો,भाई,जी,है,बहुत,आपका,मुझे,एक,सुनाओ');
 
@@ -314,6 +386,19 @@ class AssistantTalk {
       'karvo,karna,karni,umervu,umervi,umervo,jodna,jodni,dalna,'
       'કરવું,કરવી,કરવો,ઉમેરવું,ઉમેરવો,ઉમેરવી,करना,करनी,जोड़ना,जोड़नी');
 
+  /// "Where did I save my SBI password", "netflix no password kyan save karyo
+  /// chhe": about something that is saved, not about adding it.
+  late final bool _isWhereSaved = _has(_where) &&
+      _has(_already) &&
+      !_has(_toDo) &&
+      !_has(_add) &&
+      !_has(_count) &&
+      (kind != null ||
+          _has(_oneRecord) ||
+          _has(_records) ||
+          _has(_stored) ||
+          _unknown.isNotEmpty);
+
   /// What the user wants to add.
   late final DocumentKind? kind = _kindOf();
 
@@ -325,6 +410,7 @@ class AssistantTalk {
   }
 
   late final bool _isHowToAdd = (isHowTo || _wantsTo) &&
+      !_isWhereSaved &&
       !_howMany.hasMatch(_line) &&
       !_has(_strong) &&
       !_has(_backUp) &&
@@ -358,7 +444,15 @@ class AssistantTalk {
   /// Small talk, which has nothing to do with the vault.
   late final TalkTopic? smallTalk = _smallTalk();
 
+  /// Before anything else the assistant could make of the words.
+  late final TalkTopic? feeling = _has(_crisis)
+      ? TalkTopic.crisis
+      : _has(_sad)
+          ? TalkTopic.sad
+          : null;
+
   TalkTopic? _smallTalk() {
+    if (feeling != null) return feeling;
     if (_words.length < 4 && _words.every(_okay.contains)) {
       return TalkTopic.okay;
     }
@@ -381,6 +475,7 @@ class AssistantTalk {
 
   TalkTopic? _appQuestion() {
     final isData = _has(_records);
+    if (_has(_seen)) return TalkTopic.whoCanSee;
     if (isData &&
         _has(_where) &&
         isAllKnown &&
@@ -390,6 +485,7 @@ class AssistantTalk {
       return TalkTopic.whereIsData;
     }
     if (_isHowToAdd) return TalkTopic.howToAdd;
+    if (_isWhereSaved) return isAllKnown ? TalkTopic.howToFind : null;
     if (isHowTo && !_isAboutSetting) {
       if (_has(_delete)) return TalkTopic.howToDelete;
       if (_has(_backUp)) return TalkTopic.howToBackUp;
@@ -433,11 +529,16 @@ class AssistantTalk {
 
   static final _gujarati = _Words('chho,cho,chhe,che,tame,taru,tamaru,kon,kaho,'
       'mane,mara,maru,mare,shu,su,kevi,rite,saras,aabhar,abhar,aavjo,avjo,badha,'
-      'ketla,nathi,batavo,majama,khotu');
+      'ketla,nathi,batavo,majama,khotu,karu,karvu,karvo,karvi,kem,kyan,umeru,'
+      'umervu,umervo,umero,navo,navi,navu,kahe,kaheje,sambhlav,sambhlavo,'
+      'mari,maro,marvu,javu,jivvu,hu,chhu,chu,dukhi,karyo,karyu,joi,shake,'
+      'shako,badalvo,badalvu,kadhvo,kadhvu,sachavvo,sachavvu');
   static final _hindi = _Words(
       'ho,hai,hain,kaisa,kaise,kese,kaun,tum,tera,tumhara,'
       'aapka,sunao,suna,mujhe,mera,kya,haal,shukriya,bahut,achha,accha,kitne,'
-      'galat,bakwas,alvida,dikhao,batao');
+      'galat,bakwas,alvida,dikhao,batao,karna,karni,kare,karen,kahan,kaha,'
+      'marna,chahta,chahti,main,mai,hoon,dukhi,jeena,jina,nahi,sakta,sakte,'
+      'dekh,rakha,kiya,jode,dale,jodna,badle,naya');
 
   /// The language to answer in: a few words such as "kaise ho" are too short for
   /// [AssistantLanguage.of].
@@ -475,6 +576,16 @@ class AssistantTalk {
     // "Ok" says nothing about the language.
     if (AssistantTalk(question, current).smallTalk == TalkTopic.okay) {
       return current;
+    }
+    // "Helo" and "ok bye" are words of other languages too.
+    final plain = AssistantTalk(question, AssistantLanguage.english);
+    if (plain._words.length < 5 &&
+        plain.smallTalk != null &&
+        RegExp(r'^[\x00-\x7F]*$').hasMatch(question)) {
+      if (plain.language != AssistantLanguage.english) return plain.language;
+      final read = AssistantLanguage.of(question,
+          current: current, names: names, phone: phone);
+      return hasTexts(read) ? read : AssistantLanguage.english;
     }
     final language = AssistantLanguage.of(question,
         current: current, names: names, phone: phone);

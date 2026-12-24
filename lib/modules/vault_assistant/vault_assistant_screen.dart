@@ -303,7 +303,13 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
         current: _language, names: _assistant.nameWords, phone: _phoneLanguage);
     final language = _language;
     final talk = AssistantTalk(question, language);
-    var request = RecordRequest.parse(question, language);
+    // Someone who may be in danger gets an answer to that, whatever else the
+    // words could mean.
+    final isCrisis = talk.feeling == TalkTopic.crisis;
+    var request = isCrisis ? null : RecordRequest.parse(question, language);
+    if (request == null && talk.appQuestion == TalkTopic.howToAdd) {
+      request = RecordRequest.parseHowTo(question, language);
+    }
     // "How do I save a password" asks how, as long as no value was typed.
     if (request != null &&
         (talk.isOnlyAsking ||
@@ -314,7 +320,7 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
       request = null;
     }
     if (request == null) {
-      if (_askCommand(question, _assistant, talk)) return;
+      if (!isCrisis && _askCommand(question, _assistant, talk)) return;
       _language = talk.language;
       await _answer(question);
       return;

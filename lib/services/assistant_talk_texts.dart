@@ -19,6 +19,9 @@ enum TalkText {
   languages,
   general,
   unclear,
+  whoCanSee,
+  crisis,
+  sad,
 
   /// Examples to tap.
   askCount,
@@ -29,6 +32,22 @@ enum TalkText {
 /// and Hindi in their own and in English letters.
 const assistantTalkTexts = <String, Map<TalkText, List<String>>>{
   'en': {
+    TalkText.whoCanSee: [
+      'Your records are saved on this phone, and I am only fixed rules '
+          'inside the app: nothing you type here is sent anywhere. Passwords '
+          'and the other values are encrypted when you save them. The names '
+          'of records are not, so do not put a password in a name.'
+    ],
+    TalkText.crisis: [
+      'I am so sorry you are feeling this way. You do not have to carry '
+          'it alone. Please talk to someone you trust right now, and if you '
+          'are in danger, call your local emergency service.'
+    ],
+    TalkText.sad: [
+      'I am sorry you are having a hard time. Talking to someone you '
+          'trust can help. If it ever feels too heavy or you are in danger, '
+          'please call your local emergency service.'
+    ],
     TalkText.okay: [
       'Okay! What shall we do next?',
       'All right. I am here when you need me.',
@@ -121,6 +140,23 @@ const assistantTalkTexts = <String, Map<TalkText, List<String>>>{
     TalkText.askHowToAdd: ['How do I add a bank account?'],
   },
   'gu-Latn': {
+    TalkText.whoCanSee: [
+      'Tamara record aa phone ma sachvay chhe, ane hu app ni andar na '
+          'nakki niyam j chhu: ahi lakhelu kyay moklatu nathi. Password ane '
+          'biji vigato save karo tyare encrypt thay chhe. Record na naam '
+          'encrypt thata nathi, etle naam ma password na lakho.'
+    ],
+    TalkText.crisis: [
+      'Tamne aavu lage chhe te jani ne mane khub dukh thayu. Tame ekla '
+          'nathi. Krupa kari ne hamna j koi bharosa na vyakti sathe vaat '
+          'karo, ane jokham hoy to tamara vistar ni emergency seva ne phone '
+          'karo.'
+    ],
+    TalkText.sad: [
+      'Tamaro samay kathin chhe te jani ne dukh thayu. Koi bharosa na '
+          'vyakti sathe vaat karvathi madad male chhe. Bahu bhare lage ke '
+          'jokham hoy to tamara vistar ni emergency seva ne phone karo.'
+    ],
     TalkText.okay: [
       'Saru! Have shu karie?',
       'Barabar. Jyare joiye tyare kahejo.',
@@ -214,6 +250,22 @@ const assistantTalkTexts = <String, Map<TalkText, List<String>>>{
     TalkText.askHowToAdd: ['Bank account kevi rite umeru?'],
   },
   'gu': {
+    TalkText.whoCanSee: [
+      'તમારા રેકોર્ડ આ ફોનમાં સચવાય છે, અને હું એપની અંદરના નક્કી નિયમો જ '
+          'છું: અહીં લખેલું ક્યાંય મોકલાતું નથી. પાસવર્ડ અને બીજી વિગતો સેવ '
+          'કરો ત્યારે એન્ક્રિપ્ટ થાય છે. રેકોર્ડનાં નામ એન્ક્રિપ્ટ થતાં નથી, '
+          'એટલે નામમાં પાસવર્ડ ન લખો.'
+    ],
+    TalkText.crisis: [
+      'તમને આવું લાગે છે તે જાણીને મને ખૂબ દુઃખ થયું. તમે એકલા નથી. કૃપા '
+          'કરીને હમણાં જ કોઈ ભરોસાપાત્ર વ્યક્તિ સાથે વાત કરો, અને જોખમ હોય તો '
+          'તમારા વિસ્તારની ઇમરજન્સી સેવાને ફોન કરો.'
+    ],
+    TalkText.sad: [
+      'તમારો સમય કઠિન છે તે જાણીને દુઃખ થયું. કોઈ ભરોસાપાત્ર વ્યક્તિ સાથે '
+          'વાત કરવાથી મદદ મળે છે. બહુ ભારે લાગે કે જોખમ હોય તો તમારા '
+          'વિસ્તારની ઇમરજન્સી સેવાને ફોન કરો.'
+    ],
     TalkText.okay: [
       'સારું! હવે શું કરીએ?',
       'બરાબર. જ્યારે જોઈએ ત્યારે કહેજો.',
@@ -302,6 +354,22 @@ const assistantTalkTexts = <String, Map<TalkText, List<String>>>{
     TalkText.askHowToAdd: ['બેંક ખાતું કેવી રીતે ઉમેરું?'],
   },
   'hi-Latn': {
+    TalkText.whoCanSee: [
+      'Aapke record isi phone mein rehte hain, aur main app ke andar ke '
+          'tay niyam hi hoon: yahan likha hua kahin nahi bheja jata. Password '
+          'aur baaki jaankari save karte samay encrypt hoti hai. Record ke '
+          'naam encrypt nahi hote, isliye naam mein password na likhein.'
+    ],
+    TalkText.crisis: [
+      'Mujhe bahut dukh hai ki aap aisa mehsoos kar rahe hain. Aap akele '
+          'nahi hain. Kripya abhi kisi bharose ke insaan se baat karein, aur '
+          'khatra ho to apne ilaake ki emergency seva ko phone karein.'
+    ],
+    TalkText.sad: [
+      'Yeh jaankar dukh hua ki aapka samay mushkil hai. Kisi bharose ke '
+          'insaan se baat karne se madad milti hai. Bahut bhaari lage ya '
+          'khatra ho to apne ilaake ki emergency seva ko phone karein.'
+    ],
     TalkText.okay: [
       'Theek hai! Ab kya karein?',
       'Achha. Jab zaroorat ho, bataiye.',
@@ -398,6 +466,22 @@ const assistantTalkTexts = <String, Map<TalkText, List<String>>>{
     TalkText.askHowToAdd: ['Bank account kaise jodna hai?'],
   },
   'hi': {
+    TalkText.whoCanSee: [
+      'आपके रिकॉर्ड इसी फ़ोन में रहते हैं, और मैं ऐप के अंदर के तय नियम '
+          'ही हूँ: यहाँ लिखा हुआ कहीं नहीं भेजा जाता. पासवर्ड और बाकी जानकारी '
+          'सेव करते समय एन्क्रिप्ट होती है. रिकॉर्ड के नाम एन्क्रिप्ट नहीं '
+          'होते, इसलिए नाम में पासवर्ड न लिखें.'
+    ],
+    TalkText.crisis: [
+      'मुझे बहुत दुख है कि आप ऐसा महसूस कर रहे हैं. आप अकेले नहीं हैं. '
+          'कृपया अभी किसी भरोसे के इंसान से बात करें, और खतरा हो तो अपने '
+          'इलाके की इमरजेंसी सेवा को फ़ोन करें.'
+    ],
+    TalkText.sad: [
+      'यह जानकर दुख हुआ कि आपका समय मुश्किल है. किसी भरोसे के इंसान से '
+          'बात करने से मदद मिलती है. बहुत भारी लगे या खतरा हो तो अपने इलाके '
+          'की इमरजेंसी सेवा को फ़ोन करें.'
+    ],
     TalkText.okay: [
       'ठीक है! अब क्या करें?',
       'अच्छा. जब ज़रूरत हो, बताइए.',

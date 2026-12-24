@@ -477,8 +477,9 @@ class VaultAssistantService {
     final tokens = language.tokensOf(question);
     if (tokens.isEmpty) return answerTopic(AssistantTopic.help);
     final talk = AssistantTalk(question, language);
-    if (talk.appQuestion == TalkTopic.howToAdd) {
-      final reply = _talkReply(TalkTopic.howToAdd, talk);
+    final feeling = talk.feeling;
+    if (feeling != null || talk.appQuestion == TalkTopic.howToAdd) {
+      final reply = _talkReply(feeling ?? TalkTopic.howToAdd, talk);
       if (reply != null) return reply;
     }
 
@@ -583,6 +584,9 @@ class VaultAssistantService {
       TalkTopic.languages: TalkText.languages,
       TalkTopic.general: TalkText.general,
       TalkTopic.unclear: TalkText.unclear,
+      TalkTopic.whoCanSee: TalkText.whoCanSee,
+      TalkTopic.crisis: TalkText.crisis,
+      TalkTopic.sad: TalkText.sad,
     };
     if (AssistantTalk.text(TalkText.perType, language) == null) return null;
     switch (topic) {
