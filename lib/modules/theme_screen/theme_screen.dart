@@ -6,6 +6,7 @@ import 'package:code_lock/services/theme_controller.dart';
 import 'package:code_lock/widget/code_lock_alertdialogbox.dart';
 import 'package:code_lock/widget/code_lock_banner_ad.dart';
 import 'package:code_lock/widget/natural_break_scope.dart';
+import 'package:code_lock/widget/setting_focus.dart';
 import 'package:code_lock/widget/code_lock_color_picker_sheet.dart';
 import 'package:code_lock/widget/code_lock_tost.dart';
 import 'package:flutter/material.dart';
@@ -21,6 +22,10 @@ class ThemeScreen extends StatefulWidget {
 
 class _ThemeScreenState extends State<ThemeScreen> {
   final ThemeController _tc = ThemeController.instance;
+  final String? _focus = SettingFocus.requested;
+
+  Widget _focusable(String row, Widget child) =>
+      SettingFocus(isTarget: _focus == row, child: child);
 
   bool get _isRewardedGateEnabled =>
       AdService.isRewardedAdActiveFor('theme_screen');
@@ -381,7 +386,8 @@ class _ThemeScreenState extends State<ThemeScreen> {
                         if (_isRewardedGateEnabled)
                           _buildProThemeBanner(accent, onAccent),
                         _buildSectionTitle('Theme Mode'),
-                        _buildThemeModeSelector(accent, onAccent),
+                        _focusable('theme_mode_setting',
+                            _buildThemeModeSelector(accent, onAccent)),
                         _buildSectionTitle(
                           'Accent Color',
                           trailing: Text(
@@ -393,7 +399,8 @@ class _ThemeScreenState extends State<ThemeScreen> {
                             ),
                           ),
                         ),
-                        _buildAccentColorCard(accent),
+                        _focusable('accent_color_setting',
+                            _buildAccentColorCard(accent)),
                         _buildSectionTitle('Background & Card Surface'),
                         _buildSurfaceCustomizationCard(accent),
                         _buildSectionTitle(
@@ -415,7 +422,8 @@ class _ThemeScreenState extends State<ThemeScreen> {
                             ),
                           ),
                         ),
-                        _buildTextScaleCard(accent, onAccent),
+                        _focusable('text_size_setting',
+                            _buildTextScaleCard(accent, onAccent)),
                         _buildSectionTitle('Font Style'),
                         _buildFontStyleGrid(accent),
                         _buildSectionTitle('Text Color & Readability'),

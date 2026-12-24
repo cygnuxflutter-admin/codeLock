@@ -23,6 +23,7 @@ import 'package:code_lock/modules/setting_screen/sub_screen/backup_settings_scre
 import 'package:code_lock/widget/code_lock_native_ad.dart';
 import 'package:code_lock/widget/password_generator_dialog.dart';
 import 'package:code_lock/widget/code_lock_tost.dart';
+import 'package:code_lock/widget/setting_focus.dart';
 import 'package:code_lock/widget/settings_group.dart';
 import 'package:code_lock/modules/safety/safety_widgets.dart';
 import 'package:code_lock/modules/vault_assistant/assistant_agreement.dart';
@@ -46,6 +47,7 @@ class _SettingscreenState extends State<Settingscreen> {
   BiometricAvailability? _biometricAvailability;
   bool _isTogglingBiometric = false;
   bool _isAutofillEnabled = false;
+  final String? _focus = SettingFocus.requested;
 
   @override
   void initState() {
@@ -428,7 +430,7 @@ class _SettingscreenState extends State<Settingscreen> {
   @override
   Widget build(BuildContext context) {
     final ThemeController themeController = ThemeController.instance;
-    return Obx(() {
+    return SettingFocusScope(row: _focus, child: Obx(() {
       themeController.themeVersion.value;
       return SettingsScaffold(
         title: "Settings",
@@ -464,6 +466,7 @@ class _SettingscreenState extends State<Settingscreen> {
             title: "Security",
             children: [
               SettingButton(
+                key: const Key('change_passcode_setting'),
                 onTap: () {
                   detectOnTap();
                   Get.toNamed(AppRoutes.ChangeCodeLockScreen);
@@ -578,6 +581,7 @@ class _SettingscreenState extends State<Settingscreen> {
                 iconcolor: CodeLockColor.accentVibrant,
               ),
               SettingButton(
+                key: const Key('password_audit_setting'),
                 onTap: () {
                   detectOnTap();
                   _runSecurityAudit();
@@ -630,7 +634,7 @@ class _SettingscreenState extends State<Settingscreen> {
           ),
         ],
       );
-    });
+    }));
   }
 
   Widget _buildProtectionStatus() {

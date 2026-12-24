@@ -109,9 +109,9 @@ void main() {
   });
 
   test('only words of the command may stand beside the name', () {
-    DeleteRequest? parse(String question) => DeleteRequest.parse(
-        question, AssistantLanguage.english,
-        recordName: {'netflix'});
+    DeleteRequest? parse(String question) =>
+        DeleteRequest.parse(question, AssistantLanguage.english,
+            recordName: {'netflix'});
     expect(parse('please delete my Netflix record')!.isClear, isTrue);
     expect(parse('delete Netflix old')!.isClear, isFalse);
     expect(parse('delete the photo of Netflix')!.isClear, isFalse);
@@ -119,7 +119,8 @@ void main() {
     expect(parse('do not delete Netflix'), isNull);
     expect(DeleteRequest.parse('delete all records', AssistantLanguage.english),
         isNull);
-    expect(DeleteRequest.parse('delete Netflx', AssistantLanguage.english)!.name,
+    expect(
+        DeleteRequest.parse('delete Netflx', AssistantLanguage.english)!.name,
         'Netflx');
   });
 
@@ -156,6 +157,7 @@ void main() {
     await ask(tester, 'show Netflix');
     await ask(tester, 'delete Netflix');
     expect(db.ids, hasLength(5));
+    await tester.pump(const Duration(seconds: 1));
     await tester.tap(find.byKey(const Key('delete_record_1')));
     await tester.pumpAndSettle();
     expect(db.ids, {'t2', 't3', 't4', 't5'});
@@ -195,7 +197,11 @@ void main() {
     await ask(tester, 'delete SBI');
     await tester.tap(find.textContaining('SBI ·').last);
     await tester.pumpAndSettle();
+    // The second tap of a double tap comes too early to delete.
+    await tester.tap(deleteButton);
+    await tester.pumpAndSettle();
     expect(db.ids, hasLength(5));
+    await tester.pump(const Duration(seconds: 1));
     await tester.tap(deleteButton);
     await tester.pumpAndSettle();
     expect(db.ids, {'t1', 't2', 't3', 't4'});
@@ -206,6 +212,7 @@ void main() {
     final db = await open(tester);
     await ask(tester, 'delete Netflix');
     db.titles.first['TITLE_NAME'] = 'Bank';
+    await tester.pump(const Duration(seconds: 1));
     await tester.tap(deleteButton);
     await tester.pumpAndSettle();
     expect(db.ids, hasLength(5));
@@ -255,8 +262,10 @@ void main() {
       Future<String> state() async {
         final titles = await vault.query(Tables.titles);
         final values = await vault.query(Tables.descriptions);
-        return ([for (final row in titles) '$row', for (final row in values) '$row']
-              ..sort())
+        return ([
+          for (final row in titles) '$row',
+          for (final row in values) '$row'
+        ]..sort())
             .join('\n');
       }
 

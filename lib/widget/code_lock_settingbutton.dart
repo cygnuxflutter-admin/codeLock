@@ -1,4 +1,5 @@
 import 'package:code_lock/custom/colors/code_lock_color.dart';
+import 'package:code_lock/widget/setting_focus.dart';
 import 'package:flutter/material.dart';
 
 /// One compact settings row. Rows sit together inside a `SettingsGroup`.
@@ -52,6 +53,13 @@ class SettingButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return SettingFocus(
+      isTarget: SettingFocusScope.isFor(context, key),
+      child: _buildRow(),
+    );
+  }
+
+  Widget _buildRow() {
     return InkWell(
       onTap: onTap,
       child: ConstrainedBox(

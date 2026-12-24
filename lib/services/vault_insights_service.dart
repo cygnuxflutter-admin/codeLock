@@ -80,6 +80,14 @@ class ExpiringRecordItem {
   }
 }
 
+/// The row of Settings where the user can act on [action].
+String settingRowFor(VaultChecklistAction action) => const {
+      VaultChecklistAction.biometrics: 'biometric_unlock_setting',
+      VaultChecklistAction.screenSecurity: 'screen_security_setting',
+      VaultChecklistAction.passwordAudit: 'password_audit_setting',
+      VaultChecklistAction.backup: 'backup_data_setting',
+    }[action]!;
+
 enum VaultChecklistAction {
   biometrics,
   screenSecurity,

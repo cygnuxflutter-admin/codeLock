@@ -94,7 +94,7 @@ editAsk: يمكنني تغيير {name}.
 editWhich: أي سجل تريد تغييره؟ اضغط عليه.
 editOpen: لم أفهم القيمة الجديدة. سيُفتح النموذج بالقيم المحفوظة.
 noDelete: لم يُحذف أي شيء. أحذف سجلًا واحدًا في كل مرة عندما تكتب اسمه الكامل.
-delAsk: هل تريد حذف {name}؟ سيُحذف السجل كله مع صوره. يمكنك التراجع فقط حتى تغلق هذه المحادثة.
+delAsk: هل تريد حذف {name}؟ سيُحذف السجل كله. يمكنك التراجع فقط حتى تغلق هذه المحادثة.
 delWhich: أي سجل تريد حذفه؟ اضغط عليه. لم يُحذف شيء بعد.
 delDone: تم حذف {name}.
 delButton: حذف السجل
@@ -223,7 +223,7 @@ editAsk: می‌توانم {name} را تغییر دهم.
 editWhich: کدام رکورد را می‌خواهید تغییر دهید؟ روی آن بزنید.
 editOpen: مقدار جدید را متوجه نشدم. فرم با مقدارهای ذخیره‌شده باز می‌شود.
 noDelete: چیزی حذف نشد. وقتی نام کامل را بنویسید، هر بار یک رکورد را حذف می‌کنم.
-delAsk: {name} حذف شود؟ کل رکورد همراه با عکس‌هایش حذف می‌شود. فقط تا وقتی این گفتگو را نبسته‌اید می‌توانید آن را برگردانید.
+delAsk: {name} حذف شود؟ کل رکورد حذف می‌شود. فقط تا وقتی این گفتگو را نبسته‌اید می‌توانید آن را برگردانید.
 delWhich: کدام رکورد را می‌خواهید حذف کنید؟ روی آن بزنید. هنوز چیزی حذف نشده است.
 delDone: {name} حذف شد.
 delButton: حذف رکورد
@@ -352,7 +352,7 @@ editAsk: אני יכול לשנות את {name}.
 editWhich: איזו רשומה לשנות? יש ללחוץ עליה.
 editOpen: לא הבנתי את הערך החדש. הטופס ייפתח עם הערכים השמורים.
 noDelete: שום דבר לא נמחק. אני מוחק רשומה אחת בכל פעם, כשכותבים את השם המלא שלה.
-delAsk: למחוק את {name}? כל הרשומה תימחק עם התמונות שלה. אפשר לבטל רק עד שסוגרים את הצ'אט הזה.
+delAsk: למחוק את {name}? כל הרשומה תימחק. אפשר לבטל רק עד שסוגרים את הצ'אט הזה.
 delWhich: איזו רשומה למחוק? יש להקיש עליה. עדיין לא נמחק דבר.
 delDone: הרשומה {name} נמחקה.
 delButton: מחיקת הרשומה
@@ -481,7 +481,7 @@ editAsk: {name} kaydını değiştirebilirim.
 editWhich: Hangi kaydı değiştirmek istiyorsun? Üzerine dokun.
 editOpen: Yeni değeri anlayamadım. Form kayıtlı değerlerle açılır.
 noDelete: Hiçbir şey silinmedi. Tam adını yazdığında her seferinde bir kayıt silerim.
-delAsk: {name} silinsin mi? Kaydın tamamı fotoğraflarıyla birlikte silinir. Bunu yalnızca bu sohbeti kapatana kadar geri alabilirsin.
+delAsk: {name} silinsin mi? Kaydın tamamı silinir. Bunu yalnızca bu sohbeti kapatana kadar geri alabilirsin.
 delWhich: Hangi kaydı silmek istiyorsun? Ona dokun. Henüz hiçbir şey silinmedi.
 delDone: {name} silindi.
 delButton: Kaydı sil
@@ -610,7 +610,7 @@ editAsk: Saya bisa mengubah {name}.
 editWhich: Catatan mana yang ingin diubah? Ketuk catatannya.
 editOpen: Saya tidak paham nilai barunya. Formulir terbuka dengan nilai yang tersimpan.
 noDelete: Tidak ada yang dihapus. Saya menghapus satu catatan setiap kali, jika Anda mengetik nama lengkapnya.
-delAsk: Hapus {name}? Seluruh catatan akan dihapus beserta fotonya. Ini hanya bisa dibatalkan sampai Anda menutup obrolan ini.
+delAsk: Hapus {name}? Seluruh catatan akan dihapus. Ini hanya bisa dibatalkan sampai Anda menutup obrolan ini.
 delWhich: Catatan mana yang ingin dihapus? Ketuk catatannya. Belum ada yang dihapus.
 delDone: {name} sudah dihapus.
 delButton: Hapus catatan
@@ -739,7 +739,7 @@ editAsk: Saya boleh menukar {name}.
 editWhich: Rekod mana yang mahu ditukar? Ketik rekod itu.
 editOpen: Saya tidak faham nilai baharu itu. Borang dibuka dengan nilai yang disimpan.
 noDelete: Tiada apa-apa dipadam. Saya memadam satu rekod setiap kali, apabila anda menaip nama penuhnya.
-delAsk: Padam {name}? Seluruh rekod akan dipadam bersama fotonya. Ini hanya boleh dibatalkan sehingga anda menutup sembang ini.
+delAsk: Padam {name}? Seluruh rekod akan dipadam. Ini hanya boleh dibatalkan sehingga anda menutup sembang ini.
 delWhich: Rekod mana yang ingin dipadam? Ketik padanya. Belum ada apa-apa dipadam.
 delDone: {name} telah dipadam.
 delButton: Padam rekod
@@ -868,7 +868,7 @@ editAsk: Tôi có thể thay đổi {name}.
 editWhich: Bạn muốn thay đổi bản ghi nào? Hãy chạm vào bản ghi đó.
 editOpen: Tôi không hiểu giá trị mới. Biểu mẫu sẽ mở với các giá trị đã lưu.
 noDelete: Chưa có gì bị xóa. Tôi chỉ xóa từng bản ghi một, khi bạn gõ tên đầy đủ của nó.
-delAsk: Xóa {name}? Toàn bộ bản ghi sẽ bị xóa cùng với ảnh. Bạn chỉ có thể hoàn tác cho đến khi đóng cuộc trò chuyện này.
+delAsk: Xóa {name}? Toàn bộ bản ghi sẽ bị xóa. Bạn chỉ có thể hoàn tác cho đến khi đóng cuộc trò chuyện này.
 delWhich: Bạn muốn xóa bản ghi nào? Hãy chạm vào nó. Chưa có gì bị xóa.
 delDone: Đã xóa {name}.
 delButton: Xóa bản ghi
@@ -997,7 +997,7 @@ editAsk: Mababago ko ang {name}.
 editWhich: Aling record ang gusto mong baguhin? I-tap ito.
 editOpen: Hindi ko naintindihan ang bagong value. Bubukas ang form na may mga naka-save na value.
 noDelete: Walang nabura. Isang record lang ang binubura ko sa bawat pagkakataon, kapag tina-type mo ang buong pangalan nito.
-delAsk: Burahin ang {name}? Mawawala ang buong record kasama ang mga litrato nito. Maibabalik mo lang ito hanggang isara mo ang chat na ito.
+delAsk: Burahin ang {name}? Mawawala ang buong record. Maibabalik mo lang ito hanggang isara mo ang chat na ito.
 delWhich: Aling record ang gusto mong burahin? I-tap ito. Wala pang nabubura.
 delDone: Nabura na ang {name}.
 delButton: Burahin ang record
@@ -1126,7 +1126,7 @@ editAsk: Ninaweza kubadilisha {name}.
 editWhich: Unataka kubadilisha rekodi ipi? Iguse.
 editOpen: Sikuelewa thamani mpya. Fomu itafunguka na thamani zilizohifadhiwa.
 noDelete: Hakuna kilichofutwa. Ninafuta rekodi moja kwa wakati, unapoandika jina lake kamili.
-delAsk: Futa {name}? Rekodi yote itafutwa pamoja na picha zake. Unaweza kutendua hadi utakapofunga gumzo hili tu.
+delAsk: Futa {name}? Rekodi yote itafutwa. Unaweza kutendua hadi utakapofunga gumzo hili tu.
 delWhich: Unataka kufuta rekodi gani? Iguse. Hakuna kilichofutwa bado.
 delDone: {name} imefutwa.
 delButton: Futa rekodi

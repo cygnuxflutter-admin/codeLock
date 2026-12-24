@@ -94,7 +94,7 @@ editAsk: I can change {name}.
 editWhich: Which record do you want to change? Tap it.
 editOpen: I could not tell the new value. The form opens with the saved values.
 noDelete: Nothing was deleted. I delete one record at a time, when you type its full name.
-delAsk: Delete {name}? The whole record goes, with its photos. You can undo this only until you close this chat.
+delAsk: Delete {name}? The whole record goes. You can undo this only until you close this chat.
 delWhich: Which record do you want to delete? Tap it. Nothing is deleted yet.
 delDone: {name} is deleted.
 delButton: Delete record
@@ -223,7 +223,7 @@ editAsk: હું {name} બદલી શકું છું.
 editWhich: કયો રેકોર્ડ બદલવો છે? તેના પર ટેપ કરો.
 editOpen: નવી વિગત સમજાઈ નહીં. ફોર્મ સાચવેલી વિગતો સાથે ખુલશે.
 noDelete: કંઈ ડિલીટ થયું નથી. પૂરું નામ લખો તો હું એક વારમાં એક રેકોર્ડ ડિલીટ કરું છું.
-delAsk: {name} ડિલીટ કરવું છે? આખો રેકોર્ડ ફોટા સાથે જશે. આ ચેટ બંધ કરો ત્યાં સુધી જ તે પાછું લાવી શકાશે.
+delAsk: {name} ડિલીટ કરવું છે? આખો રેકોર્ડ જશે. આ ચેટ બંધ કરો ત્યાં સુધી જ તે પાછું લાવી શકાશે.
 delWhich: કયો રેકોર્ડ ડિલીટ કરવો છે? તેના પર ટૅપ કરો. હજી કંઈ ડિલીટ થયું નથી.
 delDone: {name} ડિલીટ થયું.
 delButton: રેકોર્ડ ડિલીટ કરો
@@ -352,7 +352,7 @@ editAsk: Hu {name} badli shaku chhu.
 editWhich: Kayo record badalvo chhe? Tena par tap karo.
 editOpen: Navi vigat samjai nahi. Form sachveli vigato sathe khulshe.
 noDelete: Kai delete thayu nathi. Puru naam lakho to hu ek var ma ek record delete karu chhu.
-delAsk: {name} delete karvu chhe? Aakho record photo sathe jashe. Aa chat bandh karo tya sudhi j te pachhu lavi shakashe.
+delAsk: {name} delete karvu chhe? Aakho record jashe. Aa chat bandh karo tya sudhi j te pachhu lavi shakashe.
 delWhich: Kayo record delete karvo chhe? Tena par tap karo. Haji kai delete thayu nathi.
 delDone: {name} delete thayu.
 delButton: Record delete karo
@@ -481,7 +481,7 @@ editAsk: मैं {name} बदल सकता हूँ।
 editWhich: कौन सा रिकॉर्ड बदलना है? उस पर टैप करें।
 editOpen: नई जानकारी समझ नहीं आई। फ़ॉर्म सहेजी हुई जानकारी के साथ खुलेगा।
 noDelete: कुछ डिलीट नहीं हुआ। पूरा नाम लिखें तो मैं एक बार में एक रिकॉर्ड डिलीट करता हूँ।
-delAsk: {name} डिलीट करना है? पूरा रिकॉर्ड फ़ोटो के साथ जाएगा। इसे सिर्फ़ यह चैट बंद करने तक वापस ला सकते हैं।
+delAsk: {name} डिलीट करना है? पूरा रिकॉर्ड जाएगा। इसे सिर्फ़ यह चैट बंद करने तक वापस ला सकते हैं।
 delWhich: कौन सा रिकॉर्ड डिलीट करना है? उस पर टैप करें। अभी कुछ डिलीट नहीं हुआ।
 delDone: {name} डिलीट हो गया।
 delButton: रिकॉर्ड डिलीट करें
@@ -610,7 +610,7 @@ editAsk: Main {name} badal sakta hoon.
 editWhich: Kaunsa record badalna hai? Us par tap karo.
 editOpen: Nayi jaankari samajh nahi aayi. Form saved jaankari ke saath khulega.
 noDelete: Kuch delete nahi hua. Pura naam likho to main ek baar mein ek record delete karta hoon.
-delAsk: {name} delete karna hai? Pura record photo ke saath jayega. Ise sirf yeh chat band karne tak wapas la sakte ho.
+delAsk: {name} delete karna hai? Pura record jayega. Ise sirf yeh chat band karne tak wapas la sakte ho.
 delWhich: Kaun sa record delete karna hai? Us par tap karo. Abhi kuch delete nahi hua.
 delDone: {name} delete ho gaya.
 delButton: Record delete karo

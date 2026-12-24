@@ -16,6 +16,7 @@ import 'package:code_lock/modules/language_select/language_screen_controller.dar
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/widget/code_lock_container.dart';
 import 'package:code_lock/widget/first_time_guide.dart';
+import 'package:code_lock/widget/setting_focus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -661,7 +662,8 @@ class CatMainDashboard extends GetView<HomeScreenController> {
         return;
       }
     }
-    await Get.toNamed(AppRoutes.SettingScreen);
+    await Get.toNamed(AppRoutes.SettingScreen,
+        arguments: SettingFocus.on(settingRowFor(action)));
     controller.refreshVaultInsights();
   }
 
@@ -881,7 +883,10 @@ class CatMainDashboard extends GetView<HomeScreenController> {
                                   },
                                   onTapBackup: () async {
                                     detectOnTap();
-                                    await Get.toNamed(AppRoutes.SettingScreen);
+                                    await Get.toNamed(AppRoutes.SettingScreen,
+                                        arguments: SettingFocus.on(
+                                            settingRowFor(VaultChecklistAction
+                                                .backup)));
                                     controller.refreshVaultInsights();
                                   },
                                 ),

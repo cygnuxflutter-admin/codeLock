@@ -94,7 +94,7 @@ editAsk: Я могу изменить «{name}».
 editWhich: Какую запись вы хотите изменить? Нажмите на неё.
 editOpen: Я не понял новое значение. Форма откроется с сохранёнными данными.
 noDelete: Ничего не удалено. Я удаляю по одной записи, когда вы вводите её полное название.
-delAsk: Удалить «{name}»? Запись удалится целиком, вместе с фото. Отменить можно только до закрытия этого чата.
+delAsk: Удалить «{name}»? Запись удалится целиком. Отменить можно только до закрытия этого чата.
 delWhich: Какую запись удалить? Нажмите на неё. Пока ничего не удалено.
 delDone: Запись «{name}» удалена.
 delButton: Удалить запись
@@ -223,7 +223,7 @@ editAsk: Я можу змінити «{name}».
 editWhich: Який запис ви хочете змінити? Натисніть на нього.
 editOpen: Я не зрозумів нове значення. Форма відкриється зі збереженими даними.
 noDelete: Нічого не видалено. Я видаляю по одному запису, коли ви вводите його повну назву.
-delAsk: Видалити «{name}»? Запис видалиться повністю, разом із фото. Скасувати можна лише до закриття цього чату.
+delAsk: Видалити «{name}»? Запис видалиться повністю. Скасувати можна лише до закриття цього чату.
 delWhich: Який запис видалити? Торкніться його. Поки нічого не видалено.
 delDone: Запис «{name}» видалено.
 delButton: Видалити запис
@@ -352,7 +352,7 @@ editAsk: Мога да променя „{name}“.
 editWhich: Кой запис искате да промените? Докоснете го.
 editOpen: Не разбрах новата стойност. Формулярът се отваря със запазените стойности.
 noDelete: Нищо не е изтрито. Изтривам по един запис, когато напишете пълното му име.
-delAsk: Да се изтрие ли „{name}“? Целият запис ще се изтрие заедно със снимките. Можете да отмените само докато не затворите този чат.
+delAsk: Да се изтрие ли „{name}“? Целият запис ще се изтрие. Можете да отмените само докато не затворите този чат.
 delWhich: Кой запис искате да изтриете? Докоснете го. Още нищо не е изтрито.
 delDone: Записът „{name}“ е изтрит.
 delButton: Изтриване на записа
@@ -481,7 +481,7 @@ editAsk: Могу да променим „{name}“.
 editWhich: Који запис желите да промените? Додирните га.
 editOpen: Нисам разумео нову вредност. Образац се отвара са сачуваним вредностима.
 noDelete: Ништа није обрисано. Бришем један по један запис, када упишете његово пуно име.
-delAsk: Обрисати „{name}“? Цео запис се брише заједно са сликама. Можете да опозовете само док не затворите ово ћаскање.
+delAsk: Обрисати „{name}“? Цео запис се брише. Можете да опозовете само док не затворите ово ћаскање.
 delWhich: Који запис желите да обришете? Додирните га. Још ништа није обрисано.
 delDone: Запис „{name}“ је обрисан.
 delButton: Обриши запис
@@ -610,7 +610,7 @@ editAsk: Mogę zmienić „{name}”.
 editWhich: Który wpis chcesz zmienić? Dotknij go.
 editOpen: Nie rozumiem nowej wartości. Formularz otworzy się z zapisanymi wartościami.
 noDelete: Nic nie zostało usunięte. Usuwam po jednym wpisie, gdy wpiszesz jego pełną nazwę.
-delAsk: Usunąć {name}? Zniknie cały wpis razem ze zdjęciami. Możesz to cofnąć tylko do zamknięcia tego czatu.
+delAsk: Usunąć {name}? Zniknie cały wpis. Możesz to cofnąć tylko do zamknięcia tego czatu.
 delWhich: Który wpis chcesz usunąć? Dotknij go. Nic jeszcze nie zostało usunięte.
 delDone: Usunięto: {name}.
 delButton: Usuń wpis
@@ -739,7 +739,7 @@ editAsk: Mohu změnit záznam {name}.
 editWhich: Který záznam chcete změnit? Klepněte na něj.
 editOpen: Nerozuměl jsem nové hodnotě. Formulář se otevře s uloženými hodnotami.
 noDelete: Nic nebylo smazáno. Mažu vždy jen jeden záznam, když napíšete jeho celý název.
-delAsk: Smazat {name}? Smaže se celý záznam i s fotkami. Vrátit to lze jen do zavření tohoto chatu.
+delAsk: Smazat {name}? Smaže se celý záznam. Vrátit to lze jen do zavření tohoto chatu.
 delWhich: Který záznam chcete smazat? Klepněte na něj. Zatím nebylo nic smazáno.
 delDone: Smazáno: {name}.
 delButton: Smazat záznam
@@ -868,7 +868,7 @@ editAsk: Môžem zmeniť záznam {name}.
 editWhich: Ktorý záznam chcete zmeniť? Ťuknite naň.
 editOpen: Nerozumel som novej hodnote. Formulár sa otvorí s uloženými hodnotami.
 noDelete: Nič nebolo vymazané. Mažem vždy len jeden záznam, keď napíšete jeho celý názov.
-delAsk: Vymazať {name}? Vymaže sa celý záznam aj s fotkami. Vrátiť to možno len do zatvorenia tohto chatu.
+delAsk: Vymazať {name}? Vymaže sa celý záznam. Vrátiť to možno len do zatvorenia tohto chatu.
 delWhich: Ktorý záznam chcete vymazať? Ťuknite naň. Zatiaľ nebolo nič vymazané.
 delDone: Vymazané: {name}.
 delButton: Vymazať záznam
@@ -997,7 +997,7 @@ editAsk: Mogu promijeniti „{name}”.
 editWhich: Koji zapis želite promijeniti? Dodirnite ga.
 editOpen: Nisam razumio novu vrijednost. Obrazac se otvara sa spremljenim vrijednostima.
 noDelete: Ništa nije izbrisano. Brišem jedan po jedan zapis kada upišete njegovo puno ime.
-delAsk: Izbrisati {name}? Briše se cijeli zapis zajedno sa slikama. Možete poništiti samo dok ne zatvorite ovaj chat.
+delAsk: Izbrisati {name}? Briše se cijeli zapis. Možete poništiti samo dok ne zatvorite ovaj chat.
 delWhich: Koji zapis želite izbrisati? Dodirnite ga. Još ništa nije izbrisano.
 delDone: Izbrisano: {name}.
 delButton: Izbriši zapis
@@ -1126,7 +1126,7 @@ editAsk: Pot schimba {name}.
 editWhich: Ce înregistrare doriți să schimbați? Atingeți-o.
 editOpen: Nu am înțeles noua valoare. Formularul se deschide cu valorile salvate.
 noDelete: Nu s-a șters nimic. Șterg câte o înregistrare, când scrieți numele ei complet.
-delAsk: Ștergeți {name}? Se șterge toată înregistrarea, cu tot cu fotografii. Puteți anula doar până închideți acest chat.
+delAsk: Ștergeți {name}? Se șterge toată înregistrarea. Puteți anula doar până închideți acest chat.
 delWhich: Ce înregistrare doriți să ștergeți? Atingeți-o. Încă nu s-a șters nimic.
 delDone: {name}: înregistrarea a fost ștearsă.
 delButton: Șterge înregistrarea
@@ -1255,7 +1255,7 @@ editAsk: Meg tudom változtatni ezt: {name}.
 editWhich: Melyik bejegyzést szeretnéd megváltoztatni? Koppints rá.
 editOpen: Nem értettem az új értéket. Az űrlap a mentett értékekkel nyílik meg.
 noDelete: Semmi sem lett törölve. Egyszerre egy bejegyzést törlök, ha beírod a teljes nevét.
-delAsk: Törlöd ezt: {name}? A teljes bejegyzés törlődik a fotóival együtt. Csak addig vonhatod vissza, amíg be nem zárod ezt a csevegést.
+delAsk: Törlöd ezt: {name}? A teljes bejegyzés törlődik. Csak addig vonhatod vissza, amíg be nem zárod ezt a csevegést.
 delWhich: Melyik bejegyzést szeretnéd törölni? Koppints rá. Még semmi sincs törölve.
 delDone: Törölve: {name}.
 delButton: Bejegyzés törlése
@@ -1384,7 +1384,7 @@ editAsk: Μπορώ να αλλάξω το «{name}».
 editWhich: Ποια εγγραφή θέλετε να αλλάξετε; Πατήστε την.
 editOpen: Δεν κατάλαβα τη νέα τιμή. Η φόρμα ανοίγει με τις αποθηκευμένες τιμές.
 noDelete: Δεν διαγράφηκε τίποτα. Διαγράφω μία εγγραφή κάθε φορά, όταν γράφετε το πλήρες όνομά της.
-delAsk: Διαγραφή: {name}; Θα διαγραφεί όλη η εγγραφή μαζί με τις φωτογραφίες της. Μπορείτε να το αναιρέσετε μόνο μέχρι να κλείσετε αυτή τη συνομιλία.
+delAsk: Διαγραφή: {name}; Θα διαγραφεί όλη η εγγραφή. Μπορείτε να το αναιρέσετε μόνο μέχρι να κλείσετε αυτή τη συνομιλία.
 delWhich: Ποια εγγραφή θέλετε να διαγράψετε; Πατήστε την. Δεν έχει διαγραφεί τίποτα ακόμη.
 delDone: Διαγράφηκε: {name}.
 delButton: Διαγραφή εγγραφής
@@ -1513,7 +1513,7 @@ editAsk: Puc canviar {name}.
 editWhich: Quin registre vols canviar? Toca'l.
 editOpen: No he entès el valor nou. El formulari s'obre amb els valors desats.
 noDelete: No s'ha esborrat res. Esborro un registre cada vegada, quan n'escrius el nom complet.
-delAsk: Vols esborrar {name}? S'esborra tot el registre, amb les fotos. Només ho pots desfer fins que tanquis aquest xat.
+delAsk: Vols esborrar {name}? S'esborra tot el registre. Només ho pots desfer fins que tanquis aquest xat.
 delWhich: Quin registre vols esborrar? Toca'l. Encara no s'ha esborrat res.
 delDone: {name} s'ha esborrat.
 delButton: Esborra el registre

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:code_lock/app_routes.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
@@ -22,6 +24,7 @@ import 'package:code_lock/services/theme_controller.dart';
 import 'package:code_lock/services/vault_assistant_service.dart';
 import 'package:code_lock/services/vault_insights_service.dart';
 import 'package:code_lock/widget/password_generator_dialog.dart';
+import 'package:code_lock/widget/setting_focus.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -93,6 +96,45 @@ class _RecordEdit {
 
   /// Old and new values for the chat, by field name. Secrets are dots.
   final Map<String, List<String>> changes = {};
+}
+
+/// Works only a second after it appears, so a double tap on the button that
+/// was there before it cannot delete anything.
+class _DeleteButton extends StatefulWidget {
+  const _DeleteButton(this.label, {Key? key, required this.onPressed})
+      : super(key: key);
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  State<_DeleteButton> createState() => _DeleteButtonState();
+}
+
+class _DeleteButtonState extends State<_DeleteButton> {
+  bool _isReady = false;
+  Timer? _wait;
+
+  @override
+  void initState() {
+    super.initState();
+    _wait = Timer(const Duration(seconds: 1), () {
+      setState(() => _isReady = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _wait?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SafetyButton(
+        widget.label,
+        color: CodeLockColor.accentRose,
+        onPressed: _isReady ? widget.onPressed : null,
+      );
 }
 
 class _RecordDelete {
@@ -857,9 +899,9 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
     return result;
   }
 
-  void _runAction(AssistantAction action) {
+  void _runAction(AssistantReply reply) {
     detectOnTap();
-    switch (action) {
+    switch (reply.action!) {
       case AssistantAction.openBackup:
         Get.toNamed(AppRoutes.BackupSettingsScreen);
         break;
@@ -867,7 +909,9 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
         PasswordGeneratorSheet.show(context);
         break;
       case AssistantAction.openSettings:
-        Get.toNamed(AppRoutes.SettingScreen);
+        final row = reply.settingRow;
+        Get.toNamed(AppRoutes.SettingScreen,
+            arguments: row == null ? null : SettingFocus.on(row));
         break;
     }
   }
@@ -1179,7 +1223,7 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton(
-              onPressed: () => _runAction(reply.action!),
+              onPressed: () => _runAction(reply),
               child: _inLanguage(
                 entry.language,
                 entry.language.text(_actionLabels[reply.action!]!),
@@ -1305,7 +1349,9 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
           isPrimary: false,
           onPressed: () async {
             detectOnTap();
-            await Get.toNamed(AssistantSettings.screenOf(setting));
+            final row = AssistantSettings.rowOf(setting);
+            await Get.toNamed(AssistantSettings.screenOf(setting),
+                arguments: row == null ? null : SettingFocus.on(row));
             if (mounted) setState(() {});
           },
         ),
@@ -1337,10 +1383,9 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
           int index, _ChatEntry entry, _RecordDelete delete) =>
       [
         if (delete.record != null)
-          SafetyButton(
+          _DeleteButton(
             entry.language.text(AssistantText.delButton),
             key: Key('delete_record_$index'),
-            color: CodeLockColor.accentRose,
             onPressed: () => _confirmDelete(entry),
           )
         else

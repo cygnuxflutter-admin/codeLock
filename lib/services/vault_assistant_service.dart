@@ -74,7 +74,11 @@ class AssistantReply {
   final List<AssistantRecord> records;
   final AssistantAction? action;
 
-  const AssistantReply(this.text, {this.records = const [], this.action});
+  /// The row of Settings that [action] is about, if it is one.
+  final String? settingRow;
+
+  const AssistantReply(this.text,
+      {this.records = const [], this.action, this.settingRow});
 }
 
 /// Answers questions about the open vault with fixed rules, on the device, in
@@ -540,7 +544,8 @@ class VaultAssistantService {
         return AssistantReply(_text(AssistantText.privacy));
       case AssistantTopic.forgotPasscode:
         return AssistantReply(_text(AssistantText.forgot),
-            action: AssistantAction.openSettings);
+            action: AssistantAction.openSettings,
+            settingRow: 'change_passcode_setting');
       case AssistantTopic.appLock:
         return AssistantReply(_text(AssistantText.lock),
             action: AssistantAction.openSettings);
@@ -566,7 +571,7 @@ class VaultAssistantService {
         if (!item.completed &&
             (item.action != VaultChecklistAction.passwordAudit ||
                 audit.hasIssues))
-          _text(advice[item.action]!),
+          item,
     ];
     final passwords = audit.total == 0
         ? _text(AssistantText.noPasswords)
@@ -576,11 +581,12 @@ class VaultAssistantService {
             : _text(AssistantText.allGood);
     final next = todo.isEmpty
         ? _text(AssistantText.nothingToDo)
-        : '${_text(AssistantText.toImprove)}\n${todo.map((t) => '•  $t').join('\n')}';
+        : '${_text(AssistantText.toImprove)}\n${todo.map((item) => '•  ${_text(advice[item.action]!)}').join('\n')}';
     return AssistantReply(
       '${_text(AssistantText.score, {'n': insights.healthScore})} '
       '$passwords\n\n$next',
       action: AssistantAction.openSettings,
+      settingRow: todo.isEmpty ? null : settingRowFor(todo.first.action),
     );
   }
 

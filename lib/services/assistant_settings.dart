@@ -53,6 +53,18 @@ class AssistantSettings {
     }
   }
 
+  /// The row of that screen. Null when the whole screen is about the setting.
+  static String? rowOf(AppSetting setting) => const {
+        AppSetting.theme: 'theme_mode_setting',
+        AppSetting.color: 'accent_color_setting',
+        AppSetting.textSize: 'text_size_setting',
+        AppSetting.fingerprint: 'biometric_unlock_setting',
+        AppSetting.screenSecurity: 'screen_security_setting',
+        AppSetting.autoLock: 'auto_lock_timer_setting',
+        AppSetting.clipboard: 'auto_clear_clipboard_setting',
+        AppSetting.autofill: 'autofill_service_setting',
+      }[setting];
+
   static String screenNameOf(AppSetting setting) {
     switch (setting) {
       case AppSetting.theme:

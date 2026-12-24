@@ -94,7 +94,7 @@ editAsk: Puedo cambiar {name}.
 editWhich: ¿Qué registro quieres cambiar? Tócalo.
 editOpen: No entendí el valor nuevo. El formulario se abre con los valores guardados.
 noDelete: No se ha borrado nada. Borro un registro cada vez, cuando escribes su nombre completo.
-delAsk: ¿Borrar {name}? Se borra el registro entero, con sus fotos. Solo puedes deshacerlo hasta que cierres este chat.
+delAsk: ¿Borrar {name}? Se borra el registro entero. Solo puedes deshacerlo hasta que cierres este chat.
 delWhich: ¿Qué registro quieres borrar? Tócalo. Todavía no se ha borrado nada.
 delDone: {name} se ha borrado.
 delButton: Borrar registro
@@ -223,7 +223,7 @@ editAsk: Posso mudar {name}.
 editWhich: Qual registro você quer mudar? Toque nele.
 editOpen: Não entendi o novo valor. O formulário abre com os valores salvos.
 noDelete: Nada foi apagado. Eu apago um registro por vez, quando você digita o nome completo.
-delAsk: Apagar {name}? O registro inteiro será apagado, com as fotos. Só dá para desfazer até você fechar esta conversa.
+delAsk: Apagar {name}? O registro inteiro será apagado. Só dá para desfazer até você fechar esta conversa.
 delWhich: Qual registro você quer apagar? Toque nele. Nada foi apagado ainda.
 delDone: {name} foi apagado.
 delButton: Apagar registro
@@ -352,7 +352,7 @@ editAsk: Je peux modifier {name}.
 editWhich: Quelle fiche voulez-vous modifier ? Touchez-la.
 editOpen: Je n'ai pas compris la nouvelle valeur. Le formulaire s'ouvre avec les valeurs enregistrées.
 noDelete: Rien n'a été supprimé. Je supprime une fiche à la fois, quand vous tapez son nom complet.
-delAsk: Supprimer {name} ? Toute la fiche sera supprimée, avec ses photos. Vous ne pouvez annuler que jusqu'à la fermeture de ce chat.
+delAsk: Supprimer {name} ? Toute la fiche sera supprimée. Vous ne pouvez annuler que jusqu'à la fermeture de ce chat.
 delWhich: Quelle fiche voulez-vous supprimer ? Touchez-la. Rien n'est encore supprimé.
 delDone: {name} est supprimé.
 delButton: Supprimer la fiche
@@ -481,7 +481,7 @@ editAsk: Ich kann {name} ändern.
 editWhich: Welchen Eintrag möchtest du ändern? Tippe ihn an.
 editOpen: Ich habe den neuen Wert nicht verstanden. Das Formular öffnet sich mit den gespeicherten Werten.
 noDelete: Es wurde nichts gelöscht. Ich lösche immer nur einen Eintrag, wenn du seinen vollen Namen tippst.
-delAsk: {name} löschen? Der ganze Eintrag wird mit seinen Fotos gelöscht. Rückgängig machen geht nur, bis du diesen Chat schließt.
+delAsk: {name} löschen? Der ganze Eintrag wird gelöscht. Rückgängig machen geht nur, bis du diesen Chat schließt.
 delWhich: Welchen Eintrag möchtest du löschen? Tippe ihn an. Noch ist nichts gelöscht.
 delDone: {name} ist gelöscht.
 delButton: Eintrag löschen
@@ -610,7 +610,7 @@ editAsk: Posso cambiare {name}.
 editWhich: Quale voce vuoi cambiare? Toccala.
 editOpen: Non ho capito il nuovo valore. Il modulo si apre con i valori salvati.
 noDelete: Non è stato eliminato nulla. Elimino una voce alla volta, quando scrivi il suo nome completo.
-delAsk: Eliminare {name}? Viene eliminata l'intera voce, con le foto. Puoi annullare solo finché non chiudi questa chat.
+delAsk: Eliminare {name}? Viene eliminata l'intera voce. Puoi annullare solo finché non chiudi questa chat.
 delWhich: Quale voce vuoi eliminare? Toccala. Non è ancora stato eliminato nulla.
 delDone: {name} è stato eliminato.
 delButton: Elimina voce
@@ -739,7 +739,7 @@ editAsk: Ik kan {name} wijzigen.
 editWhich: Welk item wil je wijzigen? Tik erop.
 editOpen: Ik begreep de nieuwe waarde niet. Het formulier opent met de opgeslagen waarden.
 noDelete: Er is niets verwijderd. Ik verwijder één item tegelijk, als je de volledige naam typt.
-delAsk: {name} verwijderen? Het hele item gaat weg, met de foto's. Je kunt dit alleen ongedaan maken tot je deze chat sluit.
+delAsk: {name} verwijderen? Het hele item gaat weg. Je kunt dit alleen ongedaan maken tot je deze chat sluit.
 delWhich: Welk item wil je verwijderen? Tik erop. Er is nog niets verwijderd.
 delDone: {name} is verwijderd.
 delButton: Item verwijderen
@@ -868,7 +868,7 @@ editAsk: Jag kan ändra {name}.
 editWhich: Vilken post vill du ändra? Tryck på den.
 editOpen: Jag förstod inte det nya värdet. Formuläret öppnas med de sparade värdena.
 noDelete: Inget raderades. Jag raderar en post i taget, när du skriver hela namnet.
-delAsk: Radera {name}? Hela posten försvinner, med sina bilder. Du kan bara ångra tills du stänger den här chatten.
+delAsk: Radera {name}? Hela posten försvinner. Du kan bara ångra tills du stänger den här chatten.
 delWhich: Vilken post vill du radera? Tryck på den. Inget är raderat än.
 delDone: {name} är raderad.
 delButton: Radera posten
@@ -997,7 +997,7 @@ editAsk: Jeg kan ændre {name}.
 editWhich: Hvilken post vil du ændre? Tryk på den.
 editOpen: Jeg forstod ikke den nye værdi. Formularen åbner med de gemte værdier.
 noDelete: Intet blev slettet. Jeg sletter én post ad gangen, når du skriver hele navnet.
-delAsk: Slet {name}? Hele posten forsvinder med sine billeder. Du kan kun fortryde, indtil du lukker denne chat.
+delAsk: Slet {name}? Hele posten forsvinder. Du kan kun fortryde, indtil du lukker denne chat.
 delWhich: Hvilken post vil du slette? Tryk på den. Intet er slettet endnu.
 delDone: {name} er slettet.
 delButton: Slet posten
@@ -1126,7 +1126,7 @@ editAsk: Jeg kan endre {name}.
 editWhich: Hvilken oppføring vil du endre? Trykk på den.
 editOpen: Jeg forsto ikke den nye verdien. Skjemaet åpnes med de lagrede verdiene.
 noDelete: Ingenting ble slettet. Jeg sletter én oppføring om gangen, når du skriver hele navnet.
-delAsk: Slette {name}? Hele oppføringen forsvinner med bildene. Du kan bare angre til du lukker denne chatten.
+delAsk: Slette {name}? Hele oppføringen forsvinner. Du kan bare angre til du lukker denne chatten.
 delWhich: Hvilken oppføring vil du slette? Trykk på den. Ingenting er slettet ennå.
 delDone: {name} er slettet.
 delButton: Slett oppføringen
@@ -1255,7 +1255,7 @@ editAsk: Voin muuttaa tietuetta {name}.
 editWhich: Mitä tietuetta haluat muuttaa? Napauta sitä.
 editOpen: En ymmärtänyt uutta arvoa. Lomake avautuu tallennetuilla arvoilla.
 noDelete: Mitään ei poistettu. Poistan yhden tietueen kerrallaan, kun kirjoitat sen koko nimen.
-delAsk: Poistetaanko {name}? Koko tietue poistuu kuvineen. Voit kumota tämän vain, kunnes suljet tämän keskustelun.
+delAsk: Poistetaanko {name}? Koko tietue poistuu. Voit kumota tämän vain, kunnes suljet tämän keskustelun.
 delWhich: Minkä tietueen haluat poistaa? Napauta sitä. Mitään ei ole vielä poistettu.
 delDone: {name} on poistettu.
 delButton: Poista tietue
