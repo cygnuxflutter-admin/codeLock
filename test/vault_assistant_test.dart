@@ -88,6 +88,8 @@ void main() {
   tearDown(() async {
     SingletonTimer().stopTimer();
     await Get.deleteAll(force: true);
+    // Get keeps the pages of earlier tests, and the first one would be opened.
+    Get.clearRouteTree();
   });
 
   group('finding a record', () {
@@ -319,9 +321,6 @@ void main() {
     expect(prefill.title, 'Netflix');
     expect(prefill.lines, ['username: asha']);
     expect(prefill.secrets, {SecretKind.password: 'Tiger42x'});
-    // The next test opens the same screen, and Get remembers where it is.
-    Get.back();
-    await tester.pumpAndSettle();
     SingletonTimer().stopTimer();
   });
 
