@@ -414,6 +414,9 @@ class _AssistantButtonState extends State<AssistantButton>
         );
       },
       child: Semantics(
+        // Without this the whole screen counts as the button for a screen
+        // reader.
+        container: true,
         button: true,
         label: 'Vault Assistant',
         excludeSemantics: true,

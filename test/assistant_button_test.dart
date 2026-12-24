@@ -252,6 +252,10 @@ void main() {
     expect(_button, findsOneWidget);
     expect(find.text('Vault Assistant'), findsNothing);
     expect(find.bySemanticsLabel('Vault Assistant'), findsOneWidget);
+    // Not the whole screen.
+    expect(
+        tester.getSemantics(find.bySemanticsLabel('Vault Assistant')).rect.size,
+        const Size.square(AssistantButton.size));
   });
 
   group('a record under the assistant', () {

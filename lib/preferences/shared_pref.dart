@@ -113,7 +113,7 @@ class LocalData {
 
   /// How far down the side, from 0 to 1.
   static double get getAssistantButtonPlace => _isInitialized
-      ? (_sharedPreferences.getDouble(SharedKey.assistantButtonPlace) ?? 0.6)
+      ? (_sharedPreferences.getDouble(SharedKey.assistantButtonPlace) ?? 0.74)
           .clamp(0.0, 1.0)
       : 0.6;
 
