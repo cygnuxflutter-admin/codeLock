@@ -371,7 +371,7 @@ words.finger: fingerprint,finger print,finger,face unlock,biometric
 words.passcode: passcode
 words.language: bhasha,language
 words.autofill: autofill,auto fill
-words.negation: nahi,nahin,na,nathi,mat,raheva,not,dont,don't,no nahi
+words.negation: nahi,nahin,nai,nhi,na,nathi,mat,raheva,not,dont,don't,no nahi
 words.seconds: second,seconds,sec
 words.also: karo,kari,kar,karvu,karvo,karvi,do,de,aapo,aap,set,mode,setting,app,pachhi,rakho,ne,nu,no,ni
 ''',
@@ -621,7 +621,7 @@ words.finger: fingerprint,finger print,face unlock,biometric
 words.passcode: passcode
 words.language: bhasha,language
 words.autofill: autofill,auto fill
-words.negation: nahi,nahin,na,mat,not,dont,don't
+words.negation: nahi,nahin,nai,nhi,na,mat,not,dont,don't
 words.seconds: second,seconds,sec
 words.also: karo,karen,kare,kar,do,de,kijiye,karna,set,mode,setting,app,baad,rakho,ko,ka,ki,ke
 ''',

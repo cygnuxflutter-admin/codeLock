@@ -1,6 +1,7 @@
 import 'package:code_lock/custom/field_validation_helper.dart';
 import 'package:code_lock/models/get_database/get_subcat.dart';
 import 'package:code_lock/services/assistant_language.dart';
+import 'package:code_lock/services/folded_text.dart';
 import 'package:code_lock/services/secret_words.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -36,7 +37,7 @@ class DocumentKind {
 /// the filled form and saves it.
 class RecordReader {
   RecordReader(List<String> lines,
-      {this.secrets = const {}, this.isChange = false})
+      {this.secrets = const {}, this.isChange = false, this.typedName = ''})
       : lines = lines
             .map((line) => line.trim())
             .where((line) => line.isNotEmpty)
@@ -49,6 +50,10 @@ class RecordReader {
 
   /// For a saved record: only a field that the user named gets a value.
   final bool isChange;
+
+  /// What stood before the first label. In "Gmail SMTP password" it says which
+  /// of two password fields is meant.
+  final String typedName;
 
   late final String _all = lines.join('\n');
   late final String _upper = _all.toUpperCase();
@@ -138,18 +143,33 @@ class RecordReader {
   /// secret, for example because it is too short, does not get it.
   Map<SecretKind, int> secretPlaces(List<SubCat> fields) {
     final places = <SecretKind, int>{};
+    Set<String> wordsOf(String text) => FoldedText.of(text)
+        .split(RegExp(r'[^\p{L}\p{M}\d]+', unicode: true))
+        .toSet()
+      ..remove('');
+    final typed = wordsOf(typedName);
+    int namedWords(int index) =>
+        wordsOf(fields[index].subName ?? '').intersection(typed).length;
     for (final secret in secrets.entries) {
-      for (var i = 0; i < fields.length; i++) {
+      final fitting = [
+        for (var i = 0; i < fields.length; i++)
+          if (_kindOf(
+                  fields[i].subName?.trim() ?? '', fields[i].subFieldType) ==
+              secret.key)
+            i,
+      ];
+      if (fitting.isNotEmpty) {
+        // The first one, unless the user named another.
+        final i =
+            fitting.reduce((a, b) => namedWords(b) > namedWords(a) ? b : a);
         final name = fields[i].subName?.trim() ?? '';
         final type = fields[i].subFieldType;
-        if (_kindOf(name, type) != secret.key) continue;
         if (_formatted(secret.value, name, type) == secret.value &&
             FieldValidationHelper.getValidator(type,
                     fieldName: name, isMandatory: false)(secret.value) ==
                 null) {
           places[secret.key] = i;
         }
-        break;
       }
     }
     return places;

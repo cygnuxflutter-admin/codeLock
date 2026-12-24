@@ -169,6 +169,10 @@ void main() {
       ['gu-Latn', 'dark mode chalu karo']: 'theme dark',
       ['gu-Latn', 'auto lock bandh karo']: 'autoLock off',
       ['gu-Latn', 'auto lock bandh na karo']: 'autoLock ?',
+      ['gu-Latn', 'auto lock bandh nai karo']: 'autoLock ?',
+      ['hi-Latn', 'auto lock band nai karo']: 'autoLock ?',
+      ['vi', 'Két của tôi an toàn đến đâu?']: 'nothing',
+      ['vi', 'bật chế độ tối']: 'theme dark',
       ['hi', 'ऑटो लॉक बंद करो']: 'autoLock off',
       ['hi', 'ऑटो लॉक बंद मत करो']: 'autoLock ?',
       ['hi-Latn', 'auto lock band mat karo']: 'autoLock ?',
@@ -461,6 +465,40 @@ void main() {
     }
     expect('${db.titles}${db.values}', before);
     SingletonTimer().stopTimer();
+  });
+
+  test('of two password fields the named one is changed', () {
+    final fields = [
+      SubCat(subName: 'Password', subFieldType: '2'),
+      SubCat(subName: 'SMTP Password', subFieldType: '2'),
+    ];
+    Map<int, String> read(String question) {
+      final request =
+          RecordRequest.parseChange(question, AssistantLanguage.english)!;
+      return RecordReader(request.lines,
+              secrets: request.secrets,
+              isChange: true,
+              typedName: request.title)
+          .valuesFor(fields);
+    }
+
+    expect(read('change Gmail SMTP Password to Tiger42x'), {1: 'Tiger42x'});
+    expect(read('change Gmail password to Tiger42x'), {0: 'Tiger42x'});
+  });
+
+  test('its own questions are no command in any language', () {
+    for (final language in AssistantLanguage.all) {
+      for (final text in [
+        AssistantText.askHealth,
+        AssistantText.askWeak,
+        AssistantText.askReused,
+        AssistantText.askExpiring,
+      ]) {
+        final question = language.text(text);
+        expect(SettingRequest.parse(question, language), isNull,
+            reason: '${language.code}: $question');
+      }
+    }
   });
 
   test('the Tamil word for password stands on its own', () {

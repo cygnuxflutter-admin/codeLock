@@ -184,7 +184,7 @@ class DescriptionScreenController extends GetxController {
         SubCat(subName: item.subName, subFieldType: item.subFieldType),
     ];
     final reader = RecordReader(prefill.lines,
-        secrets: prefill.secrets, isChange: true);
+        secrets: prefill.secrets, isChange: true, typedName: prefill.title);
     final secretPlaces = reader.secretPlaces(fields);
     final values = reader.valuesFor(fields);
     values.forEach((index, value) {

@@ -859,7 +859,7 @@ words.turnOn: bật
 words.turnOff: tắt
 words.bigger: lớn hơn,to hơn,lớn,to,tăng,phóng to
 words.smaller: nhỏ hơn,nhỏ,giảm,thu nhỏ
-words.dark: chế độ tối,giao diện tối,tối,chế độ ban đêm
+words.dark: chế độ tối,giao diện tối,màu tối,nền tối,chế độ ban đêm
 words.light: chế độ sáng,giao diện sáng,sáng
 words.theme: giao diện,chủ đề
 words.color: màu,màu sắc

@@ -982,7 +982,7 @@ words.edit: skift,skifte,ændr,ændre,rediger,redigere,opdater,opdatere
 words.delete: slet,slette,fjern,fjerne
 words.turnOn: til,tænd,tænde,slå til,aktiver,aktivere
 words.turnOff: fra,sluk,slukke,slå fra,deaktiver,deaktivere
-words.bigger: større,forstør,forstørre,øg
+words.bigger: større,forstør,forstørre
 words.smaller: mindre,formindsk,formindske
 words.dark: mørk tilstand,mørkt tema,mørk,mørkt,nattilstand
 words.light: lys tilstand,lyst tema,lys,lyst

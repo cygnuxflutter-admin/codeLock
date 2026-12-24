@@ -472,8 +472,8 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
       for (final item in items)
         SubCat(subName: item.subName, subFieldType: item.subFieldType),
     ];
-    final reader =
-        RecordReader(request.lines, secrets: request.secrets, isChange: true);
+    final reader = RecordReader(request.lines,
+        secrets: request.secrets, isChange: true, typedName: request.title);
     final secretPlaces = reader.secretPlaces(fields);
     final saved = VaultAssistantService.fieldsOf(record.titleId, items);
     reader.valuesFor(fields).forEach((index, value) {
@@ -546,7 +546,7 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
           ];
       final before = await rows();
       final isSaved = await _showRecord(record,
-          prefill: RecordPrefill('', edit.request.lines,
+          prefill: RecordPrefill(edit.request.title, edit.request.lines,
               secrets: edit.request.secrets));
       if (isSaved != true) return;
       final after = await rows();
