@@ -385,12 +385,12 @@ class _PasswordGeneratorSheetState extends State<PasswordGeneratorSheet> {
                           ),
                           backgroundColor: CodeLockColor.glassBg,
                         ),
-                        icon: const Icon(Icons.copy_rounded,
-                            size: 18, color: Colors.white),
-                        label: const Text(
+                        icon: Icon(Icons.copy_rounded,
+                            size: 18, color: CodeLockColor.white),
+                        label: Text(
                           "Copy Password",
                           style: TextStyle(
-                            color: Colors.white,
+                            color: CodeLockColor.white,
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
                           ),
