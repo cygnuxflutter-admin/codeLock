@@ -4,9 +4,6 @@ import 'package:code_lock/modules/language_select/language_screen_controller.dar
 import 'package:code_lock/modules/onboarding/onboarding_binding.dart';
 import 'package:code_lock/modules/onboarding/onboarding_controller.dart';
 import 'package:code_lock/modules/onboarding/onboarding_screen.dart';
-import 'package:code_lock/modules/onboarding/onboarding_screen_2.dart';
-import 'package:code_lock/modules/onboarding/onboarding_screen_3.dart';
-import 'package:code_lock/modules/onboarding/onboarding_screen_4.dart';
 import 'package:code_lock/modules/start_screen/Start_Screen.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
 import 'package:code_lock/services/ad_service.dart';
@@ -47,8 +44,7 @@ void main() {
     Get.reset();
   });
 
-  testWidgets(
-      'Each Next tap opens a new onboarding screen while keeping 1/4-4/4, 4 dots, and no ads',
+  testWidgets('onboarding is a single page that goes straight to vault setup',
       (WidgetTester tester) async {
     Get.put<AdService>(_FakeOnboardingAdService());
 
@@ -60,73 +56,29 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 100));
 
-    // Screen 1 checks
+    expect(OnboardingController.totalPages, 1);
+    expect(AppRoutes.onboardingRoutes, [AppRoutes.OnboardingScreen]);
     expect(find.byType(OnboardingScreen), findsOneWidget);
-    expect(find.text("1/4"), findsOneWidget);
-    expect(find.text("Next"), findsOneWidget);
     expect(find.text("Private by design"), findsOneWidget);
     expect(find.text("One vault for\nwhat matters"), findsOneWidget);
+    expect(find.text("Next"), findsNothing);
+    expect(find.text("1/1"), findsNothing);
+    expect(find.byKey(const ValueKey('onboarding_dot_0')), findsNothing);
     expect(find.byType(CodeLockBannerAd), findsNothing);
     expect(find.textContaining("Biometric"), findsNothing);
     expect(find.textContaining("Fingerprint"), findsNothing);
+    expect(LocalData.getIsOnboardingDone, isFalse);
 
-    // Next -> opens Screen 2
-    await tester.tap(find.text("Next"));
+    await tester.tap(find.text("Get Started • Set Up Vault"));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(find.byType(OnboardingScreen2), findsOneWidget);
-    expect(Get.currentRoute, AppRoutes.OnboardingScreen2);
-    expect(find.text("2/4"), findsOneWidget);
-    expect(find.text("How it works"), findsOneWidget);
-    expect(find.text("Pick Category, Save &\nStar Favorites"), findsOneWidget);
-    expect(find.byType(CodeLockBannerAd), findsNothing);
-
-    // Interactive workflow tabs inside Screen 2
-    await tester.tap(find.text("2. Save"));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
-    expect(find.text("Add Record • Web Logins"), findsOneWidget);
-
-    await tester.tap(find.text("3. Star"));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
-    expect(find.text("Starred"), findsOneWidget);
-
-    // Next -> opens Screen 3
-    await tester.tap(find.text("Next"));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-
-    expect(find.byType(OnboardingScreen3), findsOneWidget);
-    expect(Get.currentRoute, AppRoutes.OnboardingScreen3);
-    expect(find.text("3/4"), findsOneWidget);
-    expect(find.text("Passcode lock"), findsOneWidget);
-    expect(find.byType(CodeLockBannerAd), findsNothing);
-
-    // Next -> opens Screen 4
-    await tester.tap(find.text("Next"));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-
-    expect(find.byType(OnboardingScreen4), findsOneWidget);
-    expect(Get.currentRoute, AppRoutes.OnboardingScreen4);
-    expect(find.text("4/4"), findsOneWidget);
-    expect(find.text("Tools and backup"), findsOneWidget);
-    expect(find.text("Generate, Audit &\nBack Up Safely"), findsOneWidget);
-    expect(find.text("Get Started • Set Up Vault"), findsOneWidget);
-    expect(find.byType(CodeLockBannerAd), findsNothing);
-
-    // Back button pops from Screen 4 -> Screen 3
-    await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.byType(OnboardingScreen3), findsOneWidget);
-    expect(Get.currentRoute, AppRoutes.OnboardingScreen3);
+    expect(LocalData.getIsOnboardingDone, isTrue);
+    expect(find.byType(StartScreen), findsOneWidget);
+    expect(Get.currentRoute, AppRoutes.StartScreen);
   });
 
-  testWidgets(
-      'Onboarding opened from Settings navigates across screens and returns cleanly to Settings',
+  testWidgets('onboarding opened from Settings returns cleanly to Settings',
       (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({'isLogin': true});
     await LocalData.init();
@@ -162,15 +114,6 @@ void main() {
 
     expect(find.byType(OnboardingScreen), findsOneWidget);
     expect(find.text("Live Tour"), findsOneWidget);
-
-    // Step through 1 -> 2 -> 3 -> 4 via Next
-    for (int i = 0; i < 3; i++) {
-      await tester.tap(find.text("Next"));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
-    }
-
-    expect(find.byType(OnboardingScreen4), findsOneWidget);
     expect(find.text("Launch Live Home Tour"), findsOneWidget);
     expect(find.text("Done • Back to Settings"), findsOneWidget);
 
@@ -193,66 +136,11 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.text("1/4"), findsOneWidget);
+    expect(find.text("Get Started • Set Up Vault"), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-      'Get Started completes onboarding and opens StartScreen',
-      (WidgetTester tester) async {
-    Get.put<AdService>(_FakeOnboardingAdService());
-
-    await tester.pumpWidget(
-      GetMaterialApp(
-        initialRoute: AppRoutes.OnboardingScreen4,
-        getPages: getpages,
-      ),
-    );
-    await tester.pump(const Duration(milliseconds: 100));
-
-    expect(find.byType(OnboardingScreen4), findsOneWidget);
-    expect(find.text("4/4"), findsOneWidget);
-    expect(LocalData.getIsOnboardingDone, isFalse);
-
-    await tester.tap(find.text("Get Started • Set Up Vault"));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-
-    expect(LocalData.getIsOnboardingDone, isTrue);
-    expect(find.byType(StartScreen), findsOneWidget);
-    expect(Get.currentRoute, AppRoutes.StartScreen);
-  });
-
-  testWidgets('Tapping bottom indicator dots navigates cleanly between screens',
-      (WidgetTester tester) async {
-    Get.put<AdService>(_FakeOnboardingAdService());
-
-    await tester.pumpWidget(
-      GetMaterialApp(
-        initialRoute: AppRoutes.OnboardingScreen,
-        getPages: getpages,
-      ),
-    );
-    await tester.pump(const Duration(milliseconds: 100));
-
-    // Jump from Screen 1 directly to Screen 3 via 3rd dot
-    await tester.tap(find.byKey(const ValueKey('onboarding_dot_2')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-
-    expect(find.byType(OnboardingScreen3), findsOneWidget);
-    expect(find.text("3/4"), findsOneWidget);
-
-    // Jump back to Screen 1 via 1st dot
-    await tester.tap(find.byKey(const ValueKey('onboarding_dot_0')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-
-    expect(find.byType(OnboardingScreen), findsOneWidget);
-    expect(find.text("1/4"), findsOneWidget);
-  });
-
-  testWidgets('All 4 onboarding screens render without overflow on compact screens',
+  testWidgets('the onboarding page renders without overflow on compact screens',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1.0;
@@ -269,15 +157,6 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 100));
     expect(tester.takeException(), isNull);
-
-    for (int i = 0; i < 3; i++) {
-      await tester.tap(find.text("Next"));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(tester.takeException(), isNull);
-    }
-
-    expect(find.byType(OnboardingScreen4), findsOneWidget);
-    expect(find.text("4/4"), findsOneWidget);
+    expect(find.byType(OnboardingScreen), findsOneWidget);
   });
 }

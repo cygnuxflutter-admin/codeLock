@@ -1,8 +1,5 @@
 import 'package:code_lock/modules/onboarding/onboarding_binding.dart';
 import 'package:code_lock/modules/onboarding/onboarding_screen.dart';
-import 'package:code_lock/modules/onboarding/onboarding_screen_2.dart';
-import 'package:code_lock/modules/onboarding/onboarding_screen_3.dart';
-import 'package:code_lock/modules/onboarding/onboarding_screen_4.dart';
 import 'package:code_lock/modules/setting_screen/sub_screen/backup_settings_screen.dart';
 import 'package:code_lock/modules/setting_screen/sub_screen/help_about_screen.dart';
 import 'package:code_lock/modules/setting_screen/sub_screen/restore_screen.dart';
@@ -53,21 +50,6 @@ List<GetPage> getpages = [
     name: AppRoutes.OnboardingScreen,
     page: () => const OnboardingScreen(),
     binding: OnboardingBinding(),
-  ),
-  GetPage(
-    name: AppRoutes.OnboardingScreen2,
-    page: () => const OnboardingScreen2(),
-    transition: Transition.rightToLeft,
-  ),
-  GetPage(
-    name: AppRoutes.OnboardingScreen3,
-    page: () => const OnboardingScreen3(),
-    transition: Transition.rightToLeft,
-  ),
-  GetPage(
-    name: AppRoutes.OnboardingScreen4,
-    page: () => const OnboardingScreen4(),
-    transition: Transition.rightToLeft,
   ),
   GetPage(
     name: AppRoutes.HomeScreen,

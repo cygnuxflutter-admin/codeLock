@@ -60,16 +60,21 @@ class SettingsScaffold extends StatelessWidget {
     required this.title,
     required this.onBack,
     required this.children,
+    this.bottomBar,
   }) : super(key: key);
 
   final String title;
   final VoidCallback onBack;
   final List<Widget> children;
 
+  /// Shown under the scroll area, for example a banner ad.
+  final Widget? bottomBar;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       extendBodyBehindAppBar: true,
+      bottomNavigationBar: bottomBar,
       appBar: AppBar(
         elevation: 0,
         backgroundColor: Colors.transparent,

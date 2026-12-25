@@ -1,29 +1,21 @@
 /// Decides where ads may ever appear, independent of Remote Config.
 ///
 /// Remote Config can switch an allowed placement off, but it can never switch
-/// a blocked one on. Anything that authenticates the user, shows or edits a
-/// secret, or moves vault data (backup, restore, export) stays ad free.
+/// a blocked one on. Anything that authenticates the user or moves vault data
+/// (restore) stays ad free. Record screens may show a banner, kept away from
+/// the keyboard by [CodeLockBannerAd].
 class AdPlacementPolicy {
   AdPlacementPolicy._();
 
   /// Screens that never show an ad of any format.
   static const Set<String> adFreeScreens = <String>{
-    // First run and app exit
+    // App start and exit
     'loading_screen',
-    'onboarding_screen',
-    'onboarding_screen_2',
-    'onboarding_screen_3',
-    'onboarding_screen_4',
     'exit_dialog',
     // Authentication
     'start_screen',
     'master_password_screen',
     'change_codelock_screen',
-    // Viewing or editing secrets
-    'description_screen',
-    'info_add_value_screen',
-    'field_screen',
-    'edit_field_screen',
     // Moving vault data
     'restore_screen',
   };
@@ -33,6 +25,9 @@ class AdPlacementPolicy {
   static const Set<String> interstitialScreens = <String>{
     'information_screen',
     'theme_screen',
+    'description_screen',
+    'setting_screen',
+    'safety_tools_screen',
   };
 
   /// Rewarded video is only offered for optional extras.

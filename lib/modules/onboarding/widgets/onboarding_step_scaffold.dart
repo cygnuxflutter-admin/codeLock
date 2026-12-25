@@ -1,5 +1,6 @@
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/widget/code_lock_exit_dialog.dart';
+import 'package:code_lock/widget/code_lock_native_ad.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../onboarding_controller.dart';
@@ -88,6 +89,13 @@ class _OnboardingStepScaffoldState extends State<OnboardingStepScaffold> {
                 _buildTopBar(step),
                 Expanded(
                   child: _buildStepBody(step, badgeColor),
+                ),
+                // Above the bottom button, kept apart from it so a tap meant
+                // for Get Started cannot land on the ad.
+                CodeLockNativeAd(
+                  screenName: step.screenName,
+                  layoutType: NativeLayout.compact,
+                  margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                 ),
                 _buildBottomControls(step),
               ],
@@ -189,7 +197,9 @@ class _OnboardingStepScaffoldState extends State<OnboardingStepScaffold> {
                     ),
                   ),
                 )
-              : Container(
+              : OnboardingController.totalPages == 1
+                  ? const SizedBox(width: 36)
+                  : Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                   decoration: BoxDecoration(
@@ -348,6 +358,7 @@ class _OnboardingStepScaffoldState extends State<OnboardingStepScaffold> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (OnboardingController.totalPages > 1) ...[
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: List.generate(OnboardingController.totalPages, (index) {
@@ -386,6 +397,7 @@ class _OnboardingStepScaffoldState extends State<OnboardingStepScaffold> {
             }),
           ),
           const SizedBox(height: 20),
+          ],
           _isLastStep
               ? (_isFromSettings
                   ? _buildSettingsCompletionActions(step)

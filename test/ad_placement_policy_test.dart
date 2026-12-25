@@ -64,6 +64,63 @@ void main() {
     expect(config.isScreenAdEnabled('home_screen', 'native'), isTrue);
   });
 
+  test('every non-sensitive screen may show a native or banner ad', () {
+    const nativeScreens = [
+      'onboarding_screen',
+      'home_screen',
+      'information_screen',
+      'setting_screen',
+      'language_screen',
+      'disclaimer_screen',
+    ];
+    const bannerScreens = [
+      'description_screen',
+      'info_add_value_screen',
+      'field_screen',
+      'edit_field_screen',
+      'theme_screen',
+      'safety_tools_screen',
+      'policy_screen',
+    ];
+    for (final screen in nativeScreens) {
+      expect(AdPlacementPolicy.isAllowed(screen, 'native'), isTrue,
+          reason: screen);
+    }
+    for (final screen in bannerScreens) {
+      expect(AdPlacementPolicy.isAllowed(screen, 'banner'), isTrue,
+          reason: screen);
+    }
+    for (final screen in [
+      'information_screen',
+      'theme_screen',
+      'description_screen',
+      'setting_screen',
+      'safety_tools_screen',
+    ]) {
+      expect(AdPlacementPolicy.isAllowed(screen, 'interstitial'), isTrue,
+          reason: screen);
+    }
+  });
+
+  test('passcode, restore and exit stay ad free', () {
+    for (final screen in [
+      'start_screen',
+      'master_password_screen',
+      'change_codelock_screen',
+      'restore_screen',
+      'exit_dialog',
+      'loading_screen',
+    ]) {
+      for (final format in ['banner', 'native', 'interstitial', 'app_open']) {
+        expect(AdPlacementPolicy.isAllowed(screen, format), isFalse,
+            reason: '$format on $screen');
+      }
+    }
+    expect(AdPlacementPolicy.isAllowed('home_screen', 'interstitial'), isFalse);
+    expect(AdPlacementPolicy.isAllowed('splash_screen', 'interstitial_fallback'),
+        isFalse);
+  });
+
   test('no ad is allowed until consent is settled', () {
     AdConsentService.instance.canRequestAds.value = false;
     expect(config.isScreenAdEnabled('home_screen', 'native'), isFalse);

@@ -17,9 +17,6 @@ void main() {
       expect(AnalyticsService.normalizeScreenName(AppRoutes.SplashScreen), 'splash_screen');
       expect(AnalyticsService.normalizeScreenName(AppRoutes.LoadingScreen), 'loading_screen');
       expect(AnalyticsService.normalizeScreenName(AppRoutes.OnboardingScreen), 'onboarding_screen');
-      expect(AnalyticsService.normalizeScreenName(AppRoutes.OnboardingScreen2), 'onboarding_screen_2');
-      expect(AnalyticsService.normalizeScreenName(AppRoutes.OnboardingScreen3), 'onboarding_screen_3');
-      expect(AnalyticsService.normalizeScreenName(AppRoutes.OnboardingScreen4), 'onboarding_screen_4');
       expect(AnalyticsService.normalizeScreenName(AppRoutes.StartScreen), 'start_screen');
       expect(AnalyticsService.normalizeScreenName(AppRoutes.HomeScreen), 'home_screen');
       expect(AnalyticsService.normalizeScreenName(AppRoutes.MasterPassword), 'master_password_screen');

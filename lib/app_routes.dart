@@ -2,15 +2,9 @@ class AppRoutes {
   static String SplashScreen = '/';
   static String LoadingScreen = '/LoadingScreen';
   static String OnboardingScreen = '/OnboardingScreen';
-  static String OnboardingScreen2 = '/OnboardingScreen2';
-  static String OnboardingScreen3 = '/OnboardingScreen3';
-  static String OnboardingScreen4 = '/OnboardingScreen4';
 
   static const List<String> onboardingRoutes = [
     '/OnboardingScreen',
-    '/OnboardingScreen2',
-    '/OnboardingScreen3',
-    '/OnboardingScreen4',
   ];
 
   static bool isOnboardingRoute(String? routeName) {

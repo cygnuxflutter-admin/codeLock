@@ -1,6 +1,7 @@
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
 import 'package:code_lock/services/theme_controller.dart';
+import 'package:code_lock/widget/code_lock_banner_ad.dart';
 import 'package:code_lock/widget/code_lock_exit_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -80,6 +81,13 @@ class PolicyScreen extends StatelessWidget {
                     icon: Icon(Icons.arrow_back_ios_new_rounded,
                         size: 18, color: CodeLockColor.white),
                   ),
+                ),
+          // No ad on the first-run agreement, only when opened from Help.
+          bottomNavigationBar: mustAgree
+              ? null
+              : const SafeArea(
+                  top: false,
+                  child: CodeLockBannerAd(screenName: 'policy_screen'),
                 ),
           body: SafeArea(
             child: Center(

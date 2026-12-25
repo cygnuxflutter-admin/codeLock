@@ -22,6 +22,7 @@ import 'package:code_lock/widget/code_lock_totp_field.dart';
 import 'package:code_lock/modules/info_add_value_screen/prefill_note.dart';
 import 'package:code_lock/modules/safety/safety_widgets.dart';
 import 'package:code_lock/widget/field_look.dart';
+import 'package:code_lock/widget/code_lock_banner_ad.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'Info_add_value_screen_controller.dart';
@@ -88,6 +89,10 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
             ),
           );
         }),
+      ),
+      bottomNavigationBar: const SafeArea(
+        top: false,
+        child: CodeLockBannerAd(screenName: 'info_add_value_screen'),
       ),
       body: Container(
         width: double.infinity,

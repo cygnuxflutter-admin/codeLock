@@ -5,18 +5,20 @@ import 'package:code_lock/modules/safety/business_vault_screen.dart';
 import 'package:code_lock/modules/safety/lost_phone_screen.dart';
 import 'package:code_lock/modules/safety/number_change_screen.dart';
 import 'package:code_lock/modules/safety/privacy_proof_screen.dart';
-import 'package:code_lock/modules/safety/safety_widgets.dart';
 import 'package:code_lock/modules/safety/scam_guard.dart';
 import 'package:code_lock/modules/safety/simple_mode.dart';
 import 'package:code_lock/services/backup_test_service.dart';
+import 'package:code_lock/widget/code_lock_banner_ad.dart';
 import 'package:code_lock/widget/code_lock_settingbutton.dart';
+import 'package:code_lock/widget/natural_break_scope.dart';
 import 'package:code_lock/widget/settings_group.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../home_screen/home_screen_controller.dart' hide Status;
 
-/// The seven safety tools in one place. None of these screens shows ads.
+/// The seven safety tools in one place. This menu shows a banner; the tools
+/// themselves stay ad free.
 class SafetyToolsScreen extends StatefulWidget {
   const SafetyToolsScreen({Key? key}) : super(key: key);
 
@@ -51,9 +53,18 @@ class _SafetyToolsScreenState extends State<SafetyToolsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return SettingsScaffold(
+    return NaturalBreakScope(
+      screenName: 'safety_tools_screen',
+      child: SettingsScaffold(
       title: 'Safety tools',
-      onBack: safetyBack,
+      onBack: () {
+        detectOnTap();
+        Navigator.maybePop(context);
+      },
+      bottomBar: const SafeArea(
+        top: false,
+        child: CodeLockBannerAd(screenName: 'safety_tools_screen'),
+      ),
       children: [
         SettingsGroup(
           title: 'Be ready',
@@ -120,6 +131,7 @@ class _SafetyToolsScreenState extends State<SafetyToolsScreen> {
           ],
         ),
       ],
+      ),
     );
   }
 }

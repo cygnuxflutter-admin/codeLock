@@ -15,13 +15,10 @@ class _MountedOnboardingStep {
 }
 
 class OnboardingController extends GetxController {
-  static const int totalPages = 4;
+  static const int totalPages = 1;
 
   static const List<String> stepScreenNames = [
     'onboarding_screen',
-    'onboarding_screen_2',
-    'onboarding_screen_3',
-    'onboarding_screen_4',
   ];
 
   final List<_MountedOnboardingStep> _mountedSteps = [];
