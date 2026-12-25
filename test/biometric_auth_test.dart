@@ -263,6 +263,8 @@ void main() {
         'fingerprint',
         'faceMaybe'
       ],
+      'Enabled • Unlock vault with Biometrics. '
+          'Face unlock can be easier to fool than your passcode.': <String>[],
       'Enabled • Unlock vault with Fingerprint': ['fingerprint'],
     };
     for (final entry in settingsTexts.entries) {

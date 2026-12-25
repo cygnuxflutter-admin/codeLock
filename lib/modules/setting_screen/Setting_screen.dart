@@ -119,7 +119,8 @@ class _SettingscreenState extends State<Settingscreen>
     final text = LocalData.getIsBiometric
         ? "Enabled • Unlock vault with $label"
         : "Unlock vault using $label";
-    return availability.offersFace
+    // "Biometrics" is a phone that does not say which kind, so it may be face.
+    return availability.offersFace || availability.label == 'Biometrics'
         ? "$text. Face unlock can be easier to fool than your passcode."
         : text;
   }
