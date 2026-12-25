@@ -74,7 +74,7 @@ class MasterPasswordScreenController extends GetxController {
     isBiometricSetupQueued.value = true;
     AnalyticsService.instance.logCustomEvent(
       name: 'biometric_lock_hint_tapped',
-      parameters: {'biometric_type': biometricLabel.value},
+      parameters: {'biometric_type': BiometricAvailability.statisticsType},
     );
   }
 

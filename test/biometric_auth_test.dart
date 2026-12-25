@@ -17,6 +17,7 @@ import 'package:code_lock/services/remote_config_service.dart';
 import 'package:code_lock/services/theme_controller.dart';
 import 'package:code_lock/widget/biometric_suggestion_sheet.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
@@ -221,8 +222,8 @@ void main() {
       final before = LocalAuthPlatform.instance;
       LocalAuthPlatform.instance = phone;
       addTearDown(() => LocalAuthPlatform.instance = before);
-      messenger.setMockMethodCallHandler(channel,
-          (call) async => call.method == 'unlockTypes' ? types : null);
+      messenger.setMockMethodCallHandler(
+          channel, (call) async => call.method == 'unlockTypes' ? types : null);
       addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
       Future<BiometricAvailability> check() =>
           BiometricService.instance.checkBiometricAvailability();
@@ -250,6 +251,55 @@ void main() {
       expect((await check()).isAvailable, isFalse);
       expect((await check()).enrolledTypes, isEmpty);
     });
+
+    const settingsTexts = {
+      'Enabled • Unlock vault with Face or Fingerprint. '
+          'Face unlock can be easier to fool than your passcode.': [
+        'face',
+        'fingerprint'
+      ],
+      'Enabled • Fingerprint only. '
+          'Face Unlock is not set up, or your phone does not offer it to apps.': [
+        'fingerprint',
+        'faceMaybe'
+      ],
+      'Enabled • Unlock vault with Fingerprint': ['fingerprint'],
+    };
+    for (final entry in settingsTexts.entries) {
+      testWidgets('Settings on a small screen shows in full: ${entry.key}',
+          (tester) async {
+        Get.put<AdService>(_FakeAdService());
+        tester.view.physicalSize = const Size(320, 640);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        const channel = MethodChannel('com.neev.codelock/security');
+        final messenger =
+            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+        messenger.setMockMethodCallHandler(channel,
+            (call) async => call.method == 'unlockTypes' ? entry.value : null);
+        addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+        final before = LocalAuthPlatform.instance;
+        LocalAuthPlatform.instance = _AndroidLocalAuth()
+          ..enrolled = [BiometricType.weak];
+        addTearDown(() => LocalAuthPlatform.instance = before);
+        await LocalData.setIsBiometric(true);
+
+        await tester.pumpWidget(
+            GetMaterialApp(key: UniqueKey(), home: Settingscreen()));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
+        final text = find.text(entry.key);
+        expect(text, findsOneWidget);
+        expect(
+            tester
+                .renderObject<RenderParagraph>(
+                    find.descendant(of: text, matching: find.byType(RichText)))
+                .didExceedMaxLines,
+            isFalse);
+        expect(tester.takeException(), isNull);
+        SingletonTimer().stopTimer();
+      });
+    }
 
     test('returns accurate BiometricAuthStatus for success, cancel, and errors',
         () async {
@@ -347,16 +397,16 @@ void main() {
       expect(find.textContaining('Unlock with'), findsNothing);
       expect(find.text('Enter passcode or use Fingerprint'), findsOneWidget);
 
-    // Wait for the 350ms auto-prompt timer to fire and unlock to Home
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pumpAndSettle();
+      // Wait for the 350ms auto-prompt timer to fire and unlock to Home
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
 
-    expect(mockLocalAuth.authenticateCalls, 1);
-    expect(find.text('Home Unlocked'), findsOneWidget);
+      expect(mockLocalAuth.authenticateCalls, 1);
+      expect(find.text('Home Unlocked'), findsOneWidget);
 
-    SingletonTimer().stopTimer();
-    BiometricService.instance.resetForTesting();
-  });
+      SingletonTimer().stopTimer();
+      BiometricService.instance.resetForTesting();
+    });
 
     testWidgets(
         'cancelled auto-prompt stays on Passcode screen without incrementing failed attempts',
@@ -555,8 +605,8 @@ void main() {
       controller.remainingLockoutSeconds.value = 0;
       await tester.pump();
 
-      await tester.ensureVisible(
-          find.byKey(const Key('biometric_password_button')));
+      await tester
+          .ensureVisible(find.byKey(const Key('biometric_password_button')));
       await tester.tap(find.byKey(const Key('biometric_password_button')));
       await tester.pumpAndSettle();
 
@@ -587,8 +637,7 @@ void main() {
       expect(find.text('Biometric Unlock'), findsOneWidget);
       expect(find.byKey(const Key('setting_button_badge')), findsOneWidget);
       expect(find.text('Recommended'), findsOneWidget);
-      expect(
-          find.byKey(const Key('biometric_unlock_switch')), findsOneWidget);
+      expect(find.byKey(const Key('biometric_unlock_switch')), findsOneWidget);
       expect(LocalData.getIsBiometric, isFalse);
 
       // Failed / cancelled verification keeps Biometric Unlock disabled
@@ -767,7 +816,8 @@ void main() {
         findsOneWidget,
       );
 
-      await tester.tap(find.byKey(const Key('biometric_suggestion_enable_btn')));
+      await tester
+          .tap(find.byKey(const Key('biometric_suggestion_enable_btn')));
       await tester.pump();
       await tester.pump(const Duration(seconds: 4));
 
@@ -1079,7 +1129,8 @@ void main() {
           await tester.pumpAndSettle();
 
           expect(tester.takeException(), isNull);
-          expect(find.text('Enable Face or Fingerprint Unlock?'), findsOneWidget);
+          expect(
+              find.text('Enable Face or Fingerprint Unlock?'), findsOneWidget);
 
           final laterFinder =
               find.byKey(const Key('biometric_suggestion_later_btn'));
@@ -1087,8 +1138,7 @@ void main() {
           await tester.pumpAndSettle();
           await tester.tap(laterFinder);
           await tester.pumpAndSettle();
-          expect(
-              find.text('Enable Face or Fingerprint Unlock?'), findsNothing);
+          expect(find.text('Enable Face or Fingerprint Unlock?'), findsNothing);
         }
       }
       SingletonTimer().stopTimer();
@@ -1161,8 +1211,8 @@ void main() {
       expect(find.text('Enable Fingerprint after unlock'), findsOneWidget);
 
       // Tapping hint queues setup without bypassing lock screen
-      await tester.ensureVisible(
-          find.byKey(const Key('biometric_setup_hint_pill')));
+      await tester
+          .ensureVisible(find.byKey(const Key('biometric_setup_hint_pill')));
       await tester.tap(find.byKey(const Key('biometric_setup_hint_pill')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));

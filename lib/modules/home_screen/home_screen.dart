@@ -183,7 +183,7 @@ class _HomeScreenState extends State<HomeScreen> {
     AnalyticsService.instance.logCustomEvent(
       name: 'biometric_suggestion_shown',
       parameters: {
-        'biometric_type': availability.label,
+        'biometric_type': BiometricAvailability.statisticsType,
         'source': requestedFromLockScreen
             ? 'lock_screen_hint'
             : 'home_entry_suggestion',
@@ -1014,8 +1014,9 @@ class CatMainDashboard extends GetView<HomeScreenController> {
                                     AnalyticsService.instance.logCustomEvent(
                                       name: 'biometric_banner_dismissed',
                                       parameters: {
-                                        'biometric_type': controller
-                                            .biometricAvailability.value!.label,
+                                        'biometric_type':
+                                            BiometricAvailability
+                                                .statisticsType,
                                       },
                                     );
                                     controller.refreshVaultInsights();

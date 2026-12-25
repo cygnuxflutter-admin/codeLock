@@ -612,8 +612,8 @@ class VaultInsightsService {
       VaultChecklistItem(
         title: 'Biometric Unlock',
         subtitle: biometricOn
-            ? 'Fingerprint or Face ID protection enabled'
-            : 'Enable fingerprint/face unlock for 1-tap secure access',
+            ? 'Fingerprint or face unlock is on'
+            : 'Unlock in 1 tap',
         completed: biometricOn,
         points: 25,
         action: VaultChecklistAction.biometrics,

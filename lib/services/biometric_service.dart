@@ -72,6 +72,11 @@ class BiometricAvailability {
     return 'Biometrics';
   }
 
+  /// The only word statistics get. Which kind a phone has stays on the phone.
+  static const String statisticsType = 'Biometrics';
+
+  bool get offersFace => enrolledTypes.contains(BiometricType.face);
+
   /// [label] with "Unlock" after it, once.
   String get unlockName => label.endsWith('Unlock') ? label : '$label Unlock';
 

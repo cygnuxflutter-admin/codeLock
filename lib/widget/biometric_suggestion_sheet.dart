@@ -103,7 +103,7 @@ class _BiometricSuggestionSheetState extends State<BiometricSuggestionSheet> {
     HapticFeedback.selectionClick();
     AnalyticsService.instance.logCustomEvent(
       name: 'biometric_suggestion_deferred',
-      parameters: {'biometric_type': widget.availability.label},
+      parameters: {'biometric_type': BiometricAvailability.statisticsType},
     );
     Navigator.of(context).pop(false);
   }
@@ -115,7 +115,7 @@ class _BiometricSuggestionSheetState extends State<BiometricSuggestionSheet> {
     await LocalData.setIsBiometricSuggestionDismissed(true);
     AnalyticsService.instance.logCustomEvent(
       name: 'biometric_suggestion_dismissed',
-      parameters: {'biometric_type': widget.availability.label},
+      parameters: {'biometric_type': BiometricAvailability.statisticsType},
     );
     if (mounted) {
       Navigator.of(context).pop(false);

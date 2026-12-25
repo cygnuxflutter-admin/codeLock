@@ -114,11 +114,14 @@ class _SettingscreenState extends State<Settingscreen>
     final label = availability.label;
     if (availability.faceNotOffered) {
       return "${LocalData.getIsBiometric ? 'Enabled • ' : ''}$label only. "
-          "Your phone does not offer face to apps now.";
+          "Face Unlock is not set up, or your phone does not offer it to apps.";
     }
-    return LocalData.getIsBiometric
+    final text = LocalData.getIsBiometric
         ? "Enabled • Unlock vault with $label"
         : "Unlock vault using $label";
+    return availability.offersFace
+        ? "$text. Face unlock can be easier to fool than your passcode."
+        : text;
   }
 
   Future<void> _toggleBiometricUnlock(bool enable) async {
