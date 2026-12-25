@@ -21,6 +21,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:local_auth/local_auth.dart';
+// ignore: depend_on_referenced_packages
+import 'package:local_auth_platform_interface/local_auth_platform_interface.dart'
+    show LocalAuthPlatform;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeVaultDb implements AppDataBase {
@@ -88,6 +91,19 @@ class _FakeAdService extends GetxService implements AdService {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _AndroidLocalAuth extends LocalAuthPlatform {
+  List<BiometricType> enrolled = [];
+
+  @override
+  Future<bool> deviceSupportsBiometrics() async => true;
+
+  @override
+  Future<bool> isDeviceSupported() async => true;
+
+  @override
+  Future<List<BiometricType>> getEnrolledBiometrics() async => enrolled;
 }
 
 class _MockLocalAuthChannel {
@@ -184,6 +200,7 @@ void main() {
       expect(availability.isAvailable, isTrue);
       expect(availability.label, 'Face Unlock');
       expect(availability.icon, Icons.face_rounded);
+      expect(availability.unlockName, 'Face Unlock');
 
       // Hardware present but nothing enrolled ('undefined' sentinel)
       mockLocalAuth.enrolled = ['undefined'];
@@ -192,6 +209,46 @@ void main() {
       expect(availability.hasHardware, isTrue);
       expect(availability.isEnrolled, isFalse);
       expect(availability.isAvailable, isFalse);
+    });
+
+    test('names what the phone offers when Android only says weak or strong',
+        () async {
+      const channel = MethodChannel('com.neev.codelock/security');
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      List<String> types = [];
+      final phone = _AndroidLocalAuth();
+      final before = LocalAuthPlatform.instance;
+      LocalAuthPlatform.instance = phone;
+      addTearDown(() => LocalAuthPlatform.instance = before);
+      messenger.setMockMethodCallHandler(channel,
+          (call) async => call.method == 'unlockTypes' ? types : null);
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      Future<BiometricAvailability> check() =>
+          BiometricService.instance.checkBiometricAvailability();
+
+      phone.enrolled = [BiometricType.weak];
+      types = ['face'];
+      expect((await check()).label, 'Face Unlock');
+      expect((await check()).icon, Icons.face_rounded);
+
+      phone.enrolled = [BiometricType.weak, BiometricType.strong];
+      types = ['face', 'fingerprint'];
+      expect((await check()).label, 'Face or Fingerprint');
+      expect((await check()).unlockName, 'Face or Fingerprint Unlock');
+
+      types = ['fingerprint', 'faceMaybe'];
+      expect((await check()).label, 'Fingerprint');
+      expect((await check()).faceNotOffered, isTrue);
+
+      types = [];
+      expect((await check()).label, 'Biometrics');
+
+      // A face the phone keeps for its own lock screen never counts.
+      phone.enrolled = [];
+      types = ['face'];
+      expect((await check()).isAvailable, isFalse);
+      expect((await check()).enrolledTypes, isEmpty);
     });
 
     test('returns accurate BiometricAuthStatus for success, cancel, and errors',
@@ -986,7 +1043,7 @@ void main() {
         hasHardware: true,
         isDeviceSupported: true,
         isEnrolled: true,
-        enrolledTypes: [BiometricType.fingerprint],
+        enrolledTypes: [BiometricType.face, BiometricType.fingerprint],
       );
 
       for (final isDark in [false, true]) {
@@ -1022,7 +1079,7 @@ void main() {
           await tester.pumpAndSettle();
 
           expect(tester.takeException(), isNull);
-          expect(find.text('Enable Fingerprint Unlock?'), findsOneWidget);
+          expect(find.text('Enable Face or Fingerprint Unlock?'), findsOneWidget);
 
           final laterFinder =
               find.byKey(const Key('biometric_suggestion_later_btn'));
@@ -1030,7 +1087,8 @@ void main() {
           await tester.pumpAndSettle();
           await tester.tap(laterFinder);
           await tester.pumpAndSettle();
-          expect(find.text('Enable Fingerprint Unlock?'), findsNothing);
+          expect(
+              find.text('Enable Face or Fingerprint Unlock?'), findsNothing);
         }
       }
       SingletonTimer().stopTimer();

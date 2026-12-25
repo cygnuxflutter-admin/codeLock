@@ -7,6 +7,7 @@ import 'package:local_auth/error_codes.dart' as auth_error;
 import 'package:local_auth/local_auth.dart';
 import 'ad_service.dart';
 import 'analytics_service.dart';
+import 'security_service.dart';
 import '../preferences/shared_pref.dart';
 
 enum BiometricAuthStatus {
@@ -40,11 +41,15 @@ class BiometricAvailability {
   final bool isEnrolled;
   final List<BiometricType> enrolledTypes;
 
+  /// The phone has face unlock, but does not offer it to this app now.
+  final bool faceNotOffered;
+
   const BiometricAvailability({
     required this.hasHardware,
     required this.isDeviceSupported,
     required this.isEnrolled,
     required this.enrolledTypes,
+    this.faceNotOffered = false,
   });
 
   bool get isAvailable => isEnrolled && (hasHardware || isDeviceSupported);
@@ -63,8 +68,12 @@ class BiometricAvailability {
           ? 'Touch ID'
           : 'Fingerprint';
     }
+    if (hasFace && hasFingerprint) return 'Face or Fingerprint';
     return 'Biometrics';
   }
+
+  /// [label] with "Unlock" after it, once.
+  String get unlockName => label.endsWith('Unlock') ? label : '$label Unlock';
 
   IconData get icon {
     final bool hasFace = enrolledTypes.contains(BiometricType.face);
@@ -123,12 +132,25 @@ class BiometricService {
     try {
       final bool hasHardware = await _auth.canCheckBiometrics;
       final bool deviceSupported = await _auth.isDeviceSupported();
-      final List<BiometricType> enrolled = await _auth.getAvailableBiometrics();
+      List<BiometricType> enrolled = await _auth.getAvailableBiometrics();
+      bool faceNotOffered = false;
+      if (enrolled.contains(BiometricType.weak) ||
+          enrolled.contains(BiometricType.strong)) {
+        // Android only says how strong it is, so the name is asked apart.
+        final types = await SecurityService.instance.unlockTypes();
+        enrolled = [
+          ...enrolled,
+          if (types.contains('face')) BiometricType.face,
+          if (types.contains('fingerprint')) BiometricType.fingerprint,
+        ];
+        faceNotOffered = types.contains('faceMaybe');
+      }
       return BiometricAvailability(
         hasHardware: hasHardware,
         isDeviceSupported: deviceSupported,
         isEnrolled: enrolled.isNotEmpty,
         enrolledTypes: enrolled,
+        faceNotOffered: faceNotOffered,
       );
     } on PlatformException catch (e) {
       debugPrint(

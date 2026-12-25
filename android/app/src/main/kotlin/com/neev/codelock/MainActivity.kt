@@ -3,6 +3,8 @@ package com.neev.codelock
 import android.app.usage.NetworkStats
 import android.app.usage.NetworkStatsManager
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.res.Resources
 import android.graphics.Rect
 import android.net.ConnectivityManager
 import android.net.Uri
@@ -12,6 +14,7 @@ import android.os.Process
 import android.provider.Settings
 import android.view.WindowManager
 import android.view.autofill.AutofillManager
+import androidx.biometric.BiometricManager
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -131,6 +134,7 @@ class MainActivity: FlutterFragmentActivity() {
                     }
                     result.success(true)
                 }
+                "unlockTypes" -> result.success(unlockTypes())
                 "takeTimeAway" -> result.success(AppVisibility.takeTimeAway())
                 "hasVaultKey" -> result.success(VaultKeyStore.exists(this))
                 "loadVaultKey" -> {
@@ -216,6 +220,51 @@ class MainActivity: FlutterFragmentActivity() {
                 else -> result.notImplemented()
             }
         }
+    }
+
+    /**
+     * What the phone's own unlock window will ask for: face, fingerprint or both.
+     * "faceMaybe" means the phone has face unlock but does not offer it to this
+     * app now. Only names things on screen; the window itself decides who gets in.
+     */
+    private fun unlockTypes(): List<String> {
+        val hasFace = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+            packageManager.hasSystemFeature(PackageManager.FEATURE_FACE)
+        val hasFingerprint = packageManager.hasSystemFeature(PackageManager.FEATURE_FINGERPRINT)
+        val level = BiometricManager.Authenticators.BIOMETRIC_WEAK
+        if (BiometricManager.from(this).canAuthenticate(level) != BiometricManager.BIOMETRIC_SUCCESS) {
+            return emptyList()
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val label = try {
+                getSystemService(android.hardware.biometrics.BiometricManager::class.java)
+                    ?.getStrings(level)?.buttonLabel?.toString()
+            } catch (_: Exception) {
+                null
+            }
+            if (!label.isNullOrEmpty()) {
+                when (label) {
+                    systemText("face_app_setting_name") -> return listOf("face")
+                    systemText("fingerprint_app_setting_name") ->
+                        return if (hasFace) listOf("fingerprint", "faceMaybe") else listOf("fingerprint")
+                    systemText("biometric_app_setting_name") ->
+                        if (hasFace && hasFingerprint) return listOf("face", "fingerprint")
+                }
+            }
+        }
+        // Older phones do not say which one is set up, so only a phone with a
+        // single kind gets a name.
+        return when {
+            hasFace && !hasFingerprint -> listOf("face")
+            hasFingerprint && !hasFace -> listOf("fingerprint")
+            else -> emptyList()
+        }
+    }
+
+    private fun systemText(name: String): String? {
+        val system = Resources.getSystem()
+        val id = system.getIdentifier(name, "string", "android")
+        return if (id == 0) null else system.getString(id)
     }
 
     /** This app's own traffic. Android lets an app read this without a permission. */

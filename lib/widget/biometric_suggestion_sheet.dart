@@ -78,7 +78,7 @@ class _BiometricSuggestionSheetState extends State<BiometricSuggestionSheet> {
         if (widget.hostContext.mounted) {
           CodeLockToast(
             widget.hostContext,
-            text: '$label unlock enabled successfully',
+            text: '${widget.availability.unlockName} enabled successfully',
           );
         }
         return;
@@ -231,9 +231,7 @@ class _BiometricSuggestionSheetState extends State<BiometricSuggestionSheet> {
 
                   // Title
                   Text(
-                    label.toLowerCase().contains('unlock')
-                        ? 'Enable $label?'
-                        : 'Enable $label Unlock?',
+                    'Enable ${widget.availability.unlockName}?',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 21,
@@ -486,7 +484,7 @@ class _BiometricReminderBannerState extends State<BiometricReminderBanner> {
         widget.onEnabled();
         CodeLockToast(
           context,
-          text: '$label unlock enabled successfully',
+          text: '${widget.availability.unlockName} enabled successfully',
         );
         return;
       }
@@ -557,8 +555,8 @@ class _BiometricReminderBannerState extends State<BiometricReminderBanner> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        '$label Unlock is Off',
-                        maxLines: 1,
+                        '${widget.availability.unlockName} is Off',
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 13.5,

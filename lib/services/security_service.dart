@@ -47,6 +47,17 @@ class SecurityService {
     } catch (_) {}
   }
 
+  /// What the phone's own unlock window will ask for: "face", "fingerprint" or
+  /// both. "faceMaybe" is a phone with face unlock that does not offer it to
+  /// this app now. Empty when the phone does not say.
+  Future<List<String>> unlockTypes() async {
+    try {
+      return await _channel.invokeListMethod<String>('unlockTypes') ?? const [];
+    } catch (_) {
+      return const [];
+    }
+  }
+
   /// How long the whole app, ads included, was off the screen since the last
   /// call. Null when the phone cannot tell.
   Future<Duration?> takeTimeAway() async {

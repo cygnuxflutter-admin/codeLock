@@ -112,6 +112,10 @@ class _SettingscreenState extends State<Settingscreen>
       return "Add fingerprint or face unlock in device settings";
     }
     final label = availability.label;
+    if (availability.faceNotOffered) {
+      return "${LocalData.getIsBiometric ? 'Enabled • ' : ''}$label only. "
+          "Your phone does not offer face to apps now.";
+    }
     return LocalData.getIsBiometric
         ? "Enabled • Unlock vault with $label"
         : "Unlock vault using $label";
