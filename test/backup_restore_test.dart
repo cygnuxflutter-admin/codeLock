@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:code_lock/app_database/database_helper/database_helper.dart';
+import 'package:code_lock/backup/backup_lock.dart';
 import 'package:code_lock/backup/backup_zip.dart';
 import 'package:code_lock/backup/extract_zip.dart';
 import 'package:code_lock/custom/encryption_helper.dart';
@@ -102,10 +103,13 @@ void main() {
       }
       await file('app_data/photo.jpg').writeAsString('photo');
 
-      await createZipFile();
+      await createZipFile(password: 'my backup');
       expect(await secrets(database), {'1': 'first', '2': 'newest'},
           reason: 'the vault is not changed');
-      final bytes = await file('backup.zip').readAsBytes();
+      final locked = await file('backup.zip').readAsBytes();
+      expect(BackupLock.isLocked(locked), isTrue);
+      expect(await BackupLock.unlock(locked, 'my Backup'), isNull);
+      final bytes = (await BackupLock.unlock(locked, 'my backup'))!;
       expect(ZipDecoder().decodeBytes(bytes).map((entry) => entry.name).toSet(),
           {'Pocket.sqlite', 'photo.jpg'});
 

@@ -41,6 +41,8 @@ class DataBaseHelper {
           data.offsetInBytes,
           data.lengthInBytes,
         );
+        // A new install has no folder yet.
+        await Directory(dirname(dataBasePath)).create(recursive: true);
         await File(dataBasePath).writeAsBytes(bytes, flush: true);
         print("Database copied successfully.");
       } else {

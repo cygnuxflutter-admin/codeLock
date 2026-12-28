@@ -175,6 +175,18 @@ class AppDataBase implements DBHelperMethod<Map<String, dynamic>> {
     );
   }
 
+  /// Stores a new record with all its fields, or nothing.
+  Future<void> insertRecord(Map<String, dynamic> title,
+      List<Map<String, dynamic>> descriptions) async {
+    final database = await _dataBaseHelper.dataBase;
+    await database.transaction((txn) async {
+      await txn.insert(Tables.titles, title);
+      for (final row in descriptions) {
+        await txn.insert(Tables.descriptions, row);
+      }
+    });
+  }
+
   /// Saves a changed record, all or nothing. [title] is null when only values
   /// change.
   Future<void> updateRecord(String titleId, Map<String, dynamic>? title,

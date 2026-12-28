@@ -45,8 +45,8 @@ class PolicyScreen extends StatelessWidget {
     _PolicyPoint(
       Icons.campaign_outlined,
       'Ads and app statistics use the internet',
-      'Google AdMob shows ads, and Google Firebase collects app usage and crash '
-          'reports. They can receive your advertising ID, IP address and device '
+      'Google AdMob shows ads, and Google Firebase collects app usage, whether '
+          'an ad led you to the app, and crash reports. They can receive your advertising ID, IP address and device '
           'details. We do not send them your saved records.',
     ),
     _PolicyPoint(

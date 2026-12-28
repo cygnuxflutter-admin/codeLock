@@ -22,7 +22,6 @@ import 'package:code_lock/modules/language_select/language_screen_controller.dar
 import 'package:code_lock/modules/setting_screen/setting_screen_controller.dart';
 import 'package:code_lock/modules/setting_screen/sub_screen/backup_settings_screen.dart';
 import 'package:code_lock/widget/code_lock_native_ad.dart';
-import 'package:code_lock/widget/natural_break_scope.dart';
 import 'package:code_lock/widget/password_generator_dialog.dart';
 import 'package:code_lock/widget/code_lock_tost.dart';
 import 'package:code_lock/widget/setting_focus.dart';
@@ -441,9 +440,7 @@ class _SettingscreenState extends State<Settingscreen>
   @override
   Widget build(BuildContext context) {
     final ThemeController themeController = ThemeController.instance;
-    return NaturalBreakScope(
-      screenName: 'setting_screen',
-      child: SettingFocusScope(row: _focus, child: Obx(() {
+    return SettingFocusScope(row: _focus, child: Obx(() {
       themeController.themeVersion.value;
       return SettingsScaffold(
         title: "Settings",
@@ -647,8 +644,7 @@ class _SettingscreenState extends State<Settingscreen>
           ),
         ],
       );
-    })),
-    );
+    }));
   }
 
   Widget _buildProtectionStatus() {

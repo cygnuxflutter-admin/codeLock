@@ -4,8 +4,11 @@ import 'package:code_lock/app_database/database_helper/database_helper.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:code_lock/models/get_database/get_catmain.dart';
 import 'package:code_lock/models/get_database/get_subcat.dart';
+import 'package:code_lock/models/insert_database/description_insert.dart';
+import 'package:code_lock/models/insert_database/title_insert.dart';
 import 'package:code_lock/services/record_drafter.dart';
 import 'package:code_lock/services/record_reader.dart';
+import 'package:code_lock/widget/code_lock_imagepicker.dart';
 import 'package:get/get.dart';
 
 enum Status { loading, done, error }
@@ -47,6 +50,46 @@ class InfoAddValueScreenController extends GetxController {
 
   /// A typed password or code has no place in this form.
   final RxBool hasNoFieldForSecret = false.obs;
+
+  /// True from the first tap on Save, so a second one cannot store it twice.
+  final RxBool isSaving = false.obs;
+
+  /// Stores the photos, the title and every value. False when it failed; then
+  /// no record was stored.
+  Future<bool> saveRecord() async {
+    if (isSaving.value) return false;
+    isSaving.value = true;
+    try {
+      // Photos first, so a record never points at a missing file.
+      for (final photo in pickedPhotos.entries) {
+        await saveImageToAppDir(await photo.value.readAsBytes(), photo.key);
+      }
+      final baseMicros = DateTime.now().microsecondsSinceEpoch;
+      final title = TitleData(
+        catId: catIdData ?? '',
+        titleId: 'F_$baseMicros',
+        titleName: titleController.text.trim(),
+        openedCount: 0,
+      );
+      await _appDataBase.insertRecord(title.toMap(), [
+        for (int i = 0; i < dataIn.length; i++)
+          DescriptionData(
+            catId: title.catId,
+            subId: dataIn[i].subId.toString(),
+            subName: dataIn[i].subName.toString(),
+            subFieldType: dataIn[i].subFieldType.toString(),
+            titleId: title.titleId,
+            titleName: title.titleName,
+            valueId: 'F_${baseMicros}_$i',
+            value: dataIn[i].controller?.text ?? '',
+          ).toMap(),
+      ]);
+      return true;
+    } catch (_) {
+      isSaving.value = false;
+      return false;
+    }
+  }
 
   RecordPrefill? _prefill;
 

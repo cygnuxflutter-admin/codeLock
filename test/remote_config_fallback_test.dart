@@ -81,33 +81,57 @@ void main() {
       expect(service.isNativeEnabled, isTrue);
     });
 
-    test('Parses click targets for user tiers correctly from fallback JSON', () {
-      const jsonTemplate = '''
-{
-  "parameters": {
-    "interstitial_clicks_first_time_user": {
-      "defaultValue": {
-        "value": "12"
-      }
-    },
-    "interstitial_clicks_second_time_user": {
-      "defaultValue": {
-        "value": "7"
-      }
-    },
-    "interstitial_clicks_third_time_user": {
-      "defaultValue": {
-        "value": "4"
-      }
-    }
-  }
-}
-''';
-      service.setFallbackJsonForTesting(jsonTemplate);
+    test('ad limits come from Remote Config, and 0 switches one off', () {
+      service.setFallbackJsonForTesting(jsonEncode({
+        'ad_new_user_days': '4',
+        'ad_learning_user_days': '10',
+        'interstitial_breaks': '5',
+        'interstitial_daily_cap_learning': '0',
+        'interstitial_daily_cap_regular': '6',
+        'app_open_daily_cap_new': 'many',
+      }));
 
-      expect(service.interstitialTargetTier1, equals(12));
-      expect(service.interstitialTargetTier2, equals(7));
-      expect(service.interstitialTargetTier3, equals(4));
+      expect(service.newUserDays, 4);
+      expect(service.learningUserDays, 10);
+      expect(service.interstitialBreaks, 5);
+      expect(service.interstitialCapLearning, 0);
+      expect(service.interstitialCapRegular, 6);
+      expect(service.appOpenCapNew, 1, reason: 'not a number');
+
+      service.setFallbackJsonForTesting(jsonEncode({'interstitial_breaks': '1'}));
+      expect(service.interstitialBreaks, 2, reason: 'AdMob guidance');
+    });
+
+    test('the template has the same ad rules as the app', () {
+      service.clearFallbackForTesting();
+      final limits = [
+        service.newUserDays,
+        service.learningUserDays,
+        service.interstitialBreaks,
+        service.interstitialCapLearning,
+        service.interstitialCapRegular,
+        service.appOpenCapNew,
+        service.appOpenMinIntervalMinutes,
+        service.interstitialMinIntervalSeconds,
+        service.splashTimeoutSeconds,
+      ];
+      expect(limits, [2, 7, 2, 2, 3, 1, 120, 180, 4]);
+
+      service.setFallbackJsonForTesting(
+          File('firebase_remote_config_template.json').readAsStringSync());
+      expect([
+        service.newUserDays,
+        service.learningUserDays,
+        service.interstitialBreaks,
+        service.interstitialCapLearning,
+        service.interstitialCapRegular,
+        service.appOpenCapNew,
+        service.appOpenMinIntervalMinutes,
+        service.interstitialMinIntervalSeconds,
+        service.splashTimeoutSeconds,
+      ], limits);
+      expect(service.screenAdsConfig,
+          RemoteConfigService.defaultScreenAdsConfig['screens']);
     });
 
     test('firebase_remote_config_template.json only offers rewarded video on the theme screen', () {

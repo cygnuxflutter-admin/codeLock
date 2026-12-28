@@ -21,7 +21,6 @@ import 'package:code_lock/widget/code_lock_totp_field.dart';
 import 'package:code_lock/widget/field_look.dart';
 import 'package:code_lock/modules/safety/simple_mode.dart';
 import 'package:code_lock/widget/code_lock_banner_ad.dart';
-import 'package:code_lock/widget/natural_break_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'Description_screen_controller.dart';
@@ -267,9 +266,7 @@ class DescriptionScreen extends GetView<DescriptionScreenController> {
 
   @override
   Widget build(BuildContext context) {
-    return NaturalBreakScope(
-      screenName: 'description_screen',
-      child: Scaffold(
+    return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         elevation: 0,
@@ -617,7 +614,6 @@ class DescriptionScreen extends GetView<DescriptionScreenController> {
           ),
         ),
       ),
-    ),
     );
   }
 }

@@ -4,6 +4,7 @@ import 'package:code_lock/app_database/app_database.dart';
 import 'package:code_lock/app_database/database_helper/database_helper.dart';
 import 'package:code_lock/custom/image/code_lock_image.dart';
 import 'package:code_lock/custom/timer_method.dart';
+import 'package:code_lock/models/get_database/get_subcat.dart';
 import 'package:code_lock/models/get_database/get_catmain.dart';
 import 'package:code_lock/models/get_database/get_description.dart';
 import 'package:code_lock/models/get_database/get_titles.dart';
@@ -204,25 +205,54 @@ class HomeScreenController extends GetxController {
     return null;
   }
 
-  Future<String?> ensureCategoryForTemplate(QuickTemplatePreset preset) async {
-    final existing =
+  /// A category with every field [preset] promises: a fitting one, the one with
+  /// the template's own name after its missing fields were added, or a new one.
+  ///
+  /// [needsFields] is false for records that bring their own fields. Then any
+  /// matching category will do.
+  Future<String?> ensureCategoryForTemplate(
+    QuickTemplatePreset preset, {
+    bool needsFields = true,
+  }) async {
+    final fields = [
+      for (final row in await _appDataBase.query(Tables.subCat))
+        SubCat.fromMap(row),
+    ];
+    List<QuickTemplateField> missingIn(CatMainModel category) =>
+        VaultInsightsService.missingFields(preset,
+            fields.where((field) => field.catId == category.catId).toList());
+
+    final match =
         VaultInsightsService.findMatchingCategory(preset, catMainTable);
-    if (existing?.catId != null) {
-      return existing!.catId;
+    if (match?.catId != null && (!needsFields || missingIn(match!).isEmpty)) {
+      return match!.catId;
+    }
+
+    CatMainModel? own;
+    for (final category in catMainTable) {
+      if (category.catId != null &&
+          (category.catName ?? '').trim().toLowerCase() ==
+              preset.categoryName.toLowerCase()) {
+        own = category;
+        break;
+      }
     }
 
     final baseMicros = DateTime.now().microsecondsSinceEpoch;
-    final catId = 'F_$baseMicros';
-    final catData = CatMainData(
-      catId: catId,
-      catName: preset.categoryName,
-      catImg: preset.imgId,
-      openedCount: 0,
-    );
-    await _appDataBase.insert(catData.toMap(), Tables.catMain);
+    final catId = own?.catId ?? 'F_$baseMicros';
+    if (own == null) {
+      final catData = CatMainData(
+        catId: catId,
+        catName: preset.categoryName,
+        catImg: preset.imgId,
+        openedCount: 0,
+      );
+      await _appDataBase.insert(catData.toMap(), Tables.catMain);
+    }
 
-    for (int i = 0; i < preset.fields.length; i++) {
-      final f = preset.fields[i];
+    final missing = own == null ? preset.fields : missingIn(own);
+    for (int i = 0; i < missing.length; i++) {
+      final f = missing[i];
       final subData = SubCategoryData(
         catId: catId,
         subId: 'F_${baseMicros}_$i',

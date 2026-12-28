@@ -73,6 +73,9 @@
             android:excludeFromRecents="true"
             android:exported="false"
             android:theme="@style/Theme.AppCompat.NoActionBar" />
+        <receiver
+            android:name=".ClearClipboardReceiver"
+            android:exported="false" />
         <!-- Full-screen configuration for AdMob Ads to cover app bar and status bar seamlessly -->
         <activity
             android:name="com.google.android.gms.ads.AdActivity"

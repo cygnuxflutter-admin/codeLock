@@ -150,6 +150,7 @@ class _MasterPasswordState extends State<MasterPassword>
       _autoPromptTimer?.cancel();
     } else if (state == AppLifecycleState.resumed && _wasAway) {
       _wasAway = false;
+      controller.refreshLockout();
       // On some phones the fingerprint window itself pauses the app. Asking
       // again right after the user closed it would never let them out.
       final fingerprint = BiometricService.instance;

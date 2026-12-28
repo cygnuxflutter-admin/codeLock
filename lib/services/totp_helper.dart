@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart';
+
 /// Pure-Dart RFC 6238 / RFC 4226 TOTP (Time-based One-Time Password) helper.
 /// Supports raw Base32 secrets as well as `otpauth://totp/...` URIs.
 class TotpHelper {
@@ -19,7 +21,8 @@ class TotpHelper {
       final secret = uri.queryParameters['secret'] ?? '';
       final digits = int.tryParse(uri.queryParameters['digits'] ?? '') ?? 6;
       final period = int.tryParse(uri.queryParameters['period'] ?? '') ?? 30;
-      if (secret.isEmpty || digits < 4 || digits > 8 || period <= 0) {
+      final hash = _hashFor(uri.queryParameters['algorithm']);
+      if (hash == null || secret.isEmpty || digits < 4 || digits > 8 || period <= 0) {
         return null;
       }
       final keyBytes = decodeBase32(secret);
@@ -28,6 +31,7 @@ class TotpHelper {
         secretBytes: keyBytes,
         digits: digits,
         periodSeconds: period,
+        hash: hash,
       );
     }
 
@@ -59,7 +63,26 @@ class TotpHelper {
     final timestampSec = (now ?? DateTime.now()).toUtc().millisecondsSinceEpoch ~/ 1000;
     final counter = timestampSec ~/ period;
 
-    return _generateHotp(params.secretBytes, counter, digits);
+    return _generateHotp(params.secretBytes, counter, digits, params.hash);
+  }
+
+  /// SHA1 when nothing is said. Null for one this app cannot calculate: no
+  /// code is better than a wrong one.
+  static Hash? _hashFor(String? algorithm) {
+    final name = (algorithm ?? '')
+        .toUpperCase()
+        .replaceAll(RegExp('[^A-Z0-9]|HMAC'), '');
+    switch (name) {
+      case '':
+      case 'SHA1':
+        return sha1;
+      case 'SHA256':
+        return sha256;
+      case 'SHA512':
+        return sha512;
+      default:
+        return null;
+    }
   }
 
   /// Formats a numeric code like `482910` as `482 910` for easy reading.
@@ -104,7 +127,8 @@ class TotpHelper {
     return Uint8List.fromList(bytes);
   }
 
-  static String _generateHotp(Uint8List key, int counter, int digits) {
+  static String _generateHotp(
+      Uint8List key, int counter, int digits, Hash hashFunction) {
     final counterBytes = Uint8List(8);
     int value = counter;
     for (int i = 7; i >= 0; i--) {
@@ -112,7 +136,7 @@ class TotpHelper {
       value >>= 8;
     }
 
-    final hash = _hmacSha1(key, counterBytes);
+    final hash = Hmac(hashFunction, key).convert(counterBytes).bytes;
     final offset = hash[hash.length - 1] & 0x0F;
     final binary = ((hash[offset] & 0x7F) << 24) |
         ((hash[offset + 1] & 0xFF) << 16) |
@@ -122,114 +146,6 @@ class TotpHelper {
     final mod = math.pow(10, digits).toInt();
     final otp = binary % mod;
     return otp.toString().padLeft(digits, '0');
-  }
-
-  static Uint8List _hmacSha1(Uint8List key, Uint8List message) {
-    const int blockSize = 64;
-    Uint8List paddedKey = Uint8List(blockSize);
-    if (key.length > blockSize) {
-      final hashed = _sha1(key);
-      paddedKey.setRange(0, hashed.length, hashed);
-    } else {
-      paddedKey.setRange(0, key.length, key);
-    }
-
-    final oKeyPad = Uint8List(blockSize);
-    final iKeyPad = Uint8List(blockSize);
-    for (int i = 0; i < blockSize; i++) {
-      oKeyPad[i] = paddedKey[i] ^ 0x5C;
-      iKeyPad[i] = paddedKey[i] ^ 0x36;
-    }
-
-    final innerInput = Uint8List(blockSize + message.length)
-      ..setRange(0, blockSize, iKeyPad)
-      ..setRange(blockSize, blockSize + message.length, message);
-    final innerHash = _sha1(innerInput);
-
-    final outerInput = Uint8List(blockSize + innerHash.length)
-      ..setRange(0, blockSize, oKeyPad)
-      ..setRange(blockSize, blockSize + innerHash.length, innerHash);
-    return _sha1(outerInput);
-  }
-
-  static Uint8List _sha1(Uint8List data) {
-    int h0 = 0x67452301;
-    int h1 = 0xEFCDAB89;
-    int h2 = 0x98BADCFE;
-    int h3 = 0x10325476;
-    int h4 = 0xC3D2E1F0;
-
-    final int bitLength = data.length * 8;
-    final int paddingZeroBytes = (56 - ((data.length + 1) % 64) + 64) % 64;
-    final int totalLength = data.length + 1 + paddingZeroBytes + 8;
-
-    final padded = Uint8List(totalLength);
-    padded.setRange(0, data.length, data);
-    padded[data.length] = 0x80;
-
-    final bd = ByteData.view(padded.buffer);
-    bd.setUint32(totalLength - 8, (bitLength >> 32) & 0xFFFFFFFF);
-    bd.setUint32(totalLength - 4, bitLength & 0xFFFFFFFF);
-
-    final w = Uint32List(80);
-    for (int offset = 0; offset < totalLength; offset += 64) {
-      for (int i = 0; i < 16; i++) {
-        w[i] = bd.getUint32(offset + (i * 4));
-      }
-      for (int i = 16; i < 80; i++) {
-        w[i] = _rotl32(w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16], 1);
-      }
-
-      int a = h0;
-      int b = h1;
-      int c = h2;
-      int d = h3;
-      int e = h4;
-
-      for (int i = 0; i < 80; i++) {
-        late int f;
-        late int k;
-        if (i < 20) {
-          f = (b & c) | ((~b) & d);
-          k = 0x5A827999;
-        } else if (i < 40) {
-          f = b ^ c ^ d;
-          k = 0x6ED9EBA1;
-        } else if (i < 60) {
-          f = (b & c) | (b & d) | (c & d);
-          k = 0x8F1BBCDC;
-        } else {
-          f = b ^ c ^ d;
-          k = 0xCA62C1D6;
-        }
-        final temp = (_rotl32(a, 5) + f + e + k + w[i]) & 0xFFFFFFFF;
-        e = d;
-        d = c;
-        c = _rotl32(b, 30);
-        b = a;
-        a = temp;
-      }
-
-      h0 = (h0 + a) & 0xFFFFFFFF;
-      h1 = (h1 + b) & 0xFFFFFFFF;
-      h2 = (h2 + c) & 0xFFFFFFFF;
-      h3 = (h3 + d) & 0xFFFFFFFF;
-      h4 = (h4 + e) & 0xFFFFFFFF;
-    }
-
-    final result = Uint8List(20);
-    final out = ByteData.view(result.buffer);
-    out.setUint32(0, h0);
-    out.setUint32(4, h1);
-    out.setUint32(8, h2);
-    out.setUint32(12, h3);
-    out.setUint32(16, h4);
-    return result;
-  }
-
-  static int _rotl32(int value, int shift) {
-    return ((value << shift) | ((value & 0xFFFFFFFF) >> (32 - shift))) &
-        0xFFFFFFFF;
   }
 
   /// Encodes UTF-8 bytes as Base32 (useful for tests or key display).
@@ -257,10 +173,12 @@ class TotpParams {
   final Uint8List secretBytes;
   final int digits;
   final int periodSeconds;
+  final Hash hash;
 
   const TotpParams({
     required this.secretBytes,
     required this.digits,
     required this.periodSeconds,
+    this.hash = sha1,
   });
 }

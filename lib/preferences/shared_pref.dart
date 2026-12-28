@@ -1,4 +1,5 @@
 import 'package:code_lock/custom/encryption_helper.dart';
+import 'package:code_lock/services/steady_clock.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class LocalData {
@@ -10,6 +11,7 @@ class LocalData {
   static Future<SharedPreferences> init() async {
     _sharedPreferences = await SharedPreferences.getInstance();
     _isInitialized = true;
+    await SteadyClock.sync();
     return _sharedPreferences;
   }
 
@@ -314,8 +316,11 @@ class LocalData {
   static int get getLockoutUntil =>
       _sharedPreferences.getInt(SharedKey.lockoutUntilTimestamp) ?? 0;
 
-  static Future<void> setLockoutUntil(int timestampMillis) async {
-    await _sharedPreferences.setInt(SharedKey.lockoutUntilTimestamp, timestampMillis);
+  /// [until] is a time of [SteadyClock].
+  static Future<void> setLockoutUntil(int until) async {
+    await _sharedPreferences.setInt(SharedKey.lockoutUntilTimestamp, until);
+    await _sharedPreferences.setInt(
+        SharedKey.lockoutBootCount, SteadyClock.bootCount);
   }
 
   static Future<void> clearLockout() async {
@@ -324,9 +329,13 @@ class LocalData {
   }
 
   /// Reads values again that Autofill may have changed outside Flutter.
-  static Future<void> reload() => _sharedPreferences.reload();
+  static Future<void> reload() async {
+    await SteadyClock.sync();
+    await _sharedPreferences.reload();
+  }
 
   static const int maxFailedAttempts = 3;
+  static const Duration lockoutWait = Duration(minutes: 2);
 
   /// Counts a wrong passcode and locks after too many. Every place that asks
   /// for the passcode shares this count, also Autofill (PasscodeTries.kt).
@@ -335,30 +344,70 @@ class LocalData {
     final count = getFailedAttempts + 1;
     await setFailedAttempts(count);
     if (count >= maxFailedAttempts) {
-      await setLockoutUntil(DateTime.now()
-          .add(const Duration(minutes: 2))
-          .millisecondsSinceEpoch);
+      await setLockoutUntil(SteadyClock.now + lockoutWait.inMilliseconds);
     }
     return count >= maxFailedAttempts ? 0 : maxFailedAttempts - count;
   }
 
+  /// Measured with [SteadyClock], because the phone's clock can be moved. After
+  /// a restart of the phone the whole wait begins again. The same as in
+  /// PasscodeTries.kt.
   static int getRemainingLockoutSeconds() {
-    int until = getLockoutUntil;
+    final until = getLockoutUntil;
     if (until <= 0) return 0;
-    int now = DateTime.now().millisecondsSinceEpoch;
-    if (now >= until) {
+    final left = until - SteadyClock.now;
+    final isSameBoot =
+        (_sharedPreferences.getInt(SharedKey.lockoutBootCount) ?? 0) ==
+            SteadyClock.bootCount;
+    if (!isSameBoot || left > lockoutWait.inMilliseconds) {
+      setLockoutUntil(SteadyClock.now + lockoutWait.inMilliseconds);
+      return lockoutWait.inSeconds;
+    }
+    if (left <= 0) {
       clearLockout();
       return 0;
     }
-    return ((until - now) / 1000).ceil();
+    return (left / 1000).ceil();
+  }
+
+  /// Locks new backups. Kept encrypted, like the passcode.
+  static String get getBackupPassword =>
+      EncryptionHelper.decryptText(
+          _sharedPreferences.getString(SharedKey.backupPassword)) ??
+      '';
+
+  static Future<void> setBackupPassword(String value) async {
+    await _sharedPreferences.setString(
+        SharedKey.backupPassword, EncryptionHelper.encryptText(value) ?? '');
   }
 
   // User Session & Retention Tracking
+  /// See InstallSource. Empty until Play has answered.
+  static String get getInstallSource => _isInitialized
+      ? (_sharedPreferences.getString(SharedKey.installSource) ?? '')
+      : '';
+
+  static Future<void> setInstallSource(String source) async {
+    await _sharedPreferences.setString(SharedKey.installSource, source);
+  }
+
   static int get getFirstLaunchTimestamp =>
       _sharedPreferences.getInt(SharedKey.firstLaunchTimestamp) ?? 0;
 
   static Future<void> setFirstLaunchTimestamp(int timestamp) async {
     await _sharedPreferences.setInt(SharedKey.firstLaunchTimestamp, timestamp);
+  }
+
+  /// Calendar days since the first launch: 0 on the first day. A missing or
+  /// future date counts as today.
+  static int daysSinceFirstLaunch(DateTime now) {
+    final first = _isInitialized ? getFirstLaunchTimestamp : 0;
+    if (first <= 0) return 0;
+    final start = DateTime.fromMillisecondsSinceEpoch(first);
+    final days = DateTime.utc(now.year, now.month, now.day)
+        .difference(DateTime.utc(start.year, start.month, start.day))
+        .inDays;
+    return days < 0 ? 0 : days;
   }
 
   static int get getLastSessionTimestamp =>
@@ -394,6 +443,34 @@ class LocalData {
   static Future<void> setLastAppOpenAdTimestamp(int timestamp) async {
     await _sharedPreferences.setInt(
         SharedKey.lastAppOpenAdTimestamp, timestamp);
+  }
+
+  /// How many app open ads were shown on [day].
+  static int getAppOpenCountFor(DateTime day) {
+    if (!_isInitialized ||
+        _sharedPreferences.getString(SharedKey.appOpenDay) != _dayKey(day)) {
+      return 0;
+    }
+    return _sharedPreferences.getInt(SharedKey.appOpenDayCount) ?? 0;
+  }
+
+  static Future<void> recordAppOpenShown(DateTime now) async {
+    final count = getAppOpenCountFor(now) + 1;
+    await setLastAppOpenAdTimestamp(now.millisecondsSinceEpoch);
+    await _sharedPreferences.setString(SharedKey.appOpenDay, _dayKey(now));
+    await _sharedPreferences.setInt(SharedKey.appOpenDayCount, count);
+  }
+
+  /// When the last interstitial or app open ad closed, kept over a restart of
+  /// the app so two never follow each other.
+  static int get getLastFullScreenAdTimestamp => _isInitialized
+      ? (_sharedPreferences.getInt(SharedKey.lastFullScreenAdTimestamp) ?? 0)
+      : 0;
+
+  static Future<void> setLastFullScreenAdTimestamp(int timestamp) async {
+    if (!_isInitialized) return;
+    await _sharedPreferences.setInt(
+        SharedKey.lastFullScreenAdTimestamp, timestamp);
   }
 
   static String _dayKey(DateTime day) => '${day.year}-${day.month}-${day.day}';
@@ -456,6 +533,8 @@ class LocalData {
 }
 
 class SharedKey {
+  static String lockoutBootCount = 'lockoutBootCount';
+  static String backupPassword = 'backupPassword';
   static String password = "password";
   static String isLogin = "isLogin";
   static String pass = "pass";
@@ -495,11 +574,15 @@ class SharedKey {
   static String isQuickGuideDismissed = 'isQuickGuideDismissed';
   static String failedPinAttempts = 'failedPinAttempts';
   static String lockoutUntilTimestamp = 'lockoutUntilTimestamp';
+  static String installSource = 'installSource';
   static String firstLaunchTimestamp = 'firstLaunchTimestamp';
   static String lastSessionTimestamp = 'lastSessionTimestamp';
   static String lastBackupTimestamp = 'lastBackupTimestamp';
   static String premiumThemesUnlockedUntil = 'premiumThemesUnlockedUntil';
   static String lastAppOpenAdTimestamp = 'lastAppOpenAdTimestamp';
+  static String appOpenDay = 'appOpenDay';
+  static String appOpenDayCount = 'appOpenDayCount';
+  static String lastFullScreenAdTimestamp = 'lastFullScreenAdTimestamp';
   static String interstitialDay = 'interstitialDay';
   static String interstitialDayCount = 'interstitialDayCount';
   static String activeAdShowing = 'activeAdShowing';

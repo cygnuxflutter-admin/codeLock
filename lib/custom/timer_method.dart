@@ -18,6 +18,8 @@ class SingletonTimer {
   Timer? _timer;
 
   void _lockAppIfNeeded() {
+    // Before the first passcode there is nothing to unlock with.
+    if (LocalData.getIsLogin != true) return;
     if (!LocalData.getIsAutoLockEnabled) {
       stopTimer();
       return;

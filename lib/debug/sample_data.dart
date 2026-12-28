@@ -103,7 +103,8 @@ class SampleData {
     if (!kDebugMode) return 0;
     final vault = Get.find<HomeScreenController>();
     final businessId =
-        await vault.ensureCategoryForTemplate(BusinessVault.category);
+        await vault.ensureCategoryForTemplate(BusinessVault.category,
+            needsFields: false);
     final database = await DataBaseHelper().dataBase;
     final categories = {
       for (final row in await database.query(Tables.catMain))

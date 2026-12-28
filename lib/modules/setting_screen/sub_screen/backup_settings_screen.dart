@@ -1,5 +1,6 @@
 import 'package:code_lock/app_database/app_database.dart';
 import 'package:code_lock/app_routes.dart';
+import 'package:code_lock/backup/backup_password.dart';
 import 'package:code_lock/backup/clear_appdirectory.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
@@ -82,7 +83,7 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
 
     _confirm(
       title: "Export Backup File",
-      text: "Save a copy of your vault as a .cdlk file.\n\nKeep it private. Someone who gets this file could read your records.",
+      text: "Save a copy of your vault as a .cdlk file.\n\nIt opens only with your backup password, so keep that password safe.",
       confirmLabel: "Export",
       onConfirm: () {
         detectOnTap();
@@ -90,6 +91,16 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
         runExport();
       },
     );
+  }
+
+  Future<void> _changeBackupPassword() async {
+    detectOnTap();
+    if (!await MasterPassword.ask() || !mounted) return;
+    final password = await BackupPassword.create(context);
+    if (password == null || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Saved. Backups you already made keep their old '
+            'password.')));
   }
 
   Future<void> _resetAllData() async {
@@ -159,7 +170,7 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
                 onTap: _exportBackup,
                 iconData: Icons.file_upload_outlined,
                 text: "Export Backup File",
-                subtitle: "Save a .cdlk file and keep it private",
+                subtitle: "Save a .cdlk file, locked with your backup password",
                 iconcolor: CodeLockColor.accentAmber,
               ),
               SettingButton(
@@ -172,6 +183,19 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
                 text: "Restore from Local File",
                 subtitle: "Use a .cdlk or .zip backup file",
                 iconcolor: CodeLockColor.accentCyan,
+              ),
+            ],
+          ),
+          SettingsGroup(
+            title: "Backup password",
+            children: [
+              SettingButton(
+                key: const Key('backup_password_setting'),
+                onTap: _changeBackupPassword,
+                iconData: Icons.password_rounded,
+                text: "Backup Password",
+                subtitle: "Choose or change the password for new backups",
+                iconcolor: CodeLockColor.accentTeal,
               ),
             ],
           ),

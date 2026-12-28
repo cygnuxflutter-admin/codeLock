@@ -322,7 +322,8 @@ class _BusinessAddScreenState extends State<BusinessAddScreen> {
     try {
       final vault = Get.find<HomeScreenController>();
       final catId =
-          await vault.ensureCategoryForTemplate(BusinessVault.category);
+          await vault.ensureCategoryForTemplate(BusinessVault.category,
+              needsFields: false);
       final base = DateTime.now().microsecondsSinceEpoch;
       final title = TitleData(
           catId: catId!, titleId: 'F_$base', titleName: name, openedCount: 0);

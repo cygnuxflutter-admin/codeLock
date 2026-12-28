@@ -1,11 +1,13 @@
 import 'dart:io';
 import 'package:archive/archive.dart';
 import 'package:code_lock/app_database/database_helper/database_helper.dart';
+import 'package:code_lock/backup/backup_lock.dart';
 import 'package:code_lock/services/vault_key_service.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
-Future<void> createZipFile() async {
+/// Writes the vault to `backup.zip`, locked with [password].
+Future<void> createZipFile({required String password}) async {
   final appDir = await getApplicationDocumentsDirectory();
   final folder1Path = '${appDir.path}/app_data';
   final zipFilePath = '${appDir.path}/backup.zip';
@@ -19,7 +21,7 @@ Future<void> createZipFile() async {
   final zipFile = File(zipFilePath);
   final zipFileBytes = ZipEncoder().encode(archive);
 
-  await zipFile.writeAsBytes(zipFileBytes!);
+  await zipFile.writeAsBytes(await BackupLock.lock(zipFileBytes!, password));
 }
 
 Future<void> addFilesToArchive(Archive archive, String sourceDir) async {
@@ -85,8 +87,4 @@ Future<void> addFileToArchive(Archive archive, String filePath, String zipFileNa
   final fileContent = await file.readAsBytes();
 
   archive.addFile(ArchiveFile(zipFileName, fileContent.length, fileContent));
-}
-
-void main() async {
-  await createZipFile();
 }

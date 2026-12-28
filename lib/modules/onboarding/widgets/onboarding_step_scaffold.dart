@@ -1,6 +1,5 @@
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/widget/code_lock_exit_dialog.dart';
-import 'package:code_lock/widget/code_lock_native_ad.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../onboarding_controller.dart';
@@ -89,13 +88,6 @@ class _OnboardingStepScaffoldState extends State<OnboardingStepScaffold> {
                 _buildTopBar(step),
                 Expanded(
                   child: _buildStepBody(step, badgeColor),
-                ),
-                // Above the bottom button, kept apart from it so a tap meant
-                // for Get Started cannot land on the ad.
-                CodeLockNativeAd(
-                  screenName: step.screenName,
-                  layoutType: NativeLayout.compact,
-                  margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                 ),
                 _buildBottomControls(step),
               ],

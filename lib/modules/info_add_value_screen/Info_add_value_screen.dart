@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:code_lock/widget/code_lock_toast.dart';
 import 'package:code_lock/modules/home_screen/home_screen_controller.dart'
     hide Status;
@@ -8,8 +7,6 @@ import 'package:code_lock/custom/string/code_lock_string.dart';
 import 'package:code_lock/modules/language_select/language_screen_controller.dart';
 import 'package:code_lock/custom/field_validation_helper.dart';
 import 'package:code_lock/models/get_database/get_subcat.dart';
-import 'package:code_lock/models/insert_database/description_insert.dart';
-import 'package:code_lock/models/insert_database/title_insert.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/widget/code_lock_checkbox.dart';
 import 'package:code_lock/widget/code_lock_container.dart';
@@ -22,7 +19,6 @@ import 'package:code_lock/widget/code_lock_totp_field.dart';
 import 'package:code_lock/modules/info_add_value_screen/prefill_note.dart';
 import 'package:code_lock/modules/safety/safety_widgets.dart';
 import 'package:code_lock/widget/field_look.dart';
-import 'package:code_lock/widget/code_lock_banner_ad.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'Info_add_value_screen_controller.dart';
@@ -34,6 +30,39 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
   // ignore: overridden_fields
   final String? tag;
   final _formKey = GlobalKey<FormState>();
+
+  Future<void> _save(BuildContext context) async {
+    detectOnTap();
+    if (controller.isSaving.value) return;
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (controller.titleController.text.trim().isEmpty) return;
+
+    void tell(String message) => ScaffoldMessenger.of(context)
+        .showSnackBar(snackBar(context: context, msg: message));
+
+    final fields = controller.dataIn;
+    controller.canInsert.value = fields.isEmpty ||
+        fields
+            .any((item) => (item.controller?.text.trim() ?? '').isNotEmpty);
+    if (!controller.canInsert.value) {
+      tell(allLanguages?.atLeastOneFieldFill ??
+          'Please fill at least one field');
+      return;
+    }
+
+    if (!await controller.saveRecord()) {
+      if (context.mounted) tell('Saving failed. Please try again.');
+      return;
+    }
+    if (Get.isRegistered<HomeScreenController>()) {
+      final home = Get.find<HomeScreenController>();
+      await home.getCatMainData();
+      await home.getTitleData();
+    }
+    if (!context.mounted) return;
+    tell('Saved Successfully');
+    Get.back(result: true);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -89,10 +118,6 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
             ),
           );
         }),
-      ),
-      bottomNavigationBar: const SafeArea(
-        top: false,
-        child: CodeLockBannerAd(screenName: 'info_add_value_screen'),
       ),
       body: Container(
         width: double.infinity,
@@ -387,121 +412,8 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 20),
                                     child: GestureDetector(
-                                      onTap: () async {
-                                        detectOnTap();
-                                        final isValid =
-                                            _formKey.currentState?.validate() ??
-                                                false;
-                                        if (!isValid) {
-                                          return;
-                                        }
-
-                                        if (controller.titleController.text
-                                            .trim()
-                                            .isEmpty) {
-                                          return;
-                                        } else {
-                                          List<SubCat> subData =
-                                              controller.dataIn;
-
-                                          final hasAtLeastOneField =
-                                              subData.isEmpty ||
-                                                  subData.any((item) => (item
-                                                              .controller?.text
-                                                              .trim() ??
-                                                          '')
-                                                      .isNotEmpty);
-                                          controller.canInsert.value =
-                                              hasAtLeastOneField;
-
-                                          if (controller.canInsert.value) {
-                                            String catID =
-                                                controller.catIdData ?? '';
-                                            final baseMicros = DateTime.now()
-                                                .microsecondsSinceEpoch;
-
-                                            // Photos first, so a record never
-                                            // points at a missing file.
-                                            for (final photo in controller
-                                                .pickedPhotos.entries) {
-                                              await saveImageToAppDir(
-                                                  await photo.value
-                                                      .readAsBytes(),
-                                                  photo.key);
-                                            }
-
-                                            //insert title
-                                            TitleData titleData = TitleData(
-                                              catId: catID,
-                                              titleId: 'F_$baseMicros',
-                                              titleName: controller
-                                                  .titleController.text
-                                                  .trim(),
-                                              openedCount: 0,
-                                            );
-                                            await titleData.insertTitleData();
-
-                                            // insert description
-                                            for (int i = 0;
-                                                i < subData.length;
-                                                i++) {
-                                              DescriptionData descriptionData =
-                                                  DescriptionData(
-                                                catId: catID,
-                                                subId:
-                                                    subData[i].subId.toString(),
-                                                subName: subData[i]
-                                                    .subName
-                                                    .toString(),
-                                                subFieldType: subData[i]
-                                                    .subFieldType
-                                                    .toString(),
-                                                titleId: titleData.titleId,
-                                                titleName: titleData.titleName,
-                                                valueId: 'F_${baseMicros}_$i',
-                                                value: subData[i]
-                                                        .controller
-                                                        ?.text
-                                                        .toString() ??
-                                                    '',
-                                              );
-
-                                              await descriptionData
-                                                  .insertDescriptionData();
-                                            }
-
-                                            // after completing inserting database and save image
-                                            if (Get.isRegistered<
-                                                HomeScreenController>()) {
-                                              final homeCtrl = Get.find<
-                                                  HomeScreenController>();
-                                              await homeCtrl.getCatMainData();
-                                              await homeCtrl.getTitleData();
-                                            }
-
-                                            if (!context.mounted) return;
-                                            ScaffoldMessenger.of(context)
-                                                .showSnackBar(
-                                              snackBar(
-                                                context: context,
-                                                msg: "Saved Successfully",
-                                              ),
-                                            );
-                                            Get.back(result: true);
-                                          } else {
-                                            ScaffoldMessenger.of(context)
-                                                .showSnackBar(
-                                              snackBar(
-                                                context: context,
-                                                msg: allLanguages
-                                                        ?.atLeastOneFieldFill ??
-                                                    "Please fill at least one field",
-                                              ),
-                                            );
-                                          }
-                                        }
-                                      },
-                                      child: Container(
+                                      onTap: () => _save(context),
+                                      child: Obx(() => Opacity(opacity: controller.isSaving.value ? 0.5 : 1, child: Container(
                                         width: double.infinity,
                                         height: FieldLook.buttonHeight,
                                         decoration: BoxDecoration(
@@ -521,7 +433,7 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                                             ),
                                           ),
                                         ),
-                                      ),
+                                      ))),
                                     ),
                                   ),
                                   const SizedBox(height: 36),

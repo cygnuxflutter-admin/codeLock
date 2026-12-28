@@ -99,6 +99,34 @@ class _RestoreScreenState extends State<RestoreScreen> {
             stream: controller.streamFiles.stream.asBroadcastStream(),
             builder:
                 (BuildContext context, AsyncSnapshot<List<File>> snapshot) {
+              if (snapshot.hasError) {
+                // Not "no backups": they could not be read.
+                return Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(28),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '${snapshot.error}',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                              color: CodeLockColor.white, fontSize: 16),
+                        ),
+                        const SizedBox(height: 16),
+                        TextButton(
+                          key: const Key('drive_list_retry'),
+                          onPressed: () {
+                            detectOnTap();
+                            controller.getAllBackUp();
+                          },
+                          child: const Text('Try again'),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }
               if (snapshot.hasData) {
                 if (snapshot.data!.isEmpty) {
                   return const CodeLockEmptyState(categoryName: 'Backups');

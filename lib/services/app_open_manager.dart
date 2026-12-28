@@ -7,6 +7,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'ad_service.dart';
 import 'ad_logger.dart';
 import 'ad_unit_validator.dart';
+import 'interstitial_ad_manager.dart';
 import 'remote_config_service.dart';
 import '../preferences/shared_pref.dart';
 import 'analytics_service.dart';
@@ -29,12 +30,9 @@ class AppOpenManager {
   DateTime? _loadedAt;
   bool _isLoading = false;
   bool _isSplashOver = false;
-  DateTime? _lastAdDismissed;
 
   final List<VoidCallback> _pendingLoaded = [];
   final List<VoidCallback> _pendingFailed = [];
-
-  DateTime? get lastAdDismissed => _lastAdDismissed;
 
   bool get isAdAvailable =>
       _appOpenAd != null &&
@@ -68,7 +66,8 @@ class AppOpenManager {
   }
 
   /// Whether this cold start may show an ad at all: not on the first launch,
-  /// and not again within the minimum gap.
+  /// not again within the minimum gap, not right after an interstitial, and for
+  /// a new user only a few times a day.
   bool get isEligibleForColdStart {
     if (RemoteConfigService.instance.splashScreenAdsManage != 1) return false;
     if (!RemoteConfigService.instance.isScreenAdEnabled('splash_screen', 'app_open')) {
@@ -76,6 +75,13 @@ class AppOpenManager {
     }
     if (!AdUnitValidator.isAllowedAdUnitIdForBuild(effectiveAdUnitId)) return false;
     if (LocalData.getAppLaunchCount <= 1) return false;
+    final interstitials = InterstitialAdManager.instance;
+    if (!interstitials.isGapOver) return false;
+    if (interstitials.userTier == 1 &&
+        LocalData.getAppOpenCountFor(DateTime.now()) >=
+            RemoteConfigService.instance.appOpenCapNew) {
+      return false;
+    }
     final last = LocalData.getLastAppOpenAdTimestamp;
     if (last <= 0) return true;
     final elapsed =
@@ -187,13 +193,15 @@ class AppOpenManager {
     DateTime? shownAt;
     bool wasClicked = false;
 
+    ad.onPaidEvent = AnalyticsService.instance
+        .paidEventLogger(adType: 'app_open', screenName: screenName);
     ad.fullScreenContentCallback = FullScreenContentCallback(
       onAdShowedFullScreenContent: (_) {
         shownAt = DateTime.now();
         if (Get.isRegistered<AdService>()) AdService.to.isShowingAd = true;
         LocalData.markAdShowing(
             adType: 'app_open', screenName: screenName, unitId: unitId);
-        LocalData.setLastAppOpenAdTimestamp(shownAt!.millisecondsSinceEpoch);
+        LocalData.recordAppOpenShown(shownAt!);
         AdLogger.logShow('APP_OPEN', details: 'Screen: $screenName');
       },
       onAdImpression: (_) {
@@ -208,7 +216,8 @@ class AppOpenManager {
             adType: 'app_open', unitId: unitId, screenName: screenName);
       },
       onAdDismissedFullScreenContent: (ad) {
-        _lastAdDismissed = DateTime.now();
+        LocalData.setLastFullScreenAdTimestamp(
+            DateTime.now().millisecondsSinceEpoch);
         if (Get.isRegistered<AdService>()) AdService.to.markAdDismissed();
         LocalData.markAdDismissed();
         final viewDuration =

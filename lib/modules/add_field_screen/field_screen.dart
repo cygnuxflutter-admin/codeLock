@@ -18,7 +18,6 @@ import 'package:code_lock/widget/code_lock_text.dart';
 import 'package:code_lock/widget/code_lock_toast.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:code_lock/widget/field_look.dart';
-import 'package:code_lock/widget/code_lock_banner_ad.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'field_screen_controller.dart';
@@ -83,10 +82,6 @@ class _FieldScreenState extends State<FieldScreen> {
           ),
         ),
         actions: const [],
-      ),
-      bottomNavigationBar: const SafeArea(
-        top: false,
-        child: CodeLockBannerAd(screenName: 'field_screen'),
       ),
       body: Container(
         width: double.infinity,

@@ -188,7 +188,9 @@ class _TotpFieldCardState extends State<TotpFieldCard> {
         validator: (val) {
           final text = val?.trim() ?? '';
           if (text.isNotEmpty && !TotpHelper.isValidSecret(text)) {
-            return 'Enter a valid Base32 secret or otpauth:// URI';
+            return text.toLowerCase().contains('algorithm=')
+                ? 'This 2FA address is not valid or uses an unknown algorithm'
+                : 'Enter a valid Base32 secret or otpauth:// URI';
           }
           if (widget.validator != null) {
             return widget.validator!(val);

@@ -178,6 +178,14 @@ void main() {
         expect(recordedMessages.length, equals(countAfterDispose));
       }
 
+      // A user who stays gets the banner once the pause is over.
+      final countWhileWaiting = recordedMessages.length;
+      AdRequestGuard.instance.nowProviderForTesting =
+          () => DateTime.now().add(const Duration(seconds: 16));
+      await tester.pump(const Duration(seconds: 16));
+      await tester.pump();
+      expect(recordedMessages.length, greaterThan(countWhileWaiting));
+
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(milliseconds: 250));
     });

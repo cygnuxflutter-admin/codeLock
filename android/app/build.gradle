@@ -78,7 +78,9 @@ android {
             signingConfig signingConfigs.release
         }
         debug {
-            signingConfig signingConfigs.release
+            // The release key is not in the repository. Without it a debug build
+            // uses Android's own debug key.
+            signingConfig keystoreProperties['storefile'] ? signingConfigs.release : signingConfigs.debug
         }
     }
 }
@@ -90,5 +92,6 @@ flutter {
 dependencies {
     implementation "androidx.appcompat:appcompat:1.6.1"
     implementation "androidx.biometric:biometric:1.2.0-alpha05"
+    implementation "com.android.installreferrer:installreferrer:2.2"
     testImplementation "junit:junit:4.13.2"
 }

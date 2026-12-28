@@ -4,6 +4,7 @@ import 'package:code_lock/preferences/shared_pref.dart';
 import 'package:code_lock/services/ad_consent_service.dart';
 import 'package:code_lock/services/ad_placement_policy.dart';
 import 'package:code_lock/services/ad_service.dart';
+import 'package:code_lock/services/ad_unit_validator.dart';
 import 'package:code_lock/services/app_open_manager.dart';
 import 'package:code_lock/services/interstitial_ad_manager.dart';
 import 'package:code_lock/services/remote_config_service.dart';
@@ -18,8 +19,14 @@ void main() {
   final config = RemoteConfigService.instance;
   final interstitials = InterstitialAdManager.instance;
 
-  Future<void> setLaunches(int count) async {
-    SharedPreferences.setMockInitialValues({'appLaunchCount': count});
+  /// [daysAgo] is when the app was first opened.
+  Future<void> setLaunches(int count, {int daysAgo = 30}) async {
+    SharedPreferences.setMockInitialValues({
+      'appLaunchCount': count,
+      'firstLaunchTimestamp': DateTime.now()
+          .subtract(Duration(days: daysAgo))
+          .millisecondsSinceEpoch,
+    });
     await LocalData.init();
   }
 
@@ -64,9 +71,8 @@ void main() {
     expect(config.isScreenAdEnabled('home_screen', 'native'), isTrue);
   });
 
-  test('every non-sensitive screen may show a native or banner ad', () {
+  test('screens to read or browse may show a native or banner ad', () {
     const nativeScreens = [
-      'onboarding_screen',
       'home_screen',
       'information_screen',
       'setting_screen',
@@ -75,9 +81,6 @@ void main() {
     ];
     const bannerScreens = [
       'description_screen',
-      'info_add_value_screen',
-      'field_screen',
-      'edit_field_screen',
       'theme_screen',
       'safety_tools_screen',
       'policy_screen',
@@ -90,21 +93,49 @@ void main() {
       expect(AdPlacementPolicy.isAllowed(screen, 'banner'), isTrue,
           reason: screen);
     }
+  });
+
+  test('only leaving a record list can bring an interstitial', () {
+    expect(config.isScreenAdEnabled('information_screen', 'interstitial'),
+        isTrue);
     for (final screen in [
-      'information_screen',
+      'home_screen',
       'theme_screen',
       'description_screen',
       'setting_screen',
       'safety_tools_screen',
     ]) {
-      expect(AdPlacementPolicy.isAllowed(screen, 'interstitial'), isTrue,
+      expect(config.isScreenAdEnabled(screen, 'interstitial'), isFalse,
           reason: screen);
     }
+
+    // An older Remote Config that says nothing about it keeps it off, too.
+    config.setFallbackJsonForTesting(jsonEncode({
+      'screen_ads_config': {
+        'screens': {
+          'theme_screen': {
+            'banner': {'show': true}
+          },
+          'description_screen': {
+            'interstitial': {'show': true}
+          },
+        }
+      }
+    }));
+    expect(config.isScreenAdEnabled('theme_screen', 'interstitial'), isFalse);
+    expect(config.isScreenAdEnabled('description_screen', 'interstitial'),
+        isFalse);
+    expect(config.isScreenAdEnabled('information_screen', 'interstitial'),
+        isTrue);
   });
 
-  test('passcode, restore and exit stay ad free', () {
+  test('passcode, first start, forms, restore and exit stay ad free', () {
     for (final screen in [
       'start_screen',
+      'onboarding_screen',
+      'info_add_value_screen',
+      'field_screen',
+      'edit_field_screen',
       'master_password_screen',
       'change_codelock_screen',
       'restore_screen',
@@ -140,27 +171,108 @@ void main() {
     expect(slots(50, 10), [9, 19]);
   });
 
-  test('interstitials respect first launch and the daily cap', () async {
-    expect(interstitials.isWithinFrequencyLimits, isTrue);
-    for (int i = 0; i < config.interstitialDailyCap; i++) {
-      await LocalData.recordInterstitialShown(DateTime.now());
+  test('interstitials follow the days since install and the daily cap',
+      () async {
+    Future<int> shownInOneDay(int daysAgo) async {
+      // Many launches do not make somebody a regular user.
+      await setLaunches(20, daysAgo: daysAgo);
+      int shown = 0;
+      while (interstitials.isWithinFrequencyLimits && shown < 10) {
+        await LocalData.recordInterstitialShown(DateTime.now());
+        shown++;
+      }
+      return shown;
     }
-    expect(interstitials.isWithinFrequencyLimits, isFalse);
+
+    expect(await shownInOneDay(0), 0);
+    expect(await shownInOneDay(1), 0);
+    expect(await shownInOneDay(2), 2);
+    expect(await shownInOneDay(6), 2);
+    expect(await shownInOneDay(7), 3);
+    expect(await shownInOneDay(30), 3);
+
     interstitials.nowProvider =
         () => DateTime.now().add(const Duration(days: 1));
     expect(interstitials.isWithinFrequencyLimits, isTrue);
+  });
 
-    await setLaunches(1);
+  test('an unknown or future first launch counts as a new user', () async {
+    SharedPreferences.setMockInitialValues({'appLaunchCount': 20});
+    await LocalData.init();
+    expect(interstitials.userTier, 1);
+    await setLaunches(20, daysAgo: -5);
+    expect(interstitials.userTier, 1);
+  });
+
+  test('two full-screen ads never follow each other, also after a restart',
+      () async {
+    await LocalData.setLastFullScreenAdTimestamp(
+        DateTime.now().millisecondsSinceEpoch);
     expect(interstitials.isWithinFrequencyLimits, isFalse);
+    expect(AppOpenManager.instance.isEligibleForColdStart, isFalse);
+
+    interstitials.nowProvider =
+        () => DateTime.now().add(const Duration(seconds: 181));
+    expect(interstitials.isWithinFrequencyLimits, isTrue);
+    expect(AppOpenManager.instance.isEligibleForColdStart, isTrue);
   });
 
   test('cold-start ad skips the first launch and recent repeats', () async {
-    expect(AppOpenManager.instance.isEligibleForColdStart, isTrue);
-    await LocalData.setLastAppOpenAdTimestamp(
-        DateTime.now().millisecondsSinceEpoch);
-    expect(AppOpenManager.instance.isEligibleForColdStart, isFalse);
+    final manager = AppOpenManager.instance;
+    int ago(Duration time) =>
+        DateTime.now().subtract(time).millisecondsSinceEpoch;
+    expect(manager.isEligibleForColdStart, isTrue);
+    await LocalData.setLastAppOpenAdTimestamp(ago(const Duration(minutes: 119)));
+    expect(manager.isEligibleForColdStart, isFalse);
+    await LocalData.setLastAppOpenAdTimestamp(ago(const Duration(minutes: 121)));
+    expect(manager.isEligibleForColdStart, isTrue);
     await setLaunches(1);
-    expect(AppOpenManager.instance.isEligibleForColdStart, isFalse);
+    expect(manager.isEligibleForColdStart, isFalse);
+  });
+
+  test('a new user gets one cold-start ad a day', () async {
+    final manager = AppOpenManager.instance;
+    for (final daysAgo in [0, 30]) {
+      await setLaunches(5, daysAgo: daysAgo);
+      expect(manager.isEligibleForColdStart, isTrue);
+      await LocalData.recordAppOpenShown(DateTime.now());
+      // Long enough ago for the gap, but still today.
+      await LocalData.setLastAppOpenAdTimestamp(DateTime.now()
+          .subtract(const Duration(hours: 5))
+          .millisecondsSinceEpoch);
+      expect(manager.isEligibleForColdStart, daysAgo == 30);
+    }
+  });
+
+  test('a placement can have its own ad unit, in release only', () {
+    const own = 'ca-app-pub-7915560734124811/1234567890';
+    config.setFallbackJsonForTesting(jsonEncode({
+      'screen_ads_config': {
+        'screens': {
+          'home_screen': {
+            'native': {'show': true, 'android_unit_id': own}
+          },
+          'setting_screen': {
+            'native': {
+              'show': true,
+              'android_unit_id': RemoteConfigService.testAndroidNative,
+            }
+          },
+        }
+      }
+    }));
+    addTearDown(() => AdUnitValidator.releaseModeOverrideForTesting = null);
+
+    AdUnitValidator.releaseModeOverrideForTesting = true;
+    expect(config.screenAdUnitId('home_screen', 'native'), own);
+    expect(config.screenAdUnitId('home_screen', 'banner'), isEmpty);
+    expect(config.screenAdUnitId('setting_screen', 'native'), isEmpty,
+        reason: 'test ads never reach a release');
+    expect(config.screenAdUnitId('missing', 'native'), isEmpty);
+    expect(config.screenAdUnitId(null, 'native'), isEmpty);
+
+    AdUnitValidator.releaseModeOverrideForTesting = false;
+    expect(config.screenAdUnitId('home_screen', 'native'), isEmpty);
   });
 
   testWidgets('leaving never pops a lock screen that appeared on top',

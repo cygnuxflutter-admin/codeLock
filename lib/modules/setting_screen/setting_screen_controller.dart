@@ -7,6 +7,7 @@ import 'package:code_lock/preferences/shared_pref.dart';
 import 'package:code_lock/modules/master_password/master_password_screen.dart';
 import 'package:code_lock/widget/progress_dialog.dart';
 import 'package:flutter/material.dart';
+import 'package:code_lock/backup/backup_password.dart';
 import 'package:code_lock/backup/google_drive_back_up.dart';
 import 'package:code_lock/custom/timer_method.dart';
 import 'package:get/get.dart';
@@ -34,9 +35,14 @@ class SettingScreenController extends GetxController {
     _progress = null;
   }
 
-  void backUp() {
+  Future<void> backUp() async {
+    final context = Get.key.currentContext;
+    if (context == null) return;
+    final password = await BackupPassword.forNewBackup(context);
+    if (password == null) return;
     _showLoadingDialog("Backing up your data...\nPlease wait.");
     drive.backup(
+      password: password,
       done: () async {
         Logger().i("================ BACKUP SUCCESSFUL ================");
         await LocalData.setLastBackupTimestamp(
@@ -54,7 +60,7 @@ class SettingScreenController extends GetxController {
       error: (err) {
         Logger().e("================ BACKUP FAILED: $err ================");
         _closeLoadingDialog();
-        String message = "$err";
+        String message = DriveProblem.textFor(err);
         if (message.contains("ApiException: 10")) {
           message =
               "Google Sign-In Error: Please ensure Keystore/CodeLock.jks is used or add your Debug SHA-1 to Firebase.";
@@ -71,6 +77,10 @@ class SettingScreenController extends GetxController {
     _showLoadingDialog("Restoring your data...\nPlease wait.");
     drive.restore(
       id: id,
+      open: (bytes) async {
+        final context = Get.key.currentContext;
+        return context == null ? null : BackupPassword.open(context, bytes);
+      },
       done: (message) async {
         Logger().i("================ RESTORE SUCCESSFUL ================");
         if (Get.isRegistered<HomeScreenController>()) {
@@ -91,7 +101,7 @@ class SettingScreenController extends GetxController {
       error: (err) {
         Logger().e("================ RESTORE FAILED: $err ================");
         _closeLoadingDialog();
-        Get.snackbar("Restore Failed", "$err",
+        Get.snackbar("Restore Failed", DriveProblem.textFor(err),
             colorText: Colors.white,
             backgroundColor: Colors.redAccent.withValues(alpha: 0.9));
       },
@@ -102,8 +112,14 @@ class SettingScreenController extends GetxController {
     if (streamFiles.isClosed) {
       streamFiles = StreamController<List<File>>();
     }
-    final data = await drive.getAll();
-    streamFiles.sink.add(data);
+    try {
+      final data = await drive.getAll();
+      if (!streamFiles.isClosed) streamFiles.sink.add(data);
+    } catch (err) {
+      if (!streamFiles.isClosed) {
+        streamFiles.sink.addError(DriveProblem.textFor(err));
+      }
+    }
   }
 
   void deleteBackUp(String id) async {
@@ -117,7 +133,7 @@ class SettingScreenController extends GetxController {
           backgroundColor: CodeLockColor.green.withOpacity(0.8));
     } catch (err) {
       _closeLoadingDialog();
-      Get.snackbar("Delete Failed", "$err",
+      Get.snackbar("Delete Failed", DriveProblem.textFor(err),
           colorText: Colors.white,
           backgroundColor: Colors.redAccent.withOpacity(0.8));
     }

@@ -8,6 +8,7 @@ import '../services/ad_service.dart';
 import '../services/ad_logger.dart';
 import '../services/ad_unit_validator.dart';
 import '../services/analytics_service.dart';
+import '../services/remote_config_service.dart';
 
 class CodeLockBannerAd extends StatefulWidget {
   final EdgeInsetsGeometry padding;
@@ -40,6 +41,13 @@ class _CodeLockBannerAdState extends State<CodeLockBannerAd>
     Duration(minutes: 2),
   ];
 
+  /// The unit of this placement, or the shared one.
+  String get _unitId {
+    final own = RemoteConfigService.instance
+        .screenAdUnitId(widget.screenName, 'banner');
+    return own.isNotEmpty ? own : AdService.to.bannerAdUnitId;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -60,6 +68,15 @@ class _CodeLockBannerAdState extends State<CodeLockBannerAd>
     _loadAdaptiveBanner();
   }
 
+  void _retryAfter(Duration delay) {
+    _retryTimer?.cancel();
+    _retryTimer = Timer(delay, () {
+      if (mounted && _bannerAd == null && !_isLoading) {
+        _loadAdaptiveBanner(isRetry: true);
+      }
+    });
+  }
+
   void _loadAdaptiveBanner({bool isRetry = false}) async {
     if (_bannerAd != null || _isLoading) return;
     if (!isRetry && _hasRequestedOnce) return;
@@ -67,7 +84,7 @@ class _CodeLockBannerAdState extends State<CodeLockBannerAd>
     if (!Get.isRegistered<AdService>() ||
         !AdService.to.isBannerEnabled ||
         !AdService.to.isScreenAdEnabled(widget.screenName, 'banner') ||
-        !AdUnitValidator.isAllowedAdUnitIdForBuild(AdService.to.bannerAdUnitId)) {
+        !AdUnitValidator.isAllowedAdUnitIdForBuild(_unitId)) {
       _hasRequestedOnce = true;
       AdLogger.logWarning("BANNER", "Banner ads are disabled in Remote Config${widget.screenName != null ? ' for ${widget.screenName}' : ''} or Unit ID is empty.");
       return;
@@ -79,8 +96,9 @@ class _CodeLockBannerAdState extends State<CodeLockBannerAd>
           .remainingCooldownSeconds('banner', widget.screenName);
       AdLogger.logWarning(
         "BANNER",
-        "Cooldown active for ${widget.screenName ?? 'screen'} (${remainingSec}s left). Skipping rapid re-request.",
+        "Cooldown active for ${widget.screenName ?? 'screen'} (${remainingSec}s left). Waiting before the next request.",
       );
+      _retryAfter(Duration(seconds: remainingSec));
       return;
     }
 
@@ -98,7 +116,7 @@ class _CodeLockBannerAdState extends State<CodeLockBannerAd>
       return;
     }
 
-    final unitId = AdService.to.bannerAdUnitId;
+    final unitId = _unitId;
     if (!AdUnitValidator.isAllowedAdUnitIdForBuild(unitId)) {
       _isLoading = false;
       return;
@@ -166,12 +184,7 @@ class _CodeLockBannerAdState extends State<CodeLockBannerAd>
               _bannerAd = null;
             });
             if (_failureCount < _retryDelays.length) {
-              _retryTimer?.cancel();
-              _retryTimer = Timer(_retryDelays[_failureCount], () {
-                if (mounted && _bannerAd == null && !_isLoading) {
-                  _loadAdaptiveBanner(isRetry: true);
-                }
-              });
+              _retryAfter(_retryDelays[_failureCount]);
               _failureCount++;
             }
           }
@@ -192,6 +205,8 @@ class _CodeLockBannerAdState extends State<CodeLockBannerAd>
             screenName: widget.screenName,
           );
         },
+        onPaidEvent: AnalyticsService.instance.paidEventLogger(
+            adType: 'banner', screenName: widget.screenName),
         onAdOpened: (ad) {
           AdLogger.logShow("BANNER", details: "Opened Full Screen");
         },
@@ -236,7 +251,7 @@ class _CodeLockBannerAdState extends State<CodeLockBannerAd>
     if (!Get.isRegistered<AdService>() ||
         !AdService.to.isBannerEnabled ||
         !AdService.to.isScreenAdEnabled(widget.screenName, 'banner') ||
-        !AdUnitValidator.isAllowedAdUnitIdForBuild(AdService.to.bannerAdUnitId)) {
+        !AdUnitValidator.isAllowedAdUnitIdForBuild(_unitId)) {
       return const SizedBox.shrink();
     }
 

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:flutter/material.dart';
 
@@ -322,6 +324,9 @@ class CategoryVisualSpec {
     }
   }
 
+  /// A payment card keeps its dark blue surface in both themes.
+  bool get usesDarkPaymentSurface => kind == CategoryCardKind.creditCard;
+
   /// Resolves the light/dark surface and foreground palette for this category.
   CategoryCardPalette palette(bool isDark) =>
       CategoryCardPalette.from(this, isDark);
@@ -417,6 +422,64 @@ class CategoryCardPalette {
       badgeShadow: Colors.transparent,
     );
   }
+
+  /// The colourful surface of the category cards on Home. Every category has its
+  /// own tint, and a payment card looks like one.
+  factory CategoryCardPalette.home(CategoryVisualSpec spec, bool isDark) {
+    if (spec.usesDarkPaymentSurface) {
+      return CategoryCardPalette(
+        surfaceGradient: isDark
+            ? const [Color(0xFF172554), Color(0xFF312E81)]
+            : const [Color(0xFF1E3A8A), Color(0xFF312E81)],
+        borderColor: const Color(0xFF60A5FA).withValues(alpha: 0.42),
+        shadowColor: const Color(0xFF1E3A8A).withValues(alpha: 0.28),
+        titleColor: Colors.white,
+        subtitleColor: Colors.white.withValues(alpha: 0.78),
+        dotColor: const Color(0xFFFBBF24),
+        pillBg: Colors.white.withValues(alpha: 0.16),
+        pillBorder: Colors.white.withValues(alpha: 0.28),
+        pillFg: Colors.white,
+        chevronColor: Colors.white.withValues(alpha: 0.65),
+        badgeGradient: [
+          Colors.white.withValues(alpha: 0.22),
+          Colors.white.withValues(alpha: 0.08),
+        ],
+        badgeBorder: Colors.white.withValues(alpha: 0.30),
+        badgeShadow: const Color(0xFF0F172A).withValues(alpha: 0.24),
+      );
+    }
+
+    final fgTint =
+        isDark ? Color.lerp(spec.primary, Colors.white, 0.36)! : spec.primary;
+
+    final surfaceColors = isDark
+        ? [
+            Color.lerp(const Color(0xFF162033), spec.primary, 0.18)!,
+            Color.lerp(const Color(0xFF0F172A), spec.secondary, 0.10)!,
+          ]
+        : [
+            Color.lerp(Colors.white, spec.primary, 0.06)!,
+            Color.lerp(Colors.white, spec.secondary, 0.12)!,
+          ];
+
+    return CategoryCardPalette(
+      surfaceGradient: surfaceColors,
+      borderColor: spec.primary.withValues(alpha: isDark ? 0.36 : 0.24),
+      shadowColor: isDark
+          ? Colors.black.withValues(alpha: 0.34)
+          : spec.primary.withValues(alpha: 0.10),
+      titleColor: CodeLockColor.white,
+      subtitleColor: CodeLockColor.infoText,
+      dotColor: fgTint,
+      pillBg: spec.primary.withValues(alpha: isDark ? 0.20 : 0.11),
+      pillBorder: spec.primary.withValues(alpha: isDark ? 0.38 : 0.26),
+      pillFg: fgTint,
+      chevronColor: CodeLockColor.white.withValues(alpha: 0.42),
+      badgeGradient: [spec.primary, spec.secondary],
+      badgeBorder: null,
+      badgeShadow: spec.primary.withValues(alpha: 0.30),
+    );
+  }
 }
 
 /// Shared badge for a category icon across Home and inside screens.
@@ -454,6 +517,13 @@ class CategoryBadgeIcon extends StatelessWidget {
         border: palette.badgeBorder != null
             ? Border.all(color: palette.badgeBorder!, width: 1.0)
             : null,
+        boxShadow: [
+          BoxShadow(
+            color: palette.badgeShadow,
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: spec.vectorIcon != null
           ? Icon(
@@ -632,6 +702,40 @@ class CategoryHeroCard extends StatelessWidget {
   }
 }
 
+Widget _buildCategoryCountPill({
+  required CategoryCardPalette palette,
+  required IconData icon,
+  required int count,
+  required double iconSize,
+  required double fontSize,
+  required EdgeInsetsGeometry padding,
+  required double radius,
+}) {
+  return Container(
+    padding: padding,
+    decoration: BoxDecoration(
+      color: palette.pillBg,
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(color: palette.pillBorder, width: 1),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: iconSize, color: palette.pillFg),
+        const SizedBox(width: 4),
+        Text(
+          count.toString(),
+          style: TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: fontSize,
+            color: palette.pillFg,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 class Home_container extends StatelessWidget {
   const Home_container({
     required this.Label,
@@ -650,11 +754,18 @@ class Home_container extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = CodeLockColor.isDark;
     final spec = CategoryVisualSpec.resolve(Label, imgId: imgId);
-    final palette = spec.palette(isDark);
+    final palette = CategoryCardPalette.home(spec, isDark);
 
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: palette.shadowColor,
+            blurRadius: 14,
+            offset: const Offset(0, 5),
+          ),
+        ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
@@ -673,6 +784,15 @@ class Home_container extends StatelessWidget {
           ),
           child: Stack(
             children: [
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: CategoryCardMotifPainter(
+                    spec: spec,
+                    isDark: isDark,
+                    isCompactList: true,
+                  ),
+                ),
+              ),
               Padding(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -699,7 +819,7 @@ class Home_container extends StatelessWidget {
                               fontSize: 17.5,
                               fontWeight: FontWeight.w700,
                               color: palette.titleColor,
-                              letterSpacing: 0,
+                              letterSpacing: 0.3,
                             ),
                           ),
                           const SizedBox(height: 3),
@@ -715,6 +835,19 @@ class Home_container extends StatelessWidget {
                           ),
                         ],
                       ),
+                    ),
+                    const SizedBox(width: 12),
+                    _buildCategoryCountPill(
+                      palette: palette,
+                      icon: Icons.lock_outline_rounded,
+                      count: CountNo,
+                      iconSize: 13,
+                      fontSize: 13,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      radius: 12,
                     ),
                     const SizedBox(width: 8),
                     Icon(
@@ -752,11 +885,18 @@ class HomeGridContainer extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = CodeLockColor.isDark;
     final spec = CategoryVisualSpec.resolve(Label, imgId: imgId);
-    final palette = spec.palette(isDark);
+    final palette = CategoryCardPalette.home(spec, isDark);
 
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(
+            color: palette.shadowColor,
+            blurRadius: 14,
+            offset: const Offset(0, 5),
+          ),
+        ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(22),
@@ -775,6 +915,15 @@ class HomeGridContainer extends StatelessWidget {
           ),
           child: Stack(
             children: [
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: CategoryCardMotifPainter(
+                    spec: spec,
+                    isDark: isDark,
+                    isCompactList: false,
+                  ),
+                ),
+              ),
               LayoutBuilder(
                 builder: (context, box) {
                   final isTight = box.maxWidth < 152;
@@ -797,6 +946,18 @@ class HomeGridContainer extends StatelessWidget {
                               padding: isTight ? 9 : 11,
                               radius: isTight ? 13 : 15,
                             ),
+                            _buildCategoryCountPill(
+                              palette: palette,
+                              icon: Icons.shield_outlined,
+                              count: CountNo,
+                              iconSize: 11,
+                              fontSize: isTight ? 11.5 : 12,
+                              padding: EdgeInsets.symmetric(
+                                horizontal: isTight ? 7 : 9,
+                                vertical: 4,
+                              ),
+                              radius: 10,
+                            ),
                           ],
                         ),
                         // Bottom Info
@@ -811,15 +972,26 @@ class HomeGridContainer extends StatelessWidget {
                                 fontSize: isTight ? 15 : 16.5,
                                 fontWeight: FontWeight.w700,
                                 color: palette.titleColor,
-                                letterSpacing: 0,
+                                letterSpacing: 0.2,
                               ),
                             ),
                             const SizedBox(height: 3),
                             Row(
                               children: [
+                                Container(
+                                  width: 6,
+                                  height: 6,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: palette.dotColor,
+                                  ),
+                                ),
+                                const SizedBox(width: 5),
                                 Flexible(
                                   child: Text(
-                                    CountNo == 0 ? "Tap to add" : "$CountNo saved",
+                                    CountNo == 0
+                                        ? "Tap to add"
+                                        : "$CountNo saved",
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
@@ -844,4 +1016,606 @@ class HomeGridContainer extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Paints bespoke category UI artwork behind the card foreground without risking layout overflow.
+class CategoryCardMotifPainter extends CustomPainter {
+  final CategoryVisualSpec spec;
+  final bool isDark;
+  final bool isCompactList;
+
+  const CategoryCardMotifPainter({
+    required this.spec,
+    required this.isDark,
+    required this.isCompactList,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final inkColor = spec.usesDarkPaymentSurface
+        ? Colors.white
+        : (isDark
+            ? Color.lerp(spec.primary, Colors.white, 0.35)!
+            : spec.primary);
+
+    // Subtle accent edge stripe (top for grid cards, left for list cards)
+    if (!spec.usesDarkPaymentSurface) {
+      final accentPaint = Paint()
+        ..shader = LinearGradient(
+          colors: [
+            spec.primary.withValues(alpha: isDark ? 0.72 : 0.65),
+            spec.secondary.withValues(alpha: isDark ? 0.45 : 0.38),
+          ],
+        ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
+      if (isCompactList) {
+        canvas.drawRect(Rect.fromLTWH(0, 0, 4.0, size.height), accentPaint);
+      } else {
+        canvas.drawRect(Rect.fromLTWH(0, 0, size.width, 3.5), accentPaint);
+      }
+    }
+
+    switch (spec.kind) {
+      case CategoryCardKind.bank:
+        _drawBankMotif(canvas, size, inkColor);
+        break;
+      case CategoryCardKind.creditCard:
+        _drawCreditCardMotif(canvas, size);
+        break;
+      case CategoryCardKind.car:
+        _drawCarMotif(canvas, size, inkColor);
+        break;
+      case CategoryCardKind.computer:
+        _drawComputerMotif(canvas, size, inkColor);
+        break;
+      case CategoryCardKind.license:
+        _drawLicenseIdMotif(canvas, size, inkColor);
+        break;
+      case CategoryCardKind.passport:
+        _drawPassportMotif(canvas, size, inkColor);
+        break;
+      case CategoryCardKind.email:
+        _drawEmailMotif(canvas, size, inkColor);
+        break;
+      case CategoryCardKind.insurance:
+        _drawInsuranceMotif(canvas, size, inkColor);
+        break;
+      case CategoryCardKind.medical:
+        _drawMedicalMotif(canvas, size, inkColor);
+        break;
+      case CategoryCardKind.tax:
+        _drawTaxMotif(canvas, size, inkColor);
+        break;
+      case CategoryCardKind.webLogin:
+        _drawWebLoginMotif(canvas, size, inkColor);
+        break;
+      case CategoryCardKind.login:
+        _drawLoginMotif(canvas, size, inkColor);
+        break;
+      case CategoryCardKind.general:
+        _drawGeneralMotif(canvas, size, inkColor);
+        break;
+    }
+  }
+
+  void _drawBankMotif(Canvas canvas, Size size, Color ink) {
+    final w = size.width;
+    final h = size.height;
+    final stroke = Paint()
+      ..color = ink.withValues(alpha: isDark ? 0.20 : 0.14)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final cx = isCompactList ? w * 0.72 : w * 0.78;
+    final cy = isCompactList ? h * 0.52 : h * 0.52;
+    final bw = isCompactList ? 34.0 : 42.0;
+
+    // Classical bank pediment + 3 pillars + stepped base
+    final roof = Path()
+      ..moveTo(cx - bw / 2, cy - bw * 0.16)
+      ..lineTo(cx, cy - bw * 0.45)
+      ..lineTo(cx + bw / 2, cy - bw * 0.16)
+      ..close();
+    canvas.drawPath(roof, stroke);
+
+    for (final dx in [-0.30, 0.0, 0.30]) {
+      final px = cx + bw * dx;
+      canvas.drawLine(
+        Offset(px, cy - bw * 0.12),
+        Offset(px, cy + bw * 0.24),
+        stroke,
+      );
+    }
+    canvas.drawLine(
+      Offset(cx - bw * 0.48, cy + bw * 0.28),
+      Offset(cx + bw * 0.48, cy + bw * 0.28),
+      stroke,
+    );
+
+    if (!isCompactList) {
+      // Passbook ledger stripes in mid-left band
+      final ledgerPaint = Paint()
+        ..color = ink.withValues(alpha: isDark ? 0.16 : 0.11)
+        ..strokeWidth = 2.0
+        ..strokeCap = StrokeCap.round;
+      canvas.drawLine(
+        Offset(16, h * 0.50),
+        Offset(w * 0.44, h * 0.50),
+        ledgerPaint,
+      );
+      canvas.drawLine(
+        Offset(16, h * 0.56),
+        Offset(w * 0.32, h * 0.56),
+        ledgerPaint,
+      );
+    }
+  }
+
+  void _drawCreditCardMotif(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    // Subtle diagonal specular sheen across payment card
+    final sheen = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          Colors.white.withValues(alpha: 0.12),
+          Colors.white.withValues(alpha: 0.0),
+        ],
+      ).createShader(Rect.fromLTWH(0, 0, w, h));
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, 0)
+        ..lineTo(w * 0.65, 0)
+        ..lineTo(w * 0.25, h)
+        ..lineTo(0, h)
+        ..close(),
+      sheen,
+    );
+
+    // Golden metallic EMV chip
+    final chipRect = isCompactList
+        ? RRect.fromRectAndRadius(
+            Rect.fromLTWH(w * 0.56, (h - 17) / 2, 24, 17),
+            const Radius.circular(3.5),
+          )
+        : RRect.fromRectAndRadius(
+            Rect.fromLTWH(w - 46, h * 0.36, 28, 20),
+            const Radius.circular(4),
+          );
+    final chipPaint = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFFFDE68A), Color(0xFFF59E0B)],
+      ).createShader(chipRect.outerRect);
+    canvas.drawRRect(chipRect, chipPaint);
+
+    // Chip internal contact lines
+    final chipLine = Paint()
+      ..color = const Color(0xFF92400E).withValues(alpha: 0.55)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.9;
+    final cr = chipRect.outerRect;
+    canvas.drawLine(
+      Offset(cr.left + cr.width * 0.35, cr.top),
+      Offset(cr.left + cr.width * 0.35, cr.bottom),
+      chipLine,
+    );
+    canvas.drawLine(
+      Offset(cr.left + cr.width * 0.65, cr.top),
+      Offset(cr.left + cr.width * 0.65, cr.bottom),
+      chipLine,
+    );
+    canvas.drawLine(
+      Offset(cr.left, cr.center.dy),
+      Offset(cr.right, cr.center.dy),
+      chipLine,
+    );
+
+    // Contactless NFC arcs beside EMV chip
+    final nfcCenter = Offset(cr.left - 8, cr.center.dy);
+    final nfcPaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.45)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round;
+    for (final r in [4.5, 8.0, 11.5]) {
+      canvas.drawArc(
+        Rect.fromCircle(center: nfcCenter, radius: r),
+        -math.pi * 0.28,
+        math.pi * 0.56,
+        false,
+        nfcPaint,
+      );
+    }
+
+    if (!isCompactList) {
+      // Masked card digits strip (••••  ••••)
+      final dotPaint = Paint()..color = Colors.white.withValues(alpha: 0.34);
+      for (int group = 0; group < 2; group++) {
+        for (int dot = 0; dot < 4; dot++) {
+          canvas.drawCircle(
+            Offset(17.0 + group * 26.0 + dot * 5.0, h * 0.55),
+            1.6,
+            dotPaint,
+          );
+        }
+      }
+
+      // Dual overlapping card-network circles in bottom-right
+      canvas.drawCircle(
+        Offset(w - 28, h - 22),
+        10.5,
+        Paint()..color = const Color(0xFFEF4444).withValues(alpha: 0.48),
+      );
+      canvas.drawCircle(
+        Offset(w - 17, h - 22),
+        10.5,
+        Paint()..color = const Color(0xFFF59E0B).withValues(alpha: 0.52),
+      );
+    }
+  }
+
+  void _drawCarMotif(Canvas canvas, Size size, Color ink) {
+    final w = size.width;
+    final h = size.height;
+    final center = Offset(isCompactList ? w * 0.72 : w * 0.77, h * 0.56);
+    final radius = isCompactList ? 18.0 : 24.0;
+
+    final arcPaint = Paint()
+      ..color = ink.withValues(alpha: isDark ? 0.22 : 0.16)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.4
+      ..strokeCap = StrokeCap.round;
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      math.pi * 0.85,
+      math.pi * 1.3,
+      false,
+      arcPaint,
+    );
+
+    // Speedometer ticks & needle
+    final tickPaint = Paint()
+      ..color = ink.withValues(alpha: isDark ? 0.24 : 0.18)
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round;
+    for (int i = 0; i <= 4; i++) {
+      final a = math.pi * 0.85 + (i / 4) * math.pi * 1.3;
+      canvas.drawLine(
+        Offset(center.dx + (radius - 5) * math.cos(a),
+            center.dy + (radius - 5) * math.sin(a)),
+        Offset(
+            center.dx + radius * math.cos(a), center.dy + radius * math.sin(a)),
+        tickPaint,
+      );
+    }
+    const needleAngle = -math.pi * 0.22;
+    canvas.drawLine(
+      center,
+      Offset(center.dx + (radius - 6) * math.cos(needleAngle),
+          center.dy + (radius - 6) * math.sin(needleAngle)),
+      arcPaint,
+    );
+
+    if (!isCompactList) {
+      // Highway road dashes
+      final dashPaint = Paint()
+        ..color = ink.withValues(alpha: isDark ? 0.18 : 0.12)
+        ..strokeWidth = 2.0
+        ..strokeCap = StrokeCap.round;
+      for (int i = 0; i < 3; i++) {
+        final x = 16.0 + i * 14.0;
+        canvas.drawLine(
+            Offset(x, h * 0.54), Offset(x + 7, h * 0.54), dashPaint);
+      }
+    }
+  }
+
+  void _drawComputerMotif(Canvas canvas, Size size, Color ink) {
+    final w = size.width;
+    final h = size.height;
+    final linePaint = Paint()
+      ..color = ink.withValues(alpha: isDark ? 0.22 : 0.15)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.round;
+
+    if (!isCompactList) {
+      // Terminal window traffic dots in mid band
+      final dotColors = [
+        const Color(0xFFEF4444),
+        const Color(0xFFF59E0B),
+        const Color(0xFF10B981),
+      ];
+      for (int i = 0; i < dotColors.length; i++) {
+        canvas.drawCircle(
+          Offset(19.0 + i * 9.0, h * 0.51),
+          2.6,
+          Paint()..color = dotColors[i].withValues(alpha: 0.45),
+        );
+      }
+    }
+
+    // Circuit trace + solder nodes
+    final rx = isCompactList ? w * 0.68 : w * 0.72;
+    final ry = h * 0.46;
+    final trace = Path()
+      ..moveTo(rx - 14, ry)
+      ..lineTo(rx, ry)
+      ..lineTo(rx + 8, ry + 10)
+      ..lineTo(rx + 22, ry + 10);
+    canvas.drawPath(trace, linePaint);
+    canvas.drawCircle(Offset(rx - 14, ry), 2.5, linePaint);
+    canvas.drawCircle(Offset(rx + 22, ry + 10), 2.5, linePaint);
+  }
+
+  void _drawLicenseIdMotif(Canvas canvas, Size size, Color ink) {
+    final w = size.width;
+    final h = size.height;
+    final stroke = Paint()
+      ..color = ink.withValues(alpha: isDark ? 0.22 : 0.16)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+
+    final boxLeft = isCompactList ? w * 0.63 : w * 0.56;
+    final boxTop = isCompactList ? h * 0.28 : h * 0.44;
+    // Mini ID photo frame
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(boxLeft, boxTop, 18, 22),
+        const Radius.circular(4),
+      ),
+      stroke,
+    );
+    canvas.drawCircle(Offset(boxLeft + 9, boxTop + 8), 3.4, stroke);
+
+    // Horizontal ID field bars next to portrait
+    final barPaint = Paint()
+      ..color = ink.withValues(alpha: isDark ? 0.20 : 0.14)
+      ..strokeWidth = 2.0
+      ..strokeCap = StrokeCap.round;
+    for (int i = 0; i < 3; i++) {
+      final y = boxTop + 5.0 + i * 6.5;
+      canvas.drawLine(
+        Offset(boxLeft + 24, y),
+        Offset(boxLeft + (i == 2 ? 38 : 48), y),
+        barPaint,
+      );
+    }
+
+    if (!isCompactList) {
+      // Mini vertical barcode in bottom-right corner
+      final bar = Paint()
+        ..color = ink.withValues(alpha: isDark ? 0.18 : 0.13)
+        ..strokeWidth = 1.4;
+      for (int i = 0; i < 7; i++) {
+        final bx = w - 34.0 + i * 3.2;
+        canvas.drawLine(Offset(bx, h - 28), Offset(bx, h - 18), bar);
+      }
+    }
+  }
+
+  void _drawPassportMotif(Canvas canvas, Size size, Color ink) {
+    final w = size.width;
+    final h = size.height;
+    final stroke = Paint()
+      ..color = ink.withValues(alpha: isDark ? 0.22 : 0.16)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4;
+
+    final center = Offset(isCompactList ? w * 0.72 : w * 0.77, h * 0.52);
+    final r = isCompactList ? 16.0 : 21.0;
+
+    // Globe circle + meridian + equator
+    canvas.drawCircle(center, r, stroke);
+    canvas.drawOval(
+      Rect.fromCenter(center: center, width: r * 0.95, height: r * 2),
+      stroke,
+    );
+    canvas.drawLine(
+      Offset(center.dx - r, center.dy),
+      Offset(center.dx + r, center.dy),
+      stroke,
+    );
+
+    if (!isCompactList) {
+      // MRZ code dashes at bottom-right
+      final mrzPaint = Paint()
+        ..color = ink.withValues(alpha: isDark ? 0.20 : 0.13)
+        ..strokeWidth = 1.6
+        ..strokeCap = StrokeCap.round;
+      for (int i = 0; i < 5; i++) {
+        final x = w - 46.0 + i * 6.5;
+        canvas.drawLine(Offset(x, h - 22), Offset(x + 3.5, h - 22), mrzPaint);
+      }
+    }
+  }
+
+  void _drawEmailMotif(Canvas canvas, Size size, Color ink) {
+    final w = size.width;
+    final h = size.height;
+    final stroke = Paint()
+      ..color = ink.withValues(alpha: isDark ? 0.22 : 0.16)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..strokeJoin = StrokeJoin.round;
+
+    final left = isCompactList ? w * 0.65 : w * 0.62;
+    // High enough to stay clear of the title.
+    final top = isCompactList ? h * 0.28 : h * 0.36;
+    final ew = isCompactList ? 34.0 : 44.0;
+    final eh = isCompactList ? 24.0 : 30.0;
+
+    final rect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(left, top, ew, eh),
+      const Radius.circular(4),
+    );
+    canvas.drawRRect(rect, stroke);
+    canvas.drawPath(
+      Path()
+        ..moveTo(left + 2, top + 2)
+        ..lineTo(left + ew / 2, top + eh * 0.56)
+        ..lineTo(left + ew - 2, top + 2),
+      stroke,
+    );
+  }
+
+  void _drawInsuranceMotif(Canvas canvas, Size size, Color ink) {
+    final w = size.width;
+    final h = size.height;
+    final stroke = Paint()
+      ..color = ink.withValues(alpha: isDark ? 0.22 : 0.15)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..strokeJoin = StrokeJoin.round;
+
+    final cx = isCompactList ? w * 0.72 : w * 0.77;
+    final cy = h * 0.52;
+    final r = isCompactList ? 16.0 : 21.0;
+
+    final shield = Path()
+      ..moveTo(cx, cy - r)
+      ..lineTo(cx + r * 0.85, cy - r * 0.6)
+      ..quadraticBezierTo(cx + r * 0.85, cy + r * 0.45, cx, cy + r)
+      ..quadraticBezierTo(
+          cx - r * 0.85, cy + r * 0.45, cx - r * 0.85, cy - r * 0.6)
+      ..close();
+    canvas.drawPath(shield, stroke);
+    canvas.drawCircle(Offset(cx, cy), r * 0.35, stroke);
+  }
+
+  void _drawMedicalMotif(Canvas canvas, Size size, Color ink) {
+    final w = size.width;
+    final h = size.height;
+    final pulse = Paint()
+      ..color = ink.withValues(alpha: isDark ? 0.24 : 0.17)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.8
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final startX = isCompactList ? w * 0.58 : 16.0;
+    final midY = h * 0.54;
+    final endX = isCompactList ? w * 0.80 : w - 16.0;
+    final span = endX - startX;
+
+    // ECG heartbeat waveform
+    final ecg = Path()
+      ..moveTo(startX, midY)
+      ..lineTo(startX + span * 0.28, midY)
+      ..lineTo(startX + span * 0.36, midY - 9)
+      ..lineTo(startX + span * 0.44, midY + 11)
+      ..lineTo(startX + span * 0.52, midY - 6)
+      ..lineTo(startX + span * 0.60, midY)
+      ..lineTo(endX, midY);
+    canvas.drawPath(ecg, pulse);
+
+    if (!isCompactList) {
+      // Subtle medical cross
+      final crossPaint = Paint()
+        ..color = ink.withValues(alpha: isDark ? 0.16 : 0.12)
+        ..strokeWidth = 4.0
+        ..strokeCap = StrokeCap.round;
+      final cx = w - 26.0;
+      final cy = h * 0.44;
+      canvas.drawLine(Offset(cx - 7, cy), Offset(cx + 7, cy), crossPaint);
+      canvas.drawLine(Offset(cx, cy - 7), Offset(cx, cy + 7), crossPaint);
+    }
+  }
+
+  void _drawTaxMotif(Canvas canvas, Size size, Color ink) {
+    final w = size.width;
+    final h = size.height;
+    final stroke = Paint()
+      ..color = ink.withValues(alpha: isDark ? 0.22 : 0.15)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+
+    final left = isCompactList ? w * 0.66 : w * 0.64;
+    final top = isCompactList ? h * 0.24 : h * 0.42;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(left, top, 30, 34),
+        const Radius.circular(4),
+      ),
+      stroke,
+    );
+    for (int i = 0; i < 3; i++) {
+      final y = top + 9.0 + i * 7.5;
+      canvas.drawLine(Offset(left + 6, y), Offset(left + 24, y), stroke);
+    }
+  }
+
+  void _drawWebLoginMotif(Canvas canvas, Size size, Color ink) {
+    final w = size.width;
+    final h = size.height;
+    final stroke = Paint()
+      ..color = ink.withValues(alpha: isDark ? 0.22 : 0.15)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+
+    // Mini browser address bar pill
+    final barLeft = isCompactList ? w * 0.56 : 16.0;
+    final barTop = isCompactList ? h * 0.34 : h * 0.47;
+    final barWidth = isCompactList ? 48.0 : w * 0.48;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(barLeft, barTop, barWidth, 16),
+        const Radius.circular(8),
+      ),
+      stroke,
+    );
+    canvas.drawCircle(
+      Offset(barLeft + 9, barTop + 8),
+      2.5,
+      Paint()..color = ink.withValues(alpha: isDark ? 0.28 : 0.20),
+    );
+    canvas.drawLine(
+      Offset(barLeft + 15, barTop + 8),
+      Offset(barLeft + barWidth - 8, barTop + 8),
+      stroke,
+    );
+  }
+
+  void _drawLoginMotif(Canvas canvas, Size size, Color ink) {
+    final w = size.width;
+    final h = size.height;
+    final dotPaint = Paint()
+      ..color = ink.withValues(alpha: isDark ? 0.24 : 0.17);
+    final startX = isCompactList ? w * 0.68 : w * 0.68;
+    final startY = isCompactList ? h * 0.38 : h * 0.46;
+
+    // 3x2 keypad / 2FA security dot matrix
+    for (int row = 0; row < 2; row++) {
+      for (int col = 0; col < 3; col++) {
+        canvas.drawCircle(
+          Offset(startX + col * 9.0, startY + row * 9.0),
+          2.2,
+          dotPaint,
+        );
+      }
+    }
+  }
+
+  void _drawGeneralMotif(Canvas canvas, Size size, Color ink) {
+    final stroke = Paint()
+      ..color = ink.withValues(alpha: isDark ? 0.14 : 0.10)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    final center = Offset(size.width * 0.84, size.height * 0.62);
+    canvas.drawCircle(center, 18, stroke);
+    canvas.drawCircle(center, 28, stroke);
+  }
+
+  @override
+  bool shouldRepaint(covariant CategoryCardMotifPainter oldDelegate) =>
+      oldDelegate.spec.kind != spec.kind ||
+      oldDelegate.spec.primary != spec.primary ||
+      oldDelegate.isDark != isDark ||
+      oldDelegate.isCompactList != isCompactList;
 }

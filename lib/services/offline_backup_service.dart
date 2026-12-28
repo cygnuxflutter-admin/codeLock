@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:archive/archive.dart';
+import 'package:code_lock/backup/backup_password.dart';
 import 'package:code_lock/backup/backup_zip.dart';
 import 'package:code_lock/backup/clear_appdirectory.dart';
 import 'package:code_lock/backup/extract_zip.dart';
@@ -43,11 +44,13 @@ class OfflineBackupService {
       await exportOverrideForTesting!(context);
       return;
     }
+    final password = await BackupPassword.forNewBackup(context);
+    if (password == null || !context.mounted) return;
     final progress =
         ProgressDialog.show(Navigator.of(context), "Creating backup...");
     try {
       // Create backup zip
-      await createZipFile();
+      await createZipFile(password: password);
 
       final appDir = await getApplicationDocumentsDirectory();
       final sourceZip = File('${appDir.path}/backup.zip');
@@ -64,21 +67,27 @@ class OfflineBackupService {
       final exportPath = '${appDir.path}/CodeLock_Backup_$dateStr.cdlk';
       final exportFile = await sourceZip.rename(exportPath);
 
+      progress.close();
+
+      // Share or save via share sheet
+      final shared = await Share.shareXFiles(
+        [XFile(exportFile.path)],
+        subject: 'CodeLock Backup ($dateStr)',
+        text: 'CodeLock backup made on $dateStr. It opens with your backup password.',
+      );
+      // Closing the share window without choosing leaves no backup anywhere.
+      if (shared.status != ShareResultStatus.success) {
+        if (context.mounted) {
+          _showErrorSnackBar(context, "Export cancelled. No backup was saved.");
+        }
+        return;
+      }
       await LocalData.setLastBackupTimestamp(
         DateTime.now().millisecondsSinceEpoch,
       );
       if (Get.isRegistered<HomeScreenController>()) {
         Get.find<HomeScreenController>().refreshVaultInsights();
       }
-
-      progress.close();
-
-      // Share or save via share sheet
-      await Share.shareXFiles(
-        [XFile(exportFile.path)],
-        subject: 'CodeLock Backup ($dateStr)',
-        text: 'CodeLock backup made on $dateStr. Keep this file private.',
-      );
     } catch (e) {
       progress.close();
       if (context.mounted) _showErrorSnackBar(context, "Backup export failed: $e");
@@ -106,7 +115,13 @@ class OfflineBackupService {
 
       final pickedFilePath = result.files.single.path!;
       final pickedFile = File(pickedFilePath);
-      final bytes = await pickedFile.readAsBytes();
+      if (!context.mounted) return;
+      final picked = await pickedFile.readAsBytes();
+      if (!context.mounted) return;
+      final bytes =
+          await BackupPassword.open(context, picked, showProgress: true);
+      if (bytes == null) return; // User cancelled
+      await MasterPassword.waitUntilUnlocked();
       if (!isValidBackupArchive(bytes)) {
         if (context.mounted) {
           _showErrorSnackBar(
@@ -142,8 +157,7 @@ class OfflineBackupService {
       final appDir = await getApplicationDocumentsDirectory();
       final restoreTarget = File('${appDir.path}/restore.zip');
 
-      // Copy selected file to restore.zip
-      await pickedFile.copy(restoreTarget.path);
+      await restoreTarget.writeAsBytes(bytes);
 
       // Extract zip
       final message = await extractZipFile();

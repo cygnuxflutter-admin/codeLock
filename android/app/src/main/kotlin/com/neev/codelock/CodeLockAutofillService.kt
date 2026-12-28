@@ -23,12 +23,12 @@ import androidx.annotation.RequiresApi
 class CodeLockAutofillService : AutofillService() {
 
     private data class ParsedForm(
-        var usernameId: AutofillId? = null,
-        var passwordId: AutofillId? = null,
-        var usernameValue: String = "",
-        var passwordValue: String = "",
-        var webDomain: String? = null,
-        var packageName: String? = null
+        val usernameId: AutofillId?,
+        val passwordId: AutofillId?,
+        val usernameValue: String,
+        val passwordValue: String,
+        val webDomain: String?,
+        val packageName: String?
     )
 
     override fun onFillRequest(
@@ -141,23 +141,36 @@ class CodeLockAutofillService : AutofillService() {
     }
 
     private fun parseStructure(structure: AssistStructure): ParsedForm {
-        val form = ParsedForm(
+        val found = mutableListOf<LoginField<AutofillId>>()
+        val domains = mutableListOf<String>()
+        for (i in 0 until structure.windowNodeCount) {
+            traverseNode(structure.getWindowNodeAt(i).rootViewNode, null, found, domains)
+        }
+        val fields = LoginFields.ofOneSite(found, domains.firstOrNull())
+        val (passwords, usernames) = fields.partition { it.isPassword }
+        return ParsedForm(
+            usernameId = usernames.firstOrNull()?.id,
+            passwordId = passwords.firstOrNull()?.id,
+            usernameValue = usernames.lastOrNull { it.value.isNotEmpty() }?.value ?: "",
+            passwordValue = passwords.lastOrNull { it.value.isNotEmpty() }?.value ?: "",
+            // The site of the fields, not of the page around them.
+            webDomain = if (fields.isEmpty()) domains.firstOrNull() else fields.first().domain,
             packageName = structure.activityComponent?.packageName
         )
-        for (i in 0 until structure.windowNodeCount) {
-            val root = structure.getWindowNodeAt(i).rootViewNode
-            traverseNode(root, form)
-        }
-        return form
     }
 
-    private fun traverseNode(node: AssistStructure.ViewNode?, form: ParsedForm) {
+    /** [frameDomain] is the site of the page or frame around this node. */
+    private fun traverseNode(
+        node: AssistStructure.ViewNode?,
+        frameDomain: String?,
+        found: MutableList<LoginField<AutofillId>>,
+        domains: MutableList<String>
+    ) {
         if (node == null) return
 
-        val domain = node.webDomain
-        if (!domain.isNullOrBlank() && form.webDomain.isNullOrBlank()) {
-            form.webDomain = domain
-        }
+        val ownDomain = node.webDomain?.takeIf { it.isNotBlank() }
+        if (ownDomain != null) domains.add(ownDomain)
+        val domain = ownDomain ?: frameDomain
 
         val autofillId = node.autofillId
         if (autofillId != null) {
@@ -195,19 +208,15 @@ class CodeLockAutofillService : AutofillService() {
                 hintText.contains("email")
 
             when {
-                isPasswordByHint || isPasswordByInputType || isPasswordByMeta -> {
-                    if (form.passwordId == null) form.passwordId = autofillId
-                    if (textValue.isNotEmpty()) form.passwordValue = textValue
-                }
-                isUsernameByHint || isUsernameByInputType || isUsernameByMeta -> {
-                    if (form.usernameId == null) form.usernameId = autofillId
-                    if (textValue.isNotEmpty()) form.usernameValue = textValue
-                }
+                isPasswordByHint || isPasswordByInputType || isPasswordByMeta ->
+                    found.add(LoginField(autofillId, true, textValue, domain))
+                isUsernameByHint || isUsernameByInputType || isUsernameByMeta ->
+                    found.add(LoginField(autofillId, false, textValue, domain))
             }
         }
 
         for (i in 0 until node.childCount) {
-            traverseNode(node.getChildAt(i), form)
+            traverseNode(node.getChildAt(i), domain, found, domains)
         }
     }
 

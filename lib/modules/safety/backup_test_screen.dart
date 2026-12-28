@@ -1,6 +1,8 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:code_lock/app_routes.dart';
+import 'package:code_lock/backup/backup_password.dart';
 import 'package:code_lock/backup/google_drive_back_up.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
@@ -28,6 +30,15 @@ class _BackupTestScreenState extends State<BackupTestScreen> {
   bool _isDrive = true;
   bool _isTesting = false;
 
+  /// Null when the user did not enter the backup password.
+  Future<BackupTestResult?> _test(Uint8List bytes, Set<String> ids) async {
+    if (!mounted) return null;
+    final opened = await BackupPassword.open(context, bytes);
+    return opened == null
+        ? null
+        : BackupTestService().test(opened, vaultTitleIds: ids);
+  }
+
   Future<void> _run() async {
     detectOnTap();
     setState(() => _isTesting = true);
@@ -51,8 +62,7 @@ class _BackupTestScreenState extends State<BackupTestScreen> {
             source = date == null
                 ? 'Newest backup in Google Drive'
                 : 'Drive backup from ${DateFormat('d MMM yyyy').format(date)}';
-            result = await BackupTestService()
-                .test(await copy.readAsBytes(), vaultTitleIds: ids);
+            result = await _test(await copy.readAsBytes(), ids);
           }
         } finally {
           if (copy.existsSync()) copy.deleteSync();
@@ -62,8 +72,7 @@ class _BackupTestScreenState extends State<BackupTestScreen> {
         final file = picked?.files.single;
         if (file?.path != null) {
           source = file!.name;
-          result = await BackupTestService()
-              .test(await File(file.path!).readAsBytes(), vaultTitleIds: ids);
+          result = await _test(await File(file.path!).readAsBytes(), ids);
           // Removes the copy the file picker made, not the user's file.
           await FilePicker.platform.clearTemporaryFiles();
         }

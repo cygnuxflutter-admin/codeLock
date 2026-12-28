@@ -152,6 +152,11 @@ class AdService extends GetxService {
 
   Future<void> _initServices() async {
     await LocalData.incrementAppLaunchCount();
+    // Analytics sets this too, but the ad rules must not depend on Firebase.
+    if (LocalData.getFirstLaunchTimestamp <= 0) {
+      await LocalData.setFirstLaunchTimestamp(
+          DateTime.now().millisecondsSinceEpoch);
+    }
     try {
       // 1. Settle consent and Remote Config together; no ad is requested before both
       await Future.wait([
@@ -328,6 +333,8 @@ class AdService extends GetxService {
           final elapsed = loadStopwatch.elapsed;
           AdLogger.logLoaded("REWARDED", unitId: adUnitId, loadTime: elapsed);
 
+          ad.onPaidEvent = AnalyticsService.instance
+              .paidEventLogger(adType: 'rewarded', screenName: targetScreen);
           ad.fullScreenContentCallback = FullScreenContentCallback(
             onAdShowedFullScreenContent: (ad) {
               isShowingAd = true;
@@ -355,6 +362,8 @@ class AdService extends GetxService {
             onAdDismissedFullScreenContent: (ad) {
               markAdDismissed();
               LocalData.markAdDismissed();
+              LocalData.setLastFullScreenAdTimestamp(
+                  DateTime.now().millisecondsSinceEpoch);
               final viewDuration = adShowStartTime != null
                   ? DateTime.now().difference(adShowStartTime!)
                   : null;

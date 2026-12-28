@@ -9,6 +9,7 @@ import '../services/ad_service.dart';
 import '../services/ad_logger.dart';
 import '../services/ad_unit_validator.dart';
 import '../services/analytics_service.dart';
+import '../services/remote_config_service.dart';
 
 enum NativeLayout { large, medium, compact }
 
@@ -88,11 +89,18 @@ class _CodeLockNativeAdState extends State<CodeLockNativeAd>
 
   double get adHeight => CodeLockNativeAd.heightForLayout(widget.layoutType);
 
+  /// The unit of this placement, or the shared one.
+  String get _unitId {
+    final own = RemoteConfigService.instance
+        .screenAdUnitId(widget.screenName, 'native');
+    return own.isNotEmpty ? own : AdService.to.nativeAdUnitId;
+  }
+
   bool get _isAdAvailable {
     if (!Get.isRegistered<AdService>()) return false;
     return AdService.to.isNativeEnabled &&
         AdService.to.isScreenAdEnabled(widget.screenName, 'native') &&
-        AdUnitValidator.isAllowedAdUnitIdForBuild(AdService.to.nativeAdUnitId);
+        AdUnitValidator.isAllowedAdUnitIdForBuild(_unitId);
   }
 
   @override
@@ -137,6 +145,11 @@ class _CodeLockNativeAdState extends State<CodeLockNativeAd>
 
   Stopwatch? _loadStopwatch;
 
+  // The text colours are fixed when the ad is requested, so the card behind
+  // them must keep the same theme or the text can become unreadable.
+  Color _cardColor = CodeLockColor.cardGradientStart;
+  Color _cardBorderColor = CodeLockColor.glassBorder;
+
   void _loadAd() async {
     if (_isLoading || _nativeAd != null) return;
 
@@ -173,7 +186,7 @@ class _CodeLockNativeAdState extends State<CodeLockNativeAd>
       return;
     }
 
-    final unitId = AdService.to.nativeAdUnitId;
+    final unitId = _unitId;
     if (!AdUnitValidator.isAllowedAdUnitIdForBuild(unitId)) {
       _hasFailed = true;
       return;
@@ -186,6 +199,8 @@ class _CodeLockNativeAdState extends State<CodeLockNativeAd>
       details: "Factory: $_activeFactoryId | Layout: ${widget.layoutType.name}",
     );
 
+    _cardColor = CodeLockColor.cardGradientStart;
+    _cardBorderColor = CodeLockColor.glassBorder;
     try {
       _nativeAd = NativeAd(
         adUnitId: unitId,
@@ -261,6 +276,8 @@ class _CodeLockNativeAdState extends State<CodeLockNativeAd>
               screenName: widget.screenName,
             );
           },
+          onPaidEvent: AnalyticsService.instance.paidEventLogger(
+              adType: 'native', screenName: widget.screenName),
           onAdOpened: (ad) {
             AdLogger.logShow("NATIVE", details: "Opened Full Screen");
           },
@@ -335,10 +352,10 @@ class _CodeLockNativeAdState extends State<CodeLockNativeAd>
       height: adHeight,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: CodeLockColor.cardGradientStart,
+        color: _cardColor,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: CodeLockColor.glassBorder,
+          color: _cardBorderColor,
           width: 1.2,
         ),
         boxShadow: [

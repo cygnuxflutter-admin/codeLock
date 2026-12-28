@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
+import 'package:code_lock/services/native_security.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -9,7 +10,6 @@ class ClipboardService {
   static final ClipboardService instance = ClipboardService._internal();
 
   Timer? _clearTimer;
-  String? _lastCopiedText;
 
   Future<void> copyWithAutoClear(
     BuildContext context, {
@@ -18,12 +18,18 @@ class ClipboardService {
   }) async {
     if (text.isEmpty) return;
 
-    await Clipboard.setData(ClipboardData(text: text));
-    _lastCopiedText = text;
+    final int seconds = LocalData.getAutoClearSec;
+    final isNative = await _native('copySecret', {
+      'text': text,
+      'seconds': seconds,
+    });
+    if (!isNative) await Clipboard.setData(ClipboardData(text: text));
+
+    _clearTimer?.cancel();
+    _clearTimer = Timer(Duration(seconds: seconds), () => _clear(text));
 
     HapticFeedback.lightImpact();
-
-    final int seconds = LocalData.getAutoClearSec;
+    if (!context.mounted) return;
 
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(
@@ -79,15 +85,20 @@ class ClipboardService {
         ),
       ),
     );
-
-    _clearTimer?.cancel();
-    _clearTimer = Timer(Duration(seconds: seconds), () async {
-      try {
-        final currentData = await Clipboard.getData(Clipboard.kTextPlain);
-        if (currentData != null && currentData.text == _lastCopiedText) {
-          await Clipboard.setData(const ClipboardData(text: ''));
-        }
-      } catch (_) {}
-    });
   }
+
+  /// Android does not let an app in the background read the clipboard, so
+  /// there native code clears it without looking (SecretClipboard.kt).
+  Future<void> _clear(String text) async {
+    if (await _native('clearSecret')) return;
+    try {
+      final current = await Clipboard.getData(Clipboard.kTextPlain);
+      if (current?.text == text) {
+        await Clipboard.setData(const ClipboardData(text: ''));
+      }
+    } catch (_) {}
+  }
+
+  Future<bool> _native(String method, [Map<String, Object>? arguments]) async =>
+      await NativeSecurity.call<bool>(method, arguments) ?? false;
 }

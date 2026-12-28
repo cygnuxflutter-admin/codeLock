@@ -1,6 +1,7 @@
 import 'package:code_lock/custom/field_validation_helper.dart';
 import 'package:code_lock/custom/image/code_lock_image.dart';
 import 'package:code_lock/custom/password_strength_helper.dart';
+import 'package:code_lock/models/get_database/get_subcat.dart';
 import 'package:code_lock/models/get_database/get_catmain.dart';
 import 'package:code_lock/models/get_database/get_description.dart';
 import 'package:code_lock/models/get_database/get_titles.dart';
@@ -277,13 +278,56 @@ class VaultInsightsService {
   ) {
     for (final keyword in preset.matchKeywords) {
       for (final cat in categories) {
-        final name = (cat.catName ?? '').trim().toLowerCase();
-        if (name.contains(keyword)) {
+        // Whole words, so "id" does not find "Holidays".
+        final word = RegExp(
+            '(?:^|[^\\p{L}\\p{N}])${RegExp.escape(keyword)}s?(?:\$|[^\\p{L}\\p{N}])',
+            unicode: true);
+        if (word.hasMatch((cat.catName ?? '').trim().toLowerCase())) {
           return cat;
         }
       }
     }
     return null;
+  }
+
+  /// The fields a template promises that a category does not have yet.
+  static List<QuickTemplateField> missingFields(
+    QuickTemplatePreset preset,
+    List<SubCat> existing,
+  ) =>
+      preset.fields
+          .where((wanted) => !existing.any((field) => _isSameField(
+              wanted, field.subName ?? '', field.subFieldType ?? '')))
+          .toList();
+
+  static bool _isSameField(
+      QuickTemplateField wanted, String name, String type) {
+    String plain(String text) =>
+        text.toLowerCase().replaceAll(RegExp(r'[^\p{L}\p{N}]', unicode: true), '');
+    if (plain(wanted.name) == plain(name)) return true;
+    for (final isKind in [
+      FieldValidationHelper.isCardNumberField,
+      FieldValidationHelper.isBankAccountField,
+      FieldValidationHelper.isCvvField,
+      FieldValidationHelper.isPinField,
+      FieldValidationHelper.isBranchNumberField,
+      FieldValidationHelper.isIfscField,
+      FieldValidationHelper.isDocumentNumberField,
+    ]) {
+      if (isKind(wanted.name)) return isKind(name);
+    }
+    switch (wanted.fieldType) {
+      case 6: // the only date a template asks for is the expiry date
+        return type == '6' && RegExp('expir|valid').hasMatch(name.toLowerCase());
+      case 2:
+        return type == '2' && !FieldValidationHelper.isPinField(name);
+      case 5:
+      case 9:
+      case 11:
+        return type == '${wanted.fieldType}';
+      default:
+        return false;
+    }
   }
 
   /// Resolves the category image asset path for a given [imgId].
@@ -309,6 +353,26 @@ class VaultInsightsService {
     }
   }
 
+  static final RegExp _expiryName =
+      RegExp(r'expir|\bvalid(ity)?\b|\brenew(al|s)?\b|\bdue\b');
+  static final RegExp _endDateName = RegExp(
+      r'\bexp\b|\bends?\b|\b(un)?till?\b|\bup ?to\b|\bnext\b|\bmaturity\b'
+      r'|\bdeadline\b|\bwarranty\b|\buse by\b|\bbest before\b');
+  static final RegExp _pastDateName =
+      RegExp(r'\b(last|previous|valid from|start(s|ed)?)\b');
+
+  /// Whether a field name speaks of a day on which something runs out. Some
+  /// words count only for a [isDate] field.
+  static bool namesExpiry(String fieldName, {required bool isDate}) {
+    final name = fieldName.trim().toLowerCase();
+    if (_pastDateName.hasMatch(name)) return false;
+    if (_expiryName.hasMatch(name)) return true;
+    if (!isDate) return false;
+    // These words are English. A date named in another script still counts,
+    // because a missed expiry is worse than a needless one.
+    return _endDateName.hasMatch(name) || !RegExp('[a-z]').hasMatch(name);
+  }
+
   /// Checks whether a description item holds a password/PIN (and excludes 2FA secrets).
   static bool isPasswordField(DescriptionModel item) {
     final type = (item.subFieldType ?? '').trim().toLowerCase();
@@ -323,8 +387,7 @@ class VaultInsightsService {
         type == 'password' ||
         name.contains('password') ||
         name.contains('passcode') ||
-        name.contains('pin') ||
-        name.contains('mpin');
+        FieldValidationHelper.namesPin(name);
   }
 
   /// Performs a full audit across all stored encrypted description entries,
@@ -528,17 +591,7 @@ class VaultInsightsService {
       final name = (item.subName ?? '').trim().toLowerCase();
       final type = (item.subFieldType ?? '').trim();
       final isMonthly = name == monthlyDueDayField.toLowerCase();
-      final looksLikeExpiry = name.contains('expir') ||
-          name.contains('valid') ||
-          name.contains('renew') ||
-          name.contains('due');
-
-      if (!looksLikeExpiry && type != '6') continue;
-      // Ignore Issue Date / DOB unless explicitly an expiry/renewal field
-      if (!looksLikeExpiry &&
-          (name.contains('issue') || name.contains('birth') || name.contains('start'))) {
-        continue;
-      }
+      if (!isMonthly && !namesExpiry(name, isDate: type == '6')) continue;
 
       final raw = item.value?.text.trim() ?? '';
       if (raw.isEmpty) continue;

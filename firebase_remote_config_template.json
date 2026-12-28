@@ -42,25 +42,53 @@
       "description": "Global toggle for Rewarded Video Ads (Pro Themes only)",
       "valueType": "BOOLEAN"
     },
-    "interstitial_clicks_first_time_user": {
+    "ad_new_user_days": {
       "defaultValue": {
-        "value": "8"
+        "value": "2"
       },
-      "description": "Natural breaks before a possible Interstitial Ad for 1st Time Users (Launch count = 1). No interstitial is shown on the first launch.",
+      "description": "Days from the first launch in which a user counts as new",
       "valueType": "NUMBER"
     },
-    "interstitial_clicks_second_time_user": {
+    "ad_learning_user_days": {
       "defaultValue": {
-        "value": "5"
+        "value": "7"
       },
-      "description": "Natural breaks before a possible Interstitial Ad for 2nd Time Users (Launch count = 2)",
+      "description": "Up to this many days a user is still learning the app and gets the lower interstitial cap",
       "valueType": "NUMBER"
     },
-    "interstitial_clicks_third_time_user": {
+    "interstitial_breaks": {
+      "defaultValue": {
+        "value": "2"
+      },
+      "description": "Times the user leaves a record list before an interstitial may show",
+      "valueType": "NUMBER"
+    },
+    "interstitial_daily_cap_new": {
+      "defaultValue": {
+        "value": "0"
+      },
+      "description": "Most interstitials per day for a new user. 0 means none.",
+      "valueType": "NUMBER"
+    },
+    "interstitial_daily_cap_learning": {
+      "defaultValue": {
+        "value": "2"
+      },
+      "description": "Most interstitials per day for a user who is learning the app. 0 means none.",
+      "valueType": "NUMBER"
+    },
+    "interstitial_daily_cap_regular": {
       "defaultValue": {
         "value": "3"
       },
-      "description": "Natural breaks before a possible Interstitial Ad for 3rd Time & Regular Users (Launch count >= 3)",
+      "description": "Most interstitials per day for everyone else. 0 means none.",
+      "valueType": "NUMBER"
+    },
+    "app_open_daily_cap_new": {
+      "defaultValue": {
+        "value": "1"
+      },
+      "description": "Most app open ads per day for a new user. 0 means none.",
       "valueType": "NUMBER"
     },
     "interstitial_min_interval_seconds": {
@@ -70,16 +98,9 @@
       "description": "Minimum seconds between any two full-screen ads",
       "valueType": "NUMBER"
     },
-    "interstitial_daily_cap": {
-      "defaultValue": {
-        "value": "5"
-      },
-      "description": "Most interstitials per user per day",
-      "valueType": "NUMBER"
-    },
     "app_open_min_interval_minutes": {
       "defaultValue": {
-        "value": "30"
+        "value": "120"
       },
       "description": "Minimum minutes between two cold-start app open ads",
       "valueType": "NUMBER"
@@ -109,21 +130,21 @@
       "defaultValue": {
         "value": "1"
       },
-      "description": "Seconds banner ad remains unclickable after load for 1st Time User",
+      "description": "Seconds a banner stays unclickable after it loads, for new users",
       "valueType": "NUMBER"
     },
     "banner_touch_gate_tier2": {
       "defaultValue": {
         "value": "1"
       },
-      "description": "Seconds banner ad remains unclickable after load for 2nd Time User",
+      "description": "Seconds a banner stays unclickable after it loads, for users learning the app",
       "valueType": "NUMBER"
     },
     "banner_touch_gate_tier3": {
       "defaultValue": {
         "value": "1"
       },
-      "description": "Seconds banner ad remains unclickable after load for 3rd Time & Regular User",
+      "description": "Seconds a banner stays unclickable after it loads, for everyone else",
       "valueType": "NUMBER"
     },
     "android_banner_id": {
@@ -161,11 +182,18 @@
       "description": "Android AdMob Rewarded Video Ad Unit ID (Test ID by default)",
       "valueType": "STRING"
     },
+    "paid_overrides": {
+      "defaultValue": {
+        "value": "{}"
+      },
+      "description": "Settings that replace the normal ones for users who installed from a paid campaign, e.g. {\"interstitial_daily_cap_regular\":4,\"screens\":{\"theme_screen\":{\"interstitial\":{\"show\":true}}}}. Settings left out stay as for everyone else.",
+      "valueType": "JSON"
+    },
     "screen_ads_config": {
       "defaultValue": {
-        "value": "{\"screens\":{\"splash_screen\":{\"app_open\":{\"show\":true,\"timeout_seconds\":4}},\"home_screen\":{\"native\":{\"show\":true},\"banner\":{\"show\":false}},\"information_screen\":{\"native\":{\"show\":true,\"interval_count\":6},\"interstitial\":{\"show\":true},\"banner\":{\"show\":false}},\"setting_screen\":{\"native\":{\"show\":true}},\"theme_screen\":{\"banner\":{\"show\":true},\"interstitial\":{\"show\":true},\"rewarded\":{\"show\":true}},\"language_screen\":{\"native\":{\"show\":true}},\"disclaimer_screen\":{\"native\":{\"show\":true}}}}"
+        "value": "{\"screens\":{\"splash_screen\":{\"app_open\":{\"show\":true,\"timeout_seconds\":4}},\"home_screen\":{\"native\":{\"show\":true},\"banner\":{\"show\":false}},\"information_screen\":{\"native\":{\"show\":true,\"interval_count\":6},\"interstitial\":{\"show\":true},\"banner\":{\"show\":false}},\"setting_screen\":{\"native\":{\"show\":true}},\"theme_screen\":{\"banner\":{\"show\":true},\"interstitial\":{\"show\":false},\"rewarded\":{\"show\":true}},\"language_screen\":{\"native\":{\"show\":true}},\"disclaimer_screen\":{\"native\":{\"show\":true}}}}"
       },
-      "description": "Per-screen ad switches. Sensitive screens (unlock, PIN setup, viewing or editing records, backup, restore) are blocked in the app and cannot be enabled here.",
+      "description": "Per-screen ad switches. A placement may also have its own \"android_unit_id\" or \"ios_unit_id\". Sensitive screens (unlock, PIN setup, onboarding, forms, restore) are blocked in the app and cannot be enabled here.",
       "valueType": "JSON"
     },
     "force_update_config": {

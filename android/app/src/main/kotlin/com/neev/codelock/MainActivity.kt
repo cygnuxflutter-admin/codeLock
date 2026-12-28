@@ -11,6 +11,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Process
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.WindowManager
 import android.view.autofill.AutofillManager
@@ -135,6 +136,24 @@ class MainActivity: FlutterFragmentActivity() {
                     result.success(true)
                 }
                 "unlockTypes" -> result.success(unlockTypes())
+                "steadyClock" -> result.success(
+                    listOf(SystemClock.elapsedRealtime(), PasscodeTries.bootCount(this))
+                )
+                "copySecret" -> {
+                    SecretClipboard.copy(
+                        this,
+                        call.argument<String>("text").orEmpty(),
+                        call.argument<Number>("seconds")?.toLong() ?: 30L
+                    )
+                    result.success(true)
+                }
+                "clearSecret" -> {
+                    SecretClipboard.clear(this)
+                    result.success(true)
+                }
+                "installReferrer" -> InstallSource.read(this) { text ->
+                    runOnUiThread { result.success(text) }
+                }
                 "takeTimeAway" -> result.success(AppVisibility.takeTimeAway())
                 "hasVaultKey" -> result.success(VaultKeyStore.exists(this))
                 "loadVaultKey" -> {

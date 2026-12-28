@@ -6,7 +6,6 @@ import 'ad_service.dart';
 import 'ad_logger.dart';
 import 'ad_unit_validator.dart';
 import 'analytics_service.dart';
-import 'app_open_manager.dart';
 import 'remote_config_service.dart';
 
 /// Shows an interstitial when the user leaves a non-sensitive screen, and only
@@ -21,14 +20,12 @@ class InterstitialAdManager {
   InterstitialAd? _cachedInterstitial;
   DateTime? _loadedAt;
   bool _isLoading = false;
-  DateTime? _lastInterstitialDismissed;
   int _breakCount = 0;
 
   @visibleForTesting
   DateTime Function() nowProvider = DateTime.now;
 
   int get breakCount => _breakCount;
-  DateTime? get lastInterstitialDismissed => _lastInterstitialDismissed;
 
   bool get isCached {
     final loadedAt = _loadedAt;
@@ -38,24 +35,40 @@ class InterstitialAdManager {
     return false;
   }
 
-  /// Tier 1: first launch. Tier 2: second launch. Tier 3: everyone else.
+  /// By days since the first launch, not by launches: somebody can open the app
+  /// three times in the first hour. Tier 1: new. Tier 2: learning the app.
+  /// Tier 3: everyone else.
   int get userTier {
-    final launches = LocalData.getAppLaunchCount;
-    if (launches <= 1) return 1;
-    if (launches == 2) return 2;
+    final day = LocalData.daysSinceFirstLaunch(nowProvider());
+    if (day < RemoteConfigService.instance.newUserDays) return 1;
+    if (day < RemoteConfigService.instance.learningUserDays) return 2;
     return 3;
   }
 
   /// Natural breaks needed before an interstitial is considered.
-  int get targetClicks {
+  int get targetClicks => RemoteConfigService.instance.interstitialBreaks;
+
+  /// Most interstitials today. New users get none unless Remote Config says so.
+  int get dailyCap {
     switch (userTier) {
       case 1:
-        return RemoteConfigService.instance.interstitialTargetTier1;
+        return RemoteConfigService.instance.interstitialCapNew;
       case 2:
-        return RemoteConfigService.instance.interstitialTargetTier2;
+        return RemoteConfigService.instance.interstitialCapLearning;
       default:
-        return RemoteConfigService.instance.interstitialTargetTier3;
+        return RemoteConfigService.instance.interstitialCapRegular;
     }
+  }
+
+  /// Whether the minimum gap since the last full-screen ad of any kind is over.
+  bool get isGapOver {
+    final last = LocalData.getLastFullScreenAdTimestamp;
+    if (last <= 0) return true;
+    final elapsed =
+        nowProvider().difference(DateTime.fromMillisecondsSinceEpoch(last));
+    return elapsed.isNegative ||
+        elapsed.inSeconds >=
+            RemoteConfigService.instance.interstitialMinIntervalSeconds;
   }
 
   bool _isPlacementAvailable(String screenName) =>
@@ -63,22 +76,10 @@ class InterstitialAdManager {
       AdUnitValidator.isAllowedAdUnitIdForBuild(
           RemoteConfigService.instance.interstitialAdUnitId);
 
-  /// False during the first launch, inside the minimum gap after any
-  /// full-screen ad, and once the daily limit is used up.
-  bool get isWithinFrequencyLimits {
-    if (userTier == 1) return false;
-    final now = nowProvider();
-    final gap = Duration(
-        seconds: RemoteConfigService.instance.interstitialMinIntervalSeconds);
-    for (final last in [
-      _lastInterstitialDismissed,
-      AppOpenManager.instance.lastAdDismissed,
-    ]) {
-      if (last != null && now.difference(last) < gap) return false;
-    }
-    return LocalData.getInterstitialCountFor(now) <
-        RemoteConfigService.instance.interstitialDailyCap;
-  }
+  /// False for a new user, inside the minimum gap after any full-screen ad, and
+  /// once the daily limit is used up.
+  bool get isWithinFrequencyLimits =>
+      isGapOver && LocalData.getInterstitialCountFor(nowProvider()) < dailyCap;
 
   /// Call when the user leaves [screenName]. [onProceed] runs exactly once:
   /// straight away, or after the ad closes.
@@ -160,6 +161,8 @@ class InterstitialAdManager {
       onProceed();
     }
 
+    ad.onPaidEvent = AnalyticsService.instance
+        .paidEventLogger(adType: 'interstitial', screenName: screenName);
     ad.fullScreenContentCallback = FullScreenContentCallback(
       onAdShowedFullScreenContent: (_) {
         shownAt = DateTime.now();
@@ -181,7 +184,8 @@ class InterstitialAdManager {
             adType: 'interstitial', unitId: unitId, screenName: screenName);
       },
       onAdDismissedFullScreenContent: (ad) {
-        _lastInterstitialDismissed = nowProvider();
+        LocalData.setLastFullScreenAdTimestamp(
+            nowProvider().millisecondsSinceEpoch);
         if (Get.isRegistered<AdService>()) AdService.to.markAdDismissed();
         LocalData.markAdDismissed();
         final viewDuration =
@@ -223,7 +227,6 @@ class InterstitialAdManager {
     _cachedInterstitial = null;
     _loadedAt = null;
     _isLoading = false;
-    _lastInterstitialDismissed = null;
     _breakCount = 0;
     nowProvider = DateTime.now;
   }

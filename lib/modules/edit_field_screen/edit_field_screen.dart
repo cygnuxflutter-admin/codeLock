@@ -18,7 +18,6 @@ import 'package:code_lock/widget/code_lock_tetxtfield.dart';
 import 'package:code_lock/widget/code_lock_text.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:code_lock/widget/field_look.dart';
-import 'package:code_lock/widget/code_lock_banner_ad.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'edit_field_screen_controller.dart';
@@ -81,10 +80,6 @@ class _EditFieldScreenState extends State<EditFieldScreen> {
           fontsize: 20,
           fontWeight: FontWeight.bold,
         ),
-      ),
-      bottomNavigationBar: const SafeArea(
-        top: false,
-        child: CodeLockBannerAd(screenName: 'edit_field_screen'),
       ),
       body: Container(
         width: double.infinity,

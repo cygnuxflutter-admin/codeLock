@@ -1,9 +1,8 @@
 /// Decides where ads may ever appear, independent of Remote Config.
 ///
 /// Remote Config can switch an allowed placement off, but it can never switch
-/// a blocked one on. Anything that authenticates the user or moves vault data
-/// (restore) stays ad free. Record screens may show a banner, kept away from
-/// the keyboard by [CodeLockBannerAd].
+/// a blocked one on. Anything that authenticates the user, moves vault data
+/// (restore) or asks for typing stays ad free.
 class AdPlacementPolicy {
   AdPlacementPolicy._();
 
@@ -14,20 +13,25 @@ class AdPlacementPolicy {
     'exit_dialog',
     // Authentication
     'start_screen',
+    'onboarding_screen',
     'master_password_screen',
     'change_codelock_screen',
     // Moving vault data
     'restore_screen',
+    // Forms. The keyboard hides a banner here, so it would earn little and
+    // stand close to Save.
+    'info_add_value_screen',
+    'field_screen',
+    'edit_field_screen',
   };
 
   /// Leaving one of these screens is a natural break, so it may be followed by
-  /// an interstitial.
+  /// an interstitial. A record itself is not one: the user may have just copied
+  /// a password and be in a hurry. The theme screen is off until Remote Config
+  /// turns it on.
   static const Set<String> interstitialScreens = <String>{
     'information_screen',
     'theme_screen',
-    'description_screen',
-    'setting_screen',
-    'safety_tools_screen',
   };
 
   /// Rewarded video is only offered for optional extras.

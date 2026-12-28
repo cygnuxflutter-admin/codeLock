@@ -289,7 +289,8 @@ class ThemeController extends GetxController with WidgetsBindingObserver {
     final rem = proThemesRemaining;
     if (rem <= Duration.zero) return '';
     if (rem.inDays >= 1) {
-      return '${rem.inDays}d left';
+      // Rounded up, so a fresh 7 day unlock reads 7d and not 6d.
+      return '${(rem.inMinutes / Duration.minutesPerDay).ceil()}d left';
     }
     final hours = math.max(1, rem.inHours);
     return '${hours}h left';

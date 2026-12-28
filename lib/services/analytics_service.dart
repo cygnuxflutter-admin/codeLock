@@ -2,8 +2,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:get/get.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart'
+    show OnPaidEventCallback;
 import '../preferences/shared_pref.dart';
 import 'ad_logger.dart';
+import 'install_source.dart';
+import 'interstitial_ad_manager.dart';
 
 /// Centralized Firebase Analytics Service
 /// Tracks:
@@ -50,6 +54,8 @@ class AnalyticsService extends GetxService {
         Get.put<AnalyticsService>(this);
       }
 
+      unawaited(_reportInstallSource());
+
       // 1. Process User Retention & Return Session
       await _trackUserSession();
 
@@ -59,6 +65,17 @@ class AnalyticsService extends GetxService {
       AdLogger.logInfo("Firebase Analytics initialized successfully.");
     } catch (e) {
       debugPrint('[ANALYTICS] Initialization failed: $e');
+    }
+  }
+
+  /// Lets Firebase reports compare paid with organic users.
+  Future<void> _reportInstallSource() async {
+    try {
+      final source = await InstallSource.load();
+      if (source.isEmpty) return;
+      await _analytics.setUserProperty(name: 'install_source', value: source);
+    } catch (e) {
+      debugPrint('[ANALYTICS] Error reporting install source: $e');
     }
   }
 
@@ -102,8 +119,8 @@ class AnalyticsService extends GetxService {
 
       await LocalData.setLastSessionTimestamp(nowMillis);
 
-      // User Tier (Tier 1: 1st launch, Tier 2: 2nd launch, Tier 3: 3rd+ launch)
-      int userTier = launchCount <= 1 ? 1 : (launchCount == 2 ? 2 : 3);
+      // The same groups that decide how many ads a user sees.
+      final int userTier = InterstitialAdManager.instance.userTier;
 
       // Set Firebase User Properties for audience segmentation
       await _analytics.setUserProperty(name: 'user_tier', value: 'tier_$userTier');
@@ -299,6 +316,35 @@ class AnalyticsService extends GetxService {
     } catch (e) {
       debugPrint('[ANALYTICS] Error logAdImpression: $e');
     }
+  }
+
+  /// Records what AdMob estimates an ad view earned, by screen and format.
+  ///
+  /// The event has its own name: Firebase already counts `ad_impression` revenue
+  /// itself once AdMob is linked, and must not count it twice.
+  OnPaidEventCallback paidEventLogger({
+    required String adType,
+    String? screenName,
+  }) {
+    final screen = screenName ?? _currentScreen;
+    return (ad, valueMicros, precision, currencyCode) async {
+      try {
+        await _analytics.logEvent(
+          name: 'ad_paid_custom',
+          parameters: {
+            'ad_type': adType,
+            'ad_unit_id': ad.adUnitId,
+            'screen_name': screen,
+            'ad_value': valueMicros / 1000000,
+            'ad_currency': currencyCode,
+            'precision': precision.name,
+            'user_tier': InterstitialAdManager.instance.userTier,
+          },
+        );
+      } catch (e) {
+        debugPrint('[ANALYTICS] Error logging ad revenue: $e');
+      }
+    };
   }
 
   /// Log when user clicks on an ad

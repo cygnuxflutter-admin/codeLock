@@ -7,6 +7,7 @@ import 'ad_consent_service.dart';
 import 'ad_logger.dart';
 import 'ad_placement_policy.dart';
 import 'ad_unit_validator.dart';
+import 'install_source.dart';
 
 class RemoteConfigService {
   RemoteConfigService._internal();
@@ -32,12 +33,18 @@ class RemoteConfigService {
   static const String keyForegroundAppOpen = 'foreground_app_open';
   static const String keySplashScreenAdsManage = 'splash_screen_ads_manage';
 
-  static const String keyInterTargetTier1 = 'interstitial_target_clicks_tier1';
-  static const String keyInterTargetTier2 = 'interstitial_target_clicks_tier2';
-  static const String keyInterTargetTier3 = 'interstitial_target_clicks_tier3';
+  /// Ad rules by days since the first launch. The older keys that counted
+  /// launches (interstitial_clicks_*, interstitial_daily_cap) belong to earlier
+  /// versions of the app, so these have names of their own.
+  static const String keyNewUserDays = 'ad_new_user_days';
+  static const String keyLearningUserDays = 'ad_learning_user_days';
+  static const String keyInterBreaks = 'interstitial_breaks';
+  static const String keyInterCapNew = 'interstitial_daily_cap_new';
+  static const String keyInterCapLearning = 'interstitial_daily_cap_learning';
+  static const String keyInterCapRegular = 'interstitial_daily_cap_regular';
+  static const String keyAppOpenCapNew = 'app_open_daily_cap_new';
 
   static const String keyInterMinIntervalSec = 'interstitial_min_interval_seconds';
-  static const String keyInterDailyCap = 'interstitial_daily_cap';
   static const String keyAppOpenMinIntervalMin = 'app_open_min_interval_minutes';
 
   /// When true, the app refuses to open without internet or with an ad blocker.
@@ -60,6 +67,48 @@ class RemoteConfigService {
   static const String keyIOSRewardedId = 'ios_rewarded_id';
 
   static const String keyScreenAdsConfig = 'screen_ads_config';
+
+  /// Values that replace the normal ones for users from a paid campaign, such
+  /// as `{"interstitial_daily_cap_regular": 4, "screens": {...}}`. Whatever is
+  /// not in it stays as for everybody else.
+  static const String keyPaidOverrides = 'paid_overrides';
+
+  /// The only settings [keyPaidOverrides] can change, next to `screens`.
+  static const Set<String> _paidKeys = {
+    keyIsAdsEnabledAndroid,
+    keyIsAdsEnabledIOS,
+    keyIsBannerEnabled,
+    keyIsNativeEnabled,
+    keyIsInterstitialEnabled,
+    keyIsAppOpenEnabled,
+    keyIsRewardedEnabled,
+    keyNativeAdInterval,
+    keySplashTimeoutSec,
+    keySplashScreenAdsManage,
+    keyForegroundAppOpen,
+    keyNewUserDays,
+    keyLearningUserDays,
+    keyInterBreaks,
+    keyInterCapNew,
+    keyInterCapLearning,
+    keyInterCapRegular,
+    keyAppOpenCapNew,
+    keyInterMinIntervalSec,
+    keyAppOpenMinIntervalMin,
+    keyBannerGateTier1,
+    keyBannerGateTier2,
+    keyBannerGateTier3,
+    keyAndroidBannerId,
+    keyIOSBannerId,
+    keyAndroidInterstitialId,
+    keyIOSInterstitialId,
+    keyAndroidAppOpenId,
+    keyIOSAppOpenId,
+    keyAndroidNativeId,
+    keyIOSNativeId,
+    keyAndroidRewardedId,
+    keyIOSRewardedId,
+  };
 
   // Force Update Keys
   static const String keyForceUpdateConfig = 'force_update_config';
@@ -119,7 +168,7 @@ class RemoteConfigService {
       },
       "theme_screen": {
         "banner": {"show": true},
-        "interstitial": {"show": true},
+        "interstitial": {"show": false},
         "rewarded": {"show": true}
       },
       "language_screen": {
@@ -131,7 +180,14 @@ class RemoteConfigService {
     }
   };
 
-  Map<String, dynamic> _screenAdsConfig = {};
+  Map<String, dynamic> _normalScreens = {};
+
+  /// [_normalScreens] with the `screens` of [keyPaidOverrides] laid over them.
+  Map<String, dynamic> _paidScreens = {};
+  Map<String, String> _paidValues = {};
+
+  Map<String, dynamic> get _screenAdsConfig =>
+      InstallSource.isPaid ? _paidScreens : _normalScreens;
   Map<String, dynamic> get screenAdsConfig => _screenAdsConfig;
 
   // Standard Google AdMob Test IDs (Zero breakages if live IDs not yet deployed)
@@ -161,7 +217,7 @@ class RemoteConfigService {
         keyIsAppOpenEnabled: true,
         keyIsRewardedEnabled: true,
         keyNativeAdInterval: 2,
-        keySplashTimeoutSec: 5,
+        keySplashTimeoutSec: 4,
         keySplashScreenAdsManage: 1,
         keyForegroundAppOpen: jsonEncode({
           "enabled": true,
@@ -170,16 +226,17 @@ class RemoteConfigService {
           "suppress_on_ad_click": true,
           "suppress_on_intent": true
         }),
-        keyInterTargetTier1: 8,
-        keyInterTargetTier2: 5,
-        keyInterTargetTier3: 3,
-        'interstitial_clicks_first_time_user': 8,
-        'interstitial_clicks_second_time_user': 5,
-        'interstitial_clicks_third_time_user': 3,
+        keyNewUserDays: 2,
+        keyLearningUserDays: 7,
+        keyInterBreaks: 2,
+        keyInterCapNew: 0,
+        keyInterCapLearning: 2,
+        keyInterCapRegular: 3,
+        keyAppOpenCapNew: 1,
         keyInterMinIntervalSec: 180,
-        keyInterDailyCap: 5,
-        keyAppOpenMinIntervalMin: 30,
+        keyAppOpenMinIntervalMin: 120,
         keyRequireInternetAndAds: false,
+        keyPaidOverrides: '{}',
         keyBannerGateTier1: 1,
         keyBannerGateTier2: 1,
         keyBannerGateTier3: 1,
@@ -249,6 +306,7 @@ class RemoteConfigService {
         try {
           final all = _remoteConfig.getAll();
           for (final entry in all.entries) {
+            if (entry.key == keyPaidOverrides) continue;
             final val = entry.value.asString().trim();
             if (val.startsWith('{') && val.contains('is_ads_enabled_android')) {
               raw = val;
@@ -293,7 +351,7 @@ class RemoteConfigService {
   @visibleForTesting
   void clearFallbackForTesting() {
     _fallbackJsonParams.clear();
-    _screenAdsConfig = Map<String, dynamic>.from(defaultScreenAdsConfig['screens']);
+    _parseScreenAdsConfig();
     _forceUpdateConfig.clear();
   }
 
@@ -333,7 +391,13 @@ class RemoteConfigService {
     return defaultValue;
   }
 
-  String? _getFallbackValue(String key) {
+  String? _getFallbackValue(String key) =>
+      _paidValue(key) ?? _getNormalFallbackValue(key);
+
+  String? _paidValue(String key) =>
+      InstallSource.isPaid ? _paidValues[key] : null;
+
+  String? _getNormalFallbackValue(String key) {
     if (_fallbackJsonParams.containsKey(key)) {
       final item = _fallbackJsonParams[key];
       if (item is Map<String, dynamic> && item['defaultValue'] != null) {
@@ -362,6 +426,51 @@ class RemoteConfigService {
   }
 
   void _parseScreenAdsConfig() {
+    _parseNormalScreens();
+    _parsePaidOverrides();
+  }
+
+  void _parsePaidOverrides() {
+    _paidValues = {};
+    _paidScreens = _normalScreens;
+    try {
+      final raw = _getStringConfig(keyPaidOverrides).trim();
+      if (raw.isEmpty) return;
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map<String, dynamic>) return;
+      for (final entry in decoded.entries) {
+        final value = entry.value;
+        if (entry.key == 'screens') {
+          if (value is Map<String, dynamic>) {
+            _paidScreens = _mergeMaps(_normalScreens, value);
+          }
+        } else if (!_paidKeys.contains(entry.key)) {
+          debugPrint('[RemoteConfigService] paid_overrides cannot change '
+              '"${entry.key}"');
+        } else if (value != null) {
+          _paidValues[entry.key] = value is String ? value : jsonEncode(value);
+        }
+      }
+    } catch (e) {
+      debugPrint('[RemoteConfigService] Error parsing paid_overrides JSON: $e');
+    }
+  }
+
+  static Map<String, dynamic> _mergeMaps(
+      Map<String, dynamic> base, Map<String, dynamic> changes) {
+    final merged = Map<String, dynamic>.from(base);
+    for (final entry in changes.entries) {
+      final old = merged[entry.key];
+      final value = entry.value;
+      merged[entry.key] = old is Map<String, dynamic> &&
+              value is Map<String, dynamic>
+          ? _mergeMaps(old, value)
+          : value;
+    }
+    return merged;
+  }
+
+  void _parseNormalScreens() {
     try {
       String raw = (_getFallbackValue(keyScreenAdsConfig) ?? '').trim();
       if (raw.isEmpty) {
@@ -373,9 +482,9 @@ class RemoteConfigService {
         final decoded = jsonDecode(raw);
         if (decoded is Map<String, dynamic>) {
           if (decoded['screens'] is Map<String, dynamic>) {
-            _screenAdsConfig = Map<String, dynamic>.from(decoded['screens']);
+            _normalScreens = Map<String, dynamic>.from(decoded['screens']);
           } else {
-            _screenAdsConfig = Map<String, dynamic>.from(decoded);
+            _normalScreens = Map<String, dynamic>.from(decoded);
           }
           return;
         }
@@ -384,7 +493,7 @@ class RemoteConfigService {
       debugPrint('[RemoteConfigService] Error parsing screen ads JSON: $e');
     }
     // Fallback to defaults
-    _screenAdsConfig = Map<String, dynamic>.from(defaultScreenAdsConfig['screens']);
+    _normalScreens = Map<String, dynamic>.from(defaultScreenAdsConfig['screens']);
   }
 
   // Getters with platform awareness & test fallbacks
@@ -428,54 +537,36 @@ class RemoteConfigService {
   }
 
   int get nativeAdInterval => _getIntConfig(keyNativeAdInterval, defaultValue: 2);
-  int get splashTimeoutSeconds => _getIntConfig(keySplashTimeoutSec, defaultValue: 5);
-  int get splashScreenAdsManage => _getIntConfig(keySplashScreenAdsManage, defaultValue: 1);
+  int get splashTimeoutSeconds => _getIntConfig(keySplashTimeoutSec, defaultValue: 4);
+  int get splashScreenAdsManage => _getLimit(keySplashScreenAdsManage, 1);
   int get interstitialMinIntervalSeconds =>
       _getIntConfig(keyInterMinIntervalSec, defaultValue: 180);
-  int get interstitialDailyCap => _getIntConfig(keyInterDailyCap, defaultValue: 5);
+
+  /// Like [_getIntConfig], but 0 is a real value: it switches something off.
+  int _getLimit(String key, int defaultValue) {
+    final value = int.tryParse(_getStringConfig(key).trim());
+    return value == null || value < 0 ? defaultValue : value;
+  }
+
+  /// Days from the first launch in which a user counts as new, and up to which
+  /// they are still learning the app.
+  int get newUserDays => _getLimit(keyNewUserDays, 2);
+  int get learningUserDays => _getLimit(keyLearningUserDays, 7);
+
+  /// Natural breaks before an interstitial is considered. Never below 2: AdMob
+  /// asks for at most one interstitial after every two actions of the user.
+  int get interstitialBreaks {
+    final breaks = _getIntConfig(keyInterBreaks, defaultValue: 2);
+    return breaks < 2 ? 2 : breaks;
+  }
+  int get interstitialCapNew => _getLimit(keyInterCapNew, 0);
+  int get interstitialCapLearning => _getLimit(keyInterCapLearning, 2);
+  int get interstitialCapRegular => _getLimit(keyInterCapRegular, 3);
+  int get appOpenCapNew => _getLimit(keyAppOpenCapNew, 1);
   int get appOpenMinIntervalMinutes =>
-      _getIntConfig(keyAppOpenMinIntervalMin, defaultValue: 30);
+      _getIntConfig(keyAppOpenMinIntervalMin, defaultValue: 120);
   bool get requireInternetAndAds =>
       _getBoolConfig(keyRequireInternetAndAds, defaultValue: false);
-
-  int get interstitialTargetTier1 {
-    final fb = _getFallbackValue('interstitial_clicks_first_time_user') ??
-        _getFallbackValue(keyInterTargetTier1);
-    if (fb != null && int.tryParse(fb) != null) return int.parse(fb);
-    try {
-      int val = _remoteConfig.getInt('interstitial_clicks_first_time_user');
-      if (val > 0) return val;
-      val = _remoteConfig.getInt(keyInterTargetTier1);
-      if (val > 0) return val;
-    } catch (_) {}
-    return 8;
-  }
-
-  int get interstitialTargetTier2 {
-    final fb = _getFallbackValue('interstitial_clicks_second_time_user') ??
-        _getFallbackValue(keyInterTargetTier2);
-    if (fb != null && int.tryParse(fb) != null) return int.parse(fb);
-    try {
-      int val = _remoteConfig.getInt('interstitial_clicks_second_time_user');
-      if (val > 0) return val;
-      val = _remoteConfig.getInt(keyInterTargetTier2);
-      if (val > 0) return val;
-    } catch (_) {}
-    return 5;
-  }
-
-  int get interstitialTargetTier3 {
-    final fb = _getFallbackValue('interstitial_clicks_third_time_user') ??
-        _getFallbackValue(keyInterTargetTier3);
-    if (fb != null && int.tryParse(fb) != null) return int.parse(fb);
-    try {
-      int val = _remoteConfig.getInt('interstitial_clicks_third_time_user');
-      if (val > 0) return val;
-      val = _remoteConfig.getInt(keyInterTargetTier3);
-      if (val > 0) return val;
-    } catch (_) {}
-    return 3;
-  }
 
   int get bannerGateTier1 => _getIntConfig(keyBannerGateTier1, defaultValue: 1);
   int get bannerGateTier2 => _getIntConfig(keyBannerGateTier2, defaultValue: 1);
@@ -483,6 +574,12 @@ class RemoteConfigService {
 
   /// Raw JSON string for `foreground_app_open` from Remote Config or fallback template.
   String getForegroundAppOpenConfigRaw() {
+    // The ad unit in it would win over one that paid users have of their own.
+    final paidUnitKey = Platform.isIOS ? keyIOSAppOpenId : keyAndroidAppOpenId;
+    if (_paidValue(paidUnitKey) != null &&
+        _paidValue(keyForegroundAppOpen) == null) {
+      return '';
+    }
     return _getStringConfig(keyForegroundAppOpen);
   }
 
@@ -498,6 +595,12 @@ class RemoteConfigService {
     }
 
     final key = Platform.isIOS ? iosKey : androidKey;
+    final paidId = AdUnitValidator.resolveLiveAdUnitId(
+      (_paidValue(key) ?? '').trim(),
+      adFormat: adFormat,
+      configKey: key,
+    );
+    if (paidId.isNotEmpty) return paidId;
     String remoteId = '';
     try {
       remoteId = _remoteConfig.getString(key).trim();
@@ -512,7 +615,7 @@ class RemoteConfigService {
       return validatedRemote;
     }
 
-    final fallbackId = (_getFallbackValue(key) ?? '').trim();
+    final fallbackId = (_getNormalFallbackValue(key) ?? '').trim();
     return AdUnitValidator.resolveLiveAdUnitId(
       fallbackId,
       adFormat: adFormat,
@@ -596,7 +699,28 @@ class RemoteConfigService {
       }
     }
 
+    // A full-screen ad needs an explicit yes on any screen but the record list.
+    if (adType.toLowerCase() == 'interstitial') {
+      return screenName == 'information_screen';
+    }
     return true; // Default to true if not explicitly disabled for this screen
+  }
+
+  /// The ad unit that Remote Config gives this one placement, as
+  /// `android_unit_id` or `ios_unit_id` in `screen_ads_config`, so AdMob can
+  /// report every placement apart. Empty means the shared unit is used, as in
+  /// debug builds, which only show test ads.
+  String screenAdUnitId(String? screenName, String adType) {
+    if (!AdUnitValidator.isReleaseBuild) return '';
+    final screen = _screenAdsConfig[screenName];
+    final ad = screen is Map ? screen[adType] : null;
+    if (ad is! Map) return '';
+    final key = Platform.isIOS ? 'ios_unit_id' : 'android_unit_id';
+    return AdUnitValidator.resolveLiveAdUnitId(
+      ad[key]?.toString(),
+      adFormat: adType.toUpperCase(),
+      configKey: '$screenName.$key',
+    );
   }
 
   /// Checks whether rewarded ads are enabled globally, for [screenName],

@@ -60,6 +60,8 @@ dependencies:
   firebase_crashlytics: ^3.3.1
   logger: ^2.8.0
   encrypt: ^5.0.3
+  crypto: ^3.0.3
+  pointycastle: ^3.9.1
   firebase_remote_config: ^4.3.0
   google_mobile_ads: ^8.0.0
   package_info_plus: ^9.0.1

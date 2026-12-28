@@ -97,11 +97,24 @@ class FieldValidationHelper {
   static bool isPinField(String? name) {
     if (name == null) return false;
     final n = name.trim().toLowerCase();
-    return n == 'pin' ||
-        n.contains('atm pin') ||
-        n.contains('mpin') ||
-        n.contains('card pin') ||
-        n.contains('security pin');
+    return n == 'pin' || _knownPin.hasMatch(n);
+  }
+
+  // Whole words, so "Camping" is not an MPIN.
+  static final RegExp _knownPin =
+      RegExp('(?<![a-z])(mpin|(atm|card|security) pin)(s|code)?(?![a-z])');
+
+  static final RegExp _pinWord = RegExp(
+      '(?<![a-z])(atm|upi|card|sim|login|security|[mt])?pin(s|code)?(?![a-z])');
+
+  static final RegExp _postalPin =
+      RegExp(r'^((area|postal|home|office|address|city) )?pin[ -]?code$');
+
+  /// Whether a name speaks of any secret PIN. "Shipping" does not, and an
+  /// Indian postal PIN code is no secret.
+  static bool namesPin(String? name) {
+    final n = (name ?? '').trim().toLowerCase();
+    return _pinWord.hasMatch(n) && !_postalPin.hasMatch(n);
   }
 
   /// Check if the field is a Branch Number / Routing Number / Sort Code
@@ -116,13 +129,26 @@ class FieldValidationHelper {
         n.contains('sort code');
   }
 
+  /// A password may hold any character, whatever its field is called: "Email
+  /// Password" is not an email address. Only a PIN keeps its rules.
+  static bool isFreeSecret(String? name, String? fieldType) {
+    if (isPinField(name)) return false;
+    final n = (name ?? '').toLowerCase();
+    return fieldType == '2' ||
+        n.contains('password') ||
+        n.contains('passcode') ||
+        n.contains('passphrase');
+  }
+
+  /// SWIFT (BIC) codes have 8 or 11 characters, IFSC codes always 11.
+  static bool isSwiftField(String? name) =>
+      RegExp(r'\b(swift|bic)\b').hasMatch((name ?? '').toLowerCase());
+
   /// Check if the field is an IFSC / SWIFT Code
   static bool isIfscField(String? name) {
     if (name == null) return false;
     final n = name.trim().toLowerCase();
-    return n.contains('ifsc') ||
-        n.contains('swift') ||
-        n.contains('bic');
+    return n.contains('ifsc') || isSwiftField(n);
   }
 
   /// Check if the field is an Engine Number, Chassis Number, or VIN field
@@ -197,11 +223,14 @@ class FieldValidationHelper {
   /// Check if the field is a Phone / Mobile Number
   static bool isPhoneField(String? name, String? fieldType) {
     if (name != null) {
+      // A text field called "Contact Name" or "Mobile Plan" is not a number.
+      final canBePhone = fieldType == null ||
+          fieldType.isEmpty ||
+          fieldType == '0' ||
+          fieldType == '4';
       final n = name.trim().toLowerCase();
-      if (n.contains('phone') ||
-          n.contains('mobile') ||
-          n.contains('contact') ||
-          n.contains('cell')) {
+      if (canBePhone &&
+          RegExp(r'phone|mobile|contact|\bcell\b').hasMatch(n)) {
         return true;
       }
       if (isEngineNumberField(name) ||
@@ -306,6 +335,7 @@ class FieldValidationHelper {
     String? fieldType, {
     String? fieldName,
   }) {
+    if (isFreeSecret(fieldName, fieldType)) return TextCapitalization.none;
     if (isIfscField(fieldName) ||
         isEngineNumberField(fieldName) ||
         isLicensePlateField(fieldName) ||
@@ -320,6 +350,7 @@ class FieldValidationHelper {
 
   /// Get the appropriate keyboard type based on field type and field name
   static TextInputType getKeyboardType(String? fieldType, {String? fieldName}) {
+    if (isFreeSecret(fieldName, fieldType)) return TextInputType.text;
     if (isCardNumberField(fieldName)) {
       return TextInputType.number;
     }
@@ -376,6 +407,7 @@ class FieldValidationHelper {
 
   /// Get appropriate InputFormatters to strictly enforce valid characters
   static List<TextInputFormatter>? getInputFormatters(String? fieldType, {String? fieldName}) {
+    if (isFreeSecret(fieldName, fieldType)) return null;
     if (isCardNumberField(fieldName)) {
       return [
         FilteringTextInputFormatter.digitsOnly,
@@ -468,6 +500,7 @@ class FieldValidationHelper {
 
   /// Get maximum allowed length for field
   static int? getMaxLength(String? fieldType, {String? fieldName}) {
+    if (isFreeSecret(fieldName, fieldType)) return null;
     if (isCardNumberField(fieldName)) return 19;
     if (isBankAccountField(fieldName)) return 18;
     if (isCvvField(fieldName)) return 4;
@@ -499,6 +532,8 @@ class FieldValidationHelper {
         }
         return null;
       }
+
+      if (isFreeSecret(name, fieldType)) return null;
 
       // 2. Field-specific validations
       if (isCardNumberField(name)) {
@@ -535,7 +570,11 @@ class FieldValidationHelper {
           return "Branch number must contain only numbers";
         }
       } else if (isIfscField(name)) {
-        if (text.length != 11) {
+        if (isSwiftField(name)) {
+          if (text.length != 8 && text.length != 11) {
+            return "SWIFT/BIC must be 8 or 11 characters (e.g. SBININBB)";
+          }
+        } else if (text.length != 11) {
           return "IFSC must be 11 characters (e.g. SBIN0001234)";
         }
       } else if (isEngineNumberField(name)) {
@@ -580,7 +619,8 @@ class FieldValidationHelper {
           return "Enter a valid phone number (7-15 digits)";
         }
       } else if (isEmailField(name, fieldType)) {
-        final emailRegex = RegExp(r'^[\w\.\-]+@[\w\-]+(\.[\w\-]+)+$');
+        final emailRegex = RegExp(
+            r"^[\w.!#$%&'*+/=?^`{|}~-]+@[\w\-]+(\.[\w\-]+)+$");
         if (!emailRegex.hasMatch(text)) {
           return "Enter a valid email address";
         }

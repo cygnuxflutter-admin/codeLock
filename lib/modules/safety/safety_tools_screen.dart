@@ -10,7 +10,6 @@ import 'package:code_lock/modules/safety/simple_mode.dart';
 import 'package:code_lock/services/backup_test_service.dart';
 import 'package:code_lock/widget/code_lock_banner_ad.dart';
 import 'package:code_lock/widget/code_lock_settingbutton.dart';
-import 'package:code_lock/widget/natural_break_scope.dart';
 import 'package:code_lock/widget/settings_group.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -53,9 +52,7 @@ class _SafetyToolsScreenState extends State<SafetyToolsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return NaturalBreakScope(
-      screenName: 'safety_tools_screen',
-      child: SettingsScaffold(
+    return SettingsScaffold(
       title: 'Safety tools',
       onBack: () {
         detectOnTap();
@@ -131,7 +128,6 @@ class _SafetyToolsScreenState extends State<SafetyToolsScreen> {
           ],
         ),
       ],
-      ),
     );
   }
 }
