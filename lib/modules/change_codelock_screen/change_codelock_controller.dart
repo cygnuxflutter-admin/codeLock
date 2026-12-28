@@ -1,6 +1,6 @@
-import 'package:code_lock/app_routes.dart';
 import 'package:code_lock/custom/string/code_lock_string.dart';
 import 'package:code_lock/modules/language_select/language_screen_controller.dart';
+import 'package:code_lock/modules/master_password/master_password_screen.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
 import 'package:code_lock/widget/code_lock_tost.dart';
 import 'package:flutter/cupertino.dart';
@@ -14,19 +14,68 @@ class ChangeCodeLockScreenController extends GetxController {
   TextEditingController otp4 = TextEditingController();
   TextEditingController otp5 = TextEditingController();
 
-  password(BuildContext context) {
-    if (formKeyPassword.currentState!.validate()) {
-      LocalData.setPasswordData(otp5.text);
-      CodeLockToast(context, text: "Passcode changed successfully");
-      Get.offAllNamed(AppRoutes.SettingScreen);
-    }
+  /// Whether the three passcodes show as dots.
+  final RxBool isHidden = true.obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    _forget();
   }
 
-  newPasswordToast(BuildContext context) {
-    if (formKeyPasscode.currentState!.validate()) {
-      LocalData.setPasswordData(CodeLockString.pas6);
-      CodeLockToast(context, text: "Passcode changed successfully");
-      Get.offAllNamed(AppRoutes.SettingScreen);
+  @override
+  void onClose() {
+    _forget();
+    otp3.dispose();
+    otp4.dispose();
+    otp5.dispose();
+    super.onClose();
+  }
+
+  /// These live outside the screen, so an old passcode must not stay in them.
+  void _forget() {
+    CodeLockString.pas4 = '';
+    CodeLockString.pas5 = '';
+    CodeLockString.pas6 = '';
+  }
+
+  Future<void> password(BuildContext context) async {
+    if (!formKeyPassword.currentState!.validate()) return;
+    await _change(context, old: otp3.text, updated: otp5.text);
+  }
+
+  Future<void> newPasswordToast(BuildContext context) async {
+    if (!formKeyPasscode.currentState!.validate()) return;
+    await _change(context,
+        old: CodeLockString.pas4, updated: CodeLockString.pas6);
+  }
+
+  /// Wrong tries here count together with the ones on the lock screen.
+  Future<void> _change(
+    BuildContext context, {
+    required String old,
+    required String updated,
+  }) async {
+    await LocalData.reload();
+    if (LocalData.getRemainingLockoutSeconds() > 0) {
+      await MasterPassword.ask();
+      return;
     }
+    if (old != LocalData.getPasswordData) {
+      final left = await LocalData.addFailedAttempt();
+      if (left == 0) {
+        await MasterPassword.ask();
+      } else if (context.mounted) {
+        CodeLockToast(context,
+            text: '${allLanguages!.oldpwdiswrong}. '
+                '$left ${left == 1 ? 'try' : 'tries'} left.');
+      }
+      return;
+    }
+    await LocalData.clearLockout();
+    await LocalData.setPasswordData(updated);
+    if (!context.mounted) return;
+    CodeLockToast(context, text: "Passcode changed successfully");
+    Get.back();
   }
 }

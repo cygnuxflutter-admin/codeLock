@@ -5,8 +5,7 @@ detectOnTap() {
   final SingletonTimer time = SingletonTimer();
 
   time.stopTimer();
-  time.resetTimer(LocalData.getIsSec.toInt());
-  print("-------------------------------------");
-  print("clicked by user");
-  print("-------------------------------------");
+  if (LocalData.getIsAutoLockEnabled) {
+    time.resetTimer(LocalData.getIsSec.toInt());
+  }
 }

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CodeLock</string>
+    <string name="shortcut_quick_add_short">Add Secret</string>
+    <string name="shortcut_quick_add_long">Add New Vault Secret</string>
+    <string name="shortcut_2fa_short">2FA Codes</string>
+    <string name="shortcut_2fa_long">Open Live 2FA Codes</string>
+    <string name="shortcut_quick_ids_short">Quick IDs</string>
+    <string name="shortcut_quick_ids_long">Open Quick IDs &amp; Docs</string>
+    <string name="shortcut_passgen_short">Pass Gen</string>
+    <string name="shortcut_passgen_long">Open Password Generator</string>
+    <string name="widget_description">Quick access to CodeLock secrets, live 2FA codes, and password generator</string>
+    <string name="autofill_service_label">CodeLock Autofill</string>
+    <string name="google_app_id" translatable="false">1:938034752911:android:69015b62dfb9c51aa92ffa</string>
+    <string name="gcm_defaultSenderId" translatable="false">938034752911</string>
+    <string name="default_web_client_id" translatable="false">938034752911</string>
+    <string name="project_id" translatable="false">poster-maker-neev</string>
+    <string name="google_api_key" translatable="false">AIzaSyCKHk2ha02rw-5Sx68D2CK6i7Q7TYvzOR4</string>
+    <string name="google_storage_bucket" translatable="false">poster-maker-neev.firebasestorage.app</string>
+</resources>

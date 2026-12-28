@@ -22,8 +22,10 @@ class DataBaseHelper {
 
   Future<Database> get dataBase async => _database ??= await _initDataBase();
 
-  void close(){
-    _database?.close();
+  Future<void> close() async {
+    final database = _database;
+    _database = null;
+    await database?.close();
   }
 
   Future<Database> _initDataBase() async {
@@ -39,6 +41,8 @@ class DataBaseHelper {
           data.offsetInBytes,
           data.lengthInBytes,
         );
+        // A new install has no folder yet.
+        await Directory(dirname(dataBasePath)).create(recursive: true);
         await File(dataBasePath).writeAsBytes(bytes, flush: true);
         print("Database copied successfully.");
       } else {

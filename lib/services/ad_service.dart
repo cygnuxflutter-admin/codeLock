@@ -1,229 +1,431 @@
-import 'dart:io';
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
-import 'package:firebase_remote_config/firebase_remote_config.dart';
+import '../custom/colors/code_lock_color.dart';
+import '../preferences/shared_pref.dart';
+import 'ad_consent_service.dart';
+import 'app_open_manager.dart';
+import 'interstitial_ad_manager.dart';
+import 'ad_logger.dart';
+import 'ad_unit_validator.dart';
+import 'remote_config_service.dart';
+import 'analytics_service.dart';
 
-class AdService extends GetxService with WidgetsBindingObserver {
+/// Guards Banner and Native ad widgets against firing redundant AdMob requests
+/// when users rapidly enter/exit the same screen ("back-in-back-in") or when
+/// dependency rebuilds re-trigger within a short cooldown window.
+class AdRequestGuard {
+  AdRequestGuard._();
+
+  static final AdRequestGuard instance = AdRequestGuard._();
+
+  static const Duration defaultCooldown = Duration(seconds: 15);
+
+  Duration cooldownDuration = defaultCooldown;
+  DateTime Function()? nowProviderForTesting;
+
+  final Map<String, DateTime> _lastRequestAt = <String, DateTime>{};
+
+  DateTime _now() => (nowProviderForTesting ?? DateTime.now)();
+
+  String _key(String adType, String? screenName) {
+    final normalizedScreen = (screenName ?? '').trim().toLowerCase();
+    return '${adType.toLowerCase()}:${normalizedScreen.isEmpty ? '_global' : normalizedScreen}';
+  }
+
+  /// Returns `true` and records the timestamp if [adType] for [screenName]
+  /// is allowed to issue a new AdMob request; returns `false` if still within
+  /// [cooldownDuration].
+  bool tryConsumeSlot(String adType, String? screenName) {
+    final now = _now();
+    final key = _key(adType, screenName);
+    final last = _lastRequestAt[key];
+    if (last != null && now.difference(last) < cooldownDuration) {
+      return false;
+    }
+    _lastRequestAt[key] = now;
+    return true;
+  }
+
+  /// Remaining whole cooldown seconds (at least 1 when active, 0 when clear).
+  int remainingCooldownSeconds(String adType, String? screenName) {
+    final now = _now();
+    final key = _key(adType, screenName);
+    final last = _lastRequestAt[key];
+    if (last == null) return 0;
+    final remaining = cooldownDuration - now.difference(last);
+    if (remaining <= Duration.zero) return 0;
+    return (remaining.inMilliseconds / 1000).ceil();
+  }
+
+  @visibleForTesting
+  void resetForTesting() {
+    _lastRequestAt.clear();
+    cooldownDuration = defaultCooldown;
+    nowProviderForTesting = null;
+  }
+}
+
+class AdService extends GetxService {
   static AdService get to => Get.find();
 
-  final FirebaseRemoteConfig _remoteConfig = FirebaseRemoteConfig.instance;
   final isConfigReady = false.obs;
+  final Completer<void> _ready = Completer<void>();
 
-  // Remote Config Keys
-  static const String _keyIsAdsEnabledAndroid = 'is_ads_enabled_android';
-  static const String _keyIsAdsEnabledIOS = 'is_ads_enabled_ios';
-  static const String _keyAndroidBannerId = 'android_banner_id';
-  static const String _keyIOSBannerId = 'ios_banner_id';
-  static const String _keyAndroidInterstitialId = 'android_interstitial_id';
-  static const String _keyIOSInterstitialId = 'ios_interstitial_id';
-  static const String _keyAndroidAppOpenId = 'android_app_open_id';
-  static const String _keyIOSAppOpenId = 'ios_app_open_id';
-  static const String _keyAndroidNativeId = 'android_native_id';
-  static const String _keyIOSNativeId = 'ios_native_id';
+  /// Completes once consent, the SDK and Remote Config are settled.
+  Future<void> get whenReady => _ready.future;
 
-  // Global flag to enable/disable ads from Remote Config based on platform
-  bool get isAdsEnabled {
-    if (!isConfigReady.value) return false;
-    if (Platform.isAndroid) {
-      return _remoteConfig.getBool(_keyIsAdsEnabledAndroid);
-    } else {
-      return _remoteConfig.getBool(_keyIsAdsEnabledIOS);
+  // Active state trackers
+  bool isShowingAd = false;
+  bool isIntentSuppressed = false; // Set to true during OAuth, Biometrics, Picker
+  DateTime? _lastAdDismissedTime;
+  DateTime? _nativeCircuitBreakerExpiry;
+
+  void markAdDismissed() {
+    _lastAdDismissedTime = DateTime.now();
+    SystemChrome.restoreSystemUIOverlays();
+    SystemChrome.setSystemUIOverlayStyle(
+      CodeLockColor.currentSystemUiOverlayStyle,
+    );
+    // Delay resetting isShowingAd slightly to allow Flutter lifecycle to settle
+    Future.delayed(const Duration(milliseconds: 800), () {
+      isShowingAd = false;
+    });
+  }
+
+  bool get wasAdRecentlyDismissed =>
+      _lastAdDismissedTime != null &&
+      DateTime.now().difference(_lastAdDismissedTime!).inMilliseconds < 1000;
+
+  // Managers
+  AppOpenManager get appOpenManager => AppOpenManager.instance;
+  InterstitialAdManager get interstitialManager => InterstitialAdManager.instance;
+
+  // Circuit Breaker for Native Ads (8 seconds cooldown on failure)
+  bool get isNativeCircuitBreakerActive =>
+      _nativeCircuitBreakerExpiry != null &&
+      DateTime.now().isBefore(_nativeCircuitBreakerExpiry!);
+
+  void triggerNativeCircuitBreaker() {
+    AdLogger.logWarning("NATIVE", "Circuit Breaker activated for 8s cooldown.");
+    _nativeCircuitBreakerExpiry = DateTime.now().add(const Duration(seconds: 8));
+  }
+
+  // User Tier Calculation
+  int get userTier => interstitialManager.userTier;
+
+  // Touch Gating Seconds for Banners based on User Tier
+  int get bannerTouchGatingSeconds {
+    switch (userTier) {
+      case 1:
+        return RemoteConfigService.instance.bannerGateTier1;
+      case 2:
+        return RemoteConfigService.instance.bannerGateTier2;
+      case 3:
+      default:
+        return RemoteConfigService.instance.bannerGateTier3;
     }
   }
 
-  AppOpenAd? _appOpenAd;
-  InterstitialAd? _interstitialAd;
-  bool _isShowingAd = false;
-  DateTime? _appOpenAdLoadTime;
+  // Feature Flags
+  bool get isAdsEnabled => RemoteConfigService.instance.isAdsEnabled;
+  bool get isBannerEnabled => RemoteConfigService.instance.isBannerEnabled;
+  bool get isNativeEnabled => RemoteConfigService.instance.isNativeEnabled;
+  bool get isInterstitialEnabled => RemoteConfigService.instance.isInterstitialEnabled;
+  bool get isAppOpenEnabled => RemoteConfigService.instance.isAppOpenEnabled;
+  bool get isRewardedEnabled => RemoteConfigService.instance.isRewardedEnabled;
+
+  // Ad Unit IDs
+  String get bannerAdUnitId => RemoteConfigService.instance.bannerAdUnitId;
+  String get interstitialAdUnitId => RemoteConfigService.instance.interstitialAdUnitId;
+  String get appOpenAdUnitId => RemoteConfigService.instance.appOpenAdUnitId;
+  String get nativeAdUnitId => RemoteConfigService.instance.nativeAdUnitId;
+  String get rewardedAdUnitId => RemoteConfigService.instance.rewardedAdUnitId;
 
   @override
   void onInit() {
     super.onInit();
-    WidgetsBinding.instance.addObserver(this);
-    _initRemoteConfig();
+    _initServices();
   }
 
-  Future<void> _initRemoteConfig() async {
+  Future<void> _initServices() async {
+    await LocalData.incrementAppLaunchCount();
+    // Analytics sets this too, but the ad rules must not depend on Firebase.
+    if (LocalData.getFirstLaunchTimestamp <= 0) {
+      await LocalData.setFirstLaunchTimestamp(
+          DateTime.now().millisecondsSinceEpoch);
+    }
     try {
-      await _remoteConfig.setDefaults({
-        _keyIsAdsEnabledAndroid: false,
-        _keyIsAdsEnabledIOS: false,
-        _keyAndroidBannerId: '',
-        _keyIOSBannerId: '',
-        _keyAndroidInterstitialId: '',
-        _keyIOSInterstitialId: '',
-        _keyAndroidAppOpenId: '',
-        _keyIOSAppOpenId: '',
-        _keyAndroidNativeId: '',
-        _keyIOSNativeId: '',
-      });
-      
-      await _remoteConfig.setConfigSettings(RemoteConfigSettings(
-        fetchTimeout: const Duration(seconds: 15),
-        minimumFetchInterval: Duration.zero,
-      ));
-      
-      await _remoteConfig.fetchAndActivate();
-    } catch (e) {
-      debugPrint('[AD_SERVICE] Remote Config Fetch Error: $e');
-    } finally {
+      // 1. Settle consent and Remote Config together; no ad is requested before both
+      await Future.wait([
+        AdConsentService.instance.gather(),
+        RemoteConfigService.instance.init(),
+      ]);
+      // 2. Enforce empty testDeviceIds in release builds before initializing SDK
+      if (AdUnitValidator.isReleaseBuild) {
+        await MobileAds.instance.updateRequestConfiguration(
+          RequestConfiguration(testDeviceIds: const <String>[]),
+        );
+      }
+      await MobileAds.instance.initialize();
       isConfigReady.value = true;
-      if (isAdsEnabled) {
-        loadAppOpenAd();
-        loadInterstitialAd();
-      }
+
+      AdLogger.logInfo(
+        "AdMob SDK initialized | App Launch Count: ${LocalData.getAppLaunchCount} | Tier: $userTier\n"
+        "   • AdsEnabled: $isAdsEnabled (AppOpen: $isAppOpenEnabled, Interstitial: $isInterstitialEnabled, Banner: $isBannerEnabled, Native: $isNativeEnabled, Rewarded: $isRewardedEnabled)\n"
+        "   • Target Clicks (Tier $userTier): ${interstitialManager.targetClicks} breaks | Banner Gate: ${bannerTouchGatingSeconds}s",
+      );
+
+      // 3. Only the cold-start ad is loaded up front. Interstitials load one
+      // natural break before they can be shown.
+      appOpenManager.preload();
+    } catch (e) {
+      debugPrint('[ADS_LOG] [INIT] Init error: $e');
+      isConfigReady.value = true;
     }
+    if (!_ready.isCompleted) _ready.complete();
   }
 
-  // Ad Unit IDs from Remote Config based on Platform
-  String get bannerAdUnitId {
-    return Platform.isAndroid 
-        ? _remoteConfig.getString(_keyAndroidBannerId).trim() 
-        : _remoteConfig.getString(_keyIOSBannerId).trim();
-  }
+  /// Screen-Level Helpers
+  bool isScreenAdEnabled(String? screenName, String adType) =>
+      RemoteConfigService.instance.isScreenAdEnabled(screenName, adType);
 
-  String get interstitialAdUnitId {
-    return Platform.isAndroid 
-        ? _remoteConfig.getString(_keyAndroidInterstitialId).trim() 
-        : _remoteConfig.getString(_keyIOSInterstitialId).trim();
-  }
-
-  String get appOpenAdUnitId {
-    return Platform.isAndroid 
-        ? _remoteConfig.getString(_keyAndroidAppOpenId).trim() 
-        : _remoteConfig.getString(_keyIOSAppOpenId).trim();
-  }
-
-  String get nativeAdUnitId {
-    return Platform.isAndroid 
-        ? _remoteConfig.getString(_keyAndroidNativeId).trim() 
-        : _remoteConfig.getString(_keyIOSNativeId).trim();
-  }
-
-  /// Load App Open Ad
-  void loadAppOpenAd() {
-    debugPrint('[AD_SERVICE] isAdsEnabled: $isAdsEnabled, appOpenAdUnitId: "$appOpenAdUnitId"');
-    if (!isAdsEnabled || appOpenAdUnitId.isEmpty) return;
-    
-    debugPrint('[AD_SERVICE] Loading App Open Ad with ID: $appOpenAdUnitId');
-    AppOpenAd.load(
-      adUnitId: appOpenAdUnitId,
-      orientation: AppOpenAd.orientationPortrait,
-      request: const AdRequest(),
-      adLoadCallback: AppOpenAdLoadCallback(
-        onAdLoaded: (ad) {
-          debugPrint('[AD_SERVICE] App Open Ad LOADED successfully!');
-          _appOpenAdLoadTime = DateTime.now();
-          _appOpenAd = ad;
-        },
-        onAdFailedToLoad: (error) {
-          debugPrint('[AD_SERVICE] AppOpenAd failed to load: $error');
-        },
-      ),
-    );
-  }
-
-  DateTime? _lastAppOpenAdTime;
-
-  /// Show App Open Ad
-  void showAppOpenAdIfAvailable() {
-    if (!isAdsEnabled || _isShowingAd || _appOpenAd == null) return;
-
-    // 2-Minute Time Limit (Frequency Cap)
-    if (_lastAppOpenAdTime != null) {
-      final difference = DateTime.now().difference(_lastAppOpenAdTime!);
-      if (difference.inMinutes < 2) {
-        debugPrint('[AD_SERVICE] App Open Ad skipped. (Cool-down: ${2 - difference.inMinutes} mins left)');
-        return; // Skip showing ad if less than 2 minutes have passed
+  /// Safe check used by UI screens to determine whether a rewarded ad gate
+  /// should be shown for [screenName] (and optional [placement]).
+  static bool isRewardedAdActiveFor(String screenName, {String? placement}) {
+    if (Get.isRegistered<AdService>()) {
+      if (!AdService.to.isScreenAdEnabled(screenName, 'rewarded')) {
+        return false;
       }
+      if (placement != null &&
+          placement.isNotEmpty &&
+          !RemoteConfigService.instance
+              .isRewardedPlacementEnabled(screenName, placement: placement)) {
+        return false;
+      }
+      return true;
     }
+    return RemoteConfigService.instance
+        .isRewardedPlacementEnabled(screenName, placement: placement);
+  }
 
-    if (DateTime.now().difference(_appOpenAdLoadTime!).inHours >= 4) {
-      _appOpenAd!.dispose();
-      _appOpenAd = null;
-      loadAppOpenAd();
+  int getScreenNativeInterval(String? screenName, {int fallback = 2}) =>
+      RemoteConfigService.instance.getScreenNativeInterval(screenName, fallback: fallback);
+
+  /// Leaving a non-sensitive screen: may show a preloaded interstitial, then
+  /// runs [onProceed].
+  static void onNaturalBreak({
+    required String screenName,
+    required VoidCallback onProceed,
+  }) {
+    if (!Get.isRegistered<AdService>()) {
+      onProceed();
+      return;
+    }
+    InterstitialAdManager.instance
+        .onNaturalBreak(screenName: screenName, onProceed: onProceed);
+  }
+
+  /// 100% On-Demand Rewarded Video Ad (0% preload, 8s safety timeout)
+  void showRewardedAd({
+    String? screenName,
+    required BuildContext context,
+    required VoidCallback onRewardEarned,
+    VoidCallback? onFailed,
+    String? loadingMessage,
+  }) {
+    if (!isAdsEnabled ||
+        !isRewardedEnabled ||
+        (screenName != null && !isScreenAdEnabled(screenName, 'rewarded'))) {
+      debugPrint('[ADS_LOG] [REWARDED] Rewarded ads disabled in RemoteConfig${screenName != null ? ' for $screenName' : ''}. Granting reward directly.');
+      onRewardEarned();
       return;
     }
 
-    _appOpenAd!.fullScreenContentCallback = FullScreenContentCallback(
-      onAdShowedFullScreenContent: (ad) {
-        _isShowingAd = true;
-        _lastAppOpenAdTime = DateTime.now(); // Record the time the ad was shown
-      },
-      onAdDismissedFullScreenContent: (ad) {
-        _isShowingAd = false;
-        ad.dispose();
-        _appOpenAd = null;
-        loadAppOpenAd();
-      },
-      onAdFailedToShowFullScreenContent: (ad, error) {
-        _isShowingAd = false;
-        ad.dispose();
-        _appOpenAd = null;
-        loadAppOpenAd();
-      },
-    );
-    _appOpenAd!.show();
-  }
+    final adUnitId = rewardedAdUnitId;
+    if (!AdUnitValidator.isAllowedAdUnitIdForBuild(adUnitId)) {
+      AdLogger.logWarning(
+        "REWARDED",
+        "Rewarded AdUnitId empty or blocked by release live-ad validation. Granting reward directly.",
+      );
+      onRewardEarned();
+      return;
+    }
 
-  /// Load Interstitial Ad
-  void loadInterstitialAd() {
-    if (!isAdsEnabled || interstitialAdUnitId.isEmpty) return;
+    final targetScreen = screenName ?? AnalyticsService.instance.currentScreen;
+    final loadStopwatch = AdLogger.startTimer();
+    AdLogger.logRequest("REWARDED", unitId: adUnitId);
 
-    InterstitialAd.load(
-      adUnitId: interstitialAdUnitId,
-      request: const AdRequest(),
-      adLoadCallback: InterstitialAdLoadCallback(
-        onAdLoaded: (ad) => _interstitialAd = ad,
-        onAdFailedToLoad: (error) => _interstitialAd = null,
+    bool isFinished = false;
+    bool hasEarnedReward = false;
+    bool wasClicked = false;
+    DateTime? adShowStartTime;
+
+    // Own the route so closing the loader can never pop a different screen.
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final loaderRoute = DialogRoute<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => PopScope(
+        canPop: false,
+        child: Dialog(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 22),
+          decoration: BoxDecoration(
+            color: CodeLockColor.isDark ? const Color(0xFF131B2E) : Colors.white,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: CodeLockColor.glassBorder, width: 1.2),
+                      ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircularProgressIndicator(
+                strokeWidth: 3,
+                color: CodeLockColor.accentVibrant,
+              ),
+              const SizedBox(height: 18),
+              Text(
+                loadingMessage ?? "Loading your video...",
+                style: TextStyle(
+                  color: CodeLockColor.white,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
+        ),
       ),
     );
-  }
+    navigator.push(loaderRoute);
 
-  int _interstitialClickCount = 0;
-
-  /// Show Interstitial Ad
-  void showInterstitialAd() {
-    if (!isAdsEnabled) return;
-
-    _interstitialClickCount++;
-    if (_interstitialClickCount < 3) {
-      return; // Skip showing ad on 1st and 2nd save
+    void closeDialogSafely() {
+      if (loaderRoute.isActive) navigator.removeRoute(loaderRoute);
     }
 
-    // Reset counter for next time
-    _interstitialClickCount = 0;
+    // 8-second Safety Timeout
+    Timer timeoutTimer = Timer(const Duration(seconds: 8), () {
+      if (!isFinished) {
+        AdLogger.logWarning("REWARDED", "8s Safety timeout reached without ad.");
+        isFinished = true;
+        closeDialogSafely();
+        onFailed?.call();
+      }
+    });
 
-    if (_interstitialAd == null) return;
+    RewardedAd.load(
+      adUnitId: adUnitId,
+      request: const AdRequest(),
+      rewardedAdLoadCallback: RewardedAdLoadCallback(
+        onAdLoaded: (ad) {
+          if (isFinished) {
+            ad.dispose();
+            return;
+          }
+          timeoutTimer.cancel();
+          closeDialogSafely();
+          final elapsed = loadStopwatch.elapsed;
+          AdLogger.logLoaded("REWARDED", unitId: adUnitId, loadTime: elapsed);
 
-    _interstitialAd!.fullScreenContentCallback = FullScreenContentCallback(
-      onAdDismissedFullScreenContent: (ad) {
-        ad.dispose();
-        loadInterstitialAd();
-      },
-      onAdFailedToShowFullScreenContent: (ad, error) {
-        ad.dispose();
-        loadInterstitialAd();
-      },
+          ad.onPaidEvent = AnalyticsService.instance
+              .paidEventLogger(adType: 'rewarded', screenName: targetScreen);
+          ad.fullScreenContentCallback = FullScreenContentCallback(
+            onAdShowedFullScreenContent: (ad) {
+              isShowingAd = true;
+              adShowStartTime = DateTime.now();
+              LocalData.markAdShowing(adType: 'rewarded', screenName: targetScreen, unitId: adUnitId);
+              AdLogger.logShow("REWARDED", details: "AdUnit: $adUnitId | Screen: $targetScreen");
+            },
+            onAdImpression: (ad) {
+              AdLogger.logImpression("REWARDED");
+              AnalyticsService.instance.logAdImpression(
+                adType: 'rewarded',
+                unitId: adUnitId,
+                screenName: targetScreen,
+              );
+            },
+            onAdClicked: (ad) {
+              wasClicked = true;
+              AdLogger.logClick("REWARDED");
+              AnalyticsService.instance.logAdClicked(
+                adType: 'rewarded',
+                unitId: adUnitId,
+                screenName: targetScreen,
+              );
+            },
+            onAdDismissedFullScreenContent: (ad) {
+              markAdDismissed();
+              LocalData.markAdDismissed();
+              LocalData.setLastFullScreenAdTimestamp(
+                  DateTime.now().millisecondsSinceEpoch);
+              final viewDuration = adShowStartTime != null
+                  ? DateTime.now().difference(adShowStartTime!)
+                  : null;
+              AdLogger.logDismissed("REWARDED", viewDuration: viewDuration);
+              AnalyticsService.instance.logAdDismissed(
+                adType: 'rewarded',
+                unitId: adUnitId,
+                screenName: targetScreen,
+                viewDuration: viewDuration,
+                wasClicked: wasClicked,
+              );
+              ad.dispose();
+              // Apply the reward once the user is back in the app.
+              if (hasEarnedReward && !isFinished) {
+                isFinished = true;
+                onRewardEarned();
+              }
+            },
+            onAdFailedToShowFullScreenContent: (ad, err) {
+              markAdDismissed();
+              LocalData.markAdDismissed();
+              AdLogger.logFailed("REWARDED", unitId: adUnitId, loadTime: Duration.zero, error: err, details: "Failed to show");
+              AnalyticsService.instance.logAdFailed(
+                adType: 'rewarded',
+                unitId: adUnitId,
+                screenName: targetScreen,
+                error: err,
+              );
+              ad.dispose();
+              if (!isFinished) {
+                isFinished = true;
+                onFailed?.call();
+              }
+            },
+          );
+
+          ad.show(onUserEarnedReward: (ad, reward) {
+            AdLogger.logInfo("REWARDED User earned reward: ${reward.amount} ${reward.type}");
+            AnalyticsService.instance.logRewardEarned(
+              rewardType: reward.type,
+              amount: reward.amount.toInt(),
+              screenName: targetScreen,
+            );
+            hasEarnedReward = true;
+          });
+        },
+        onAdFailedToLoad: (err) {
+          debugPrint('[ADS_LOG] [REWARDED] Ad failed to load: $err');
+          AnalyticsService.instance.logAdFailed(
+            adType: 'rewarded',
+            unitId: adUnitId,
+            screenName: targetScreen,
+            error: err,
+          );
+          if (!isFinished) {
+            isFinished = true;
+            timeoutTimer.cancel();
+            closeDialogSafely();
+            onFailed?.call();
+          }
+        },
+      ),
     );
-    _interstitialAd!.show();
-  }
-
-  bool wasInBackground = true; // Default true so cold start shows ad
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
-      wasInBackground = true;
-    }
-  }
-
-  @override
-  void onClose() {
-    WidgetsBinding.instance.removeObserver(this);
-    _appOpenAd?.dispose();
-    _interstitialAd?.dispose();
-    super.onClose();
   }
 }

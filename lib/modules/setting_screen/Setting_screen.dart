@@ -1,357 +1,790 @@
-import 'dart:ui';
+import 'package:code_lock/widget/assistant_button.dart';
 import 'package:code_lock/app_database/app_database.dart';
+import 'package:code_lock/app_database/database_helper/database_helper.dart';
 import 'package:code_lock/app_routes.dart';
-import 'package:code_lock/backup/clear_appdirectory.dart';
 import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/custom/timer_method.dart';
+import 'package:code_lock/models/get_database/get_description.dart';
+import 'package:code_lock/models/get_database/get_titles.dart';
+import 'package:code_lock/modules/home_screen/home_screen_controller.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
-import 'package:code_lock/custom/Image/code_lock_image.dart';
+import 'package:code_lock/custom/image/code_lock_image.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
+import 'package:code_lock/services/vault_insights_service.dart';
+import 'package:code_lock/services/security_service.dart';
+import 'package:code_lock/services/ad_service.dart';
+import 'package:code_lock/services/analytics_service.dart';
+import 'package:code_lock/services/biometric_service.dart';
+import 'package:code_lock/services/shortcut_service.dart';
+import 'package:code_lock/services/theme_controller.dart';
 import 'package:code_lock/widget/code_lock_settingbutton.dart';
-import 'package:code_lock/custom/string/code_lock_string.dart';
 import 'package:code_lock/modules/language_select/language_screen_controller.dart';
 import 'package:code_lock/modules/setting_screen/setting_screen_controller.dart';
-import 'package:code_lock/widget/code_lock_alertdialogbox.dart';
+import 'package:code_lock/modules/setting_screen/sub_screen/backup_settings_screen.dart';
+import 'package:code_lock/widget/code_lock_native_ad.dart';
+import 'package:code_lock/widget/password_generator_dialog.dart';
+import 'package:code_lock/widget/code_lock_tost.dart';
+import 'package:code_lock/widget/setting_focus.dart';
+import 'package:code_lock/widget/settings_group.dart';
+import 'package:code_lock/modules/safety/safety_widgets.dart';
+import 'package:code_lock/modules/vault_assistant/assistant_agreement.dart';
+import 'package:code_lock/services/vault_key_service.dart';
+import 'package:code_lock/debug/sample_data.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:package_info_plus/package_info_plus.dart';
-
-import 'package:code_lock/services/ad_service.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 class Settingscreen extends StatefulWidget {
   Settingscreen({Key? key}) : super(key: key);
-  SettingScreenController settingScreenController =
+  final SettingScreenController settingScreenController =
       Get.put(SettingScreenController());
 
   @override
   State<Settingscreen> createState() => _SettingscreenState();
 }
 
-class _SettingscreenState extends State<Settingscreen> {
+class _SettingscreenState extends State<Settingscreen>
+    with RefreshesAfterAssistant {
   final SingletonTimer time = SingletonTimer();
-  String appVersion = '1.0.0';
+  BiometricAvailability? _biometricAvailability;
+  bool _isTogglingBiometric = false;
+  bool _isAutofillEnabled = false;
+  final String? _focus = SettingFocus.requested;
 
   @override
   void initState() {
     super.initState();
-    _initPackageInfo();
+    _loadBiometricAvailability();
+    _loadAutofillStatus();
   }
 
-  Future<void> _initPackageInfo() async {
+  Future<void> _loadAutofillStatus() async {
+    final supported = await ShortcutService.instance.isAutofillSupported();
+    final enabled =
+        supported ? await ShortcutService.instance.isAutofillEnabled() : false;
+    if (!mounted) return;
+    setState(() {
+      _isAutofillEnabled = enabled;
+    });
+  }
+
+  Future<void> _openAutofillSettings() async {
+    detectOnTap();
+    if (Get.isRegistered<AdService>()) {
+      AdService.to.isIntentSuppressed = true;
+    }
+    final opened = await ShortcutService.instance.openAutofillSettings();
+    if (!mounted) return;
+    if (!opened) {
+      CodeLockToast(
+        context,
+        text: "Autofill requires Android 8.0+ or device support",
+      );
+    }
+    Future.delayed(const Duration(seconds: 2), () {
+      if (Get.isRegistered<AdService>()) {
+        AdService.to.isIntentSuppressed = false;
+      }
+      _loadAutofillStatus();
+    });
+  }
+
+  Future<void> _loadBiometricAvailability() async {
+    final availability =
+        await BiometricService.instance.checkBiometricAvailability();
+    if (!mounted) return;
+    setState(() {
+      _biometricAvailability = availability;
+    });
+  }
+
+  String _biometricSubtitle() {
+    final availability = _biometricAvailability;
+    if (availability == null) {
+      return LocalData.getIsBiometric
+          ? "Enabled • Unlock vault with biometrics"
+          : "Unlock vault using fingerprint or face unlock";
+    }
+    if (!availability.hasHardware && !availability.isDeviceSupported) {
+      return "Biometric hardware not available on this device";
+    }
+    if (!availability.isEnrolled) {
+      return "Add fingerprint or face unlock in device settings";
+    }
+    final label = availability.label;
+    if (availability.faceNotOffered) {
+      return "${LocalData.getIsBiometric ? 'Enabled • ' : ''}$label only. "
+          "Face Unlock is not set up, or your phone does not offer it to apps.";
+    }
+    final text = LocalData.getIsBiometric
+        ? "Enabled • Unlock vault with $label"
+        : "Unlock vault using $label";
+    // "Biometrics" is a phone that does not say which kind, so it may be face.
+    return availability.offersFace || availability.label == 'Biometrics'
+        ? "$text. Face unlock can be easier to fool than your passcode."
+        : text;
+  }
+
+  Future<void> _toggleBiometricUnlock(bool enable) async {
+    if (_isTogglingBiometric) return;
+    detectOnTap();
+
+    if (!enable) {
+      await LocalData.setIsBiometric(false);
+      AnalyticsService.instance.logCustomEvent(
+        name: 'biometric_unlock_toggled',
+        parameters: {'enabled': 0},
+      );
+      if (!mounted) return;
+      setState(() {});
+      CodeLockToast(context, text: "Biometric unlock disabled");
+      return;
+    }
+
+    _isTogglingBiometric = true;
     try {
-      final info = await PackageInfo.fromPlatform();
+      final availability =
+          await BiometricService.instance.checkBiometricAvailability();
+      if (!mounted) return;
       setState(() {
-        appVersion = info.version; // e.g. "1.0.1"
+        _biometricAvailability = availability;
       });
-    } catch (e) {
-      debugPrint("Error fetching package info: $e");
+
+      final result = await BiometricService.instance.enableBiometricUnlock(
+        reason: 'Verify your identity to enable biometric unlock',
+        source: 'settings',
+      );
+      detectOnTap();
+      if (!mounted) return;
+
+      if (result.isSuccess) {
+        setState(() {});
+        CodeLockToast(context, text: "Biometric unlock enabled successfully");
+        return;
+      }
+
+      final errorMsg = BiometricService.errorMessageFor(result.status);
+      if (errorMsg != null) {
+        CodeLockToast(context, text: errorMsg);
+      }
+    } finally {
+      _isTogglingBiometric = false;
     }
   }
 
-  Widget _buildSectionTitle(String title) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 8, top: 24, bottom: 12),
-      child: Text(
-        title.toUpperCase(),
-        style: TextStyle(
-          fontSize: 15,
-          fontWeight: FontWeight.w600,
-          color: CodeLockColor.white.withOpacity(0.5),
-          letterSpacing: 1.2,
-        ),
-      ),
-    );
+  Future<void> _toggleScreenSecurity(bool enable) async {
+    detectOnTap();
+    await SecurityService.instance.setSecureScreen(enable);
+    if (mounted) setState(() {});
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        elevation: 0,
-        backgroundColor: Colors.transparent,
-        leading: Padding(
-          padding: const EdgeInsets.all(10.0),
-          child: GestureDetector(
-            child: ImageIcon(
-              const AssetImage(CodeLockImages.back),
-              size: 24,
-              color: CodeLockColor.white,
-            ),
-            onTap: () {
-              detectOnTap();
-              Get.back();
-            },
+  Future<void> _toggleAutoLockTimer(bool enable) async {
+    await LocalData.setIsAutoLockEnabled(enable);
+    if (enable) {
+      detectOnTap();
+      time.resetTimer((LocalData.getIsSec as num).toInt().clamp(10, 60));
+    } else {
+      time.stopTimer();
+    }
+    AnalyticsService.instance.logCustomEvent(
+      name: 'auto_lock_timer_toggled',
+      parameters: {'enabled': enable ? 1 : 0},
+    );
+    if (!mounted) return;
+    setState(() {});
+  }
+
+  Future<void> _runSecurityAudit() async {
+    try {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => Center(
+          child: CircularProgressIndicator(color: CodeLockColor.accentVibrant),
+        ),
+      );
+
+      AppDataBase appDataBase = AppDataBase();
+      final results = await Future.wait([
+        appDataBase.query(Tables.descriptions),
+        appDataBase.query(Tables.titles),
+      ]);
+      List<DescriptionModel> list =
+          results[0].map((e) => DescriptionModel.fromMap(e)).toList();
+      List<TitleModel> titleList =
+          results[1].map((e) => TitleModel.fromMap(e)).toList();
+
+      if (mounted) Navigator.pop(context);
+
+      final audit = VaultInsightsService.auditPasswords(
+        descriptions: list,
+        titles: titleList,
+      );
+
+      if (!mounted) return;
+      showDialog(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: CodeLockColor.cardGradientStart,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+            side: BorderSide(color: CodeLockColor.glassBorder, width: 1.2),
           ),
-        ),
-        centerTitle: true,
-        title: ImageIcon(
-          const AssetImage(CodeLockImages.names),
-          size: 120,
-          color: CodeLockColor.white,
-        ),
-      ),
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              CodeLockColor.bgGradientStart,
-              CodeLockColor.bgGradientEnd,
+          title: Row(
+            children: [
+              Icon(Icons.health_and_safety_rounded,
+                  color: CodeLockColor.accentVibrant, size: 26),
+              const SizedBox(width: 10),
+              Text(
+                "Security Health Audit",
+                style: TextStyle(
+                    color: CodeLockColor.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold),
+              ),
             ],
           ),
-        ),
-        child: SafeArea(
-          bottom: false,
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.only(left: 20, right: 20, top: 15, bottom: 40),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildSectionTitle("Security"),
-
-                SettingButton(
-                  onTap: () {
-                    detectOnTap();
-                    Get.toNamed(AppRoutes.ChangeCodeLockScreen);
-                  },
-                  icons: const AssetImage(CodeLockImages.change_codelock),
-                  text: allLanguages!.changeCodelock,
-                  iconcolor: CodeLockColor.white,
-                  iconsize: 30,
-                ),
-                
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 7.0),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(18),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                      child: Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: CodeLockColor.glassBg,
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(
-                            color: CodeLockColor.glassBorder,
-                            width: 1.2,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.05),
-                              blurRadius: 10,
-                              offset: const Offset(0, 4),
-                            )
-                          ],
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
+          content: SizedBox(
+            width: double.maxFinite,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    audit.total == 0
+                        ? "No saved passwords found in your vault to audit."
+                        : "Audit Summary (${audit.total} password${audit.total == 1 ? '' : 's'} analyzed):",
+                    style: TextStyle(
+                        color: CodeLockColor.white.withValues(alpha: 0.8),
+                        fontSize: 14),
+                  ),
+                  const SizedBox(height: 16),
+                  _buildAuditRow("Strong Passwords", "${audit.strongCount}",
+                      const Color(0xFF10B981), Icons.check_circle_rounded),
+                  _buildAuditRow("Fair Passwords", "${audit.fairCount}",
+                      const Color(0xFFEAB308), Icons.info_rounded),
+                  _buildAuditRow("Weak Passwords", "${audit.weakCount}",
+                      const Color(0xFFEF4444), Icons.warning_rounded),
+                  _buildAuditRow("Reused Passwords", "${audit.duplicateCount}",
+                      const Color(0xFFF97316), Icons.repeat_rounded),
+                  if (audit.issues.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    Divider(color: CodeLockColor.glassBorder),
+                    const SizedBox(height: 10),
+                    Text(
+                      "TAP TO FIX (${audit.issues.length})",
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.9,
+                        color: CodeLockColor.accentAmber,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    ...audit.issues.map(
+                      (issue) => Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: InkWell(
+                          onTap: () async {
+                            Navigator.pop(ctx);
+                            await Get.toNamed(
+                              AppRoutes.DescriptionScreen,
+                              arguments: {
+                                'titleId': issue.titleId,
+                                'titleName': issue.titleName,
+                                'isEditMode': true,
+                              },
+                            );
+                            if (Get.isRegistered<HomeScreenController>()) {
+                              final homeCtrl = Get.find<HomeScreenController>();
+                              await homeCtrl.getTitleData();
+                            }
+                          },
+                          borderRadius: BorderRadius.circular(12),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 10),
+                            decoration: BoxDecoration(
+                              color: CodeLockColor.glassBg,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: (issue.isWeak
+                                        ? const Color(0xFFEF4444)
+                                        : const Color(0xFFF97316))
+                                    .withValues(alpha: 0.35),
+                              ),
+                            ),
+                            child: Row(
                               children: [
-                                Container(
-                                  decoration: BoxDecoration(
-                                    color: CodeLockColor.accentVibrant,
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  width: 4.5,
-                                  height: 24,
-                                ),
-                                const SizedBox(width: 16),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        allLanguages!.applicationLockInterval,
+                                        issue.titleName,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
-                                          fontSize: 17,
-                                          fontWeight: FontWeight.w600,
                                           color: CodeLockColor.white,
-                                          letterSpacing: 0.5,
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 13.5,
                                         ),
                                       ),
-                                      const SizedBox(height: 4),
                                       Text(
-                                        "Automatically lock the app after inactivity",
+                                        '${issue.fieldName} • ${issue.isWeak ? issue.strengthLabel : 'Reused'}',
                                         style: TextStyle(
-                                          fontSize: 13,
-                                          color: CodeLockColor.white.withOpacity(0.5),
+                                          color: issue.isWeak
+                                              ? const Color(0xFFEF4444)
+                                              : const Color(0xFFF97316),
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
                                         ),
                                       ),
                                     ],
                                   ),
                                 ),
-                                Text(
-                                  '${LocalData.getIsSec.toInt()}s',
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                    color: CodeLockColor.accentVibrant,
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: CodeLockColor.accentVibrant
+                                        .withValues(alpha: 0.14),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    "Fix",
+                                    style: TextStyle(
+                                      color: CodeLockColor.accentVibrant,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 12,
+                                    ),
                                   ),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 16),
-                            Slider(
-                              value: LocalData.getIsSec,
-                              min: 10,
-                              max: 60,
-                              label: widget.settingScreenController.value.round().toString(),
-                              activeColor: CodeLockColor.accentVibrant,
-                              inactiveColor: CodeLockColor.glassBorder,
-                              thumbColor: CodeLockColor.white,
-                              onChanged: (double value) {
-                                setState(() {
-                                  widget.settingScreenController.value = value;
-                                  LocalData.setIsSec(value);
-                                });
-                              },
-                              onChangeStart: (double value) {
-                                time.stopTimer();
-                              },
-                              onChangeEnd: (double value) {
-                                LocalData.setIsSec(value);
-                                time.resetTimer(value.toInt());
-                              },
-                            ),
-                          ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text("Close",
+                  style: TextStyle(
+                      color: CodeLockColor.accentVibrant,
+                      fontWeight: FontWeight.bold)),
+            ),
+          ],
+        ),
+      );
+    } catch (e) {
+      if (mounted && Navigator.canPop(context)) Navigator.pop(context);
+    }
+  }
 
-                _buildSectionTitle("Data"),
-                SettingButton(
-                  onTap: () {
-                    detectOnTap();
-                    CodeLockAlertDialogbox(
-                      context,
-                      titletext: "Back Up Your Data",
-                      text: "Back up your encrypted data to Google Drive.\n\nYou can restore it anytime on your other devices.",
-                      first: allLanguages!.notNow,
-                      second: allLanguages!.ok,
-                      NoOnPressed: () {
-                        detectOnTap();
-                        Get.back();
-                      },
-                      YesOnPressed: () {
-                        detectOnTap();
-                        Get.back(); // Close the alert dialog FIRST
-                        widget.settingScreenController.backUp(); // THEN open loading dialog
-                      },
-                    );
-                  },
-                  icons: const AssetImage(CodeLockImages.backup),
-                  text: allLanguages!.backUp,
-                  iconcolor: CodeLockColor.white,
-                  iconsize: 30,
-                ),
-                SettingButton(
-                  onTap: () {
-                    detectOnTap();
-                    Get.toNamed(AppRoutes.restoreScreen);
-                  },
-                  icons: const AssetImage(CodeLockImages.restore),
-                  text: allLanguages!.restore,
-                  iconcolor: CodeLockColor.white,
-                  iconsize: 30,
-                ),
-                SettingButton(
-                  onTap: () {
-                    detectOnTap();
-                    CodeLockAlertDialogbox(
-                      context,
-                      titletext: "Reset Data",
-                      text: "Are you sure you want to reset all data?\n\nThis action cannot be undone.",
-                      first: allLanguages!.notNow,
-                      second: allLanguages!.ok,
-                      NoOnPressed: () {
-                        detectOnTap();
-                        Get.back();
-                      },
-                      YesOnPressed: () async {
-                        time.stopTimer();
-                        LocalData.clear();
-                        AppDataBase app = AppDataBase();
-                        deleteFiles();
-                        await clearImageFolder();
-                        await app.resetDataBase();
-                        Get.offAllNamed(AppRoutes.SplashScreen);
-                      },
-                    );
-                  },
-                  icons: const AssetImage(CodeLockImages.reset_data),
-                  text: allLanguages!.resetData,
-                  iconcolor: CodeLockColor.white,
-                  iconsize: 30,
-                ),
+  Widget _buildAuditRow(
+      String label, String value, Color color, IconData icon) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: color, size: 18),
+              const SizedBox(width: 8),
+              Text(label,
+                  style: TextStyle(color: CodeLockColor.white, fontSize: 14)),
+            ],
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.15),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              value,
+              style: TextStyle(
+                  color: color, fontWeight: FontWeight.bold, fontSize: 13),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
-                _buildSectionTitle("General"),
+  Future<void> _changeSampleData(
+      Future<int> Function() change, String done) async {
+    detectOnTap();
+    String message;
+    try {
+      message = '${await change()} sample records $done.';
+    } catch (e) {
+      message = 'Sample data could not be changed: $e';
+    }
+    debugPrint('[SampleData] $message');
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeController themeController = ThemeController.instance;
+    return SettingFocusScope(row: _focus, child: Obx(() {
+      themeController.themeVersion.value;
+      return SettingsScaffold(
+        title: "Settings",
+        onBack: () {
+          detectOnTap();
+          Navigator.maybePop(context);
+        },
+        children: [
+          if (kDebugMode)
+            SettingsGroup(
+              title: "Test build only",
+              children: [
                 SettingButton(
-                  onTap: () {
-                    bool currentDark = LocalData.getIsDarkMode ?? true;
-                    bool newDark = !currentDark;
-                    LocalData.setIsDarkMode(newDark);
-                    CodeLockColor.isDark = newDark; // Instant color update
-                    Get.changeThemeMode(newDark ? ThemeMode.dark : ThemeMode.light);
-                    Get.forceAppUpdate();
-                    setState(() {});
-                  },
-                  icons: const AssetImage(CodeLockImages.names), 
-                  text: (LocalData.getIsDarkMode ?? true) ? "Dark Mode" : "Light Mode",
-                  iconcolor: CodeLockColor.white,
-                  iconsize: 30,
-                  trailingWidget: Switch(
-                    value: LocalData.getIsDarkMode ?? true,
-                    activeColor: CodeLockColor.accentVibrant,
-                    onChanged: (val) {
-                      LocalData.setIsDarkMode(val);
-                      CodeLockColor.isDark = val; // Instant color update
-                      Get.changeThemeMode(val ? ThemeMode.dark : ThemeMode.light);
-                      Get.forceAppUpdate();
-                      setState(() {});
-                    },
-                  ),
+                  key: const Key('add_sample_data'),
+                  onTap: () => _changeSampleData(SampleData.add, 'added'),
+                  iconData: Icons.science_outlined,
+                  text: "Add sample data",
+                  subtitle: "14 made-up records. Yours stay as they are.",
+                  iconcolor: CodeLockColor.accentAmber,
                 ),
-
-
-                _buildSectionTitle("About"),
                 SettingButton(
-                  onTap: () {
+                  key: const Key('remove_sample_data'),
+                  onTap: () => _changeSampleData(SampleData.remove, 'removed'),
+                  iconData: Icons.delete_sweep_outlined,
+                  text: "Remove sample data",
+                  subtitle: "Only the made-up records",
+                  iconcolor: CodeLockColor.accentRose,
+                ),
+              ],
+            ),
+          _buildProtectionStatus(),
+          SettingsGroup(
+            title: "Security",
+            children: [
+              SettingButton(
+                key: const Key('change_passcode_setting'),
+                onTap: () {
+                  detectOnTap();
+                  Get.toNamed(AppRoutes.ChangeCodeLockScreen);
+                },
+                icons: const AssetImage(CodeLockImages.change_codelock),
+                text: allLanguages!.changeCodelock,
+                iconcolor: CodeLockColor.accentVibrant,
+              ),
+              SettingButton(
+                key: const Key('biometric_unlock_setting'),
+                onTap: () => _toggleBiometricUnlock(!LocalData.getIsBiometric),
+                iconData: _biometricAvailability?.icon ??
+                    Icons.fingerprint_rounded,
+                text: "Biometric Unlock",
+                subtitle: _biometricSubtitle(),
+                badgeText: !LocalData.getIsBiometric &&
+                        (_biometricAvailability?.isAvailable ?? false)
+                    ? "Recommended"
+                    : null,
+                badgeColor: CodeLockColor.accentAmber,
+                iconcolor: CodeLockColor.accentVibrant,
+                trailingWidget: Switch(
+                  key: const Key('biometric_unlock_switch'),
+                  value: LocalData.getIsBiometric,
+                  activeThumbColor: CodeLockColor.accentVibrant,
+                  onChanged: _toggleBiometricUnlock,
+                ),
+              ),
+              SettingButton(
+                key: const Key('screen_security_setting'),
+                onTap: () =>
+                    _toggleScreenSecurity(!LocalData.getIsScreenSecurity),
+                iconData: Icons.shield_outlined,
+                text: "Screen Security",
+                subtitle: "Block screenshots and recents preview",
+                iconcolor: CodeLockColor.accentCyan,
+                trailingWidget: Switch(
+                  value: LocalData.getIsScreenSecurity,
+                  activeThumbColor: CodeLockColor.accentVibrant,
+                  onChanged: _toggleScreenSecurity,
+                ),
+              ),
+              _buildAutoLockRow(),
+              SettingButton(
+                key: const Key('auto_clear_clipboard_setting'),
+                onTap: null,
+                iconData: Icons.content_paste_go_rounded,
+                text: "Auto-Clear Clipboard",
+                iconcolor: CodeLockColor.accentVibrant,
+                trailingWidget: _buildClipboardDropdown(),
+              ),
+              SettingButton(
+                key: const Key('autofill_service_setting'),
+                onTap: _openAutofillSettings,
+                iconData: Icons.auto_fix_high_rounded,
+                text: "Autofill in Chrome & Apps",
+                badgeText: _isAutofillEnabled ? "Active" : "Setup",
+                badgeKey: const Key('autofill_service_badge'),
+                badgeColor: _isAutofillEnabled
+                    ? CodeLockColor.accentVibrant
+                    : CodeLockColor.accentCyan,
+                iconcolor: CodeLockColor.accentCyan,
+              ),
+            ],
+          ),
+          SettingsGroup(
+            title: "Vault",
+            children: [
+              SettingButton(
+                key: const Key('vault_assistant_setting'),
+                onTap: () async {
+                  detectOnTap();
+                  await Get.toNamed(AppRoutes.VaultAssistantScreen);
+                  if (mounted) setState(() {});
+                },
+                iconData: Icons.chat_bubble_outline_rounded,
+                text: "Vault Assistant",
+                iconcolor: CodeLockColor.accentVibrant,
+                trailingWidget: Switch(
+                  key: const Key('vault_assistant_switch'),
+                  value: AssistantAgreement.isAllowed,
+                  activeThumbColor: CodeLockColor.accentVibrant,
+                  onChanged: (isOn) async {
                     detectOnTap();
-                    Get.toNamed(AppRoutes.DisclaimerScreen);
+                    // Turning it on shows what the user agrees to.
+                    isOn
+                        ? await Get.toNamed(AppRoutes.VaultAssistantScreen)
+                        : await AssistantAgreement.set(false);
+                    if (mounted) setState(() {});
                   },
-                  icons: const AssetImage(CodeLockImages.disclaimer),
-                  text: allLanguages!.desclaimer,
-                  iconcolor: CodeLockColor.white,
-                  iconsize: 30,
                 ),
-                
-                const SizedBox(height: 30),
-                if (appVersion.isNotEmpty)
-                  Center(
-                    child: Text(
-                      "Version $appVersion",
-                      style: TextStyle(
-                        color: CodeLockColor.white.withOpacity(0.4),
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        letterSpacing: 1.2,
+              ),
+              SettingButton(
+                key: const Key('backup_data_setting'),
+                onTap: () async {
+                  detectOnTap();
+                  await Get.toNamed(AppRoutes.BackupSettingsScreen);
+                  if (mounted) setState(() {});
+                },
+                icons: const AssetImage(CodeLockImages.backup),
+                text: "Backup & Data",
+                subtitle: BackupSettingsScreen.lastBackupLabel(),
+                iconcolor: CodeLockColor.accentBlue,
+              ),
+              SettingButton(
+                onTap: () {
+                  detectOnTap();
+                  PasswordGeneratorSheet.show(context);
+                },
+                iconData: Icons.vpn_key_rounded,
+                text: "Password Generator",
+                iconcolor: CodeLockColor.accentVibrant,
+              ),
+              SettingButton(
+                key: const Key('password_audit_setting'),
+                onTap: () {
+                  detectOnTap();
+                  _runSecurityAudit();
+                },
+                iconData: Icons.health_and_safety_rounded,
+                text: "Password Security Audit",
+                iconcolor: CodeLockColor.accentVibrant,
+              ),
+            ],
+          ),
+          SettingsGroup(
+            title: "App",
+            children: [
+              SettingButton(
+                onTap: () async {
+                  detectOnTap();
+                  await Get.toNamed(AppRoutes.ThemeScreen);
+                  if (mounted) setState(() {});
+                },
+                iconData: Icons.palette_outlined,
+                text: "Appearance & Theme",
+                iconcolor: CodeLockColor.accentVibrant,
+              ),
+              SettingButton(
+                onTap: () {
+                  detectOnTap();
+                  Get.toNamed(AppRoutes.LanguageScreen);
+                },
+                icons: const AssetImage(CodeLockImages.change_language),
+                text: allLanguages!.changeLanguage,
+                iconcolor: CodeLockColor.accentSecondary,
+              ),
+              SettingButton(
+                key: const Key('help_about_setting'),
+                onTap: () {
+                  detectOnTap();
+                  Get.toNamed(AppRoutes.HelpAboutScreen);
+                },
+                iconData: Icons.help_outline_rounded,
+                text: "Help & About",
+                iconcolor: CodeLockColor.accentSecondary,
+              ),
+            ],
+          ),
+          // Clear of the last row, so a tap meant for it cannot land on the ad.
+          const CodeLockNativeAd(
+            screenName: 'setting_screen',
+            layoutType: NativeLayout.compact,
+            margin: EdgeInsets.only(top: 24),
+          ),
+        ],
+      );
+    }));
+  }
+
+  Widget _buildProtectionStatus() {
+    if (VaultKeyService.usesSharedKey) return const SharedKeyNote();
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: CodeLockColor.accentVibrant.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.shield_rounded,
+              color: CodeLockColor.accentVibrant, size: 20),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              "Saved values are encrypted on this device",
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: CodeLockColor.white,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildClipboardDropdown() {
+    return DropdownButtonHideUnderline(
+      child: DropdownButton<int>(
+        value: LocalData.getAutoClearSec,
+        dropdownColor: CodeLockColor.cardGradientStart,
+        borderRadius: BorderRadius.circular(14),
+        icon: Icon(Icons.arrow_drop_down_rounded,
+            color: CodeLockColor.accentVibrant, size: 22),
+        isDense: true,
+        style: TextStyle(
+          color: CodeLockColor.white,
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+        ),
+        items: [
+          for (final seconds in const [15, 30, 60])
+            DropdownMenuItem(value: seconds, child: Text("${seconds}s")),
+        ],
+        onChanged: (val) {
+          if (val == null) return;
+          detectOnTap();
+          LocalData.setAutoClearSec(val);
+          setState(() {});
+        },
+      ),
+    );
+  }
+
+  Widget _buildAutoLockRow() {
+    final bool isEnabled = LocalData.getIsAutoLockEnabled;
+    final double interval =
+        (LocalData.getIsSec as num).toDouble().clamp(10.0, 60.0);
+
+    return Column(
+      children: [
+        SettingButton(
+          key: const Key('auto_lock_timer_setting'),
+          onTap: () => _toggleAutoLockTimer(!isEnabled),
+          iconData: isEnabled ? Icons.timer_outlined : Icons.timer_off_outlined,
+          text: allLanguages?.applicationLockInterval ??
+              "Application Lock Interval",
+          subtitle: isEnabled
+              ? "Lock app after ${interval.toInt()}s of inactivity"
+              : "Timer off • Locks on background or close",
+          iconcolor:
+              isEnabled ? CodeLockColor.accentSecondary : CodeLockColor.gray,
+          trailingWidget: Switch(
+            key: const Key('auto_lock_timer_switch'),
+            value: isEnabled,
+            activeThumbColor: CodeLockColor.accentVibrant,
+            onChanged: _toggleAutoLockTimer,
+          ),
+        ),
+        if (isEnabled)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(50, 0, 16, 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: SliderTheme(
+                    data: SliderTheme.of(context).copyWith(
+                      activeTrackColor: CodeLockColor.accentVibrant,
+                      inactiveTrackColor:
+                          CodeLockColor.white.withValues(alpha: 0.1),
+                      thumbColor: CodeLockColor.accentVibrant,
+                      overlayColor:
+                          CodeLockColor.accentVibrant.withValues(alpha: 0.2),
+                      trackHeight: 4,
+                    ),
+                    child: SizedBox(
+                      height: 40,
+                      child: Slider(
+                        key: const Key('auto_lock_interval_slider'),
+                        value: interval,
+                        min: 10,
+                        max: 60,
+                        semanticFormatterCallback: (value) =>
+                            '${value.round()} seconds',
+                        onChanged: (double value) {
+                          setState(() {
+                            widget.settingScreenController.value = value;
+                            LocalData.setIsSec(value);
+                          });
+                        },
+                        onChangeStart: (_) => time.stopTimer(),
+                        onChangeEnd: (double value) {
+                          LocalData.setIsSec(value);
+                          time.resetTimer(value.toInt());
+                        },
                       ),
                     ),
                   ),
+                ),
+                SizedBox(
+                  key: const Key('auto_lock_interval_badge'),
+                  width: 36,
+                  child: Text(
+                    '${interval.toInt()}s',
+                    textAlign: TextAlign.end,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: CodeLockColor.accentVibrant,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
-        ),
-      ),
+      ],
     );
   }
 }

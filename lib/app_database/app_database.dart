@@ -5,6 +5,14 @@ import 'package:sqflite/sqflite.dart';
 import 'database_helper/database_helper.dart';
 import 'helper/database_method_helper.dart';
 
+/// The stored rows of a deleted record. Values stay encrypted here.
+class DeletedRecord {
+  const DeletedRecord(this.title, this.values);
+
+  final Map<String, dynamic> title;
+  final List<Map<String, dynamic>> values;
+}
+
 class AppDataBase implements DBHelperMethod<Map<String, dynamic>> {
   final DataBaseHelper _dataBaseHelper = DataBaseHelper();
 
@@ -58,6 +66,43 @@ class AppDataBase implements DBHelperMethod<Map<String, dynamic>> {
       whereArgs: [catId],
     );
     return rowsDeleted;
+  }
+
+  /// Deletes one record with all its fields, or nothing. Gives its rows as they
+  /// were stored, for [putBackRecord], or null when it is not there any more.
+  /// Photo files stay, as they do when a record is deleted from its list.
+  Future<DeletedRecord?> deleteRecord(String titleId) async {
+    final database = await _dataBaseHelper.dataBase;
+    return database.transaction((txn) async {
+      Future<List<Map<String, dynamic>>> take(String table) async {
+        final rows = await txn
+            .query(table, where: 'TITLE_ID = ?', whereArgs: [titleId]);
+        await txn.delete(table, where: 'TITLE_ID = ?', whereArgs: [titleId]);
+        return rows;
+      }
+
+      final titles = await take(Tables.titles);
+      if (titles.isEmpty) return null;
+      return DeletedRecord(titles.first, await take(Tables.descriptions));
+    });
+  }
+
+  /// Brings a deleted record back exactly as it was. False when its category is
+  /// gone or the record is there again.
+  Future<bool> putBackRecord(DeletedRecord record) async {
+    final database = await _dataBaseHelper.dataBase;
+    return database.transaction((txn) async {
+      final category = await txn.query(Tables.catMain,
+          where: 'CAT_ID = ?', whereArgs: [record.title['CAT_ID']]);
+      final same = await txn.query(Tables.titles,
+          where: 'TITLE_ID = ?', whereArgs: [record.title['TITLE_ID']]);
+      if (category.isEmpty || same.isNotEmpty) return false;
+      await txn.insert(Tables.titles, record.title);
+      for (final row in record.values) {
+        await txn.insert(Tables.descriptions, row);
+      }
+      return true;
+    });
   }
 
   Future<int> deleteSubCat(String subId, String tableName) async {
@@ -130,6 +175,43 @@ class AppDataBase implements DBHelperMethod<Map<String, dynamic>> {
     );
   }
 
+  /// Stores a new record with all its fields, or nothing.
+  Future<void> insertRecord(Map<String, dynamic> title,
+      List<Map<String, dynamic>> descriptions) async {
+    final database = await _dataBaseHelper.dataBase;
+    await database.transaction((txn) async {
+      await txn.insert(Tables.titles, title);
+      for (final row in descriptions) {
+        await txn.insert(Tables.descriptions, row);
+      }
+    });
+  }
+
+  /// Saves a changed record, all or nothing. [title] is null when only values
+  /// change.
+  Future<void> updateRecord(String titleId, Map<String, dynamic>? title,
+      List<Map<String, dynamic>> descriptions) async {
+    Database dataBase = await _dataBaseHelper.dataBase;
+    await dataBase.transaction((txn) async {
+      for (final row in descriptions) {
+        await txn.update(
+          Tables.descriptions,
+          row,
+          where: 'VALUE_ID = ?',
+          whereArgs: ['${row['VALUE_ID']}'],
+        );
+      }
+      if (title != null) {
+        await txn.update(
+          Tables.titles,
+          title,
+          where: 'TITLE_ID = ?',
+          whereArgs: [titleId],
+        );
+      }
+    });
+  }
+
   Future<int> updateCount(
       Map<String, dynamic> data, String table, String id) async {
     Database dataBase = await _dataBaseHelper.dataBase;
@@ -158,10 +240,6 @@ class AppDataBase implements DBHelperMethod<Map<String, dynamic>> {
 
   Future<void> resetDataBase() async {
     Database dataBase = await _dataBaseHelper.dataBase;
-    dataBase.delete(Tables.titles);
-    dataBase.delete(Tables.catMain);
-    dataBase.delete(Tables.descriptions);
-    dataBase.delete(Tables.subCat);
     String catMain =
         await rootBundle.loadString("assets/default_data/CAT_MAIN.json");
     String subCait =
@@ -169,12 +247,20 @@ class AppDataBase implements DBHelperMethod<Map<String, dynamic>> {
 
     List<dynamic> catTable = jsonDecode(catMain);
     List<dynamic> subTable = jsonDecode(subCait);
-    for (var element in catTable) {
-      await dataBase.insert(Tables.catMain, element);
-    }
-
-    for (var element in subTable) {
-      await dataBase.insert(Tables.subCat, element);
-    }
+    // All or nothing, so a stopped reset cannot leave half a vault.
+    await dataBase.transaction((txn) async {
+      await txn.delete(Tables.titles);
+      await txn.delete(Tables.catMain);
+      await txn.delete(Tables.descriptions);
+      await txn.delete(Tables.subCat);
+      for (var element in catTable) {
+        await txn.insert(Tables.catMain, element);
+      }
+      for (var element in subTable) {
+        await txn.insert(Tables.subCat, element);
+      }
+    });
+    // Clears the deleted records out of the file itself.
+    await dataBase.execute('VACUUM');
   }
 }

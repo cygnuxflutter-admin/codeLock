@@ -1,64 +1,124 @@
 import 'package:code_lock/app_routes.dart';
-import 'package:code_lock/custom/string/code_lock_string.dart';
 import 'package:code_lock/custom/timer_method.dart';
-import 'package:code_lock/modules/language_select/language_screen_controller.dart';
+import 'package:code_lock/modules/policy/policy_screen.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
-import 'package:code_lock/widget/code_lock_tost.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:code_lock/services/biometric_service.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
-import 'package:otp_text_field/otp_field.dart';
 
+/// Sets the first passcode or password of a new vault, once the user agrees to
+/// the privacy terms.
 class StartScreenController extends GetxController {
-  int? passcode;
+  static const int passcodeLength = 4;
 
-  OtpFieldController otpController1 = OtpFieldController();
+  final TextEditingController otp1 = TextEditingController();
+  final TextEditingController otp2 = TextEditingController();
 
-  OtpFieldController otpController2 = OtpFieldController();
+  final RxBool usePassword = false.obs;
+  final RxString entered = ''.obs;
 
-  TextEditingController otp1 = TextEditingController();
+  /// The passcode typed the first time, while it is typed once more.
+  final RxString first = ''.obs;
+  final RxString error = ''.obs;
 
-  TextEditingController otp2 = TextEditingController();
+  /// The passcode was typed twice the same way.
+  final RxBool isReady = false.obs;
 
-  final SingletonTimer time = SingletonTimer();
-  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  bool _isBusy = false;
 
-  RxString passcodeText = ''.obs;
-  RxString confirmPasscodeText = ''.obs;
+  /// Digits of the second time from someone who types on without a pause.
+  String _early = '';
 
-  password(BuildContext context) {
-    if (otp1.text.length < 6 || otp2.text.length < 6) {
-      CodeLockToast(context, text: CodeLockString.passLength6);
-    } else if (otp1.text == otp2.text) {
-      LocalData.setPasswordData(otp2.text);
-      LocalData.setIsLogin(true);
-      LocalData.setIsPass(true);
-      Get.offAllNamed(AppRoutes.HomeScreen);
-      time.startTimer();
-      CodeLockToast(context, text: allLanguages!.login_successfully);
+  bool get isConfirming => first.value.isNotEmpty;
+
+  void switchMode() {
+    if (_isBusy) return;
+    startOver();
+    usePassword.value = !usePassword.value;
+  }
+
+  void startOver() {
+    entered.value = '';
+    first.value = '';
+    error.value = '';
+    isReady.value = false;
+    _early = '';
+    otp1.clear();
+    otp2.clear();
+  }
+
+  Future<void> addDigit(String digit) async {
+    if (_isBusy && !isConfirming) _early += digit;
+    if (_isBusy || entered.value.length >= passcodeLength) return;
+    error.value = '';
+    entered.value += digit;
+    if (entered.value.length < passcodeLength) return;
+
+    // Long enough to see the last dot fill.
+    _isBusy = true;
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+    _isBusy = false;
+    if (isClosed) return;
+
+    if (!isConfirming) {
+      first.value = entered.value;
+      entered.value = '';
+      final early = _early;
+      _early = '';
+      early.split('').forEach(addDigit);
+    } else if (first.value == entered.value) {
+      isReady.value = true;
     } else {
-      CodeLockToast(context, text: allLanguages!.passwordNotMatch);
-      otp1.clear();
-      otp2.clear();
+      startOver();
+      error.value = 'The passcodes did not match. Please start again.';
     }
   }
 
-  passCode(BuildContext context) {
-    if (CodeLockString.pas.isEmpty || CodeLockString.pas2.isEmpty) {
-      CodeLockToast(context, text: allLanguages!.plzenterpasscode);
-    } else if (CodeLockString.pas2.length < 4 ||
-        CodeLockString.pas.length < 4) {
-      CodeLockToast(context, text: allLanguages!.passcodelenghthshouldbe4digit);
-    } else if (CodeLockString.pas == CodeLockString.pas2) {
-      LocalData.setPasswordData(CodeLockString.pas2);
-      LocalData.setIsLogin(true);
-      LocalData.setIsPass(false);
-      Get.offAllNamed(AppRoutes.HomeScreen);
-      time.startTimer();
-      CodeLockToast(context, text: allLanguages!.login_successfully);
+  void removeDigit() {
+    if (_isBusy) return;
+    if (isReady.value) return startOver();
+    if (entered.value.isEmpty) return;
+    entered.value = entered.value.substring(0, entered.value.length - 1);
+  }
+
+  /// The button that says "Agree and start".
+  Future<void> agreeAndStart() async {
+    if (!usePassword.value) {
+      if (isReady.value) await _finish(first.value, isPassword: false);
+    } else if (otp1.text.length < 6) {
+      error.value = 'Use at least 6 characters.';
+    } else if (otp1.text != otp2.text) {
+      error.value = 'The passwords did not match.';
     } else {
-      CodeLockToast(context, text: allLanguages!.passwordNotMatch);
-      otpController1.clear();
-      otpController2.clear();
+      await _finish(otp1.text, isPassword: true);
     }
+  }
+
+  Future<void> _finish(String secret, {required bool isPassword}) async {
+    if (_isBusy) return;
+    _isBusy = true;
+    try {
+      // The login mark comes last, so it never stands without a passcode.
+      await LocalData.setAcceptedPolicyVersion(PolicyScreen.version);
+      await LocalData.setPasswordData(secret);
+      await LocalData.setIsPass(isPassword);
+      await LocalData.setIsLogin(true);
+    } catch (_) {
+      _isBusy = false;
+      startOver();
+      error.value = 'It could not be saved. Please try again.';
+      return;
+    }
+    // Home comes first. The fingerprint is offered at a later opening.
+    BiometricService.instance.markSetupSuggestionPromptedThisSession();
+    Get.offAllNamed(AppRoutes.HomeScreen);
+    SingletonTimer().startTimer();
+  }
+
+  @override
+  void onClose() {
+    otp1.dispose();
+    otp2.dispose();
+    super.onClose();
   }
 }

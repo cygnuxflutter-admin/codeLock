@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/modules/home_screen/home_screen_controller.dart';
+import 'package:code_lock/widget/code_lock_container.dart';
 
 
 class CodeLockEmptyState extends StatelessWidget {
@@ -8,6 +9,9 @@ class CodeLockEmptyState extends StatelessWidget {
   final bool isHomeScreen;
   final String? imgId;
   final VoidCallback? onAddTap;
+  final String? secondaryHint;
+  final String? secondaryLabel;
+  final VoidCallback? onSecondaryTap;
 
   const CodeLockEmptyState({
     Key? key,
@@ -15,6 +19,9 @@ class CodeLockEmptyState extends StatelessWidget {
     this.isHomeScreen = false,
     this.imgId,
     this.onAddTap,
+    this.secondaryHint,
+    this.secondaryLabel,
+    this.onSecondaryTap,
   }) : super(key: key);
 
   EmptyStateDetails _getDetails() {
@@ -106,7 +113,13 @@ class CodeLockEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var details = _getDetails();
-    
+    final spec = isHomeScreen
+        ? null
+        : CategoryVisualSpec.resolve(categoryName, imgId: imgId);
+    final accent = spec?.primary ?? CodeLockColor.accentVibrant;
+    final palette = spec?.palette(CodeLockColor.isDark);
+    final hasThemedIcon = spec?.vectorIcon != null;
+
     return Center(
       child: TweenAnimationBuilder<double>(
         duration: const Duration(milliseconds: 300),
@@ -128,25 +141,31 @@ class CodeLockEmptyState extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  color: CodeLockColor.accentVibrant.withValues(alpha: 0.12),
+                  color: accent.withValues(alpha: 0.14),
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: CodeLockColor.accentVibrant.withValues(alpha: 0.25),
-                    width: 1.0,
+                    color: accent.withValues(alpha: 0.30),
+                    width: 1.2,
                   ),
                 ),
-                child: imgId != null
-                    ? Image(
-                        image: AssetImage(listOfIcon(imgId)),
-                        width: 72,
-                        height: 72,
-                        color: CodeLockColor.accentVibrant,
+                child: hasThemedIcon
+                    ? Icon(
+                        spec!.vectorIcon,
+                        size: 68,
+                        color: palette?.pillFg ?? accent,
                       )
-                    : Icon(
-                        details.icon,
-                        size: 72,
-                        color: CodeLockColor.accentVibrant,
-                      ),
+                    : (imgId != null
+                        ? Image(
+                            image: AssetImage(listOfIcon(imgId)),
+                            width: 72,
+                            height: 72,
+                            color: accent,
+                          )
+                        : Icon(
+                            details.icon,
+                            size: 72,
+                            color: accent,
+                          )),
               ),
               const SizedBox(height: 24),
               Text(
@@ -174,7 +193,7 @@ class CodeLockEmptyState extends StatelessWidget {
                 ElevatedButton.icon(
                   onPressed: onAddTap,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: CodeLockColor.accentVibrant,
+                    backgroundColor: accent,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -195,6 +214,37 @@ class CodeLockEmptyState extends StatelessWidget {
                     height: 1.4,
                   ),
                 ),
+              if (secondaryHint != null) ...[
+                const SizedBox(height: 16),
+                Text(
+                  secondaryHint!,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: CodeLockColor.infoText,
+                    fontSize: 13,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+              if (onSecondaryTap != null && secondaryLabel != null) ...[
+                const SizedBox(height: 8),
+                TextButton.icon(
+                  onPressed: onSecondaryTap,
+                  icon: Icon(
+                    Icons.edit_outlined,
+                    size: 16,
+                    color: CodeLockColor.accentSecondary,
+                  ),
+                  label: Text(
+                    secondaryLabel!,
+                    style: TextStyle(
+                      color: CodeLockColor.accentSecondary,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13.5,
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),

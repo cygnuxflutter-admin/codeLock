@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.0+3
+version: 1.1.0+4
 
 environment:
   sdk: '>=2.19.3 <3.0.0'
@@ -58,16 +58,26 @@ dependencies:
   flutter_archive:
   archive: ^3.3.7
   firebase_crashlytics: ^3.3.1
-  logger: ^2.4.0
+  logger: ^2.8.0
   encrypt: ^5.0.3
+  crypto: ^3.0.3
+  pointycastle: ^3.9.1
   firebase_remote_config: ^4.3.0
-  google_mobile_ads: ^3.0.0
+  google_mobile_ads: ^8.0.0
   package_info_plus: ^9.0.1
+  local_auth: ^2.1.6
+  file_picker: ^8.0.0
+  share_plus: ^10.0.0
+  firebase_analytics: ^10.10.7
+  url_launcher: ^6.1.10
 
 flutter_launcher_icons:
   android: true
   ios: true
+  remove_alpha_ios: true
   image_path: "assets/AppIcon/logo2.png"
+  adaptive_icon_background: "#0B1626"
+  adaptive_icon_foreground: "assets/AppIcon/logo_foreground.png"
 
 dev_dependencies:
   flutter_test:
@@ -79,6 +89,9 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^2.0.0
+  # Runs the backup and restore tests on a real SQLite database.
+  sqflite_common_ffi: 2.3.6
+  sqlite3: ^2.4.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -99,8 +112,10 @@ flutter:
     - assets/Icons/Images/Group Icons/
     - assets/languages/
     - assets/default_data/
-
+    - assets/AppIcon/
     - assets/AppIcon/logo2.png
+    - assets/AppIcon/logo_transparent.png
+    - assets/AppIcon/logo_cropped.png
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware

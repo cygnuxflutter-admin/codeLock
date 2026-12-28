@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy - CodeLock</title>
+  <meta name="description" content="Privacy Policy for CodeLock - Secure Password Manager and Personal Vault for Android">
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-light: #e0e7ff;
+      --accent: #06b6d4;
+      --bg-body: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-subtle: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.08);
+      --badge-bg: rgba(79, 70, 229, 0.15);
+      --badge-text: #818cf8;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg-body: #f8fafc;
+        --bg-card: #ffffff;
+        --bg-card-subtle: #f1f5f9;
+        --text-main: #0f172a;
+        --text-muted: #475569;
+        --border: rgba(0, 0, 0, 0.08);
+        --badge-bg: #e0e7ff;
+        --badge-text: #4338ca;
+        --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.7;
+      color: var(--text-main);
+      background-color: var(--bg-body);
+      padding: 40px 20px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 48px;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 16px 10px;
+      }
+      .container {
+        padding: 24px 18px;
+        border-radius: 16px;
+      }
+    }
+
+    /* Header */
+    .header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 28px;
+      margin-bottom: 32px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+
+    .meta {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Highlight Banner Cards */
+    .highlights-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+
+    .highlight-card {
+      background: var(--bg-card-subtle);
+      border: 1px solid var(--border);
+      padding: 18px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .highlight-icon {
+      font-size: 24px;
+    }
+
+    .highlight-title {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .highlight-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* TOC */
+    .toc {
+      background: var(--bg-card-subtle);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 36px;
+      border: 1px solid var(--border);
+    }
+
+    .toc h3 {
+      font-size: 16px;
+      margin-bottom: 12px;
+      color: var(--text-main);
+    }
+
+    .toc ol {
+      padding-left: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 6px;
+    }
+
+    .toc a {
+      color: var(--primary);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .toc a:hover {
+      text-decoration: underline;
+    }
+
+    /* Sections */
+    section {
+      margin-bottom: 40px;
+    }
+
+    h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h3 {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-top: 18px;
+      margin-bottom: 8px;
+    }
+
+    p {
+      margin-bottom: 14px;
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    ul {
+      margin-left: 24px;
+      margin-bottom: 16px;
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    strong {
+      color: var(--text-main);
+    }
+
+    a {
+      color: var(--primary);
+      text-decoration: none;
+      word-break: break-word;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* Notice Box */
+    .notice {
+      background: rgba(79, 70, 229, 0.08);
+      border-left: 4px solid var(--primary);
+      padding: 16px 20px;
+      border-radius: 8px;
+      margin: 18px 0;
+      color: var(--text-main);
+      font-size: 14px;
+    }
+
+    .notice strong {
+      color: var(--primary);
+    }
+
+    /* Table */
+    .table-container {
+      overflow-x: auto;
+      margin: 18px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--bg-card-subtle);
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    td {
+      color: var(--text-muted);
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--border);
+      padding-top: 24px;
+      margin-top: 40px;
+      font-size: 14px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Back to top button */
+    .back-to-top {
+      display: inline-block;
+      margin-top: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        color: #000;
+        padding: 0;
+      }
+      .container {
+        box-shadow: none;
+        border: none;
+        padding: 0;
+      }
+      .toc, .back-to-top {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header class="header">
+      <div class="badge">
+        <span>🛡️</span> Local-First (Android)
+      </div>
+      <h1>Privacy Policy for CodeLock</h1>
+      <div class="meta">
+        <strong>Application:</strong> CodeLock (com.neev.codelock) &nbsp;|&nbsp;
+        <strong>Platform:</strong> Android &nbsp;|&nbsp;
+        <strong>Last Updated:</strong> November 23, 2026 &nbsp;|&nbsp;
+        <strong>Effective Date:</strong> November 23, 2026
+      </div>
+    </header>
+
+    <!-- Key Highlights Summary -->
+    <div class="highlights-grid">
+      <div class="highlight-card">
+        <span class="highlight-icon">🔒</span>
+        <span class="highlight-title">Stored On Your Phone</span>
+        <span class="highlight-desc">Your vault stays on your device unless you make a backup or share a record. We do not receive it.</span>
+      </div>
+      <div class="highlight-card">
+        <span class="highlight-icon">🛡️</span>
+        <span class="highlight-title">Encrypted Values</span>
+        <span class="highlight-desc">The values you save, such as passwords, are encrypted on your device with AES-256.</span>
+      </div>
+      <div class="highlight-card">
+        <span class="highlight-icon">☁️</span>
+        <span class="highlight-title">Isolated Google Drive</span>
+        <span class="highlight-desc">Optional backups use restricted AppData space on your personal Google Drive, inaccessible to others.</span>
+      </div>
+      <div class="highlight-card">
+        <span class="highlight-icon">⚡</span>
+        <span class="highlight-title">Screen & Clipboard Security</span>
+        <span class="highlight-desc">Screenshot blocking, auto-lock timer, PIN/password protection, and automatic clipboard wiping.</span>
+      </div>
+    </div>
+
+    <!-- Table of Contents -->
+    <nav class="toc">
+      <h3>Table of Contents</h3>
+      <ol>
+        <li><a href="#overview">1. Overview & Core Philosophy</a></li>
+        <li><a href="#data-collected">2. Information We Collect & Store</a></li>
+        <li><a href="#permissions">3. Android Permissions & Usage</a></li>
+        <li><a href="#backups">4. Cloud & Offline Backups</a></li>
+        <li><a href="#third-parties">5. Third-Party Services & SDKs</a></li>
+        <li><a href="#security">6. Security & Protection Features</a></li>
+        <li><a href="#user-control">7. Data Retention & Deletion</a></li>
+        <li><a href="#children">8. Children's Privacy</a></li>
+        <li><a href="#legal-rights">9. Your Rights (GDPR & CCPA/CPRA)</a></li>
+        <li><a href="#changes">10. Changes to This Policy</a></li>
+        <li><a href="#contact">11. Contact Information</a></li>
+      </ol>
+    </nav>
+
+    <!-- 1. Overview -->
+    <section id="overview">
+      <h2>1. Overview & Core Philosophy</h2>
+      <p>
+        Welcome to <strong>CodeLock</strong> ("we", "our", or "us"). We recognize that your passwords, financial records, credit cards, bank credentials, identity documents, and personal notes represent your most sensitive information.
+      </p>
+      <p>
+        CodeLock is an Android application designed strictly around the principle of <strong>Local-First Storage</strong>. This means:
+      </p>
+      <ul>
+        <li>All vault data you create or enter is saved directly on your local Android device.</li>
+        <li>We <strong>do not operate</strong> any backend web servers that store, view, or process your vault contents.</li>
+        <li>We <strong>never sell, lease, or monetize</strong> your personal information or vault data to anyone.</li>
+        <li>We cannot reset your Master Password or recover your data if you forget your credentials, as we never receive them.</li>
+      </ul>
+    </section>
+
+    <!-- 2. Information Collected & Stored -->
+    <section id="data-collected">
+      <h2>2. Information We Collect & Store</h2>
+      
+      <h3>A. Local Vault Information (Stored Strictly on Your Device)</h3>
+      <p>
+        When using CodeLock, you can store various records across pre-defined and custom categories, such as:
+      </p>
+      <ul>
+        <li><strong>Account Credentials:</strong> Usernames, passwords, PINs, email addresses, and login secrets.</li>
+        <li><strong>Financial Records:</strong> Bank account numbers, credit/debit card numbers, CVVs, and expiry dates.</li>
+        <li><strong>Personal Documents:</strong> Driver's licenses, tax papers, insurance policies, and prescriptions.</li>
+        <li><strong>Media Attachments:</strong> Attached photos and images linked to vault entries. These are stored within the application's isolated private sandbox directory and never appear in your device's public photo gallery.</li>
+        <li><strong>Custom Categories & Fields:</strong> Custom labels, values, and notes configured by you.</li>
+      </ul>
+      <div class="notice">
+        <strong>Important:</strong> The values you save in a record are encrypted using <strong>AES-256</strong> with a key made on your device. Record names, category names and photos are not encrypted. They are kept in the application's private storage.
+      </div>
+
+      <h3>B. Automatically Collected Technical Data</h3>
+      <p>
+        To ensure app stability and maintain ad support, third-party libraries integrated into the app may automatically collect certain diagnostic and non-personally identifiable telemetry:
+      </p>
+      <ul>
+        <li><strong>Device Information:</strong> Android device model, operating system version, system language, and network connection status.</li>
+        <li><strong>Crash & Performance Logs:</strong> Stack traces, app crashes, and system state at crash time via Firebase Crashlytics.</li>
+        <li><strong>Engagement Metrics:</strong> Aggregated screen visits, interaction pathways, and feature retention rates via Firebase Analytics.</li>
+        <li><strong>Advertising Identifiers:</strong> Google Advertising ID (GAID) processed by Google AdMob.</li>
+      </ul>
+    </section>
+
+    <!-- 3. Permissions -->
+    <section id="permissions">
+      <h2>3. Android Permissions & Usage</h2>
+      <p>
+        CodeLock asks for the minimum permissions strictly required for its features on Android:
+      </p>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Android Permission</th>
+              <th>Type</th>
+              <th>Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>android.permission.INTERNET</code></td>
+              <td>Normal</td>
+              <td>Enables optional Google Drive cloud backup, Google AdMob advertisement delivery, and Firebase diagnostic reporting.</td>
+            </tr>
+            <tr>
+              <td><code>android.permission.ACCESS_NETWORK_STATE</code></td>
+              <td>Normal</td>
+              <td>Checks whether an active internet connection is available before attempting cloud backup or loading ads.</td>
+            </tr>
+            <tr>
+              <td><code>android.permission.CAMERA</code></td>
+              <td>Dangerous (Runtime)</td>
+              <td>Optional. Allows you to take photos directly inside the app to securely attach document photos to vault items.</td>
+            </tr>
+            <tr>
+              <td><code>READ_MEDIA_IMAGES</code> / <code>READ_EXTERNAL_STORAGE</code></td>
+              <td>Dangerous (Runtime)</td>
+              <td>Optional. Allows you to select photos from your device to attach to your vault entries.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        You can grant or revoke runtime permissions at any time through your Android device's <em>Settings &gt; Apps &gt; CodeLock &gt; Permissions</em>.
+      </p>
+    </section>
+
+    <!-- 4. Backups -->
+    <section id="backups">
+      <h2>4. Cloud & Offline Backups</h2>
+      
+      <h3>A. Google Drive Cloud Backup (Optional)</h3>
+      <p>
+        CodeLock offers an optional cloud backup feature through official Google APIs. When you choose to back up to Google Drive:
+      </p>
+      <ul>
+        <li><strong>Restricted Scope:</strong> CodeLock uses the <code>drive.appdata</code> scope. This is a special, hidden application data folder reserved exclusively for CodeLock on your personal Google Drive account.</li>
+        <li><strong>No Access to Personal Files:</strong> CodeLock <strong>cannot</strong> read, access, modify, or delete any other files, photos, or documents stored in your Google Drive.</li>
+        <li><strong>No Backup Password:</strong> A backup contains your records and photos and is not protected by a password. Anyone who can open your Google account may be able to read it.</li>
+        <li><strong>Full User Control:</strong> You can view, restore, or permanently delete your backup files directly from within CodeLock or via your Google Account settings.</li>
+      </ul>
+
+      <h3>B. Local / Offline Backup (.cdlk / .zip)</h3>
+      <p>
+        You can also generate an offline backup file (<code>.cdlk</code>) and store it on your device storage, SD card, computer, or external media. This file is not protected by a password, so keep it private.
+      </p>
+    </section>
+
+    <!-- 5. Third Parties -->
+    <section id="third-parties">
+      <h2>5. Third-Party Services & SDKs</h2>
+      <p>
+        CodeLock integrates trusted industry-standard SDKs to provide analytics, crash reporting, and advertising:
+      </p>
+      <ul>
+        <li>
+          <strong>Google Mobile Ads (AdMob):</strong> Used to display banner, native, interstitial, and rewarded ads. AdMob may process your device's Google Advertising ID, IP address, and usage data to serve ads in compliance with Google's Advertising Policies.
+          <br>
+          <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">Learn more about Google Ad Policies & Opt-out</a>
+        </li>
+        <li>
+          <strong>Google Firebase Analytics:</strong> Helps us understand aggregated app performance, screen visits, and feature usability.
+          <br>
+          <a href="https://firebase.google.com/policies/analytics" target="_blank" rel="noopener">Firebase Analytics Privacy Policy</a>
+        </li>
+        <li>
+          <strong>Google Firebase Crashlytics:</strong> Collects anonymized crash logs and device states to help us detect, diagnose, and resolve technical bugs.
+          <br>
+          <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Firebase Crashlytics Terms</a>
+        </li>
+        <li>
+          <strong>Google Firebase Remote Config:</strong> Delivers dynamic operational configurations without collecting personal user data.
+        </li>
+      </ul>
+    </section>
+
+    <!-- 6. Security -->
+    <section id="security">
+      <h2>6. Security & Protection Features</h2>
+      <p>
+        We have designed CodeLock with multiple layers of defense:
+      </p>
+      <ul>
+        <li><strong>AES-256 Encryption:</strong> The values in your records are encrypted at rest with AES-256.</li>
+        <li><strong>Master PIN & Password Authentication:</strong> Vault access is strictly gated behind your custom PIN or master password.</li>
+        <li><strong>Screen Security (FLAG_SECURE):</strong> Prevents unauthorized screenshots, screen recording, and conceals vault data in the Android recent applications switcher.</li>
+        <li><strong>Auto-Clear Clipboard:</strong> Sensitive passwords copied to your device's clipboard are automatically cleared after your chosen timeout (15s, 30s, or 60s) to prevent other apps from reading them.</li>
+        <li><strong>Inactivity Auto-Lock:</strong> Locks your vault automatically after a configurable period of inactivity (10s to 60s).</li>
+        <li><strong>Brute-Force Lockout:</strong> Locks the app for 2 minutes after 3 wrong PIN/password attempts.</li>
+      </ul>
+    </section>
+
+    <!-- 7. User Control & Deletion -->
+    <section id="user-control">
+      <h2>7. Data Retention & Deletion</h2>
+      <p>
+        You have complete authority over your data at all times:
+      </p>
+      <ul>
+        <li><strong>Instant Wipe ("Reset All Data"):</strong> You can tap "Reset All Data" in Settings at any time. This instantly and irrevocably deletes all SQLite databases, cached files, vault attachments, and user preferences from your device.</li>
+        <li><strong>Cloud Backup Deletion:</strong> You can delete backups stored in your Google Drive AppData folder directly from the Restore screen or via Google Drive's "Manage Apps" settings.</li>
+        <li><strong>Uninstalling the App:</strong> Uninstalling CodeLock removes all local private sandbox data automatically from your Android device.</li>
+      </ul>
+    </section>
+
+    <!-- 8. Children's Privacy -->
+    <section id="children">
+      <h2>8. Children's Privacy</h2>
+      <p>
+        CodeLock is not intended for use by children under the age of 13 (or under 16 in the European Union). We do not knowingly collect or solicit any personal information from children. If you become aware that a child has provided us with personal data, please contact us so we can take appropriate steps.
+      </p>
+    </section>
+
+    <!-- 9. GDPR & CCPA/CPRA -->
+    <section id="legal-rights">
+      <h2>9. Your Rights (GDPR & CCPA/CPRA)</h2>
+      <p>
+        Depending on your jurisdiction, you may have specific privacy rights:
+      </p>
+      <ul>
+        <li><strong>Right to Access / Data Portability:</strong> You can access and export your data at any time through our offline export feature.</li>
+        <li><strong>Right to Rectification & Erasure:</strong> You can edit or permanently delete any entry directly inside the app, or wipe the entire vault via "Reset All Data".</li>
+        <li><strong>No Sale of Personal Data:</strong> We do not "sell" personal information as defined by the California Consumer Privacy Act (CCPA/CPRA).</li>
+        <li><strong>Ad Preferences:</strong> You can reset or opt out of personalized ads at any time via your Android settings: <em>Settings &gt; Google &gt; Ads &gt; Delete Advertising ID</em>.</li>
+      </ul>
+    </section>
+
+    <!-- 10. Changes to This Policy -->
+    <section id="changes">
+      <h2>10. Changes to This Policy</h2>
+      <p>
+        We may update this Privacy Policy periodically to reflect new features, technical changes, or legal requirements. Any modifications will be posted here with an updated "Effective Date". We encourage you to review this page periodically. Continued use of CodeLock following the posting of changes constitutes acceptance of those changes.
+      </p>
+    </section>
+
+    <!-- 11. Contact -->
+    <section id="contact">
+      <h2>11. Contact Information</h2>
+      <p>
+        If you have any questions, suggestions, or concerns regarding this Privacy Policy or your data privacy while using CodeLock, please feel free to reach out to us:
+      </p>
+      <ul>
+        <li><strong>Developer / Publisher:</strong> Cygnux Softtech Pvt. Ltd. (Cygnus Softtech)</li>
+        <li><strong>Application:</strong> CodeLock (com.neev.codelock)</li>
+        <li><strong>Platform:</strong> Android (Google Play Store)</li>
+        <li><strong>Email:</strong> <a href="mailto:support@cygnux.in">support@cygnux.in</a> &nbsp;|&nbsp; <a href="mailto:info@cygnux.in">info@cygnux.in</a></li>
+        <li><strong>Website:</strong> <a href="https://cygnux.in" target="_blank" rel="noopener">https://cygnux.in</a> / <a href="https://cygnussofttech.com" target="_blank" rel="noopener">https://cygnussofttech.com</a></li>
+        <li><strong>Phone:</strong> +91 99240 67636 / +91 97377 66773</li>
+        <li><strong>Office Address:</strong> B-303/304, Diamond World, Tower-B, Near Mangadh Chok, Mini Bazar, Varachha Road, Surat, Gujarat – 395006, India</li>
+      </ul>
+      <a href="#" class="back-to-top">↑ Back to top</a>
+    </section>
+
+    <footer class="footer">
+      <div>&copy; 2026 Cygnux Softtech Pvt. Ltd. All rights reserved.</div>
+      <div>CodeLock - Designed with privacy and security first for Android.</div>
+    </footer>
+  </div>
+
+</body>
+</html>

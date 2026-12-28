@@ -6,7 +6,10 @@ import 'package:get/get.dart';
 enum Status { loading, done, error }
 
 class InformationScreenController extends GetxController {
-  final AppDataBase _appDataBase = AppDataBase();
+  InformationScreenController({AppDataBase? appDataBase})
+      : _appDataBase = appDataBase ?? AppDataBase();
+
+  final AppDataBase _appDataBase;
 
   List<TitleModel> titles = [];
 
@@ -23,18 +26,25 @@ class InformationScreenController extends GetxController {
   }
 
   int _retryCount = 0;
-  void getTitleData() {
-    Map<String, dynamic> args = Get.arguments;
-    catIdData = args['catId'];
+  void getTitleData({String? catId}) {
+    if (catId != null) {
+      catIdData = catId;
+    } else if (Get.arguments is Map && Get.arguments['catId'] != null) {
+      catIdData = Get.arguments['catId']?.toString();
+    } else if (Get.arguments is String) {
+      catIdData = Get.arguments;
+    }
+
     _changeStatus(Status.loading);
     _appDataBase.query(Tables.titles).then((value) {
       titles = value.map((map) => TitleModel.fromMap(map)).toList();
+      getTitleDataContain();
       _changeStatus(Status.done);
       _retryCount = 0;
     }).catchError((error, stackTrace) {
       if (_retryCount < 2) {
         _retryCount++;
-        Future.delayed(const Duration(milliseconds: 300), () => getTitleData());
+        Future.delayed(const Duration(milliseconds: 300), () => getTitleData(catId: catId));
       } else {
         print("Error in Information getTitleData: $error");
         _changeStatus(Status.error);
@@ -44,7 +54,12 @@ class InformationScreenController extends GetxController {
   }
 
   List<TitleModel> getTitleDataContain() {
-    dataIn = titles.where((title) => title.catId == catIdData).toList();
+    dataIn = titles
+        .where((title) =>
+            title.catId != null &&
+            catIdData != null &&
+            title.catId.toString() == catIdData.toString())
+        .toList();
     return dataIn;
   }
 

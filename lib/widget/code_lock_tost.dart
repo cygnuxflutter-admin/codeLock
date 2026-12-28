@@ -1,7 +1,6 @@
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_styled_toast/flutter_styled_toast.dart';
-import 'dart:ui';
 
 void CodeLockToast(
   BuildContext context, {
@@ -20,39 +19,42 @@ void CodeLockToast(
 
   final Color accentColor = isError
       ? const Color(0xFFFF4D4F) // Red
-      : (isSuccess ? const Color(0xFF10B981) : CodeLockColor.accentVibrant); // Green or Purple
+      : (isSuccess
+          ? const Color(0xFF10B981)
+          : CodeLockColor.accentVibrant); // Green or Purple
 
   final IconData iconData = isError
       ? Icons.error_outline_rounded
-      : (isSuccess ? Icons.check_circle_outline_rounded : Icons.info_outline_rounded);
+      : (isSuccess
+          ? Icons.check_circle_outline_rounded
+          : Icons.info_outline_rounded);
 
-  final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
-  final Color bgColor = isDarkMode 
-      ? const Color(0xFF0F172A).withValues(alpha: 0.9) 
-      : const Color(0xffFFFFFF).withValues(alpha: 0.9);
-  final Color textColor = isDarkMode ? Colors.white : const Color(0xff1A1C29);
+  final Color bgColor =
+      (CodeLockColor.isDark ? const Color(0xFF1A233A) : const Color(0xffFFFFFF))
+          .withValues(alpha: 0.95);
+  final Color textColor = CodeLockColor.white;
 
-  Widget toastWidget = Container(
-    margin: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 32.0),
-    decoration: BoxDecoration(
-      color: bgColor, // Premium dynamic background
-      borderRadius: BorderRadius.circular(16.0),
-      border: Border.all(
-        color: accentColor.withValues(alpha: 0.5),
-        width: 1.2,
-      ),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: 0.3),
-          blurRadius: 16,
-          offset: const Offset(0, 6),
+  Widget toastWidget = SafeArea(
+    top: false,
+    child: Container(
+      margin: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 32.0),
+      decoration: BoxDecoration(
+        color: bgColor, // Premium dynamic background
+        borderRadius: BorderRadius.circular(16.0),
+        border: Border.all(
+          color: accentColor.withValues(alpha: 0.5),
+          width: 1.2,
         ),
-      ],
-    ),
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(16.0),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.3),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16.0),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 14.0),
           child: Row(

@@ -1,76 +1,26 @@
 {
   "project_info": {
-    "project_number": "72875354354",
-    "project_id": "codeblock-fbba5",
-    "storage_bucket": "codeblock-fbba5.firebasestorage.app"
+    "project_number": "938034752911",
+    "project_id": "poster-maker-neev",
+    "storage_bucket": "poster-maker-neev.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:72875354354:android:f8c9ded2106091627a086b",
+        "mobilesdk_app_id": "1:938034752911:android:69015b62dfb9c51aa92ffa",
         "android_client_info": {
-          "package_name": "com.codelock.code_lock"
+          "package_name": "com.neev.codelock"
         }
       },
-      "oauth_client": [
-        {
-          "client_id": "72875354354-8raele7lc7tv1cflmo5q4v70e41pltd4.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.codelock.code_lock",
-            "certificate_hash": "0aee098e7e878500f4a9040821d19f96acad44f2"
-          }
-        },
-        {
-          "client_id": "72875354354-idtkv44f3q7lqslfsgicrba088ei0tjp.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.codelock.code_lock",
-            "certificate_hash": "62624f910e29d47235a3c15ab7eca412f07c002c"
-          }
-        },
-        {
-          "client_id": "72875354354-skkg67lprhakggfthia1jeuhd53qusi9.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.codelock.code_lock",
-            "certificate_hash": "c10af980bafe7fa303c7f20ce154a4b0514170a5"
-          }
-        },
-        {
-          "client_id": "72875354354-tp09r4373vmv877cpr5uo0vq9urkt6e9.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.codelock.code_lock",
-            "certificate_hash": "f44894905f0edac8314fa3c7242d762c383f41bc"
-          }
-        },
-        {
-          "client_id": "72875354354-tte9dd1fsrrfcv8mejnc87f20b38b8hj.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.codelock.code_lock",
-            "certificate_hash": "3f4ee18d116a1b96b1b8df8c8d8e646014801258"
-          }
-        },
-        {
-          "client_id": "72875354354-ccrao1fpnvbvmjdfpllcl56cvvgtapmj.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
+      "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyC-2bribjsiKf9nrn8_Y_tmvJQ2IjZn3yE"
+          "current_key": "AIzaSyCKHk2ha02rw-5Sx68D2CK6i7Q7TYvzOR4"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "72875354354-ccrao1fpnvbvmjdfpllcl56cvvgtapmj.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
+          "other_platform_oauth_client": []
         }
       }
     }

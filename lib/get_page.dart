@@ -1,11 +1,20 @@
+import 'package:code_lock/modules/onboarding/onboarding_binding.dart';
+import 'package:code_lock/modules/onboarding/onboarding_screen.dart';
+import 'package:code_lock/modules/setting_screen/sub_screen/backup_settings_screen.dart';
+import 'package:code_lock/modules/setting_screen/sub_screen/help_about_screen.dart';
 import 'package:code_lock/modules/setting_screen/sub_screen/restore_screen.dart';
+import 'package:code_lock/modules/policy/policy_screen.dart';
+import 'package:code_lock/modules/safety/safety_tools_screen.dart';
 import 'package:code_lock/modules/splash_screen.dart';
+import 'package:code_lock/modules/vault_assistant/vault_assistant_screen.dart';
+import 'package:code_lock/preferences/shared_pref.dart';
+import 'package:code_lock/modules/loading_screen/loading_screen.dart';
 import 'package:get/get.dart';
 import 'app_routes.dart';
 import 'modules/description_detail/Description_screen.dart';
 import 'modules/description_detail/Description_screen_binding.dart';
-import 'modules/disclaimer_screen/disclaimer_screen.dart';
-import 'modules/disclaimer_screen/disclaimer_screen_binding.dart';
+import 'modules/Disclaimer_screen/disclaimer_screen.dart';
+import 'modules/Disclaimer_screen/disclaimer_screen_binding.dart';
 import 'modules/add_field_screen/field_screen.dart';
 import 'modules/add_field_screen/field_screen_binding.dart';
 import 'modules/edit_field_screen/edit_field_screen.dart';
@@ -24,6 +33,7 @@ import 'modules/master_password/master_passsword_screen_binding.dart';
 import 'modules/master_password/master_password_screen.dart';
 import 'modules/setting_screen/Setting_screen.dart';
 import 'modules/setting_screen/setting_screen_binding.dart';
+import 'modules/theme_screen/theme_screen.dart';
 import 'modules/start_screen/Start_Screen.dart';
 import 'modules/start_screen/start_screen_binding.dart';
 
@@ -31,6 +41,15 @@ List<GetPage> getpages = [
   GetPage(
     name: AppRoutes.SplashScreen,
     page: () => const SplashScreen(),
+  ),
+  GetPage(
+    name: AppRoutes.LoadingScreen,
+    page: () => const LoadingScreen(),
+  ),
+  GetPage(
+    name: AppRoutes.OnboardingScreen,
+    page: () => const OnboardingScreen(),
+    binding: OnboardingBinding(),
   ),
   GetPage(
     name: AppRoutes.HomeScreen,
@@ -53,6 +72,39 @@ List<GetPage> getpages = [
     binding: SettingScreenBinding(),
   ),
   GetPage(
+    name: AppRoutes.BackupSettingsScreen,
+    page: () => BackupSettingsScreen(),
+  ),
+  GetPage(
+    name: AppRoutes.PolicyScreen,
+    page: () => PolicyScreen(
+      onAgree: () async {
+        await LocalData.setAcceptedPolicyVersion(PolicyScreen.version);
+        Get.offAllNamed(AppRoutes.LoadingScreen);
+      },
+    ),
+  ),
+  GetPage(
+    name: AppRoutes.PolicyInfoScreen,
+    page: () => const PolicyScreen(),
+  ),
+  GetPage(
+    name: AppRoutes.VaultAssistantScreen,
+    page: () => const VaultAssistantScreen(),
+  ),
+  GetPage(
+    name: AppRoutes.SafetyToolsScreen,
+    page: () => const SafetyToolsScreen(),
+  ),
+  GetPage(
+    name: AppRoutes.HelpAboutScreen,
+    page: () => const HelpAboutScreen(),
+  ),
+  GetPage(
+    name: AppRoutes.ThemeScreen,
+    page: () => const ThemeScreen(),
+  ),
+  GetPage(
     name: AppRoutes.LanguageScreen,
     page: () => const Languagescreen(),
     binding: LanguageScreenBiding(),
@@ -69,8 +121,7 @@ List<GetPage> getpages = [
   ),
   GetPage(
     name: AppRoutes.Infoaddvalue,
-    page: () => Infoaddvalue(),
-    binding: InfoAddValueScreenBinding(),
+    page: () => Infoaddvalue(tag: InfoAddValueScreenBinding.put()),
   ),
   GetPage(
     name: AppRoutes.ChangeCodeLockScreen,
@@ -79,8 +130,7 @@ List<GetPage> getpages = [
   ),
   GetPage(
     name: AppRoutes.DescriptionScreen,
-    page: () => DescriptionScreen(),
-    binding: DescriptionScreenBinding(),
+    page: () => DescriptionScreen(tag: DescriptionScreenBinding.put()),
   ),
   GetPage(
     name: AppRoutes.DisclaimerScreen,

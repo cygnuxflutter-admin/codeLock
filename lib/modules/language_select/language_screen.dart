@@ -1,7 +1,8 @@
 import 'package:code_lock/app_routes.dart';
-import 'package:code_lock/custom/Image/code_lock_image.dart';
 import 'package:code_lock/modules/language_select/language_screen_controller.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
+import 'package:code_lock/widget/code_lock_app_title.dart';
+import 'package:code_lock/widget/code_lock_native_ad.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -13,7 +14,8 @@ class Languagescreen extends StatefulWidget {
 }
 
 class _LanguagescreenState extends State<Languagescreen> {
-  LanguageScreenController languageScreenController = LanguageScreenController();
+  LanguageScreenController languageScreenController =
+      LanguageScreenController();
   LanguageScreenController controller = LanguageScreenController();
 
   final Map<String, String> nativeNames = {
@@ -38,19 +40,31 @@ class _LanguagescreenState extends State<Languagescreen> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0.0,
-        leading: GestureDetector(
-          onTap: () {
-            Get.back();
-          },
-          child: Container(
-            color: Colors.transparent, // Increases touch area
-            width: 48,
-            height: 48,
-            alignment: Alignment.center,
-            child: ImageIcon(
-              const AssetImage(CodeLockImages.back),
-              size: 24,
-              color: CodeLockColor.white,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 16.0),
+          child: Center(
+            child: InkWell(
+              onTap: () {
+                Get.back();
+              },
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: CodeLockColor.glassBg,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: CodeLockColor.glassBorder,
+                    width: 1.2,
+                  ),
+                ),
+                child: Icon(
+                  Icons.arrow_back_ios_new_rounded,
+                  semanticLabel: 'Back',
+                  size: 18,
+                  color: CodeLockColor.white,
+                ),
+              ),
             ),
           ),
         ),
@@ -72,17 +86,12 @@ class _LanguagescreenState extends State<Languagescreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Logo size increased by ~30% (from 200x80 to 260x104)
+              const SizedBox(height: 10),
               const Center(
-                child: Image(
-                  image: AssetImage(CodeLockImages.NameLogo),
-                  width: 260.0,
-                  height: 104.0,
-                  fit: BoxFit.contain,
-                ),
+                child: CodeLockAppTitle(),
               ),
-              const SizedBox(height: 24),
-              
+              const SizedBox(height: 20),
+
               // Title and Subtitle
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20.0),
@@ -111,27 +120,41 @@ class _LanguagescreenState extends State<Languagescreen> {
                 ),
               ),
               const SizedBox(height: 32),
-              
-              // Language List
+
+              // Language List (with Native Ad inside scrollable list)
               Expanded(
                 child: ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                  itemCount: controller.language.length,
+                  padding: const EdgeInsets.fromLTRB(20.0, 0, 20.0, 20.0),
+                  itemCount: controller.language.length + 1,
                   itemBuilder: (BuildContext context, int index) {
+                    if (index == controller.language.length) {
+                      return const Padding(
+                        padding: EdgeInsets.only(top: 4, bottom: 12),
+                        child: CodeLockNativeAd(
+                          screenName: 'language_screen',
+                          layoutType: NativeLayout.compact,
+                          margin: EdgeInsets.zero,
+                        ),
+                      );
+                    }
+
                     String engName = controller.language[index];
                     String nativeName = nativeNames[engName] ?? engName;
                     bool isSelected = controller.selectedLanguage == engName;
 
                     return Padding(
-                      padding: const EdgeInsets.only(bottom: 16), // 16dp spacing
+                      padding:
+                          const EdgeInsets.only(bottom: 16), // 16dp spacing
                       child: InkWell(
                         onTap: () {
                           setState(() {
                             controller.selectedLanguage = engName;
                           });
-                          languageScreenController.languagechange(context, index);
+                          languageScreenController.languagechange(
+                              context, index);
                           controller.time.stopTimer();
-                          Get.offAndToNamed(AppRoutes.MasterPassword);
+                          Get.offAndToNamed(AppRoutes.MasterPassword,
+                              arguments: const {'askFingerprint': false});
                         },
                         borderRadius: BorderRadius.circular(18), // Radius 18dp
                         child: AnimatedContainer(
@@ -146,41 +169,37 @@ class _LanguagescreenState extends State<Languagescreen> {
                               color: CodeLockColor.glassBorder,
                               width: 1.2,
                             ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.05),
-                                blurRadius: 10,
-                                offset: const Offset(0, 4),
-                              )
-                            ],
                           ),
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
                               SizedBox(
-                                width: 56, // Fixed width for checkmark area to align all text
+                                width:
+                                    56, // Fixed width for checkmark area to align all text
                                 child: Center(
-                                  child: isSelected 
-                                    ? Container(
-                                        padding: const EdgeInsets.all(4),
-                                        decoration: BoxDecoration(
-                                          color: CodeLockColor.accentVibrant,
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: const Icon(
-                                          Icons.check_rounded,
-                                          color: Colors.white,
-                                          size: 16,
-                                        ),
-                                      )
-                                    : null, // Empty space if not selected
+                                  child: isSelected
+                                      ? Container(
+                                          padding: const EdgeInsets.all(4),
+                                          decoration: BoxDecoration(
+                                            color: CodeLockColor.accentVibrant,
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: const Icon(
+                                            Icons.check_rounded,
+                                            color: Colors.white,
+                                            size: 16,
+                                          ),
+                                        )
+                                      : null, // Empty space if not selected
                                 ),
                               ),
                               Expanded(
                                 child: Padding(
-                                  padding: const EdgeInsets.only(right: 20.0, top: 16.0, bottom: 16.0),
+                                  padding: const EdgeInsets.only(
+                                      right: 20.0, top: 16.0, bottom: 16.0),
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       Text(
@@ -188,7 +207,8 @@ class _LanguagescreenState extends State<Languagescreen> {
                                         style: TextStyle(
                                           fontSize: 16,
                                           color: CodeLockColor.white,
-                                          fontWeight: FontWeight.w600, // SemiBold
+                                          fontWeight:
+                                              FontWeight.w600, // SemiBold
                                         ),
                                       ),
                                       if (nativeName != engName) ...[
@@ -197,8 +217,10 @@ class _LanguagescreenState extends State<Languagescreen> {
                                           engName,
                                           style: TextStyle(
                                             fontSize: 13,
-                                            color: CodeLockColor.white.withOpacity(0.5),
-                                            fontWeight: FontWeight.w500, // Medium
+                                            color: CodeLockColor.white
+                                                .withOpacity(0.5),
+                                            fontWeight:
+                                                FontWeight.w500, // Medium
                                           ),
                                         ),
                                       ]

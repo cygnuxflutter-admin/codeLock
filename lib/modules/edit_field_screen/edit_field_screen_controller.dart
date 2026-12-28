@@ -1,7 +1,7 @@
 import 'package:code_lock/app_database/app_database.dart';
 import 'package:code_lock/app_database/database_helper/database_helper.dart';
 import 'package:code_lock/app_routes.dart';
-import 'package:code_lock/custom/Image/code_lock_image.dart';
+import 'package:code_lock/custom/image/code_lock_image.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/models/get_database/get_catmain.dart';
 import 'package:code_lock/models/get_database/get_subcat.dart';
@@ -52,6 +52,7 @@ class EditFieldScreenController extends GetxController {
     "📧  Email",
     "🌐  URL / Website",
     "📄  Notes (Multi-line)",
+    "🔐  2FA / Authenticator",
   ];
 
   @override

@@ -15,7 +15,8 @@ SnackBar snackBar({
       lowerText.contains("plz enter") ||
       lowerText.contains("please enter");
 
-  final bool isSuccess = lowerText.contains("success") || lowerText.contains("save");
+  final bool isSuccess =
+      lowerText.contains("success") || lowerText.contains("save");
 
   final Color accentColor = isError
       ? const Color(0xFFFF4D4F)
@@ -23,11 +24,13 @@ SnackBar snackBar({
 
   final IconData iconData = isError
       ? Icons.error_outline_rounded
-      : (isSuccess ? Icons.check_circle_outline_rounded : Icons.info_outline_rounded);
+      : (isSuccess
+          ? Icons.check_circle_outline_rounded
+          : Icons.info_outline_rounded);
 
-  final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
-  final Color bgColor = isDarkMode ? const Color(0xff3C4253) : const Color(0xffFFFFFF);
-  final Color textColor = isDarkMode ? Colors.white : const Color(0xff1A1C29);
+  final Color bgColor =
+      CodeLockColor.isDark ? const Color(0xFF1A233A) : const Color(0xffFFFFFF);
+  final Color textColor = CodeLockColor.white;
 
   return SnackBar(
     behavior: SnackBarBehavior.floating,
@@ -43,13 +46,6 @@ SnackBar snackBar({
           color: accentColor.withValues(alpha: 0.5),
           width: 1.2,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.3),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16.0),
@@ -67,10 +63,12 @@ SnackBar snackBar({
               Flexible(
                 child: Text(
                   msg,
-                  style: (textStyle ?? const TextStyle(
-                    fontSize: 14.0,
-                    fontWeight: FontWeight.w500,
-                  )).copyWith(color: textColor),
+                  style: (textStyle ??
+                          const TextStyle(
+                            fontSize: 14.0,
+                            fontWeight: FontWeight.w500,
+                          ))
+                      .copyWith(color: textColor),
                 ),
               ),
             ],

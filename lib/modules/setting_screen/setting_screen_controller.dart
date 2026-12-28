@@ -1,16 +1,18 @@
 import 'dart:async';
-import 'dart:io';
 
-import 'dart:ui';
+import 'package:code_lock/app_routes.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
+import 'package:code_lock/modules/home_screen/home_screen_controller.dart';
+import 'package:code_lock/preferences/shared_pref.dart';
+import 'package:code_lock/modules/master_password/master_password_screen.dart';
+import 'package:code_lock/widget/progress_dialog.dart';
 import 'package:flutter/material.dart';
+import 'package:code_lock/backup/backup_password.dart';
 import 'package:code_lock/backup/google_drive_back_up.dart';
 import 'package:code_lock/custom/timer_method.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:logger/logger.dart';
 import 'package:googleapis/drive/v3.dart';
-import 'package:path_provider/path_provider.dart';
 
 class SettingScreenController extends GetxController {
   RxDouble timer = 0.0.obs;
@@ -21,55 +23,52 @@ class SettingScreenController extends GetxController {
 
   final DriveBackUP drive = DriveBackUP();
 
+  ProgressDialog? _progress;
+
   void _showLoadingDialog(String message) {
-    Get.dialog(
-      barrierDismissible: false,
-      Dialog(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-            child: Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: CodeLockColor.glassBg,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: CodeLockColor.glassBorder, width: 1.2),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CircularProgressIndicator(color: CodeLockColor.accentVibrant),
-                  const SizedBox(height: 20),
-                  Text(
-                    message,
-                    style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w500),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
+    final navigator = Get.key.currentState;
+    if (navigator != null) _progress = ProgressDialog.show(navigator, message);
   }
 
-  void backUp() {
+  void _closeLoadingDialog() {
+    _progress?.close();
+    _progress = null;
+  }
+
+  Future<void> backUp() async {
+    final context = Get.key.currentContext;
+    if (context == null) return;
+    final password = await BackupPassword.forNewBackup(context);
+    if (password == null) return;
     _showLoadingDialog("Backing up your data...\nPlease wait.");
     drive.backup(
-      done: () {
+      password: password,
+      done: () async {
         Logger().i("================ BACKUP SUCCESSFUL ================");
-        Get.back(); // close loading dialog
-        Get.snackbar("Backup", "Success", colorText: Colors.white, backgroundColor: CodeLockColor.green.withOpacity(0.8));
+        await LocalData.setLastBackupTimestamp(
+          DateTime.now().millisecondsSinceEpoch,
+        );
+        if (Get.isRegistered<HomeScreenController>()) {
+          Get.find<HomeScreenController>().refreshVaultInsights();
+        }
+        _closeLoadingDialog();
+        Get.snackbar("Backup", "Success",
+            colorText: Colors.white,
+            backgroundColor: CodeLockColor.green.withValues(alpha: 0.8));
         getAllBackUp();
       },
       error: (err) {
         Logger().e("================ BACKUP FAILED: $err ================");
-        Get.back(); // close loading dialog
-        Get.snackbar("Backup Failed", "$err", colorText: Colors.white, backgroundColor: Colors.redAccent.withOpacity(0.8));
+        _closeLoadingDialog();
+        String message = DriveProblem.textFor(err);
+        if (message.contains("ApiException: 10")) {
+          message =
+              "Google Sign-In Error: Please ensure Keystore/CodeLock.jks is used or add your Debug SHA-1 to Firebase.";
+        }
+        Get.snackbar("Backup Failed", message,
+            colorText: Colors.white,
+            backgroundColor: Colors.redAccent.withValues(alpha: 0.9),
+            duration: const Duration(seconds: 4));
       },
     );
   }
@@ -78,16 +77,33 @@ class SettingScreenController extends GetxController {
     _showLoadingDialog("Restoring your data...\nPlease wait.");
     drive.restore(
       id: id,
-      done: () {
+      open: (bytes) async {
+        final context = Get.key.currentContext;
+        return context == null ? null : BackupPassword.open(context, bytes);
+      },
+      done: (message) async {
         Logger().i("================ RESTORE SUCCESSFUL ================");
-        Get.back(); // close loading dialog
-        Get.snackbar("Restore", "Success", colorText: Colors.white, backgroundColor: CodeLockColor.green.withOpacity(0.8));
-        Future.delayed(const Duration(seconds: 1), () {
-          SystemNavigator.pop();
-          Future.delayed(const Duration(seconds: 1), () {
-            exit(0);
-          });
-        });
+        if (Get.isRegistered<HomeScreenController>()) {
+          final homeCtrl = Get.find<HomeScreenController>();
+          await homeCtrl.getCatMainData();
+          await homeCtrl.getTitleData();
+        }
+        _closeLoadingDialog();
+        Get.snackbar("Restore", message,
+            colorText: Colors.white,
+            duration: const Duration(seconds: 6),
+            backgroundColor: CodeLockColor.green.withValues(alpha: 0.8));
+        // The lock screen may be on top by now, and must stay there.
+        if (!MasterPassword.isLockVisible) {
+          Get.until((route) => route.settings.name == AppRoutes.HomeScreen);
+        }
+      },
+      error: (err) {
+        Logger().e("================ RESTORE FAILED: $err ================");
+        _closeLoadingDialog();
+        Get.snackbar("Restore Failed", DriveProblem.textFor(err),
+            colorText: Colors.white,
+            backgroundColor: Colors.redAccent.withValues(alpha: 0.9));
       },
     );
   }
@@ -96,8 +112,14 @@ class SettingScreenController extends GetxController {
     if (streamFiles.isClosed) {
       streamFiles = StreamController<List<File>>();
     }
-    final data = await drive.getAll();
-    streamFiles.sink.add(data);
+    try {
+      final data = await drive.getAll();
+      if (!streamFiles.isClosed) streamFiles.sink.add(data);
+    } catch (err) {
+      if (!streamFiles.isClosed) {
+        streamFiles.sink.addError(DriveProblem.textFor(err));
+      }
+    }
   }
 
   void deleteBackUp(String id) async {
@@ -105,11 +127,15 @@ class SettingScreenController extends GetxController {
     try {
       await drive.deleteFile(id);
       await getAllBackUp();
-      Get.back(); // close loading dialog
-      Get.snackbar("Backup Deleted", "Success", colorText: Colors.white, backgroundColor: CodeLockColor.green.withOpacity(0.8));
+      _closeLoadingDialog();
+      Get.snackbar("Backup Deleted", "Success",
+          colorText: Colors.white,
+          backgroundColor: CodeLockColor.green.withOpacity(0.8));
     } catch (err) {
-      Get.back(); // close loading dialog
-      Get.snackbar("Delete Failed", "$err", colorText: Colors.white, backgroundColor: Colors.redAccent.withOpacity(0.8));
+      _closeLoadingDialog();
+      Get.snackbar("Delete Failed", DriveProblem.textFor(err),
+          colorText: Colors.white,
+          backgroundColor: Colors.redAccent.withOpacity(0.8));
     }
   }
 
@@ -121,42 +147,5 @@ class SettingScreenController extends GetxController {
 
   void close() {
     streamFiles.close();
-  }
-}
-
-// Future<void> clearImageFolder() async {
-//   final Directory appDir = await getApplicationDocumentsDirectory();
-//   final String folderPath = '${appDir.path}/app_data';
-//   final Directory folder = Directory(folderPath);
-//   if (await folder.exists()) {
-//     List<FileSystemEntity> files = folder.listSync(recursive: false);
-//     for (FileSystemEntity file in files) {
-//       if (file is File) {
-//         await file.delete();
-//       }
-//     }
-//   }
-// }
-
-Future<void> clearImageFolder() async {
-  final Directory appDir = await getApplicationDocumentsDirectory();
-  final String folderPath = '${appDir.path}/app_data';
-  final Directory folder = Directory(folderPath);
-print("*****************************************************");
-  if (await folder.exists()) {
-    List<FileSystemEntity> files = folder.listSync(recursive: false);
-    for (FileSystemEntity file in files) {
-      if (file is File ||
-          (file.path.endsWith('.jpg') ||
-              file.path.endsWith('.png') ||
-              file.path.endsWith('.jpeg') ||
-              file.path.endsWith('.svg'))) {
-        print("images deleted");
-        // Add additional image file extensions if needed (e.g., '.png', '.jpeg')
-        await file.delete();
-      }
-    }
-  }else{
-    print("folder doesn't exist");
   }
 }

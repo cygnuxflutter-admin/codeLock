@@ -1,0 +1,263 @@
+{
+  "parameters": {
+    "is_ads_enabled_android": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "description": "Master switch to enable/disable all ads across Android app",
+      "valueType": "BOOLEAN"
+    },
+    "is_banner_enabled": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "description": "Global toggle for Adaptive Banner Ads",
+      "valueType": "BOOLEAN"
+    },
+    "is_native_enabled": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "description": "Global toggle for Native Ads (List, Cards, Dialogs)",
+      "valueType": "BOOLEAN"
+    },
+    "is_interstitial_enabled": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "description": "Global toggle for Full-Screen Interstitial Ads",
+      "valueType": "BOOLEAN"
+    },
+    "is_app_open_enabled": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "description": "Global toggle for App Open Ads during cold launch",
+      "valueType": "BOOLEAN"
+    },
+    "is_rewarded_enabled": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "description": "Global toggle for Rewarded Video Ads (Pro Themes only)",
+      "valueType": "BOOLEAN"
+    },
+    "ad_new_user_days": {
+      "defaultValue": {
+        "value": "2"
+      },
+      "description": "Days from the first launch in which a user counts as new",
+      "valueType": "NUMBER"
+    },
+    "ad_learning_user_days": {
+      "defaultValue": {
+        "value": "7"
+      },
+      "description": "Up to this many days a user is still learning the app and gets the lower interstitial cap",
+      "valueType": "NUMBER"
+    },
+    "interstitial_breaks": {
+      "defaultValue": {
+        "value": "2"
+      },
+      "description": "Times the user leaves a record list before an interstitial may show",
+      "valueType": "NUMBER"
+    },
+    "interstitial_daily_cap_new": {
+      "defaultValue": {
+        "value": "0"
+      },
+      "description": "Most interstitials per day for a new user. 0 means none.",
+      "valueType": "NUMBER"
+    },
+    "interstitial_daily_cap_learning": {
+      "defaultValue": {
+        "value": "2"
+      },
+      "description": "Most interstitials per day for a user who is learning the app. 0 means none.",
+      "valueType": "NUMBER"
+    },
+    "interstitial_daily_cap_regular": {
+      "defaultValue": {
+        "value": "3"
+      },
+      "description": "Most interstitials per day for everyone else. 0 means none.",
+      "valueType": "NUMBER"
+    },
+    "app_open_daily_cap_new": {
+      "defaultValue": {
+        "value": "1"
+      },
+      "description": "Most app open ads per day for a new user. 0 means none.",
+      "valueType": "NUMBER"
+    },
+    "interstitial_min_interval_seconds": {
+      "defaultValue": {
+        "value": "180"
+      },
+      "description": "Minimum seconds between any two full-screen ads",
+      "valueType": "NUMBER"
+    },
+    "app_open_min_interval_minutes": {
+      "defaultValue": {
+        "value": "120"
+      },
+      "description": "Minimum minutes between two cold-start app open ads",
+      "valueType": "NUMBER"
+    },
+    "require_internet_and_ads": {
+      "defaultValue": {
+        "value": "false"
+      },
+      "description": "When true, the app refuses to open without internet or with an ad blocker. Keep false so users can always reach their vault.",
+      "valueType": "BOOLEAN"
+    },
+    "splash_timeout_seconds": {
+      "defaultValue": {
+        "value": "4"
+      },
+      "description": "Maximum seconds to wait for App Open Ad on Splash screen before entering app",
+      "valueType": "NUMBER"
+    },
+    "native_ad_interval": {
+      "defaultValue": {
+        "value": "6"
+      },
+      "description": "Records between native ads in lists (the app enforces a minimum of 6)",
+      "valueType": "NUMBER"
+    },
+    "banner_touch_gate_tier1": {
+      "defaultValue": {
+        "value": "1"
+      },
+      "description": "Seconds a banner stays unclickable after it loads, for new users",
+      "valueType": "NUMBER"
+    },
+    "banner_touch_gate_tier2": {
+      "defaultValue": {
+        "value": "1"
+      },
+      "description": "Seconds a banner stays unclickable after it loads, for users learning the app",
+      "valueType": "NUMBER"
+    },
+    "banner_touch_gate_tier3": {
+      "defaultValue": {
+        "value": "1"
+      },
+      "description": "Seconds a banner stays unclickable after it loads, for everyone else",
+      "valueType": "NUMBER"
+    },
+    "android_banner_id": {
+      "defaultValue": {
+        "value": "ca-app-pub-3940256099942544/6300978111"
+      },
+      "description": "Android AdMob Banner Ad Unit ID (Test ID by default)",
+      "valueType": "STRING"
+    },
+    "android_interstitial_id": {
+      "defaultValue": {
+        "value": "ca-app-pub-3940256099942544/1033173712"
+      },
+      "description": "Android AdMob Interstitial Ad Unit ID (Test ID by default)",
+      "valueType": "STRING"
+    },
+    "android_app_open_id": {
+      "defaultValue": {
+        "value": "ca-app-pub-3940256099942544/9257395921"
+      },
+      "description": "Android AdMob App Open Ad Unit ID (Test ID by default)",
+      "valueType": "STRING"
+    },
+    "android_native_id": {
+      "defaultValue": {
+        "value": "ca-app-pub-3940256099942544/2247696110"
+      },
+      "description": "Android AdMob Native Ad Unit ID (Test ID by default)",
+      "valueType": "STRING"
+    },
+    "android_rewarded_id": {
+      "defaultValue": {
+        "value": "ca-app-pub-3940256099942544/5224354917"
+      },
+      "description": "Android AdMob Rewarded Video Ad Unit ID (Test ID by default)",
+      "valueType": "STRING"
+    },
+    "paid_overrides": {
+      "defaultValue": {
+        "value": "{}"
+      },
+      "description": "Settings that replace the normal ones for users who installed from a paid campaign, e.g. {\"interstitial_daily_cap_regular\":4,\"screens\":{\"theme_screen\":{\"interstitial\":{\"show\":true}}}}. Settings left out stay as for everyone else.",
+      "valueType": "JSON"
+    },
+    "screen_ads_config": {
+      "defaultValue": {
+        "value": "{\"screens\":{\"splash_screen\":{\"app_open\":{\"show\":true,\"timeout_seconds\":4}},\"home_screen\":{\"native\":{\"show\":true},\"banner\":{\"show\":false}},\"information_screen\":{\"native\":{\"show\":true,\"interval_count\":6},\"interstitial\":{\"show\":true},\"banner\":{\"show\":false}},\"setting_screen\":{\"native\":{\"show\":true}},\"theme_screen\":{\"banner\":{\"show\":true},\"interstitial\":{\"show\":false},\"rewarded\":{\"show\":true}},\"language_screen\":{\"native\":{\"show\":true}},\"disclaimer_screen\":{\"native\":{\"show\":true}}}}"
+      },
+      "description": "Per-screen ad switches. A placement may also have its own \"android_unit_id\" or \"ios_unit_id\". Sensitive screens (unlock, PIN setup, onboarding, forms, restore) are blocked in the app and cannot be enabled here.",
+      "valueType": "JSON"
+    },
+    "force_update_config": {
+      "defaultValue": {
+        "value": "{\"min_required_version\":\"1.0.0\",\"latest_version\":\"1.0.0\",\"is_force_update\":false,\"update_title\":\"Update Available\",\"update_message\":\"A new version of Code Lock is available with enhanced vault security and performance optimizations. Please update your app.\",\"release_notes\":[\"Critical security patches and encryption upgrades\",\"Improved biometric and PIN authentication\",\"Bug fixes and performance improvements\"],\"play_store_url\":\"https://play.google.com/store/apps/details?id=com.neev.codelock\",\"app_store_url\":\"\"}"
+      },
+      "description": "Complete JSON configuration for app force update and flexible update",
+      "valueType": "JSON"
+    },
+    "min_required_version": {
+      "defaultValue": {
+        "value": "1.0.0"
+      },
+      "description": "Minimum required version (SemVer e.g. 1.0.0). App versions lower than this will be forced to update.",
+      "valueType": "STRING"
+    },
+    "latest_version": {
+      "defaultValue": {
+        "value": "1.0.0"
+      },
+      "description": "Latest available version on Play Store / App Store (e.g. 1.0.1).",
+      "valueType": "STRING"
+    },
+    "is_force_update": {
+      "defaultValue": {
+        "value": "false"
+      },
+      "description": "Master toggle to make the update mandatory (un-dismissible) when app version is below min_required_version.",
+      "valueType": "BOOLEAN"
+    },
+    "update_title": {
+      "defaultValue": {
+        "value": "Update Required"
+      },
+      "description": "Title displayed on the update dialog",
+      "valueType": "STRING"
+    },
+    "update_message": {
+      "defaultValue": {
+        "value": "A new version of Code Lock is available with important security enhancements and performance fixes. Please update to keep your vault safe."
+      },
+      "description": "Message description displayed on the update dialog",
+      "valueType": "STRING"
+    },
+    "update_release_notes": {
+      "defaultValue": {
+        "value": "• Security and encryption upgrades\n• Biometric unlock stability\n• Bug fixes and UI improvements"
+      },
+      "description": "Release notes / What's New bullet points for the update dialog",
+      "valueType": "STRING"
+    },
+    "update_url_android": {
+      "defaultValue": {
+        "value": "https://play.google.com/store/apps/details?id=com.neev.codelock"
+      },
+      "description": "Google Play Store URL or market:// link for Android",
+      "valueType": "STRING"
+    },
+    "update_url_ios": {
+      "defaultValue": {
+        "value": ""
+      },
+      "description": "Apple App Store URL for iOS",
+      "valueType": "STRING"
+    }
+  }
+}

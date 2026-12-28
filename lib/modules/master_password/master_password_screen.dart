@@ -1,202 +1,700 @@
+import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui';
-import 'package:code_lock/custom/Image/code_lock_image.dart';
+import 'package:code_lock/app_routes.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
-import 'package:code_lock/custom/extension/extension.dart';
 import 'package:code_lock/custom/string/code_lock_string.dart';
 import 'package:code_lock/modules/language_select/language_screen_controller.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
-import 'package:code_lock/widget/code_lock_button.dart';
+import 'package:code_lock/services/biometric_service.dart';
+import 'package:code_lock/services/theme_controller.dart';
+import 'package:code_lock/widget/code_lock_app_title.dart';
+import 'package:code_lock/widget/code_lock_exit_dialog.dart';
 import 'package:code_lock/widget/code_lock_tetxtfield.dart';
+import 'package:flutter/gestures.dart';
+import 'package:code_lock/widget/field_look.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:otp_text_field/otp_field.dart';
-import 'package:otp_text_field/otp_field_style.dart';
-import 'package:otp_text_field/style.dart';
 import 'master_password_screen_controller.dart';
 
-class MasterPassword extends GetView<MasterPasswordScreenController> {
-  MasterPassword({Key? key}) : super(key: key);
+class MasterPassword extends StatefulWidget {
+  const MasterPassword({Key? key}) : super(key: key);
+
+  static int _activeInstanceCount = 0;
+
+  static bool get isLockVisible => _activeInstanceCount > 0;
+
+  /// Goes up each time the lock appears, so a screen under it can hide secrets.
+  static final ValueNotifier<int> timesShown = ValueNotifier<int>(0);
+
+  static bool _isUnlocked = false;
+  static Completer<void>? _unlocked;
+
+  /// Called only after the right passcode or fingerprint.
+  static void markUnlocked() => _isUnlocked = true;
+
+  static Future<void> waitUntilUnlocked() async {
+    while (isLockVisible) {
+      await (_unlocked ??= Completer<void>()).future;
+    }
+  }
+
+  /// Arguments for a lock that appears while the user is in the app. The
+  /// fingerprint window opens by itself only when the user opens the app or
+  /// comes back to it, so here it waits for a tap on its button.
+  static const whileInApp = {'returnOnUnlock': true, 'askFingerprint': false};
+
+  /// Shows the lock and returns true once the user has unlocked it.
+  static Future<bool> ask() async =>
+      await Get.toNamed(AppRoutes.MasterPassword, arguments: whileInApp) ==
+      true;
+
+  /// Puts the lock back when something else closed it without a passcode.
+  static void _restoreIfRemoved() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_isUnlocked ||
+          isLockVisible ||
+          LocalData.getIsLogin != true ||
+          Get.key.currentState == null ||
+          Get.currentRoute == AppRoutes.SplashScreen ||
+          Get.currentRoute == AppRoutes.LoadingScreen ||
+          Get.currentRoute == AppRoutes.StartScreen) {
+        return;
+      }
+      ask();
+    });
+    WidgetsBinding.instance.scheduleFrame();
+  }
+
+  @visibleForTesting
+  static void resetLockVisibilityForTesting() {
+    _activeInstanceCount = 0;
+    _isUnlocked = true;
+    _unlocked = null;
+  }
+
+  @override
+  State<MasterPassword> createState() => _MasterPasswordState();
+}
+
+class _MasterPasswordState extends State<MasterPassword>
+    with TickerProviderStateMixin, WidgetsBindingObserver {
+  late final MasterPasswordScreenController controller =
+      Get.isRegistered<MasterPasswordScreenController>()
+          ? Get.find<MasterPasswordScreenController>()
+          : Get.put(MasterPasswordScreenController());
+
+  late AnimationController _entranceController;
+  late AnimationController _shakeController;
+  Worker? _failedAttemptsWorker;
+  Timer? _autoPromptTimer;
+  Timer? _submitTimer;
+
+  final ValueNotifier<String> _pinNotifier = ValueNotifier<String>('');
+  int _lastFailedCount = 0;
+  bool _isErrorFlash = false;
+  bool _isSubmitting = false;
+  bool _wasAway = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    MasterPassword._activeInstanceCount++;
+    WidgetsBinding.instance.addPostFrameCallback(
+        (_) => MasterPassword.timesShown.value++);
+    MasterPassword._isUnlocked = false;
+    controller.refreshLockout();
+    controller.syncReturnOnUnlockFromArgs();
+    _lastFailedCount = controller.failedAttempts.value;
+
+    _entranceController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 650),
+    )..forward();
+
+    _shakeController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 440),
+    );
+
+    _failedAttemptsWorker = ever<int>(controller.failedAttempts, (count) {
+      if (count > _lastFailedCount && mounted) {
+        _triggerErrorShake();
+      }
+      _lastFailedCount = count;
+    });
+
+    final arguments = Get.arguments;
+    if (arguments is! Map || arguments['askFingerprint'] != false) {
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => _askFingerprintSoon());
+    }
+  }
+
+  void _askFingerprintSoon() {
+    if (!mounted || !LocalData.getIsBiometric || controller.isLocked.value) {
+      return;
+    }
+    _autoPromptTimer?.cancel();
+    _autoPromptTimer = Timer(const Duration(milliseconds: 350), () {
+      if (mounted) controller.maybeAutoPromptBiometrics(context);
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) {
+      _wasAway = true;
+      _autoPromptTimer?.cancel();
+    } else if (state == AppLifecycleState.resumed && _wasAway) {
+      _wasAway = false;
+      controller.refreshLockout();
+      // On some phones the fingerprint window itself pauses the app. Asking
+      // again right after the user closed it would never let them out.
+      final fingerprint = BiometricService.instance;
+      if (fingerprint.isAuthenticating ||
+          fingerprint.wasRecentlyAuthenticating) {
+        return;
+      }
+      _askFingerprintSoon();
+    }
+  }
+
+  void _triggerErrorShake() {
+    HapticFeedback.heavyImpact();
+    setState(() => _isErrorFlash = true);
+    _shakeController.forward(from: 0.0).whenComplete(() {
+      if (mounted && _isErrorFlash && !_shakeController.isAnimating) {
+        setState(() => _isErrorFlash = false);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    MasterPassword._activeInstanceCount =
+        math.max(0, MasterPassword._activeInstanceCount - 1);
+    if (!MasterPassword.isLockVisible) {
+      if (!MasterPassword._isUnlocked) MasterPassword._restoreIfRemoved();
+      MasterPassword._unlocked?.complete();
+      MasterPassword._unlocked = null;
+    }
+    _autoPromptTimer?.cancel();
+    _submitTimer?.cancel();
+    _failedAttemptsWorker?.dispose();
+    _pinNotifier.dispose();
+    _entranceController.dispose();
+    _shakeController.dispose();
+    super.dispose();
+  }
+
+  void _clearErrorFeedback() {
+    if (_shakeController.isAnimating || _shakeController.value != 0.0) {
+      _shakeController.stop();
+      _shakeController.reset();
+    }
+    if (_isErrorFlash && mounted) {
+      setState(() => _isErrorFlash = false);
+    }
+  }
+
+  void _onDigitPressed(String digit) {
+    if (controller.isLocked.value) {
+      HapticFeedback.vibrate();
+      return;
+    }
+    if (_isSubmitting) return;
+
+    final String currentPin = _pinNotifier.value;
+    if (currentPin.length >= 4) return;
+
+    _clearErrorFeedback();
+    HapticFeedback.lightImpact();
+
+    final String nextPin = '$currentPin$digit';
+    _pinNotifier.value = nextPin;
+
+    if (nextPin.length == 4) {
+      _submitTimer?.cancel();
+      _submitTimer = Timer(const Duration(milliseconds: 90), () {
+        _submitPin(nextPin);
+      });
+    }
+  }
+
+  Future<void> _submitPin(String pin) async {
+    if (!mounted || _isSubmitting || controller.isLocked.value) return;
+    _isSubmitting = true;
+    CodeLockString.pas3 = pin;
+    try {
+      final bool unlocked = await controller.passCodeToast(context);
+      if (!mounted) return;
+      if (!unlocked) {
+        _pinNotifier.value = '';
+      }
+    } finally {
+      _isSubmitting = false;
+    }
+  }
+
+  void _onBackspacePressed() {
+    if (controller.isLocked.value || _isSubmitting) return;
+    _submitTimer?.cancel();
+    _submitTimer = null;
+    _clearErrorFeedback();
+
+    final String currentPin = _pinNotifier.value;
+    if (currentPin.isNotEmpty) {
+      HapticFeedback.lightImpact();
+      _pinNotifier.value = currentPin.substring(0, currentPin.length - 1);
+    }
+  }
+
+  void _onClearPressed() {
+    if (controller.isLocked.value || _isSubmitting) return;
+    _submitTimer?.cancel();
+    _submitTimer = null;
+    _clearErrorFeedback();
+
+    if (_pinNotifier.value.isNotEmpty) {
+      HapticFeedback.lightImpact();
+      _pinNotifier.value = '';
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Container(
-        width: context.getWidth * 1,
-        height: context.getHeight * 1,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              CodeLockColor.bgGradientStart,
-              CodeLockColor.bgGradientEnd,
-            ],
+    final themeController = ThemeController.instance;
+    final bool isPassMode = LocalData.getIsPass == true;
+
+    return Obx(() {
+      themeController.themeVersion.value;
+      final bool isLocked = controller.isLocked.value;
+      final int failed = controller.failedAttempts.value;
+      // Read here, because the LayoutBuilder below hides it from Obx and the
+      // countdown would stand still.
+      controller.remainingLockoutSeconds.value;
+      final bool showBiometric = controller.isBiometricEnabled.value &&
+          controller.isBiometricAvailable.value;
+      final bool canUseBiometric = showBiometric && !isLocked;
+      final bool showBiometricSetupHint = !showBiometric &&
+          !controller.shouldReturnOnUnlock &&
+          controller.isBiometricAvailable.value &&
+          !isLocked &&
+          !LocalData.getIsBiometricSuggestionDismissed;
+      final bool isSetupQueued = controller.isBiometricSetupQueued.value;
+      final bool isBiometricAuthenticating =
+          controller.isBiometricAuthenticating.value;
+      final String biometricLabel = controller.biometricLabel.value;
+      final IconData biometricIcon = controller.biometricIcon.value;
+
+      final Color accent = CodeLockColor.accentVibrant;
+      final Color statusColor = isLocked
+          ? CodeLockColor.accentRose
+          : (failed > 0 ? CodeLockColor.accentAmber : accent);
+
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, result) {
+          if (didPop) return;
+          CodeLockExitDialog.show(context);
+        },
+        child: Scaffold(
+          body: Container(
+            width: double.infinity,
+            height: double.infinity,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  CodeLockColor.bgGradientStart,
+                  CodeLockColor.bgGradientEnd,
+                ],
+              ),
+            ),
+            child: Stack(
+              children: [
+                SafeArea(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      return SingleChildScrollView(
+                        physics: const ClampingScrollPhysics(),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minWidth: constraints.maxWidth,
+                            minHeight: constraints.maxHeight,
+                          ),
+                          child: SizedBox(
+                            width: constraints.maxWidth,
+                            child: FadeTransition(
+                              opacity: CurvedAnimation(
+                                parent: _entranceController,
+                                curve: Curves.easeOut,
+                              ),
+                              child: SlideTransition(
+                                position: Tween<Offset>(
+                                  begin: const Offset(0, 0.04),
+                                  end: Offset.zero,
+                                ).animate(
+                                  CurvedAnimation(
+                                    parent: _entranceController,
+                                    curve: Curves.easeOutCubic,
+                                  ),
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
+                                      children: [
+                                        SizedBox(
+                                          height: isPassMode
+                                              ? constraints.maxHeight * 0.05
+                                              : (isLocked ? 14 : 22),
+                                        ),
+
+                                        // Brand mark
+                                        _buildVaultShieldHeader(
+                                            isLocked: isLocked),
+                                        const SizedBox(height: 14),
+
+                                        // Only shown when something needs attention. Its space is
+// reserved so the keypad never moves while someone types.
+                                        Visibility(
+                                          visible: isLocked || failed > 0,
+                                          maintainSize: true,
+                                          maintainAnimation: true,
+                                          maintainState: true,
+                                          child: _buildStatusPill(
+                                            isLocked: isLocked,
+                                            failed: failed,
+                                            statusColor: statusColor,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 10),
+
+                                        // App Title
+                                        const CodeLockAppTitle(
+                                          showBadge: false,
+                                          fontSize: 25,
+                                        ),
+                                        const SizedBox(height: 6),
+
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 24),
+                                          child: Text(
+                                            isLocked
+                                                ? "Vault temporarily locked"
+                                                : (isPassMode
+                                                    ? (canUseBiometric
+                                                        ? "Enter password or use $biometricLabel"
+                                                        : "Enter master password to unlock")
+                                                    : (failed > 0
+                                                        ? "Incorrect passcode. Please try again."
+                                                        : (canUseBiometric
+                                                            ? "Enter passcode or use $biometricLabel"
+                                                            : "Enter your 4-digit master passcode"))),
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(
+                                              fontSize: 13.5,
+                                              color: isLocked ||
+                                                      (!isPassMode &&
+                                                          failed > 0)
+                                                  ? CodeLockColor.accentRose
+                                                  : CodeLockColor.infoText,
+                                              fontWeight: isLocked ||
+                                                      (!isPassMode &&
+                                                          failed > 0)
+                                                  ? FontWeight.w700
+                                                  : FontWeight.w500,
+                                            ),
+                                          ),
+                                        ),
+
+                                        if (isLocked)
+                                          _buildLockoutCard(constraints),
+
+                                        if (isPassMode) ...[
+                                          const SizedBox(height: 20),
+                                          _buildPasswordCard(
+                                            isLocked: isLocked,
+                                            showBiometric: showBiometric,
+                                            showBiometricSetupHint:
+                                                showBiometricSetupHint,
+                                            isSetupQueued: isSetupQueued,
+                                            isAuthenticating:
+                                                isBiometricAuthenticating,
+                                            biometricLabel: biometricLabel,
+                                            biometricIcon: biometricIcon,
+                                            accent: accent,
+                                          ),
+                                        ],
+
+                                        if (!isPassMode) ...[
+                                          SizedBox(height: isLocked ? 14 : 20),
+                                          ValueListenableBuilder<String>(
+                                            valueListenable: _pinNotifier,
+                                            builder: (context, enteredPin, _) {
+                                              return _buildPinDotsCapsule(
+                                                enteredPin: enteredPin,
+                                                isLocked: isLocked,
+                                                accent: accent,
+                                              );
+                                            },
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+
+                                    if (!isPassMode)
+                                      Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        children: [
+                                          const SizedBox(height: 12),
+                                          _buildModernKeypad(
+                                            isLocked: isLocked,
+                                            accent: accent,
+                                            maxWidth: constraints.maxWidth,
+                                            maxHeight: constraints.maxHeight,
+                                            showBiometric: showBiometric,
+                                            biometricIcon: biometricIcon,
+                                          ),
+                                          if (showBiometricSetupHint) ...[
+                                            const SizedBox(height: 12),
+                                            _buildBiometricSetupHintPill(
+                                              isQueued: isSetupQueued,
+                                              biometricLabel: biometricLabel,
+                                              biometricIcon: biometricIcon,
+                                              accent: accent,
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+
+                                    // Bottom Encrypted Security Pill
+                                    Padding(
+                                      padding: const EdgeInsets.only(
+                                          top: 12, bottom: 18),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 15, vertical: 8),
+                                        decoration: BoxDecoration(
+                                          color: CodeLockColor.glassBg,
+                                          borderRadius:
+                                              BorderRadius.circular(20),
+                                          border: Border.all(
+                                            color: CodeLockColor.glassBorder,
+                                            width: 1,
+                                          ),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(
+                                              Icons.verified_user_outlined,
+                                              size: 14,
+                                              color: accent,
+                                            ),
+                                            const SizedBox(width: 7),
+                                            Text(
+                                              "Your vault is on this device",
+                                              style: TextStyle(
+                                                fontSize: 12.5,
+                                                fontWeight: FontWeight.w500,
+                                                color: CodeLockColor.infoText,
+                                                letterSpacing: 0.4,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
+      );
+    });
+  }
+
+  Widget _buildVaultShieldHeader({required bool isLocked}) {
+    return SizedBox(
+      width: 76,
+      height: 76,
+      child: isLocked
+          ? Icon(
+              Icons.lock_clock_rounded,
+              size: 52,
+              color: CodeLockColor.accentRose,
+            )
+          : Image.asset(
+              'assets/AppIcon/logo_transparent.png',
+              fit: BoxFit.contain,
+              semanticLabel: 'CodeLock',
+            ),
+    );
+  }
+
+  Widget _buildStatusPill({
+    required bool isLocked,
+    required int failed,
+    required Color statusColor,
+  }) {
+    final String label = isLocked
+        ? 'Locked • ${controller.formattedLockoutTime}'
+        : '${3 - failed} of 3 attempts left';
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+      decoration: BoxDecoration(
+        color: statusColor.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: statusColor.withValues(alpha: 0.3),
+          width: 1,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(
+              color: statusColor,
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: statusColor,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLockoutCard(BoxConstraints constraints) {
+    final double ratio = (controller.remainingLockoutSeconds.value /
+            MasterPasswordScreenController.lockoutDurationSeconds)
+        .clamp(0.0, 1.0);
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 460),
+        child: Container(
+          margin: const EdgeInsets.only(top: 16, left: 24, right: 24),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                CodeLockColor.cardGradientStart,
+                CodeLockColor.cardGradientEnd,
+              ],
+            ),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: CodeLockColor.accentRose.withValues(alpha: 0.4),
+              width: 1.5,
+            ),
+          ),
           child: Column(
             children: [
-              SizedBox(height: context.getHeight * 0.12),
-              // Logo with soft glow
-              Container(
-                height: context.getHeight * 0.16,
-                width: context.getWidth * 0.7,
-                decoration: BoxDecoration(
-                  boxShadow: [
-                    BoxShadow(
-                      color: CodeLockColor.accentVibrant.withOpacity(0.15),
-                      blurRadius: 40,
-                      spreadRadius: 10,
-                      offset: const Offset(0, 0),
-                    )
-                  ],
-                ),
-                child: Image.asset(
-                  CodeLockImages.OldNameLogo,
-                  fit: BoxFit.contain,
-                  color: CodeLockColor.white,
-                ),
-              ),
-              SizedBox(height: context.getHeight * 0.08),
-
-              // Glassmorphism Card
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(28),
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
-                      decoration: BoxDecoration(
-                        color: CodeLockColor.glassBg,
-                        borderRadius: BorderRadius.circular(28),
-                        border: Border.all(
-                          color: CodeLockColor.glassBorder,
-                          width: 1.5,
-                        ),
-                      ),
-                      child: Column(
-                        children: [
-                          if (LocalData.getIsPass == true) ...[
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                allLanguages!.welcomeBack,
-                                maxLines: 1,
-                                style: TextStyle(
-                                  color: CodeLockColor.white,
-                                  fontSize: 26,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 1.2,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 10),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                allLanguages!.enterYourPasswordToContinue,
-                                maxLines: 1,
-                                style: TextStyle(
-                                  color: CodeLockColor.white.withOpacity(0.6),
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 40),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 10),
-                              child: codeLockTextfield(
-                                controller: controller.password,
-                                hintText: allLanguages!.password,
-                                firstColor: CodeLockColor.accentVibrant,
-                                SecondColor: Colors.black.withOpacity(0.2), // darker inset
-                                HinttextColor: CodeLockColor.white.withOpacity(0.5),
-                                cursorColor: CodeLockColor.accentVibrant,
-                                isPassword: true,
-                              ),
-                            ),
-                            const SizedBox(height: 40),
-                            _buildModernButton(
-                              context,
-                              text: "Unlock",
-                              onTap: () {
-                                FocusScope.of(context).unfocus();
-                                controller.passwordToast(context);
-                              },
-                            )
-                          ],
-                          if (LocalData.getIsPass == false) ...[
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                allLanguages!.plzenterpasscode,
-                                maxLines: 1,
-                                style: TextStyle(
-                                  color: CodeLockColor.white,
-                                  fontSize: 26,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 1.2,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 10),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                allLanguages!.secureYourData,
-                                maxLines: 1,
-                                style: TextStyle(
-                                  color: CodeLockColor.white.withOpacity(0.6),
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 40),
-                            Center(
-                              child: OTPTextField(
-                                length: 4,
-                                width: MediaQuery.of(context).size.width,
-                                textFieldAlignment: MainAxisAlignment.spaceEvenly,
-                                fieldWidth: 50,
-                                fieldStyle: FieldStyle.box,
-                                outlineBorderRadius: 15,
-                                obscureText: true,
-                                style: TextStyle(fontSize: 22, color: CodeLockColor.white, fontWeight: FontWeight.bold),
-                                otpFieldStyle: OtpFieldStyle(
-                                  disabledBorderColor: CodeLockColor.glassBorder,
-                                  enabledBorderColor: CodeLockColor.glassBorder,
-                                  focusBorderColor: CodeLockColor.accentVibrant,
-                                  errorBorderColor: CodeLockColor.red,
-                                  backgroundColor: Colors.black.withOpacity(0.2),
-                                ),
-                                onChanged: (pin) {
-                                  if (pin.length == 4) {
-                                    CodeLockString.pas3 = pin;
-                                  }
-                                },
-                                onCompleted: (pin) => CodeLockString.pas3 = pin,
-                              ),
-                            ),
-                            const SizedBox(height: 40),
-                            _buildModernButton(
-                              context,
-                              text: "Unlock",
-                              onTap: () {
-                                FocusScope.of(context).unfocus();
-                                controller.passCodeToast(context);
-                              },
-                            )
-                          ],
-                        ],
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.shield_outlined,
+                    size: 18,
+                    color: CodeLockColor.accentRose,
+                  ),
+                  const SizedBox(width: 7),
+                  Flexible(
+                    child: Text(
+                      "App Locked (3 Failed Attempts)",
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: CodeLockColor.accentRose,
                       ),
                     ),
                   ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                "Please wait before trying again:",
+                style: TextStyle(
+                  fontSize: 12,
+                  color: CodeLockColor.infoText,
                 ),
               ),
-              SizedBox(height: context.getHeight * 0.1),
+              const SizedBox(height: 10),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 7),
+                decoration: BoxDecoration(
+                  color: CodeLockColor.accentRose.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: CodeLockColor.accentRose.withValues(alpha: 0.25),
+                  ),
+                ),
+                child: Text(
+                  controller.formattedLockoutTime,
+                  style: TextStyle(
+                    fontSize: 25,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 2.2,
+                    color: CodeLockColor.accentRose,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(
+                  value: ratio,
+                  minHeight: 4,
+                  backgroundColor:
+                      CodeLockColor.accentRose.withValues(alpha: 0.12),
+                  valueColor:
+                      AlwaysStoppedAnimation<Color>(CodeLockColor.accentRose),
+                ),
+              ),
             ],
           ),
         ),
@@ -204,39 +702,813 @@ class MasterPassword extends GetView<MasterPasswordScreenController> {
     );
   }
 
-  Widget _buildModernButton(BuildContext context, {required String text, required VoidCallback onTap}) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          height: 56,
-          width: double.infinity,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            gradient: LinearGradient(
-              colors: [
-                CodeLockColor.accentVibrant,
-                CodeLockColor.accentVibrant.withOpacity(0.8),
-              ],
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: CodeLockColor.accentVibrant.withOpacity(0.4),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
+  Widget _buildPasswordCard({
+    required bool isLocked,
+    required bool showBiometric,
+    required bool showBiometricSetupHint,
+    required bool isSetupQueued,
+    required bool isAuthenticating,
+    required String biometricLabel,
+    required IconData biometricIcon,
+    required Color accent,
+  }) {
+    final String passwordHint = allLanguages?.password ?? "Password";
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 460),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(20, 22, 20, 24),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    CodeLockColor.cardGradientStart,
+                    CodeLockColor.cardGradientEnd,
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(
+                  color: CodeLockColor.glassBorder,
+                  width: 1.4,
+                ),
               ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: CodeLockColor.accentVibrant
+                              .withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(11),
+                        ),
+                        child: Icon(
+                          Icons.vpn_key_rounded,
+                          size: 18,
+                          color: CodeLockColor.accentVibrant,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              "Master Password",
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: CodeLockColor.white,
+                              ),
+                            ),
+                            Text(
+                              "Unlocks your vault",
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                color: CodeLockColor.infoText,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  IgnorePointer(
+                    ignoring: isLocked,
+                    child: Opacity(
+                      opacity: isLocked ? 0.45 : 1.0,
+                      child: codeLockTextfield(
+                        controller: controller.password,
+                        hintText: passwordHint,
+                        firstColor: CodeLockColor.accentVibrant,
+                        SecondColor: Colors.black.withValues(alpha: 0.2),
+                        HinttextColor:
+                            CodeLockColor.white.withValues(alpha: 0.5),
+                        cursorColor: CodeLockColor.accentVibrant,
+                        isPassword: true,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  InkWell(
+                    onTap: isLocked
+                        ? null
+                        : () {
+                            FocusScope.of(context).unfocus();
+                            controller.passwordToast(context);
+                          },
+                    borderRadius: BorderRadius.circular(18),
+                    child: Container(
+                      height: FieldLook.buttonHeight,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(18),
+                        gradient: isLocked
+                            ? null
+                            : LinearGradient(
+                                colors: [
+                                  CodeLockColor.accentGradientStart,
+                                  CodeLockColor.accentGradientEnd,
+                                ],
+                              ),
+                        color: isLocked ? CodeLockColor.glassBorder : null,
+                        boxShadow: isLocked
+                            ? []
+                            : [
+                                BoxShadow(
+                                  color: CodeLockColor.accentVibrant
+                                      .withValues(alpha: 0.35),
+                                  blurRadius: 16,
+                                  offset: const Offset(0, 6),
+                                ),
+                              ],
+                      ),
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            isLocked
+                                ? Icons.lock_clock_rounded
+                                : Icons.lock_open_rounded,
+                            size: 20,
+                            color: Colors.white,
+                          ),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              isLocked
+                                  ? "Vault Locked (${controller.formattedLockoutTime})"
+                                  : "Unlock Vault",
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 16.5,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.6,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (showBiometric) ...[
+                    const SizedBox(height: 12),
+                    Center(
+                      child: IconButton(
+                        key: const Key('biometric_password_button'),
+                        tooltip: 'Biometric unlock',
+                        onPressed: isLocked || isAuthenticating
+                            ? null
+                            : () {
+                                FocusScope.of(context).unfocus();
+                                controller.authenticateWithBiometrics(context);
+                              },
+                        icon: Icon(biometricIcon, size: 30),
+                        style: IconButton.styleFrom(
+                          fixedSize: const Size(56, 56),
+                          foregroundColor: accent,
+                          backgroundColor: accent.withValues(alpha: 0.12),
+                          side: BorderSide(
+                              color: accent.withValues(alpha: 0.38),
+                              width: 1.3),
+                        ),
+                      ),
+                    ),
+                  ],
+                  if (!showBiometric && showBiometricSetupHint) ...[
+                    const SizedBox(height: 12),
+                    _buildBiometricSetupHintPill(
+                      isQueued: isSetupQueued,
+                      biometricLabel: biometricLabel,
+                      biometricIcon: biometricIcon,
+                      accent: accent,
+                      fullWidth: true,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBiometricSetupHintPill({
+    required bool isQueued,
+    required String biometricLabel,
+    required IconData biometricIcon,
+    required Color accent,
+    bool fullWidth = false,
+  }) {
+    final pill = Material(
+      color: Colors.transparent,
+      child: InkWell(
+        key: const Key('biometric_setup_hint_pill'),
+        onTap: () {
+          FocusScope.of(context).unfocus();
+          HapticFeedback.selectionClick();
+          controller.onTapSetupBiometricHint();
+        },
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          width: fullWidth ? double.infinity : null,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          decoration: BoxDecoration(
+            color: isQueued
+                ? accent.withValues(alpha: 0.12)
+                : CodeLockColor.glassBg,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: isQueued
+                  ? accent.withValues(alpha: 0.45)
+                  : accent.withValues(alpha: 0.25),
+              width: 1.1,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: fullWidth ? MainAxisSize.max : MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                isQueued ? Icons.check_circle_outline_rounded : biometricIcon,
+                size: 17,
+                color: accent,
+              ),
+              const SizedBox(width: 7),
+              Flexible(
+                child: Text(
+                  isQueued
+                      ? "Unlock with ${LocalData.getIsPass == true ? 'password' : 'PIN'} to enable $biometricLabel"
+                      : "Enable $biometricLabel after unlock",
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: isQueued ? accent : CodeLockColor.infoText,
+                    letterSpacing: 0.2,
+                  ),
+                ),
+              ),
+              if (!isQueued) ...[
+                const SizedBox(width: 5),
+                Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 11,
+                  color: accent.withValues(alpha: 0.8),
+                ),
+              ],
             ],
           ),
-          alignment: Alignment.center,
-          child: Text(
-            text,
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 1.1,
+        ),
+      ),
+    );
+
+    if (fullWidth) {
+      return pill;
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: pill,
+    );
+  }
+
+  Widget _buildPinDotsCapsule({
+    required String enteredPin,
+    required bool isLocked,
+    required Color accent,
+  }) {
+    final Color activeDotColor =
+        _isErrorFlash || isLocked ? CodeLockColor.accentRose : accent;
+
+    return AnimatedBuilder(
+      animation: _shakeController,
+      builder: (context, child) {
+        final double dx = math.sin(_shakeController.value * math.pi * 6) *
+            12 *
+            (1.0 - _shakeController.value);
+        return Transform.translate(
+          offset: Offset(dx, 0),
+          child: child,
+        );
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 140),
+        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+        decoration: BoxDecoration(
+          color: CodeLockColor.glassBg,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(
+            color: _isErrorFlash || isLocked
+                ? CodeLockColor.accentRose.withValues(alpha: 0.45)
+                : (enteredPin.isNotEmpty
+                    ? accent.withValues(alpha: 0.35)
+                    : CodeLockColor.glassBorder),
+            width: 1.4,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: List.generate(4, (index) {
+            final bool isFilled = enteredPin.length > index;
+            final bool isCurrent = enteredPin.isNotEmpty &&
+                enteredPin.length == index &&
+                !isLocked;
+
+            return AnimatedScale(
+              duration: const Duration(milliseconds: 100),
+              curve: Curves.easeOut,
+              scale: isFilled ? 1.12 : 1.0,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 100),
+                curve: Curves.easeOut,
+                margin: const EdgeInsets.symmetric(horizontal: 11),
+                width: 16,
+                height: 16,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: isFilled && !isLocked
+                      ? LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            CodeLockColor.accentGradientStart,
+                            CodeLockColor.accentGradientEnd,
+                          ],
+                        )
+                      : null,
+                  color: isLocked
+                      ? CodeLockColor.accentRose.withValues(alpha: 0.2)
+                      : (isFilled
+                          ? null
+                          : (_isErrorFlash
+                              ? CodeLockColor.accentRose.withValues(alpha: 0.2)
+                              : Colors.transparent)),
+                  border: Border.all(
+                    color: isLocked || _isErrorFlash
+                        ? CodeLockColor.accentRose.withValues(alpha: 0.55)
+                        : (isFilled
+                            ? activeDotColor
+                            : (isCurrent
+                                ? accent.withValues(alpha: 0.65)
+                                : CodeLockColor.white.withValues(alpha: 0.28))),
+                    width: isCurrent || isFilled ? 2.2 : 1.8,
+                  ),
+                  boxShadow: isFilled && !isLocked
+                      ? [
+                          BoxShadow(
+                            color: activeDotColor.withValues(alpha: 0.42),
+                            blurRadius: 8,
+                            spreadRadius: 1,
+                          )
+                        ]
+                      : [],
+                ),
+              ),
+            );
+          }),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDigitCell({
+    required String digit,
+    String? letters,
+    required double buttonSize,
+    required double rowGap,
+    required bool isLocked,
+    required Color accent,
+  }) {
+    return Expanded(
+      child: _KeypadButton(
+        key: ValueKey<String>('keypad_digit_$digit'),
+        size: buttonSize,
+        verticalPadding: rowGap,
+        digit: digit,
+        letters: letters,
+        isLocked: isLocked,
+        accent: accent,
+        onTap: () => _onDigitPressed(digit),
+      ),
+    );
+  }
+
+  Widget _buildModernKeypad({
+    required bool isLocked,
+    required Color accent,
+    required double maxWidth,
+    required double maxHeight,
+    required bool showBiometric,
+    required IconData biometricIcon,
+  }) {
+    final bool compact = isLocked || maxHeight < 680.0;
+    final double keypadWidth = math.min(maxWidth - 48, compact ? 264.0 : 300.0);
+    final double buttonSize = compact
+        ? ((keypadWidth - 36) / 3).clamp(52.0, 64.0)
+        : ((keypadWidth - 36) / 3).clamp(64.0, 76.0);
+    final double rowGap = compact ? 10.0 : 12.0;
+
+    return RawGestureDetector(
+      behavior: HitTestBehavior.opaque,
+      gestures: <Type, GestureRecognizerFactory>{
+        EagerGestureRecognizer:
+            GestureRecognizerFactoryWithHandlers<EagerGestureRecognizer>(
+          () => EagerGestureRecognizer(),
+          (EagerGestureRecognizer instance) {},
+        ),
+      },
+      child: SizedBox(
+        width: keypadWidth,
+        child: Column(
+          children: [
+            Row(
+              children: [
+                _buildDigitCell(
+                  digit: "1",
+                  buttonSize: buttonSize,
+                  rowGap: rowGap,
+                  isLocked: isLocked,
+                  accent: accent,
+                ),
+                _buildDigitCell(
+                  digit: "2",
+                  letters: "ABC",
+                  buttonSize: buttonSize,
+                  rowGap: rowGap,
+                  isLocked: isLocked,
+                  accent: accent,
+                ),
+                _buildDigitCell(
+                  digit: "3",
+                  letters: "DEF",
+                  buttonSize: buttonSize,
+                  rowGap: rowGap,
+                  isLocked: isLocked,
+                  accent: accent,
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                _buildDigitCell(
+                  digit: "4",
+                  letters: "GHI",
+                  buttonSize: buttonSize,
+                  rowGap: rowGap,
+                  isLocked: isLocked,
+                  accent: accent,
+                ),
+                _buildDigitCell(
+                  digit: "5",
+                  letters: "JKL",
+                  buttonSize: buttonSize,
+                  rowGap: rowGap,
+                  isLocked: isLocked,
+                  accent: accent,
+                ),
+                _buildDigitCell(
+                  digit: "6",
+                  letters: "MNO",
+                  buttonSize: buttonSize,
+                  rowGap: rowGap,
+                  isLocked: isLocked,
+                  accent: accent,
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                _buildDigitCell(
+                  digit: "7",
+                  letters: "PQRS",
+                  buttonSize: buttonSize,
+                  rowGap: rowGap,
+                  isLocked: isLocked,
+                  accent: accent,
+                ),
+                _buildDigitCell(
+                  digit: "8",
+                  letters: "TUV",
+                  buttonSize: buttonSize,
+                  rowGap: rowGap,
+                  isLocked: isLocked,
+                  accent: accent,
+                ),
+                _buildDigitCell(
+                  digit: "9",
+                  letters: "WXYZ",
+                  buttonSize: buttonSize,
+                  rowGap: rowGap,
+                  isLocked: isLocked,
+                  accent: accent,
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                Expanded(
+                  child: ValueListenableBuilder<String>(
+                    valueListenable: _pinNotifier,
+                    builder: (context, enteredPin, _) {
+                      final bool useBiometricKey =
+                          showBiometric && enteredPin.isEmpty;
+                      return useBiometricKey
+                          ? _KeypadButton(
+                              key: const Key('biometric_keypad_button'),
+                              size: buttonSize,
+                              verticalPadding: rowGap,
+                              digit: "",
+                              semanticLabel: "Biometric unlock",
+                              isLocked: isLocked,
+                              isActionKey: true,
+                              isHighlighted: true,
+                              accent: accent,
+                              customChild: Icon(
+                                biometricIcon,
+                                size: 27,
+                                color: isLocked
+                                    ? CodeLockColor.white
+                                        .withValues(alpha: 0.22)
+                                    : accent,
+                              ),
+                              onTap: () => controller
+                                  .authenticateWithBiometrics(context),
+                            )
+                          : _KeypadButton(
+                              key:
+                                  const ValueKey<String>('clear_keypad_button'),
+                              size: buttonSize,
+                              verticalPadding: rowGap,
+                              digit: "",
+                              semanticLabel: "Clear passcode",
+                              isLocked: isLocked,
+                              isActionKey: true,
+                              accent: accent,
+                              customChild: Icon(
+                                Icons.refresh_rounded,
+                                size: 24,
+                                color: enteredPin.isNotEmpty && !isLocked
+                                    ? accent
+                                    : CodeLockColor.white.withValues(
+                                        alpha: isLocked ? 0.22 : 0.45),
+                              ),
+                              onTap: _onClearPressed,
+                            );
+                    },
+                  ),
+                ),
+                _buildDigitCell(
+                  digit: "0",
+                  letters: "+",
+                  buttonSize: buttonSize,
+                  rowGap: rowGap,
+                  isLocked: isLocked,
+                  accent: accent,
+                ),
+                Expanded(
+                  child: ValueListenableBuilder<String>(
+                    valueListenable: _pinNotifier,
+                    builder: (context, enteredPin, _) {
+                      return _KeypadButton(
+                        key: const ValueKey<String>('backspace_keypad_button'),
+                        size: buttonSize,
+                        verticalPadding: rowGap,
+                        digit: "",
+                        semanticLabel: "Backspace",
+                        isLocked: isLocked,
+                        isActionKey: true,
+                        accent: accent,
+                        customChild: Icon(
+                          Icons.backspace_outlined,
+                          size: 23,
+                          color: enteredPin.isNotEmpty && !isLocked
+                              ? CodeLockColor.white
+                              : CodeLockColor.white
+                                  .withValues(alpha: isLocked ? 0.22 : 0.55),
+                        ),
+                        onTap: _onBackspacePressed,
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _KeypadButton extends StatefulWidget {
+  final double size;
+  final double verticalPadding;
+  final String digit;
+  final String? letters;
+  final Widget? customChild;
+  final String? semanticLabel;
+  final bool isLocked;
+  final bool isActionKey;
+  final bool isHighlighted;
+  final Color accent;
+  final VoidCallback onTap;
+
+  const _KeypadButton({
+    super.key,
+    required this.size,
+    required this.verticalPadding,
+    required this.digit,
+    this.letters,
+    this.customChild,
+    this.semanticLabel,
+    required this.isLocked,
+    this.isActionKey = false,
+    this.isHighlighted = false,
+    required this.accent,
+    required this.onTap,
+  });
+
+  @override
+  State<_KeypadButton> createState() => _KeypadButtonState();
+}
+
+class _KeypadButtonState extends State<_KeypadButton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pressController;
+  int? _activePointer;
+
+  @override
+  void initState() {
+    super.initState();
+    _pressController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 110),
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant _KeypadButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isLocked && !oldWidget.isLocked) {
+      _activePointer = null;
+      _pressController.value = 0.0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _pressController.dispose();
+    super.dispose();
+  }
+
+  void _handlePointerDown(PointerDownEvent event) {
+    if (widget.isLocked) return;
+    if (_activePointer != null && _activePointer != event.pointer) return;
+    _activePointer = event.pointer;
+    // Snap immediately to full highlight on touch down for zero-lag feedback.
+    _pressController.value = 1.0;
+    widget.onTap();
+  }
+
+  void _handlePointerEnd(int pointer) {
+    if (pointer != _activePointer) return;
+    _activePointer = null;
+    if (mounted) {
+      _pressController.reverse();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bool disabled = widget.isLocked;
+    final Color baseBorderColor = disabled
+        ? CodeLockColor.glassBorder.withValues(alpha: 0.4)
+        : (widget.isHighlighted
+            ? widget.accent.withValues(alpha: 0.42)
+            : CodeLockColor.glassBorder);
+
+    return Semantics(
+      button: true,
+      enabled: !disabled,
+      label: widget.semanticLabel ?? widget.digit,
+      onTap: disabled ? null : widget.onTap,
+      child: Listener(
+        behavior: HitTestBehavior.opaque,
+        onPointerDown: disabled ? null : _handlePointerDown,
+        onPointerUp: (event) => _handlePointerEnd(event.pointer),
+        onPointerCancel: (event) => _handlePointerEnd(event.pointer),
+        child: SizedBox(
+          height: widget.size + widget.verticalPadding,
+          child: Center(
+            child: AnimatedBuilder(
+              animation: _pressController,
+              builder: (context, child) {
+                final double t = disabled ? 0.0 : _pressController.value;
+                final Color borderColor = Color.lerp(
+                  baseBorderColor,
+                  widget.accent.withValues(alpha: 0.55),
+                  t,
+                )!;
+                final Color pressTint = widget.accent.withValues(
+                  alpha: (CodeLockColor.isDark ? 0.22 : 0.14) * t,
+                );
+
+                return Container(
+                  width: widget.size,
+                  height: widget.size,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: disabled || widget.isActionKey
+                        ? null
+                        : LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              CodeLockColor.cardGradientStart,
+                              CodeLockColor.cardGradientEnd,
+                            ],
+                          ),
+                    color: disabled
+                        ? CodeLockColor.glassBg.withValues(alpha: 0.45)
+                        : (widget.isHighlighted
+                            ? widget.accent.withValues(alpha: 0.13)
+                            : (widget.isActionKey
+                                ? CodeLockColor.glassBg.withValues(alpha: 0.72)
+                                : null)),
+                    border: Border.all(
+                      color: borderColor,
+                      width: 1.2,
+                    ),
+                    boxShadow: disabled
+                        ? const []
+                        : [
+                            BoxShadow(
+                              color: CodeLockColor.isDark
+                                  ? Colors.black.withValues(alpha: 0.25)
+                                  : const Color(0xFF0F172A)
+                                      .withValues(alpha: 0.05),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                  ),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: pressTint,
+                    ),
+                    child: child,
+                  ),
+                );
+              },
+              child: Center(
+                child: widget.customChild ??
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          widget.digit,
+                          style: TextStyle(
+                            fontSize: widget.size < 60 ? 22 : 26,
+                            fontWeight: FontWeight.w700,
+                            color: disabled
+                                ? CodeLockColor.white.withValues(alpha: 0.25)
+                                : CodeLockColor.white,
+                            height: 1.1,
+                          ),
+                        ),
+                        if (widget.letters != null) ...[
+                          const SizedBox(height: 1),
+                          Text(
+                            widget.letters!,
+                            style: TextStyle(
+                              fontSize: 9,
+                              fontWeight: FontWeight.w700,
+                              color: disabled
+                                  ? CodeLockColor.white.withValues(alpha: 0.15)
+                                  : CodeLockColor.infoText,
+                              letterSpacing: 1.3,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+              ),
             ),
           ),
         ),

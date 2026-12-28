@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
-import 'dart:ui';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/custom/extension/extension.dart';
 import 'package:code_lock/widget/full_screen_image_viewer.dart';
+import 'package:code_lock/widget/field_look.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
@@ -18,15 +18,13 @@ class ImageViewer extends StatefulWidget {
     Key? key,
     required this.titleText,
     required this.getDatabaseImage,
-    required this.newImageName,
-    required this.imgFile,
+    required this.onPicked,
     required this.enable,
   }) : super(key: key);
 
   final String titleText;
   final String getDatabaseImage;
-  final void Function(String imgName) newImageName;
-  final void Function(File filename) imgFile;
+  final void Function(String name, File file) onPicked;
   final RxBool enable;
 
   @override
@@ -37,7 +35,7 @@ class _ImageViewerState extends State<ImageViewer> {
   File? feedImageUpload;
   ImagePicker picker = ImagePicker();
   String? newFileName;
-  
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -47,57 +45,52 @@ class _ImageViewerState extends State<ImageViewer> {
         children: [
           Text(
             widget.titleText,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-              color: CodeLockColor.white.withOpacity(0.9), // Light title text
-            ),
+            style: FieldLook.label,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: FieldLook.labelGap),
           ClipRRect(
             borderRadius: BorderRadius.circular(16),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-              child: Container(
-                width: double.infinity,
-                height: 200,
-                decoration: BoxDecoration(
-                  color: CodeLockColor.glassBg,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: CodeLockColor.glassBorder,
-                    width: 1.2,
-                  ),
+            child: Container(
+              width: double.infinity,
+              height: 200,
+              decoration: BoxDecoration(
+                color: CodeLockColor.glassBg,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: CodeLockColor.glassBorder,
+                  width: 1.2,
                 ),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    // The Image or Placeholder
-                    GestureDetector(
-                      onTap: () => _handleImageTap(context),
-                      child: _buildImageContent(),
-                    ),
-                    
-                    // The Edit Overlay Button (only shown in Edit mode)
-                    if (widget.enable.value)
-                      Positioned(
-                        bottom: 12,
-                        right: 12,
-                        child: GestureDetector(
-                          onTap: _pickImage,
-                          child: Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withOpacity(0.6),
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white.withOpacity(0.3), width: 1),
-                            ),
-                            child: const Icon(Icons.camera_alt_rounded, color: Colors.white, size: 22),
+              ),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  // The Image or Placeholder
+                  GestureDetector(
+                    onTap: () => _handleImageTap(context),
+                    child: _buildImageContent(),
+                  ),
+
+                  // The Edit Overlay Button (only shown in Edit mode)
+                  if (widget.enable.value)
+                    Positioned(
+                      bottom: 12,
+                      right: 12,
+                      child: GestureDetector(
+                        onTap: _pickImage,
+                        child: Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withOpacity(0.6),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                                color: Colors.white.withOpacity(0.3), width: 1),
                           ),
+                          child: const Icon(Icons.camera_alt_rounded,
+                              color: Colors.white, size: 22),
                         ),
                       ),
-                  ],
-                ),
+                    ),
+                ],
               ),
             ),
           ),
@@ -109,17 +102,19 @@ class _ImageViewerState extends State<ImageViewer> {
   Widget _buildImageContent() {
     if (feedImageUpload != null) {
       return Image.file(
-        feedImageUpload!, 
+        feedImageUpload!,
         fit: BoxFit.cover,
       );
     }
-    
+
     // If no feedImageUpload, try to load from DB
-    if (widget.getDatabaseImage.isNotEmpty && widget.getDatabaseImage != 'null') {
+    if (widget.getDatabaseImage.isNotEmpty &&
+        widget.getDatabaseImage != 'null') {
       return FutureBuilder<String?>(
         future: getImageAsStringFromAppDir(widget.getDatabaseImage),
         builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.done && snapshot.hasData) {
+          if (snapshot.connectionState == ConnectionState.done &&
+              snapshot.hasData) {
             String imageData = snapshot.data!;
             if (imageData.isNotEmpty) {
               try {
@@ -135,14 +130,15 @@ class _ImageViewerState extends State<ImageViewer> {
           }
           if (snapshot.connectionState == ConnectionState.waiting) {
             return Center(
-              child: CircularProgressIndicator(color: CodeLockColor.accentVibrant),
+              child:
+                  CircularProgressIndicator(color: CodeLockColor.accentVibrant),
             );
           }
           return _buildPlaceholder();
         },
       );
     }
-    
+
     return _buildPlaceholder();
   }
 
@@ -152,11 +148,13 @@ class _ImageViewerState extends State<ImageViewer> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.image_outlined, color: Colors.white.withOpacity(0.4), size: 48),
+          Icon(Icons.image_outlined,
+              color: Colors.white.withOpacity(0.4), size: 48),
           const SizedBox(height: 8),
           Text(
             widget.enable.value ? "Tap to add image" : "No image attached",
-            style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 14),
+            style:
+                TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 14),
           ),
         ],
       ),
@@ -165,43 +163,50 @@ class _ImageViewerState extends State<ImageViewer> {
 
   void _handleImageTap(BuildContext context) {
     detectOnTap();
-    
+
     // If there is an image, open full screen
-    bool hasDbImage = widget.getDatabaseImage.isNotEmpty && widget.getDatabaseImage != 'null';
+    bool hasDbImage =
+        widget.getDatabaseImage.isNotEmpty && widget.getDatabaseImage != 'null';
     if (feedImageUpload != null || hasDbImage) {
-       Widget imageWidget;
-       if (feedImageUpload != null) {
-         imageWidget = Image.file(feedImageUpload!);
-       } else {
-         // Pass a memory image but need to decode it first
-         imageWidget = FutureBuilder<String?>(
-           future: getImageAsStringFromAppDir(widget.getDatabaseImage),
-           builder: (context, snapshot) {
-             if (snapshot.connectionState == ConnectionState.done && snapshot.hasData && snapshot.data!.isNotEmpty) {
-               try {
-                 return Image.memory(base64Decode(snapshot.data!));
-               } catch(e) {
-                 return const Center(child: Icon(Icons.broken_image, color: Colors.white, size: 48));
-               }
-             }
-             return Center(child: CircularProgressIndicator(color: CodeLockColor.accentVibrant));
-           },
-         );
-       }
-       
-       Get.to(() => FullScreenImageViewer(imageChild: imageWidget));
+      Widget imageWidget;
+      if (feedImageUpload != null) {
+        imageWidget = Image.file(feedImageUpload!);
+      } else {
+        // Pass a memory image but need to decode it first
+        imageWidget = FutureBuilder<String?>(
+          future: getImageAsStringFromAppDir(widget.getDatabaseImage),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.done &&
+                snapshot.hasData &&
+                snapshot.data!.isNotEmpty) {
+              try {
+                return Image.memory(base64Decode(snapshot.data!));
+              } catch (e) {
+                return const Center(
+                    child: Icon(Icons.broken_image,
+                        color: Colors.white, size: 48));
+              }
+            }
+            return Center(
+                child: CircularProgressIndicator(
+                    color: CodeLockColor.accentVibrant));
+          },
+        );
+      }
+
+      Get.to(() => FullScreenImageViewer(imageChild: imageWidget));
     } else {
-       // If no image AND in edit mode, tapping the empty area should open picker
-       if (widget.enable.value) {
-         _pickImage();
-       }
+      // If no image AND in edit mode, tapping the empty area should open picker
+      if (widget.enable.value) {
+        _pickImage();
+      }
     }
   }
 
   Future<void> _pickImage() async {
     detectOnTap();
     if (!widget.enable.value) return;
-    
+
     XFile? image = await picker.pickImage(
       source: ImageSource.gallery,
       preferredCameraDevice: CameraDevice.rear,
@@ -210,20 +215,14 @@ class _ImageViewerState extends State<ImageViewer> {
     if (image == null) return;
     File img = File(image.path);
     feedImageUpload = img;
-    
-    if (widget.getDatabaseImage.isNotEmpty && widget.getDatabaseImage != 'null') {
-      deleteImageFromAppDir(widget.getDatabaseImage);
-    }
 
+    // The old photo is deleted only after Save, so Cancel keeps it.
     setState(() {
       feedImageUpload;
       final String filename_ = image.name;
       newFileName = generateFilename(filename_);
 
-      widget.newImageName(newFileName!);
-      widget.imgFile(feedImageUpload!);
+      widget.onPicked(newFileName!, feedImageUpload!);
     });
   }
 }
-
-

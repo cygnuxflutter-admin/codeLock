@@ -1,5 +1,5 @@
 import 'package:code_lock/app_routes.dart';
-import 'package:code_lock/custom/Image/code_lock_image.dart';
+import 'package:code_lock/custom/image/code_lock_image.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/string/code_lock_string.dart';
 import 'package:code_lock/widget/code_lock_toast.dart';
@@ -43,6 +43,7 @@ class FieldScreenController extends GetxController {
     "📧  Email",
     "🌐  URL / Website",
     "📄  Notes (Multi-line)",
+    "🔐  2FA / Authenticator",
   ];
 
   String getReturnValue(index) {

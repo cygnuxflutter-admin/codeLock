@@ -1,8 +1,9 @@
-import 'dart:ui';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
-import 'package:code_lock/custom/extension/extension.dart';
+import 'package:code_lock/modules/safety/scam_guard.dart';
+import 'package:code_lock/widget/field_look.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class Info_textField extends StatefulWidget {
   Info_textField({
@@ -14,6 +15,9 @@ class Info_textField extends StatefulWidget {
     this.validator,
     this.enabled,
     required this.obscureText,
+    this.inputFormatters,
+    this.maxLength,
+    this.textCapitalization = TextCapitalization.none,
   }) : super(key: key);
 
   final TextEditingController? controller;
@@ -23,13 +27,35 @@ class Info_textField extends StatefulWidget {
   final String? Function(String?)? validator;
   bool? enabled;
   bool obscureText;
+  final List<TextInputFormatter>? inputFormatters;
+  final int? maxLength;
+  final TextCapitalization textCapitalization;
+
   @override
   State<Info_textField> createState() => _Info_textFieldState();
 }
 
 class _Info_textFieldState extends State<Info_textField> {
+  final FocusNode _focusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode.addListener(() {
+      setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
+    String currentText = widget.controller?.text ?? '';
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20),
       child: FormField<String>(
@@ -41,84 +67,94 @@ class _Info_textFieldState extends State<Info_textField> {
             children: [
               Text(
                 widget.titleText,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                  color: CodeLockColor.white.withOpacity(0.9), // Light title text
-                ),
+                style: FieldLook.label,
               ),
-              const SizedBox(height: 8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: CodeLockColor.glassBg,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: state.hasError ? const Color(0xFFFF6B6B) : CodeLockColor.glassBorder,
-                        width: state.hasError ? 1.5 : 1.2,
+              const SizedBox(height: FieldLook.labelGap),
+              FieldBox(
+                hasError: state.hasError,
+                hasFocus: _focusNode.hasFocus,
+                padding: const EdgeInsets.only(left: 14, right: 2),
+                child: Row(
+                    crossAxisAlignment:
+                        widget.keyboardType == TextInputType.multiline
+                            ? CrossAxisAlignment.start
+                            : CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          focusNode: _focusNode,
+                          textAlignVertical:
+                              widget.keyboardType == TextInputType.multiline
+                                  ? TextAlignVertical.top
+                                  : TextAlignVertical.center,
+                          controller: widget.controller,
+                          keyboardType: widget.keyboardType,
+                          textCapitalization: widget.textCapitalization,
+                          inputFormatters: widget.inputFormatters,
+                          maxLength: widget.maxLength,
+                          buildCounter: widget.maxLength != null
+                              ? (context,
+                                      {required currentLength,
+                                      required isFocused,
+                                      maxLength}) =>
+                                  null
+                              : null,
+                          maxLines:
+                              widget.keyboardType == TextInputType.multiline
+                                  ? null
+                                  : 1,
+                          minLines:
+                              widget.keyboardType == TextInputType.multiline
+                                  ? 3
+                                  : 1,
+                          cursorColor: CodeLockColor.accentVibrant,
+                          enabled: widget.enabled,
+                          obscureText: widget.obscureText,
+                          style: FieldLook.text,
+                          decoration: FieldLook.input(widget.hintText),
+                          onChanged: (val) {
+                            state.didChange(val);
+                            setState(() {});
+                            detectOnTap();
+                          },
+                        ),
                       ),
-                    ),
-                    child: IntrinsicHeight(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Container(
-                            decoration: BoxDecoration(
-                              color: state.hasError ? const Color(0xFFFF6B6B) : CodeLockColor.accentVibrant,
-                              borderRadius: const BorderRadius.only(
-                                topLeft: Radius.circular(12),
-                                bottomLeft: Radius.circular(12),
-                              ),
-                            ),
-                            width: 4.5,
+                      if (currentText.isNotEmpty)
+                        Padding(
+                          padding: EdgeInsets.only(
+                            top: widget.keyboardType == TextInputType.multiline
+                                ? 2.0
+                                : 0.0,
                           ),
-                          SizedBox(width: context.getWidth * 0.04),
-                          Expanded(
-                            child: TextField(
-                              textAlignVertical: widget.keyboardType == TextInputType.multiline ? TextAlignVertical.top : TextAlignVertical.center,
-                              controller: widget.controller,
-                              keyboardType: widget.keyboardType,
-                              maxLines: widget.keyboardType == TextInputType.multiline ? null : 1,
-                              minLines: widget.keyboardType == TextInputType.multiline ? 3 : 1,
-                              cursorColor: CodeLockColor.accentVibrant,
-                              enabled: widget.enabled,
-                              obscureText: widget.obscureText,
-                              style: TextStyle(color: CodeLockColor.white, fontSize: 16),
-                              decoration: InputDecoration(
-                                hintText: widget.hintText,
-                                hintStyle: TextStyle(
-                                  color: CodeLockColor.white.withOpacity(0.4),
-                                  fontSize: 16,
-                                ),
-                                border: InputBorder.none,
-                                enabledBorder: InputBorder.none,
-                                focusedBorder: InputBorder.none,
-                                contentPadding: const EdgeInsets.symmetric(vertical: 16),
-                              ),
-                              onChanged: (val) {
-                                state.didChange(val);
-                                detectOnTap();
-                              },
+                          child: IconButton(
+                            tooltip: "Copy",
+                            onPressed: () {
+                              detectOnTap();
+                              ScamGuard.copy(
+                                context,
+                                text: currentText,
+                                label: widget.titleText,
+                              );
+                            },
+                            icon: Icon(
+                              Icons.copy_rounded,
+                              color: CodeLockColor.white.withOpacity(0.65),
+                              size: 18,
                             ),
                           ),
-                        ],
-                      ),
-                    ),
+                        ),
+                    ],
                   ),
-                ),
               ),
               if (state.hasError)
                 Padding(
-                  padding: const EdgeInsets.only(top: 8.0, left: 4.0),
+                  padding: const EdgeInsets.only(top: 6.0, left: 6.0),
                   child: Text(
                     state.errorText!,
-                    style: const TextStyle(
-                      color: Color(0xFFFF6B6B),
+                    style: TextStyle(
+                      color: CodeLockColor.accentRose,
                       fontSize: 13,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
