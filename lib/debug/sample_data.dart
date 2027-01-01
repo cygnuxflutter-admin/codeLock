@@ -1,7 +1,7 @@
 import 'package:code_lock/app_database/database_helper/database_helper.dart';
 import 'package:code_lock/custom/encryption_helper.dart';
 import 'package:code_lock/modules/home_screen/home_screen_controller.dart';
-import 'package:code_lock/modules/safety/business_vault_screen.dart';
+import 'package:code_lock/services/business_vault.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';

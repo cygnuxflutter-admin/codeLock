@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:math' as math;
+import 'package:code_lock/app_urls.dart';
 import 'package:code_lock/services/ad_logger.dart';
 import 'package:code_lock/services/remote_config_service.dart';
 import 'package:flutter/foundation.dart';
@@ -154,7 +155,7 @@ class UpdateService {
 
     if (targetUrl.isEmpty) {
       if (Platform.isAndroid) {
-        targetUrl = 'https://play.google.com/store/apps/details?id=com.neev.codelock';
+        targetUrl = AppUrls.playStore;
       } else {
         AdLogger.logWarning('UPDATE', 'No store URL configured for this platform.');
         return false;
@@ -178,7 +179,7 @@ class UpdateService {
         // Fallback for Android market:// link to https://
         if (targetUrl.startsWith('market://details?id=')) {
           final pkg = targetUrl.replaceFirst('market://details?id=', '');
-          final webUri = Uri.parse('https://play.google.com/store/apps/details?id=$pkg');
+          final webUri = Uri.parse(AppUrls.playStoreOf(pkg));
           return await launchUrl(webUri, mode: LaunchMode.externalApplication);
         }
       }

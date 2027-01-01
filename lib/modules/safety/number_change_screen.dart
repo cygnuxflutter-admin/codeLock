@@ -1,6 +1,7 @@
+import 'package:code_lock/custom/owns_controller.dart';
+import 'package:code_lock/modules/safety/number_change_controller.dart';
 import 'package:code_lock/premium/module_access.dart';
 import 'package:code_lock/premium/module_gate.dart';
-import 'package:code_lock/app_database/app_database.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/modules/safety/safety_widgets.dart';
@@ -10,8 +11,6 @@ import 'package:code_lock/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../home_screen/home_screen_controller.dart' hide Status;
-
 /// Step 1: the old and the new number.
 class NumberChangeScreen extends StatefulWidget {
   const NumberChangeScreen({Key? key}) : super(key: key);
@@ -20,41 +19,20 @@ class NumberChangeScreen extends StatefulWidget {
   State<NumberChangeScreen> createState() => _NumberChangeScreenState();
 }
 
-class _NumberChangeScreenState extends State<NumberChangeScreen> {
-  final NumberChange? _saved = NumberChange.load();
-  late final TextEditingController _old =
-      TextEditingController(text: _saved?.oldNumber ?? '');
-  late final TextEditingController _new =
-      TextEditingController(text: _saved?.newNumber ?? '');
-
+class _NumberChangeScreenState extends State<NumberChangeScreen>
+    with OwnsController<NumberChangeScreen, NumberChangeController> {
   @override
-  void dispose() {
-    _old.dispose();
-    _new.dispose();
-    super.dispose();
-  }
+  NumberChangeController createController() => NumberChangeController();
 
   Future<void> _find() async {
     detectOnTap();
     FocusScope.of(context).unfocus();
-    if (!NumberChange.isUsable(_old.text) ||
-        !NumberChange.isUsable(_new.text)) {
-      showSafetyMessage(context, 'Enter both numbers in full.');
+    final problem = controller.problem;
+    if (problem != null) {
+      showSafetyMessage(context, problem);
       return;
     }
-    if (NumberChange.localDigits(_old.text) ==
-        NumberChange.localDigits(_new.text)) {
-      showSafetyMessage(context, 'The two numbers are the same.');
-      return;
-    }
-    final isSame =
-        _saved?.oldNumber == _old.text && _saved?.newNumber == _new.text;
-    final change = NumberChange(
-      oldNumber: _old.text,
-      newNumber: _new.text,
-      done: isSame ? _saved!.done : null,
-    );
-    await change.save();
+    final change = await controller.start();
     Get.to(() => NumberListScreen(change: change));
   }
 
@@ -73,13 +51,13 @@ class _NumberChangeScreenState extends State<NumberChangeScreen> {
         SafetyField(
           key: const Key('old_number'),
           label: 'Old number',
-          controller: _old,
+          controller: controller.oldNumber,
           keyboardType: TextInputType.phone,
         ),
         SafetyField(
           key: const Key('new_number'),
           label: 'New number',
-          controller: _new,
+          controller: controller.newNumber,
           keyboardType: TextInputType.phone,
         ),
         SafetyNote(
@@ -105,68 +83,63 @@ class NumberListScreen extends StatefulWidget {
   State<NumberListScreen> createState() => _NumberListScreenState();
 }
 
-class _NumberListScreenState extends State<NumberListScreen> {
-  final HomeScreenController _vault = Get.find<HomeScreenController>();
-  late final List<NumberHit> _hits =
-      widget.change.find(_vault.titles, _vault.descriptions);
-  late final int _unknown = NumberChange.withoutNumber(
-          _vault.titles, _vault.descriptions, _vault.categoryNameFor)
-      .length;
+class _NumberListScreenState extends State<NumberListScreen>
+    with OwnsController<NumberListScreen, NumberListController> {
+  @override
+  NumberListController createController() =>
+      NumberListController(widget.change);
 
   @override
   Widget build(BuildContext context) {
     final change = widget.change;
-    final doneCount = _hits.where((h) => change.done.contains(h.id)).length;
+    final doneCount = controller.doneCount;
     return SettingsScaffold(
       title: 'Accounts to update',
       onBack: safetyBack,
       bottomBar: const SafetyBanner('number_list_screen'),
       children: [
         SafetyHeading(
-          _hits.isEmpty
+          controller.hits.isEmpty
               ? 'No record has this number'
-              : '$doneCount of ${_hits.length} done',
-          text: _hits.isEmpty
+              : '$doneCount of ${controller.hits.length} done',
+          text: controller.hits.isEmpty
               ? 'CodeLock can only find a number that is saved in a record.'
               : 'Change the number at each bank, app or website. Then tick it '
                   'here.',
         ),
-        if (_hits.isNotEmpty)
+        if (controller.hits.isNotEmpty)
           SettingsGroup(
             children: [
-              for (final hit in _hits)
+              for (final hit in controller.hits)
                 SafetyRow(
                   title: hit.title.titleName ?? 'Untitled record',
                   subtitle: hit.fieldNames,
                   isTicked: change.done.contains(hit.id),
                   onTap: () {
                     detectOnTap();
-                    setState(() {
-                      if (!change.done.remove(hit.id)) change.done.add(hit.id);
-                    });
-                    change.save();
+                    controller.toggle(hit);
                   },
                 ),
             ],
           ),
-        if (_unknown > 0)
+        if (controller.unknownCount > 0)
           SafetyNote(
-            '$_unknown bank and card ${_unknown == 1 ? 'record has' : 'records have'} '
+            '${controller.unknownCount} bank and card ${controller.unknownCount == 1 ? 'record has' : 'records have'} '
             'no phone number saved. CodeLock cannot tell if they use the old '
             'one, so check them yourself.',
             color: CodeLockColor.accentAmber,
           ),
         const SafetyNote('Other accounts may use this number too, such as your '
             'ID documents and shopping apps.'),
-        if (_hits.isNotEmpty)
+        if (controller.hits.isNotEmpty)
           SafetyButton(
             'Next: update my records',
             key: const Key('number_next'),
             onPressed: () {
               detectOnTap();
               openModule(context, AppModule.numberChange,
-                  onAllowed: () => Get.to(
-                      () => NumberUpdateScreen(change: change, hits: _hits)));
+                  onAllowed: () => Get.to(() => NumberUpdateScreen(
+                      change: change, hits: controller.hits)));
             },
           ),
       ],
@@ -186,44 +159,33 @@ class NumberUpdateScreen extends StatefulWidget {
   State<NumberUpdateScreen> createState() => _NumberUpdateScreenState();
 }
 
-class _NumberUpdateScreenState extends State<NumberUpdateScreen> {
-  bool _isSaving = false;
+class _NumberUpdateScreenState extends State<NumberUpdateScreen>
+    with OwnsController<NumberUpdateScreen, NumberUpdateController> {
+  @override
+  NumberUpdateController createController() =>
+      NumberUpdateController(widget.change, widget.hits);
 
   void _leave() => Get.until((route) =>
       route.settings.name == AppRoutes.SafetyToolsScreen || route.isFirst);
 
   Future<void> _apply() async {
     detectOnTap();
-    setState(() => _isSaving = true);
-    final vault = Get.find<HomeScreenController>();
-    try {
-      final count = await widget.change.apply(widget.hits, AppDataBase());
-      await ModuleAccess.use(AppModule.numberChange);
-      await NumberChange.clear();
-      await vault.getTitleData();
-      if (!mounted) return;
-      showSafetyMessage(context,
-          'New number saved in $count ${count == 1 ? 'record' : 'records'}.');
-      _leave();
-    } catch (_) {
-      await vault.getTitleData();
-      if (!mounted) return;
-      setState(() => _isSaving = false);
-      showSafetyMessage(context,
-          'Not every record could be changed. Go back and search again.');
-    }
+    final count = await controller.apply();
+    if (!mounted) return;
+    showSafetyMessage(
+        context,
+        count == null
+            ? 'Not every record could be changed. Go back and search again.'
+            : 'New number saved in $count ${count == 1 ? 'record' : 'records'}.');
+    if (count != null) _leave();
   }
 
   @override
   Widget build(BuildContext context) {
     final change = widget.change;
-    final changing =
-        widget.hits.where((h) => h.replaceable.isNotEmpty).toList();
-    final kept = widget.hits
-        .where((h) => h.replaceable.length < h.fields.length)
-        .map((h) => h.title.titleName ?? 'Untitled record')
-        .toList();
-    final open = widget.hits.where((h) => !change.done.contains(h.id)).length;
+    final changing = controller.changing;
+    final kept = controller.keptNames;
+    final open = controller.openCount;
     return SettingsScaffold(
       title: 'Update your records',
       onBack: safetyBack,
@@ -270,7 +232,7 @@ class _NumberUpdateScreenState extends State<NumberUpdateScreen> {
             'Change number in ${changing.length} '
             '${changing.length == 1 ? 'record' : 'records'}',
             key: const Key('number_apply'),
-            onPressed: _isSaving ? null : _apply,
+            onPressed: controller.isSaving ? null : _apply,
           ),
         SafetyButton(
           'Leave records as they are',

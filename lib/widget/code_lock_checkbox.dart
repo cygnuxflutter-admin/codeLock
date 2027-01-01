@@ -1,7 +1,6 @@
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/custom/string/code_lock_string.dart';
-import 'package:code_lock/custom/extension/extension.dart';
 import 'package:code_lock/widget/field_look.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';

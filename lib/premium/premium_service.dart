@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:code_lock/app_urls.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
 import 'package:code_lock/premium/premium_store.dart';
 import 'package:code_lock/services/ad_service.dart';
@@ -263,7 +264,7 @@ class PremiumService {
 
   /// Has the server check a purchase with Google. Null when it cannot now.
   static Future<Map<String, dynamic>?> _ask(StorePurchase purchase) async {
-    final uri = ConfigServer.addressOf('/v1/purchases/verify');
+    final uri = ConfigServer.addressOf(AppUrls.verifyPurchase);
     if (uri == null) return null;
     final client = clientForTesting ?? http.Client();
     try {

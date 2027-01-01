@@ -4,7 +4,6 @@ import 'package:code_lock/widget/code_lock_toast.dart';
 import 'package:code_lock/modules/home_screen/home_screen_controller.dart'
     hide Status;
 import 'package:code_lock/custom/detectTimer.dart';
-import 'package:code_lock/custom/extension/extension.dart';
 import 'package:code_lock/custom/string/code_lock_string.dart';
 import 'package:code_lock/modules/language_select/language_screen_controller.dart';
 import 'package:code_lock/custom/field_validation_helper.dart';

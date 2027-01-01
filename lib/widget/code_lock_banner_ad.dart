@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../services/ad_consent_service.dart';
 import '../services/ad_service.dart';
+import '../services/ad_click_guard.dart';
 import '../services/ad_logger.dart';
 import '../services/ad_unit_validator.dart';
 import '../services/analytics_service.dart';
@@ -53,11 +54,12 @@ class _CodeLockBannerAdState extends State<CodeLockBannerAd>
   void initState() {
     super.initState();
     AdConsentService.instance.canRequestAds.addListener(_onConsentChanged);
-    PremiumService.instance.isActive.addListener(_onPremiumChanged);
+    PremiumService.instance.isActive.addListener(_hideOrShow);
+    AdClickGuard.instance.addListener(_hideOrShow);
   }
 
-  /// Buying Premium takes the ad away at once.
-  void _onPremiumChanged() {
+  /// Buying Premium, or too many clicks, takes the ad away at once.
+  void _hideOrShow() {
     if (mounted) setState(() {});
   }
 
@@ -212,6 +214,7 @@ class _CodeLockBannerAdState extends State<CodeLockBannerAd>
         },
         onAdClicked: (ad) {
           AdLogger.logClick("BANNER", details: "AdUnit: $unitId");
+          AdClickGuard.instance.recordClick('banner');
           AnalyticsService.instance.logAdClicked(
             adType: 'banner',
             unitId: unitId,
@@ -238,7 +241,8 @@ class _CodeLockBannerAdState extends State<CodeLockBannerAd>
   @override
   void dispose() {
     AdConsentService.instance.canRequestAds.removeListener(_onConsentChanged);
-    PremiumService.instance.isActive.removeListener(_onPremiumChanged);
+    PremiumService.instance.isActive.removeListener(_hideOrShow);
+    AdClickGuard.instance.removeListener(_hideOrShow);
     _touchGateTimer?.cancel();
     _retryTimer?.cancel();
     final adToDispose = _bannerAd;

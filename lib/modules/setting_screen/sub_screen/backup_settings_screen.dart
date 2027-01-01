@@ -3,15 +3,11 @@ import 'dart:async';
 
 import 'package:code_lock/premium/module_access.dart';
 import 'package:code_lock/premium/module_gate.dart';
-import 'package:code_lock/premium/premium_service.dart';
-import 'package:code_lock/app_database/app_database.dart';
 import 'package:code_lock/app_routes.dart';
 import 'package:code_lock/backup/backup_password.dart';
-import 'package:code_lock/backup/clear_appdirectory.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/custom/image/code_lock_image.dart';
-import 'package:code_lock/custom/timer_method.dart';
 import 'package:code_lock/modules/language_select/language_screen_controller.dart';
 import 'package:code_lock/modules/master_password/master_password_screen.dart';
 import 'package:code_lock/modules/setting_screen/setting_screen_controller.dart';
@@ -94,7 +90,8 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
 
     _confirm(
       title: "Export Backup File",
-      text: "Save a copy of your vault as a .cdlk file.\n\nIt opens only with your backup password, so keep that password safe.",
+      text:
+          "Save a copy of your vault as a .cdlk file.\n\nIt opens only with your backup password, so keep that password safe.",
       confirmLabel: "Export",
       onConfirm: () {
         detectOnTap();
@@ -122,20 +119,7 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
       text:
           "Are you sure you want to reset all data?\n\nThis will permanently delete all your records. This action cannot be undone.",
       confirmLabel: allLanguages!.ok,
-      onConfirm: () async {
-        SingletonTimer().stopTimer();
-        // Records go first and the passcode last, so a stopped reset never
-        // leaves records without a lock.
-        await AppDataBase().resetDataBase();
-        await clearImageFolder();
-        await deleteFiles();
-        await clearSharedCopies();
-        await clearPickedPhotos();
-        await LocalData.clear();
-        unawaited(PremiumService.instance.start());
-        await ThemeController.instance.resetToDefault();
-        Get.offAllNamed(AppRoutes.SplashScreen);
-      },
+      onConfirm: widget.settingScreenController.resetAllData,
     );
   }
 
@@ -191,8 +175,8 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
                 onTap: () {
                   detectOnTap();
                   openModule(context, AppModule.restore,
-                      onAllowed: () => OfflineBackupService.instance
-                          .importBackup(context));
+                      onAllowed: () =>
+                          OfflineBackupService.instance.importBackup(context));
                 },
                 iconData: Icons.file_download_outlined,
                 text: "Restore from Local File",

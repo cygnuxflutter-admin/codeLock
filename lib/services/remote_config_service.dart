@@ -1,9 +1,11 @@
+import 'package:code_lock/app_urls.dart';
 import 'package:code_lock/premium/premium_service.dart';
 import 'package:code_lock/services/network_log.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/foundation.dart';
+import 'ad_click_guard.dart';
 import 'ad_consent_service.dart';
 import 'ad_logger.dart';
 import 'ad_placement_policy.dart';
@@ -127,8 +129,7 @@ class RemoteConfigService {
   static const String keyUpdateUrlIos = 'update_url_ios';
 
   // Force Update Defaults
-  static const String defaultAndroidStoreUrl =
-      'https://play.google.com/store/apps/details?id=com.neev.codelock';
+  static const String defaultAndroidStoreUrl = AppUrls.playStore;
   static const String defaultIosStoreUrl = '';
   static const String defaultMinVersion = '1.0.0';
   static const String defaultLatestVersion = '1.0.0';
@@ -551,11 +552,16 @@ class RemoteConfigService {
     }
   }
 
-  bool get isBannerEnabled => isAdsEnabled && _getBoolConfig(keyIsBannerEnabled);
-  bool get isNativeEnabled => isAdsEnabled && _getBoolConfig(keyIsNativeEnabled);
-  bool get isInterstitialEnabled => isAdsEnabled && _getBoolConfig(keyIsInterstitialEnabled);
-  bool get isAppOpenEnabled => isAdsEnabled && _getBoolConfig(keyIsAppOpenEnabled);
-  bool get isRewardedEnabled => isAdsEnabled && _getBoolConfig(keyIsRewardedEnabled);
+  bool _isTypeOn(String key, String adType) =>
+      isAdsEnabled &&
+      _getBoolConfig(key) &&
+      !AdClickGuard.instance.isStopped(adType);
+
+  bool get isBannerEnabled => _isTypeOn(keyIsBannerEnabled, 'banner');
+  bool get isNativeEnabled => _isTypeOn(keyIsNativeEnabled, 'native');
+  bool get isInterstitialEnabled => _isTypeOn(keyIsInterstitialEnabled, 'interstitial');
+  bool get isAppOpenEnabled => _isTypeOn(keyIsAppOpenEnabled, 'app_open');
+  bool get isRewardedEnabled => _isTypeOn(keyIsRewardedEnabled, 'rewarded');
 
   int _getIntConfig(String key, {int defaultValue = 0}) {
     final fb = _getFallbackValue(key);
@@ -601,6 +607,9 @@ class RemoteConfigService {
   int get appOpenCapNew => _getLimit(keyAppOpenCapNew, 1);
   int get appOpenMinIntervalMinutes =>
       _getIntConfig(keyAppOpenMinIntervalMin, defaultValue: 120);
+  /// How many clicks on ads stop them, as JSON. Empty when not published.
+  String get adClickProtectionRaw => _getStringConfig('ad_click_protection');
+
   /// Who may use which module, as published in the admin panel.
   String get moduleAccessRaw => _getStringConfig('module_access');
 

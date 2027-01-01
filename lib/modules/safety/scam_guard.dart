@@ -1,3 +1,4 @@
+import 'package:code_lock/app_urls.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/custom/field_validation_helper.dart';
@@ -228,7 +229,7 @@ class IndiaHelplines extends StatelessWidget {
         SafetyButton(
           'Open cybercrime.gov.in',
           isPrimary: false,
-          onPressed: () => openOutside(context, 'https://cybercrime.gov.in'),
+          onPressed: () => openOutside(context, AppUrls.cyberCrime),
         ),
         const SafetyNote(
           '1930 and cybercrime.gov.in are for India. In another country, call '

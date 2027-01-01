@@ -1,22 +1,16 @@
-import 'dart:io';
-import 'dart:typed_data';
+import 'package:code_lock/custom/owns_controller.dart';
+import 'package:code_lock/modules/safety/backup_test_controller.dart';
 
 import 'package:code_lock/app_routes.dart';
 import 'package:code_lock/backup/backup_password.dart';
-import 'package:code_lock/backup/google_drive_back_up.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/modules/safety/safety_widgets.dart';
 import 'package:code_lock/modules/setting_screen/sub_screen/backup_settings_screen.dart';
 import 'package:code_lock/services/backup_test_service.dart';
 import 'package:code_lock/widget/settings_group.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
-import 'package:path_provider/path_provider.dart';
-
-import '../home_screen/home_screen_controller.dart' hide Status;
 
 /// Opens a backup and counts its records. Nothing is restored.
 class BackupTestScreen extends StatefulWidget {
@@ -26,73 +20,22 @@ class BackupTestScreen extends StatefulWidget {
   State<BackupTestScreen> createState() => _BackupTestScreenState();
 }
 
-class _BackupTestScreenState extends State<BackupTestScreen> {
-  bool _isDrive = true;
-  bool _isTesting = false;
-
-  /// Null when the user did not enter the backup password.
-  Future<BackupTestResult?> _test(Uint8List bytes, Set<String> ids) async {
-    if (!mounted) return null;
-    final opened = await BackupPassword.open(context, bytes);
-    return opened == null
-        ? null
-        : BackupTestService().test(opened, vaultTitleIds: ids);
-  }
+class _BackupTestScreenState extends State<BackupTestScreen>
+    with OwnsController<BackupTestScreen, BackupTestController> {
+  @override
+  BackupTestController createController() => BackupTestController();
 
   Future<void> _run() async {
     detectOnTap();
-    setState(() => _isTesting = true);
-    String source = '';
-    String? problem;
-    BackupTestResult? result;
-    try {
-      final vault = Get.find<HomeScreenController>();
-      await vault.getTitleData();
-      final ids = vault.titles.map((t) => t.titleId ?? '').toSet()..remove('');
-      if (_isDrive) {
-        final folder = await getTemporaryDirectory();
-        final copy = File('${folder.path}/drive_backup_test.zip');
-        try {
-          final file = await DriveBackUP().downloadLatestTo(copy.path);
-          if (file == null) {
-            problem = 'No backup was opened. Make a Google Drive backup '
-                'first, or sign in to the account that has it.';
-          } else {
-            final date = file.modifiedTime?.toLocal();
-            source = date == null
-                ? 'Newest backup in Google Drive'
-                : 'Drive backup from ${DateFormat('d MMM yyyy').format(date)}';
-            result = await _test(await copy.readAsBytes(), ids);
-          }
-        } finally {
-          if (copy.existsSync()) copy.deleteSync();
-        }
-      } else {
-        final picked = await FilePicker.platform.pickFiles(type: FileType.any);
-        final file = picked?.files.single;
-        if (file?.path != null) {
-          source = file!.name;
-          result = await _test(await File(file.path!).readAsBytes(), ids);
-          // Removes the copy the file picker made, not the user's file.
-          await FilePicker.platform.clearTemporaryFiles();
-        }
-      }
-    } catch (_) {
-      problem = _isDrive
-          ? 'Could not reach Google Drive. Check the internet and try again.'
-          : 'Could not read that file. Try again.';
-    }
-    if (result != null) {
-      await BackupTestService.remember(passed: !result.isDamaged);
-    }
+    await controller.run(
+        (bytes) async => mounted ? BackupPassword.open(context, bytes) : null);
     if (!mounted) return;
-    setState(() => _isTesting = false);
+    final problem = controller.problem, result = controller.result;
     if (problem != null) showSafetyMessage(context, problem);
     if (result == null) return;
-    final finished = result;
-    await Get.to(
-        () => BackupTestResultScreen(result: finished, source: source));
-    if (mounted) setState(() {});
+    await Get.to(() =>
+        BackupTestResultScreen(result: result, source: controller.source));
+    controller.update();
   }
 
   Widget _source(bool isDrive, IconData icon, String title, String subtitle) =>
@@ -101,17 +44,17 @@ class _BackupTestScreenState extends State<BackupTestScreen> {
         title: title,
         subtitle: subtitle,
         trailing: Icon(
-          _isDrive == isDrive
+          controller.isDrive == isDrive
               ? Icons.radio_button_checked_rounded
               : Icons.radio_button_off_rounded,
-          semanticLabel: _isDrive == isDrive ? 'Selected' : null,
-          color: _isDrive == isDrive
+          semanticLabel: controller.isDrive == isDrive ? 'Selected' : null,
+          color: controller.isDrive == isDrive
               ? CodeLockColor.accentVibrant
               : CodeLockColor.infoText,
         ),
         onTap: () {
           detectOnTap();
-          setState(() => _isDrive = isDrive);
+          controller.choose(isDrive: isDrive);
         },
       );
 
@@ -152,9 +95,9 @@ class _BackupTestScreenState extends State<BackupTestScreen> {
         ),
         const SafetyNote('Your vault is not changed. Nothing is restored.'),
         SafetyButton(
-          _isTesting ? 'Testing your backup...' : 'Test my backup',
+          controller.isTesting ? 'Testing your backup...' : 'Test my backup',
           key: const Key('backup_test_run'),
-          onPressed: _isTesting ? null : _run,
+          onPressed: controller.isTesting ? null : _run,
         ),
       ],
     );

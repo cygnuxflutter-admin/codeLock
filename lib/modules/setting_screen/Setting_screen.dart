@@ -1,29 +1,19 @@
+import 'package:code_lock/custom/owns_controller.dart';
+import 'package:code_lock/modules/setting_screen/security_settings_controller.dart';
 import 'package:code_lock/widget/code_lock_nav_bar.dart';
 import 'package:code_lock/premium/premium_screen.dart';
 import 'package:code_lock/premium/premium_service.dart';
 import 'package:code_lock/premium/premium_store.dart';
 import 'package:code_lock/widget/assistant_button.dart';
-import 'package:code_lock/app_database/app_database.dart';
-import 'package:code_lock/app_database/database_helper/database_helper.dart';
 import 'package:code_lock/app_routes.dart';
 import 'package:code_lock/custom/detectTimer.dart';
-import 'package:code_lock/custom/timer_method.dart';
-import 'package:code_lock/models/get_database/get_description.dart';
-import 'package:code_lock/models/get_database/get_titles.dart';
 import 'package:code_lock/modules/home_screen/home_screen_controller.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
 import 'package:code_lock/custom/image/code_lock_image.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
-import 'package:code_lock/services/vault_insights_service.dart';
-import 'package:code_lock/services/security_service.dart';
-import 'package:code_lock/services/ad_service.dart';
-import 'package:code_lock/services/analytics_service.dart';
-import 'package:code_lock/services/biometric_service.dart';
-import 'package:code_lock/services/shortcut_service.dart';
 import 'package:code_lock/services/theme_controller.dart';
 import 'package:code_lock/widget/code_lock_settingbutton.dart';
 import 'package:code_lock/modules/language_select/language_screen_controller.dart';
-import 'package:code_lock/modules/setting_screen/setting_screen_controller.dart';
 import 'package:code_lock/modules/setting_screen/sub_screen/backup_settings_screen.dart';
 import 'package:code_lock/widget/code_lock_native_ad.dart';
 import 'package:code_lock/widget/password_generator_dialog.dart';
@@ -39,71 +29,32 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class Settingscreen extends StatefulWidget {
-  Settingscreen({Key? key}) : super(key: key);
-  final SettingScreenController settingScreenController =
-      Get.put(SettingScreenController());
+  const Settingscreen({Key? key}) : super(key: key);
 
   @override
   State<Settingscreen> createState() => _SettingscreenState();
 }
 
 class _SettingscreenState extends State<Settingscreen>
-    with RefreshesAfterAssistant {
-  final SingletonTimer time = SingletonTimer();
-  BiometricAvailability? _biometricAvailability;
-  bool _isTogglingBiometric = false;
-  bool _isAutofillEnabled = false;
-  final String? _focus = SettingFocus.requested;
-
+    with
+        RefreshesAfterAssistant,
+        OwnsController<Settingscreen, SecuritySettingsController> {
   @override
-  void initState() {
-    super.initState();
-    _loadBiometricAvailability();
-    _loadAutofillStatus();
-  }
+  SecuritySettingsController createController() => SecuritySettingsController();
 
-  Future<void> _loadAutofillStatus() async {
-    final supported = await ShortcutService.instance.isAutofillSupported();
-    final enabled =
-        supported ? await ShortcutService.instance.isAutofillEnabled() : false;
-    if (!mounted) return;
-    setState(() {
-      _isAutofillEnabled = enabled;
-    });
-  }
+  final String? _focus = SettingFocus.requested;
 
   Future<void> _openAutofillSettings() async {
     detectOnTap();
-    if (Get.isRegistered<AdService>()) {
-      AdService.to.isIntentSuppressed = true;
-    }
-    final opened = await ShortcutService.instance.openAutofillSettings();
-    if (!mounted) return;
-    if (!opened) {
-      CodeLockToast(
-        context,
-        text: "Autofill requires Android 8.0+ or device support",
-      );
-    }
-    Future.delayed(const Duration(seconds: 2), () {
-      if (Get.isRegistered<AdService>()) {
-        AdService.to.isIntentSuppressed = false;
-      }
-      _loadAutofillStatus();
-    });
-  }
-
-  Future<void> _loadBiometricAvailability() async {
-    final availability =
-        await BiometricService.instance.checkBiometricAvailability();
-    if (!mounted) return;
-    setState(() {
-      _biometricAvailability = availability;
-    });
+    if (await controller.openAutofillSettings() || !mounted) return;
+    CodeLockToast(
+      context,
+      text: "Autofill requires Android 8.0+ or device support",
+    );
   }
 
   String _biometricSubtitle() {
-    final availability = _biometricAvailability;
+    final availability = controller.biometrics;
     if (availability == null) {
       return LocalData.getIsBiometric
           ? "Enabled • Unlock vault with biometrics"
@@ -130,72 +81,9 @@ class _SettingscreenState extends State<Settingscreen>
   }
 
   Future<void> _toggleBiometricUnlock(bool enable) async {
-    if (_isTogglingBiometric) return;
-    detectOnTap();
-
-    if (!enable) {
-      await LocalData.setIsBiometric(false);
-      AnalyticsService.instance.logCustomEvent(
-        name: 'biometric_unlock_toggled',
-        parameters: {'enabled': 0},
-      );
-      if (!mounted) return;
-      setState(() {});
-      CodeLockToast(context, text: "Biometric unlock disabled");
-      return;
-    }
-
-    _isTogglingBiometric = true;
-    try {
-      final availability =
-          await BiometricService.instance.checkBiometricAvailability();
-      if (!mounted) return;
-      setState(() {
-        _biometricAvailability = availability;
-      });
-
-      final result = await BiometricService.instance.enableBiometricUnlock(
-        reason: 'Verify your identity to enable biometric unlock',
-        source: 'settings',
-      );
-      detectOnTap();
-      if (!mounted) return;
-
-      if (result.isSuccess) {
-        setState(() {});
-        CodeLockToast(context, text: "Biometric unlock enabled successfully");
-        return;
-      }
-
-      final errorMsg = BiometricService.errorMessageFor(result.status);
-      if (errorMsg != null) {
-        CodeLockToast(context, text: errorMsg);
-      }
-    } finally {
-      _isTogglingBiometric = false;
-    }
-  }
-
-  Future<void> _toggleScreenSecurity(bool enable) async {
-    detectOnTap();
-    await SecurityService.instance.setSecureScreen(enable);
-    if (mounted) setState(() {});
-  }
-
-  Future<void> _toggleAutoLockTimer(bool enable) async {
-    await LocalData.setIsAutoLockEnabled(enable);
-    if (enable) {
-      detectOnTap();
-      time.resetTimer((LocalData.getIsSec as num).toInt().clamp(10, 60));
-    } else {
-      time.stopTimer();
-    }
-    AnalyticsService.instance.logCustomEvent(
-      name: 'auto_lock_timer_toggled',
-      parameters: {'enabled': enable ? 1 : 0},
-    );
-    if (!mounted) return;
-    setState(() {});
+    final message =
+        await controller.setBiometricUnlock(enable, isStillOpen: () => mounted);
+    if (message != null && mounted) CodeLockToast(context, text: message);
   }
 
   Future<void> _runSecurityAudit() async {
@@ -208,22 +96,8 @@ class _SettingscreenState extends State<Settingscreen>
         ),
       );
 
-      AppDataBase appDataBase = AppDataBase();
-      final results = await Future.wait([
-        appDataBase.query(Tables.descriptions),
-        appDataBase.query(Tables.titles),
-      ]);
-      List<DescriptionModel> list =
-          results[0].map((e) => DescriptionModel.fromMap(e)).toList();
-      List<TitleModel> titleList =
-          results[1].map((e) => TitleModel.fromMap(e)).toList();
-
+      final audit = await controller.auditPasswords();
       if (mounted) Navigator.pop(context);
-
-      final audit = VaultInsightsService.auditPasswords(
-        descriptions: list,
-        titles: titleList,
-      );
 
       if (!mounted) return;
       showDialog(
@@ -444,247 +318,252 @@ class _SettingscreenState extends State<Settingscreen>
   @override
   Widget build(BuildContext context) {
     final ThemeController themeController = ThemeController.instance;
-    return SettingFocusScope(row: _focus, child: Obx(() {
-      themeController.themeVersion.value;
-      return SettingsScaffold(
-        title: "Settings",
-        tab: HomeTab.settings,
-        onBack: () {
-          detectOnTap();
-          Navigator.maybePop(context);
-        },
-        children: [
-          if (PremiumService.isShown)
-            SettingsGroup(
-              children: [
-                SettingButton(
-                  key: const Key('premium_setting'),
-                  onTap: () async {
-                    detectOnTap();
-                    await PremiumScreen.open();
-                    if (mounted) setState(() {});
-                  },
-                  iconData: Icons.workspace_premium_outlined,
-                  text: "Premium",
-                  subtitle: PremiumService.instance.isActive.value
-                      ? "Active. No ads, no limits."
-                      : "No ads, no limits.",
-                  iconcolor: CodeLockColor.accentAmber,
+    return SettingFocusScope(
+        row: _focus,
+        child: Obx(() {
+          themeController.themeVersion.value;
+          return SettingsScaffold(
+            title: "Settings",
+            tab: HomeTab.settings,
+            onBack: () {
+              detectOnTap();
+              Navigator.maybePop(context);
+            },
+            children: [
+              if (PremiumService.isShown)
+                SettingsGroup(
+                  children: [
+                    SettingButton(
+                      key: const Key('premium_setting'),
+                      onTap: () async {
+                        detectOnTap();
+                        await PremiumScreen.open();
+                        if (mounted) setState(() {});
+                      },
+                      iconData: Icons.workspace_premium_outlined,
+                      text: "Premium",
+                      subtitle: PremiumService.instance.isActive.value
+                          ? "Active. No ads, no limits."
+                          : "No ads, no limits.",
+                      iconcolor: CodeLockColor.accentAmber,
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          if (kDebugMode)
-            SettingsGroup(
-              title: "Test build only",
-              children: [
-                SettingButton(
-                  key: const Key('add_sample_data'),
-                  onTap: () => _changeSampleData(SampleData.add, 'added'),
-                  iconData: Icons.science_outlined,
-                  text: "Add sample data",
-                  subtitle: "14 made-up records. Yours stay as they are.",
-                  iconcolor: CodeLockColor.accentAmber,
+              if (kDebugMode)
+                SettingsGroup(
+                  title: "Test build only",
+                  children: [
+                    SettingButton(
+                      key: const Key('add_sample_data'),
+                      onTap: () => _changeSampleData(SampleData.add, 'added'),
+                      iconData: Icons.science_outlined,
+                      text: "Add sample data",
+                      subtitle: "14 made-up records. Yours stay as they are.",
+                      iconcolor: CodeLockColor.accentAmber,
+                    ),
+                    SettingButton(
+                      key: const Key('remove_sample_data'),
+                      onTap: () =>
+                          _changeSampleData(SampleData.remove, 'removed'),
+                      iconData: Icons.delete_sweep_outlined,
+                      text: "Remove sample data",
+                      subtitle: "Only the made-up records",
+                      iconcolor: CodeLockColor.accentRose,
+                    ),
+                    if (PremiumService.instance.isTestStore &&
+                        PremiumService.instance.isActive.value)
+                      SettingButton(
+                        key: const Key('undo_test_purchase'),
+                        onTap: () async {
+                          detectOnTap();
+                          await TestStore.forget();
+                          await PremiumService.instance.restore();
+                          if (mounted) setState(() {});
+                        },
+                        iconData: Icons.undo_rounded,
+                        text: "Undo test purchase",
+                        subtitle: "Be a free user again",
+                        iconcolor: CodeLockColor.accentRose,
+                      ),
+                  ],
                 ),
-                SettingButton(
-                  key: const Key('remove_sample_data'),
-                  onTap: () => _changeSampleData(SampleData.remove, 'removed'),
-                  iconData: Icons.delete_sweep_outlined,
-                  text: "Remove sample data",
-                  subtitle: "Only the made-up records",
-                  iconcolor: CodeLockColor.accentRose,
-                ),
-                if (PremiumService.instance.isTestStore &&
-                    PremiumService.instance.isActive.value)
+              _buildProtectionStatus(),
+              SettingsGroup(
+                title: "Security",
+                children: [
                   SettingButton(
-                    key: const Key('undo_test_purchase'),
+                    key: const Key('change_passcode_setting'),
+                    onTap: () {
+                      detectOnTap();
+                      Get.toNamed(AppRoutes.ChangeCodeLockScreen);
+                    },
+                    icons: const AssetImage(CodeLockImages.change_codelock),
+                    text: allLanguages!.changeCodelock,
+                    iconcolor: CodeLockColor.accentVibrant,
+                  ),
+                  SettingButton(
+                    key: const Key('biometric_unlock_setting'),
+                    onTap: () =>
+                        _toggleBiometricUnlock(!LocalData.getIsBiometric),
+                    iconData: controller.biometrics?.icon ??
+                        Icons.fingerprint_rounded,
+                    text: "Biometric Unlock",
+                    subtitle: _biometricSubtitle(),
+                    badgeText: !LocalData.getIsBiometric &&
+                            (controller.biometrics?.isAvailable ?? false)
+                        ? "Recommended"
+                        : null,
+                    badgeColor: CodeLockColor.accentAmber,
+                    iconcolor: CodeLockColor.accentVibrant,
+                    trailingWidget: Switch(
+                      key: const Key('biometric_unlock_switch'),
+                      value: LocalData.getIsBiometric,
+                      activeThumbColor: CodeLockColor.accentVibrant,
+                      onChanged: _toggleBiometricUnlock,
+                    ),
+                  ),
+                  SettingButton(
+                    key: const Key('screen_security_setting'),
+                    onTap: () => controller
+                        .setScreenSecurity(!LocalData.getIsScreenSecurity),
+                    iconData: Icons.shield_outlined,
+                    text: "Screen Security",
+                    subtitle: "Block screenshots and recents preview",
+                    iconcolor: CodeLockColor.accentCyan,
+                    trailingWidget: Switch(
+                      value: LocalData.getIsScreenSecurity,
+                      activeThumbColor: CodeLockColor.accentVibrant,
+                      onChanged: controller.setScreenSecurity,
+                    ),
+                  ),
+                  _buildAutoLockRow(),
+                  SettingButton(
+                    key: const Key('auto_clear_clipboard_setting'),
+                    onTap: null,
+                    iconData: Icons.content_paste_go_rounded,
+                    text: "Auto-Clear Clipboard",
+                    iconcolor: CodeLockColor.accentVibrant,
+                    trailingWidget: _buildClipboardDropdown(),
+                  ),
+                  SettingButton(
+                    key: const Key('autofill_service_setting'),
+                    onTap: _openAutofillSettings,
+                    iconData: Icons.auto_fix_high_rounded,
+                    text: "Autofill in Chrome & Apps",
+                    badgeText:
+                        controller.isAutofillEnabled ? "Active" : "Setup",
+                    badgeKey: const Key('autofill_service_badge'),
+                    badgeColor: controller.isAutofillEnabled
+                        ? CodeLockColor.accentVibrant
+                        : CodeLockColor.accentCyan,
+                    iconcolor: CodeLockColor.accentCyan,
+                  ),
+                ],
+              ),
+              SettingsGroup(
+                title: "Vault",
+                children: [
+                  SettingButton(
+                    key: const Key('vault_assistant_setting'),
                     onTap: () async {
                       detectOnTap();
-                      await TestStore.forget();
-                      await PremiumService.instance.restore();
+                      await Get.toNamed(AppRoutes.VaultAssistantScreen);
                       if (mounted) setState(() {});
                     },
-                    iconData: Icons.undo_rounded,
-                    text: "Undo test purchase",
-                    subtitle: "Be a free user again",
-                    iconcolor: CodeLockColor.accentRose,
+                    iconData: Icons.chat_bubble_outline_rounded,
+                    text: "Vault Assistant",
+                    iconcolor: CodeLockColor.accentVibrant,
+                    trailingWidget: Switch(
+                      key: const Key('vault_assistant_switch'),
+                      value: AssistantAgreement.isAllowed,
+                      activeThumbColor: CodeLockColor.accentVibrant,
+                      onChanged: (isOn) async {
+                        detectOnTap();
+                        // Turning it on shows what the user agrees to.
+                        isOn
+                            ? await Get.toNamed(AppRoutes.VaultAssistantScreen)
+                            : await AssistantAgreement.set(false);
+                        if (mounted) setState(() {});
+                      },
+                    ),
                   ),
-              ],
-            ),
-          _buildProtectionStatus(),
-          SettingsGroup(
-            title: "Security",
-            children: [
-              SettingButton(
-                key: const Key('change_passcode_setting'),
-                onTap: () {
-                  detectOnTap();
-                  Get.toNamed(AppRoutes.ChangeCodeLockScreen);
-                },
-                icons: const AssetImage(CodeLockImages.change_codelock),
-                text: allLanguages!.changeCodelock,
-                iconcolor: CodeLockColor.accentVibrant,
+                  SettingButton(
+                    key: const Key('backup_data_setting'),
+                    onTap: () async {
+                      detectOnTap();
+                      await Get.toNamed(AppRoutes.BackupSettingsScreen);
+                      if (mounted) setState(() {});
+                    },
+                    icons: const AssetImage(CodeLockImages.backup),
+                    text: "Backup & Data",
+                    subtitle: BackupSettingsScreen.lastBackupLabel(),
+                    iconcolor: CodeLockColor.accentBlue,
+                  ),
+                  SettingButton(
+                    onTap: () {
+                      detectOnTap();
+                      PasswordGeneratorSheet.show(context);
+                    },
+                    iconData: Icons.vpn_key_rounded,
+                    text: "Password Generator",
+                    iconcolor: CodeLockColor.accentVibrant,
+                  ),
+                  SettingButton(
+                    key: const Key('password_audit_setting'),
+                    onTap: () {
+                      detectOnTap();
+                      _runSecurityAudit();
+                    },
+                    iconData: Icons.health_and_safety_rounded,
+                    text: "Password Security Audit",
+                    iconcolor: CodeLockColor.accentVibrant,
+                  ),
+                ],
               ),
-              SettingButton(
-                key: const Key('biometric_unlock_setting'),
-                onTap: () => _toggleBiometricUnlock(!LocalData.getIsBiometric),
-                iconData: _biometricAvailability?.icon ??
-                    Icons.fingerprint_rounded,
-                text: "Biometric Unlock",
-                subtitle: _biometricSubtitle(),
-                badgeText: !LocalData.getIsBiometric &&
-                        (_biometricAvailability?.isAvailable ?? false)
-                    ? "Recommended"
-                    : null,
-                badgeColor: CodeLockColor.accentAmber,
-                iconcolor: CodeLockColor.accentVibrant,
-                trailingWidget: Switch(
-                  key: const Key('biometric_unlock_switch'),
-                  value: LocalData.getIsBiometric,
-                  activeThumbColor: CodeLockColor.accentVibrant,
-                  onChanged: _toggleBiometricUnlock,
-                ),
+              // Between the groups, where more people see it than at the end. Clear
+              // of the rows, so a tap meant for one cannot land on the ad.
+              const CodeLockNativeAd(
+                screenName: 'setting_screen',
+                layoutType: NativeLayout.compact,
+                margin: EdgeInsets.only(top: 24, bottom: 8),
               ),
-              SettingButton(
-                key: const Key('screen_security_setting'),
-                onTap: () =>
-                    _toggleScreenSecurity(!LocalData.getIsScreenSecurity),
-                iconData: Icons.shield_outlined,
-                text: "Screen Security",
-                subtitle: "Block screenshots and recents preview",
-                iconcolor: CodeLockColor.accentCyan,
-                trailingWidget: Switch(
-                  value: LocalData.getIsScreenSecurity,
-                  activeThumbColor: CodeLockColor.accentVibrant,
-                  onChanged: _toggleScreenSecurity,
-                ),
-              ),
-              _buildAutoLockRow(),
-              SettingButton(
-                key: const Key('auto_clear_clipboard_setting'),
-                onTap: null,
-                iconData: Icons.content_paste_go_rounded,
-                text: "Auto-Clear Clipboard",
-                iconcolor: CodeLockColor.accentVibrant,
-                trailingWidget: _buildClipboardDropdown(),
-              ),
-              SettingButton(
-                key: const Key('autofill_service_setting'),
-                onTap: _openAutofillSettings,
-                iconData: Icons.auto_fix_high_rounded,
-                text: "Autofill in Chrome & Apps",
-                badgeText: _isAutofillEnabled ? "Active" : "Setup",
-                badgeKey: const Key('autofill_service_badge'),
-                badgeColor: _isAutofillEnabled
-                    ? CodeLockColor.accentVibrant
-                    : CodeLockColor.accentCyan,
-                iconcolor: CodeLockColor.accentCyan,
-              ),
-            ],
-          ),
-          SettingsGroup(
-            title: "Vault",
-            children: [
-              SettingButton(
-                key: const Key('vault_assistant_setting'),
-                onTap: () async {
-                  detectOnTap();
-                  await Get.toNamed(AppRoutes.VaultAssistantScreen);
-                  if (mounted) setState(() {});
-                },
-                iconData: Icons.chat_bubble_outline_rounded,
-                text: "Vault Assistant",
-                iconcolor: CodeLockColor.accentVibrant,
-                trailingWidget: Switch(
-                  key: const Key('vault_assistant_switch'),
-                  value: AssistantAgreement.isAllowed,
-                  activeThumbColor: CodeLockColor.accentVibrant,
-                  onChanged: (isOn) async {
-                    detectOnTap();
-                    // Turning it on shows what the user agrees to.
-                    isOn
-                        ? await Get.toNamed(AppRoutes.VaultAssistantScreen)
-                        : await AssistantAgreement.set(false);
-                    if (mounted) setState(() {});
-                  },
-                ),
-              ),
-              SettingButton(
-                key: const Key('backup_data_setting'),
-                onTap: () async {
-                  detectOnTap();
-                  await Get.toNamed(AppRoutes.BackupSettingsScreen);
-                  if (mounted) setState(() {});
-                },
-                icons: const AssetImage(CodeLockImages.backup),
-                text: "Backup & Data",
-                subtitle: BackupSettingsScreen.lastBackupLabel(),
-                iconcolor: CodeLockColor.accentBlue,
-              ),
-              SettingButton(
-                onTap: () {
-                  detectOnTap();
-                  PasswordGeneratorSheet.show(context);
-                },
-                iconData: Icons.vpn_key_rounded,
-                text: "Password Generator",
-                iconcolor: CodeLockColor.accentVibrant,
-              ),
-              SettingButton(
-                key: const Key('password_audit_setting'),
-                onTap: () {
-                  detectOnTap();
-                  _runSecurityAudit();
-                },
-                iconData: Icons.health_and_safety_rounded,
-                text: "Password Security Audit",
-                iconcolor: CodeLockColor.accentVibrant,
+              SettingsGroup(
+                title: "App",
+                children: [
+                  SettingButton(
+                    onTap: () async {
+                      detectOnTap();
+                      await Get.toNamed(AppRoutes.ThemeScreen);
+                      if (mounted) setState(() {});
+                    },
+                    iconData: Icons.palette_outlined,
+                    text: "Appearance & Theme",
+                    iconcolor: CodeLockColor.accentVibrant,
+                  ),
+                  SettingButton(
+                    onTap: () {
+                      detectOnTap();
+                      Get.toNamed(AppRoutes.LanguageScreen);
+                    },
+                    icons: const AssetImage(CodeLockImages.change_language),
+                    text: allLanguages!.changeLanguage,
+                    iconcolor: CodeLockColor.accentSecondary,
+                  ),
+                  SettingButton(
+                    key: const Key('help_about_setting'),
+                    onTap: () {
+                      detectOnTap();
+                      Get.toNamed(AppRoutes.HelpAboutScreen);
+                    },
+                    iconData: Icons.help_outline_rounded,
+                    text: "Help & About",
+                    iconcolor: CodeLockColor.accentSecondary,
+                  ),
+                ],
               ),
             ],
-          ),
-          // Between the groups, where more people see it than at the end. Clear
-          // of the rows, so a tap meant for one cannot land on the ad.
-          const CodeLockNativeAd(
-            screenName: 'setting_screen',
-            layoutType: NativeLayout.compact,
-            margin: EdgeInsets.only(top: 24, bottom: 8),
-          ),
-          SettingsGroup(
-            title: "App",
-            children: [
-              SettingButton(
-                onTap: () async {
-                  detectOnTap();
-                  await Get.toNamed(AppRoutes.ThemeScreen);
-                  if (mounted) setState(() {});
-                },
-                iconData: Icons.palette_outlined,
-                text: "Appearance & Theme",
-                iconcolor: CodeLockColor.accentVibrant,
-              ),
-              SettingButton(
-                onTap: () {
-                  detectOnTap();
-                  Get.toNamed(AppRoutes.LanguageScreen);
-                },
-                icons: const AssetImage(CodeLockImages.change_language),
-                text: allLanguages!.changeLanguage,
-                iconcolor: CodeLockColor.accentSecondary,
-              ),
-              SettingButton(
-                key: const Key('help_about_setting'),
-                onTap: () {
-                  detectOnTap();
-                  Get.toNamed(AppRoutes.HelpAboutScreen);
-                },
-                iconData: Icons.help_outline_rounded,
-                text: "Help & About",
-                iconcolor: CodeLockColor.accentSecondary,
-              ),
-            ],
-          ),
-        ],
-      );
-    }));
+          );
+        }));
   }
 
   Widget _buildProtectionStatus() {
@@ -737,8 +616,7 @@ class _SettingscreenState extends State<Settingscreen>
         onChanged: (val) {
           if (val == null) return;
           detectOnTap();
-          LocalData.setAutoClearSec(val);
-          setState(() {});
+          controller.setClipboardSeconds(val);
         },
       ),
     );
@@ -753,7 +631,7 @@ class _SettingscreenState extends State<Settingscreen>
       children: [
         SettingButton(
           key: const Key('auto_lock_timer_setting'),
-          onTap: () => _toggleAutoLockTimer(!isEnabled),
+          onTap: () => controller.setAutoLock(!isEnabled),
           iconData: isEnabled ? Icons.timer_outlined : Icons.timer_off_outlined,
           text: allLanguages?.applicationLockInterval ??
               "Application Lock Interval",
@@ -766,7 +644,7 @@ class _SettingscreenState extends State<Settingscreen>
             key: const Key('auto_lock_timer_switch'),
             value: isEnabled,
             activeThumbColor: CodeLockColor.accentVibrant,
-            onChanged: _toggleAutoLockTimer,
+            onChanged: controller.setAutoLock,
           ),
         ),
         if (isEnabled)
@@ -795,15 +673,11 @@ class _SettingscreenState extends State<Settingscreen>
                         semanticFormatterCallback: (value) =>
                             '${value.round()} seconds',
                         onChanged: (double value) {
-                          setState(() {
-                            widget.settingScreenController.value = value;
-                            LocalData.setIsSec(value);
-                          });
+                          controller.setAutoLockSeconds(value);
                         },
-                        onChangeStart: (_) => time.stopTimer(),
+                        onChangeStart: (_) => controller.pauseAutoLock(),
                         onChangeEnd: (double value) {
-                          LocalData.setIsSec(value);
-                          time.resetTimer(value.toInt());
+                          controller.restartAutoLock(value);
                         },
                       ),
                     ),

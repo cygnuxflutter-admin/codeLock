@@ -1,6 +1,5 @@
 import 'package:code_lock/premium/module_access.dart';
 import 'package:code_lock/premium/module_gate.dart';
-import 'package:code_lock/custom/image/code_lock_image.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/modules/setting_screen/setting_screen_controller.dart';
@@ -8,10 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:googleapis/drive/v3.dart';
 import 'package:code_lock/widget/code_lock_alertdialogbox.dart';
-import 'package:code_lock/custom/string/code_lock_string.dart';
 import 'package:code_lock/modules/language_select/language_screen_controller.dart';
 import 'package:code_lock/widget/code_lock_empty_state.dart';
-import 'package:code_lock/widget/code_lock_toast.dart';
 
 class RestoreScreen extends StatefulWidget {
   const RestoreScreen({Key? key}) : super(key: key);

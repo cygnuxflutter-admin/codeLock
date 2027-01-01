@@ -1,3 +1,5 @@
+import 'package:code_lock/custom/owns_controller.dart';
+import 'package:code_lock/modules/safety/lost_phone_controller.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/modules/safety/safety_widgets.dart';
@@ -8,8 +10,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../home_screen/home_screen_controller.dart' hide Status;
-
 /// Step 1: choose the accounts to secure first.
 class LostPhoneScreen extends StatefulWidget {
   const LostPhoneScreen({Key? key}) : super(key: key);
@@ -18,25 +18,15 @@ class LostPhoneScreen extends StatefulWidget {
   State<LostPhoneScreen> createState() => _LostPhoneScreenState();
 }
 
-class _LostPhoneScreenState extends State<LostPhoneScreen> {
-  final LostPhonePlan _plan = LostPhonePlan.load();
-  late final List<LostPlanItem> _items;
-  bool _showsOnline = false;
-
+class _LostPhoneScreenState extends State<LostPhoneScreen>
+    with OwnsController<LostPhoneScreen, LostPhoneController> {
   @override
-  void initState() {
-    super.initState();
-    final vault = Get.find<HomeScreenController>();
-    _items = LostPhonePlan.itemsFrom(
-      titles: vault.titles,
-      descriptions: vault.descriptions,
-      categoryNameFor: vault.categoryNameFor,
-    );
-  }
+  LostPhoneController createController() => LostPhoneController();
 
   Future<void> _editHelpline(LostPlanItem item) async {
     detectOnTap();
-    final input = TextEditingController(text: _plan.helplineFor(item));
+    final input =
+        TextEditingController(text: controller.plan.helplineFor(item));
     final number = await showDialog<String>(
       context: context,
       builder: (dialog) => AlertDialog(
@@ -60,21 +50,14 @@ class _LostPhoneScreenState extends State<LostPhoneScreen> {
       ),
     );
     if (number == null || !mounted) return;
-    setState(() => _plan.helplines[item.titleId] = number);
-    await _plan.save();
+    await controller.setHelpline(item, number);
   }
 
   @override
   Widget build(BuildContext context) {
-    final withoutHelpline = _items
-        .where((i) =>
-            _plan.includes(i) &&
-            i.wantsHelpline &&
-            _plan.helplineFor(i).isEmpty)
-        .length;
-    final hiddenCount = _items
-        .where((i) => i.kind == AccountKind.login && !_plan.includes(i))
-        .length;
+    final plan = controller.plan;
+    final withoutHelpline = controller.withoutHelpline;
+    final hiddenCount = controller.hiddenCount;
     return SettingsScaffold(
       title: 'Lost phone plan',
       onBack: safetyBack,
@@ -84,34 +67,30 @@ class _LostPhoneScreenState extends State<LostPhoneScreen> {
           'If your phone is lost, secure these first',
           text: 'We put them in a sensible order. Untick any you do not need.',
         ),
-        if (_items.isEmpty)
+        if (controller.items.isEmpty)
           const SafetyNote(
               'No accounts are saved yet. Add your email, bank and card '
               'records first. The plan still has the general steps.')
         else
           SettingsGroup(
             children: [
-              for (final item in _items.where((i) =>
-                  _showsOnline ||
-                  i.kind != AccountKind.login ||
-                  _plan.includes(i)))
+              for (final item in controller.shownItems)
                 SafetyRow(
                   title: item.name,
-                  subtitle: _plan.helplineFor(item).isEmpty
+                  subtitle: plan.helplineFor(item).isEmpty
                       ? item.reason
-                      : '${item.reason}, helpline ${_plan.helplineFor(item)}',
-                  isTicked: _plan.includes(item),
+                      : '${item.reason}, helpline ${plan.helplineFor(item)}',
+                  isTicked: plan.includes(item),
                   onTap: () {
                     detectOnTap();
-                    setState(() => _plan.toggle(item));
-                    _plan.save();
+                    controller.toggle(item);
                   },
-                  trailing: item.wantsHelpline && _plan.includes(item)
+                  trailing: item.wantsHelpline && plan.includes(item)
                       ? IconButton(
                           tooltip: 'Helpline for ${item.name}',
                           onPressed: () => _editHelpline(item),
                           icon: Icon(
-                            _plan.helplineFor(item).isEmpty
+                            plan.helplineFor(item).isEmpty
                                 ? Icons.add_call
                                 : Icons.edit_outlined,
                             size: 21,
@@ -127,7 +106,7 @@ class _LostPhoneScreenState extends State<LostPhoneScreen> {
                                   : CodeLockColor.accentAmber,
                             ),
                 ),
-              if (!_showsOnline && hiddenCount > 0)
+              if (!controller.showsOnline && hiddenCount > 0)
                 SafetyRow(
                   key: const Key('lost_plan_online'),
                   icon: Icons.add_rounded,
@@ -135,7 +114,7 @@ class _LostPhoneScreenState extends State<LostPhoneScreen> {
                   subtitle: '$hiddenCount more in your vault',
                   onTap: () {
                     detectOnTap();
-                    setState(() => _showsOnline = true);
+                    controller.showOnline();
                   },
                 ),
             ],
@@ -153,7 +132,8 @@ class _LostPhoneScreenState extends State<LostPhoneScreen> {
           key: const Key('lost_plan_next'),
           onPressed: () {
             detectOnTap();
-            Get.to(() => LostPhonePlanScreen(plan: _plan, items: _items));
+            Get.to(
+                () => LostPhonePlanScreen(plan: plan, items: controller.items));
           },
         ),
       ],

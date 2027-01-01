@@ -208,6 +208,8 @@ void main() {
     for (final path in [
       'lib/services/vault_assistant_service.dart',
       'lib/modules/vault_assistant/vault_assistant_screen.dart',
+      'lib/modules/vault_assistant/vault_assistant_controller.dart',
+      'lib/modules/vault_assistant/chat_entry.dart',
       'lib/modules/info_add_value_screen/prefill_note.dart',
       'lib/services/record_reader.dart',
       'lib/services/record_drafter.dart',

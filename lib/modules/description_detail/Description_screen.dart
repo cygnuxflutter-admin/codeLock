@@ -1,7 +1,5 @@
-import 'dart:io';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
-import 'package:code_lock/custom/extension/extension.dart';
 import 'package:code_lock/custom/field_validation_helper.dart';
 import 'package:code_lock/custom/string/code_lock_string.dart';
 import 'package:code_lock/models/get_database/get_description.dart';

@@ -7,6 +7,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../custom/colors/code_lock_color.dart';
 import '../services/ad_consent_service.dart';
 import '../services/ad_service.dart';
+import '../services/ad_click_guard.dart';
 import '../services/ad_logger.dart';
 import '../services/ad_unit_validator.dart';
 import '../services/analytics_service.dart';
@@ -121,7 +122,8 @@ class _CodeLockNativeAdState extends State<CodeLockNativeAd>
     );
 
     AdConsentService.instance.canRequestAds.addListener(_onConsentChanged);
-    PremiumService.instance.isActive.addListener(_onPremiumChanged);
+    PremiumService.instance.isActive.addListener(_hideOrShow);
+    AdClickGuard.instance.addListener(_hideOrShow);
     if (_mayRequestNow) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _loadWhenNear());
     } else {
@@ -169,8 +171,8 @@ class _CodeLockNativeAdState extends State<CodeLockNativeAd>
     _watchedScroll = null;
   }
 
-  /// Buying Premium takes the ad away at once.
-  void _onPremiumChanged() {
+  /// Buying Premium, or too many clicks, takes the ad away at once.
+  void _hideOrShow() {
     if (mounted) setState(() {});
   }
 
@@ -325,6 +327,7 @@ class _CodeLockNativeAdState extends State<CodeLockNativeAd>
           },
           onAdClicked: (ad) {
             AdLogger.logClick("NATIVE", details: "Factory: $_activeFactoryId");
+            AdClickGuard.instance.recordClick('native');
             AnalyticsService.instance.logAdClicked(
               adType: 'native',
               unitId: unitId,
@@ -378,7 +381,8 @@ class _CodeLockNativeAdState extends State<CodeLockNativeAd>
   @override
   void dispose() {
     AdConsentService.instance.canRequestAds.removeListener(_onConsentChanged);
-    PremiumService.instance.isActive.removeListener(_onPremiumChanged);
+    PremiumService.instance.isActive.removeListener(_hideOrShow);
+    AdClickGuard.instance.removeListener(_hideOrShow);
     _retryTimer?.cancel();
     _stopWatchingScroll();
     _shimmerController.dispose();

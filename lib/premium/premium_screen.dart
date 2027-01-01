@@ -1,3 +1,6 @@
+import 'package:code_lock/app_urls.dart';
+import 'package:code_lock/custom/owns_controller.dart';
+import 'package:code_lock/premium/premium_screen_controller.dart';
 import 'package:code_lock/app_routes.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
@@ -6,8 +9,6 @@ import 'package:code_lock/premium/module_access.dart';
 import 'package:code_lock/premium/paywall.dart';
 import 'package:code_lock/premium/premium_art.dart';
 import 'package:code_lock/premium/premium_service.dart';
-import 'package:code_lock/premium/premium_store.dart';
-import 'package:code_lock/services/analytics_service.dart';
 import 'package:code_lock/services/interstitial_ad_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -32,81 +33,17 @@ class PremiumScreen extends StatefulWidget {
   State<PremiumScreen> createState() => _PremiumScreenState();
 }
 
-class _PremiumScreenState extends State<PremiumScreen> {
-  static const PremiumPlan _plan = PremiumPlan.lifetime;
-
-  final PremiumService _premium = PremiumService.instance;
-  String? _price;
-  bool _isBusy = true;
-  bool _isComparing = false;
-
+class _PremiumScreenState extends State<PremiumScreen>
+    with OwnsController<PremiumScreen, PremiumScreenController> {
   @override
-  void initState() {
-    super.initState();
-    _loadPrice();
-    if (widget.isAtStart) InterstitialAdManager.instance.preloadForPaywall();
-    // A plan may have renewed, or been cancelled in the Play Store.
-    if (_premium.status?.plan.renews ?? false) _refresh();
-  }
-
-  Future<void> _refresh() async {
-    await _premium.restore();
-    if (mounted) setState(() {});
-  }
-
-  Future<void> _loadPrice() async {
-    final prices = await _premium.prices();
-    if (!mounted) return;
-    setState(() {
-      _price = prices[_plan];
-      _isBusy = false;
-    });
-  }
+  PremiumScreenController createController() =>
+      PremiumScreenController(isAtStart: widget.isAtStart);
 
   Future<void> _run(Future<String> Function() work) async {
-    detectOnTap();
-    setState(() => _isBusy = true);
-    final message = await work();
+    final message = await controller.run(work);
     if (!mounted) return;
-    setState(() => _isBusy = false);
     if (message.isNotEmpty) showSafetyMessage(context, message);
-    if (widget.isAtStart && _premium.isActive.value) Paywall.close();
-  }
-
-  void _report(String step) {
-    // A made-up purchase of a debug build is not a sale.
-    if (_premium.isTestStore) return;
-    AnalyticsService.instance.logCustomEvent(
-        name: 'premium_buy_$step',
-        parameters: {'at_start': widget.isAtStart ? 1 : 0});
-  }
-
-  Future<String> _buy() async {
-    _report('tap');
-    final result = await _premium.buy(_plan);
-    _report(result.name);
-    switch (result) {
-      case BuyResult.bought:
-        return 'Premium is active. Thank you.';
-      case BuyResult.waiting:
-        return 'Google Play is waiting for your payment. Premium starts by '
-            'itself when it arrives.';
-      case BuyResult.cancelled:
-        return '';
-      case BuyResult.failed:
-        return 'Premium did not start. If you were charged, tap "Restore '
-            'purchase" in a few minutes.';
-    }
-  }
-
-  Future<String> _restore() async {
-    if (!await _premium.restore()) {
-      return 'Google Play did not answer. Check your internet and try again.';
-    }
-    return _premium.isActive.value
-        ? 'Premium is active again.'
-        : 'No purchase was found. Open the Play Store and check that you use '
-            'the Google account you paid with.';
+    if (widget.isAtStart && controller.premium.isActive.value) Paywall.close();
   }
 
   void _close() {
@@ -178,7 +115,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
           const SizedBox(height: 6),
           Text(
             isActive
-                ? _statusText(_premium.status)
+                ? _statusText(controller.premium.status)
                 : 'Pay once. No ads, no limits.',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -228,7 +165,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(_plan.label,
+                  Text(PremiumScreenController.plan.label,
                       style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
@@ -242,9 +179,9 @@ class _PremiumScreenState extends State<PremiumScreen> {
                 ],
               ),
             ),
-            if (_price != null) ...[
+            if (controller.price != null) ...[
               const SizedBox(width: 10),
-              Text(_price!,
+              Text(controller.price!,
                   style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w800,
@@ -329,18 +266,18 @@ class _PremiumScreenState extends State<PremiumScreen> {
       );
 
   Widget _buyBar() {
-    final price = _price;
-    final onPressed = _isBusy
+    final price = controller.price;
+    final onPressed = controller.isBusy
         ? null
         : price != null
-            ? () => _run(_buy)
+            ? () => _run(controller.buy)
             : () => _run(() async {
-                  await _loadPrice();
+                  await controller.loadPrice();
                   return '';
                 });
     final label = price != null
-        ? 'Get ${_plan.label} for $price'
-        : _isBusy
+        ? 'Get ${PremiumScreenController.plan.label} for $price'
+        : controller.isBusy
             ? 'Asking Google Play...'
             : 'Not available now. Try again';
     return ColoredBox(
@@ -412,7 +349,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
       );
 
   Widget _panel(bool isActive) {
-    final status = _premium.status;
+    final status = controller.premium.status;
     final renewing =
         status?.other ?? (status?.plan.renews == true ? status!.plan : null);
     return Container(
@@ -437,38 +374,41 @@ class _PremiumScreenState extends State<PremiumScreen> {
                 _link(
                   'Manage in the Play Store',
                   () => openOutside(
-                      context,
-                      'https://play.google.com/store/account/'
-                      'subscriptions?sku=${renewing.id}'
-                      '&package=com.neev.codelock'),
+                      context, AppUrls.manageSubscription(renewing.id)),
                   key: const Key('premium_manage'),
                 ),
               _benefitList(),
               if (!isActive) _planCard(),
               const SizedBox(height: 6),
               _link(
-                _isComparing ? 'Hide comparison' : 'Compare Free and Premium',
+                controller.isComparing
+                    ? 'Hide comparison'
+                    : 'Compare Free and Premium',
                 () {
                   detectOnTap();
-                  setState(() => _isComparing = !_isComparing);
+                  controller.toggleComparison();
                 },
                 key: const Key('premium_compare'),
-                icon: _isComparing
+                icon: controller.isComparing
                     ? Icons.expand_less_rounded
                     : Icons.expand_more_rounded,
               ),
-              if (_isComparing) _comparison(),
+              if (controller.isComparing) _comparison(),
               if (!isActive)
                 _note('Premium belongs to the Google account in your Play '
                     'Store. Your saved records stay open without it.'),
-              if (_premium.isTestStore) _note('Test build. No money is taken.'),
+              if (controller.premium.isTestStore)
+                _note('Test build. No money is taken.'),
               Wrap(
                 alignment: WrapAlignment.center,
                 spacing: 8,
                 children: [
                   if (!isActive)
-                    _link('Restore purchase',
-                        _isBusy ? null : () => _run(_restore),
+                    _link(
+                        'Restore purchase',
+                        controller.isBusy
+                            ? null
+                            : () => _run(controller.restore),
                         key: const Key('premium_restore')),
                   _link('Privacy policy', () {
                     detectOnTap();
@@ -495,7 +435,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
         if (!didPop) Paywall.close();
       },
       child: ValueListenableBuilder<bool>(
-        valueListenable: _premium.isActive,
+        valueListenable: controller.premium.isActive,
         builder: (context, isActive, _) =>
             AnnotatedRegion<SystemUiOverlayStyle>(
           value: CodeLockColor.currentSystemUiOverlayStyle.copyWith(

@@ -10,6 +10,7 @@ import 'ad_block_guard.dart';
 import 'ad_consent_service.dart';
 import 'app_open_manager.dart';
 import 'interstitial_ad_manager.dart';
+import 'ad_click_guard.dart';
 import 'ad_logger.dart';
 import 'ad_unit_validator.dart';
 import 'remote_config_service.dart';
@@ -375,6 +376,7 @@ class AdService extends GetxService {
             onAdClicked: (ad) {
               wasClicked = true;
               AdLogger.logClick("REWARDED");
+              AdClickGuard.instance.recordClick('rewarded');
               AnalyticsService.instance.logAdClicked(
                 adType: 'rewarded',
                 unitId: adUnitId,

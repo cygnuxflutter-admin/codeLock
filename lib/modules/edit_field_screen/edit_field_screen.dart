@@ -2,14 +2,10 @@ import 'package:code_lock/premium/module_access.dart';
 import 'package:code_lock/premium/module_gate.dart';
 import 'package:code_lock/app_database/app_database.dart';
 import 'package:code_lock/widget/code_lock_toast.dart';
-import 'package:code_lock/app_routes.dart';
 import 'package:code_lock/modules/home_screen/home_screen_controller.dart'
     hide Status;
 import 'package:code_lock/custom/detectTimer.dart';
-import 'package:code_lock/custom/extension/extension.dart';
 import 'package:code_lock/custom/field_validation_helper.dart';
-import 'package:code_lock/custom/image/code_lock_image.dart';
-import 'package:code_lock/custom/string/code_lock_string.dart';
 import 'package:code_lock/models/insert_database/cat_main_insert.dart';
 import 'package:code_lock/models/insert_database/sub_cat_insert.dart';
 import 'package:code_lock/modules/language_select/language_screen_controller.dart';

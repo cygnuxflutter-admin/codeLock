@@ -9,7 +9,8 @@ import 'package:code_lock/get_page.dart';
 import 'package:code_lock/models/get_database/get_description.dart';
 import 'package:code_lock/models/get_database/get_titles.dart';
 import 'package:code_lock/modules/home_screen/home_screen_controller.dart';
-import 'package:code_lock/modules/safety/business_vault_screen.dart';
+import 'package:code_lock/services/business_vault.dart';
+import 'package:code_lock/modules/safety/number_change_screen.dart';
 import 'package:code_lock/modules/safety/safety_tools_screen.dart';
 import 'package:code_lock/modules/safety/scam_guard.dart';
 import 'package:code_lock/modules/safety/simple_mode.dart';
@@ -141,11 +142,7 @@ void main() {
           'SUB_FIELD_TYPE': '1',
           'VALUE': EncryptionHelper.encryptText('hello')
         },
-        {
-          'TITLE_ID': 't1',
-          'SUB_FIELD_TYPE': '1',
-          'VALUE': 'cdlk_enc:not-real'
-        },
+        {'TITLE_ID': 't1', 'SUB_FIELD_TYPE': '1', 'VALUE': 'cdlk_enc:not-real'},
         {
           'TITLE_ID': 't2',
           'SUB_FIELD_TYPE': '5',
@@ -171,12 +168,12 @@ void main() {
     test('a wrong or damaged file does not open', () async {
       final test = service([]);
       expect((await test.test([1, 2, 3], vaultTitleIds: {})).opens, isFalse);
-      expect((await test.test(zip(['a.txt']), vaultTitleIds: {})).opens,
-          isFalse);
+      expect(
+          (await test.test(zip(['a.txt']), vaultTitleIds: {})).opens, isFalse);
       final good = zip(['Pocket.sqlite']);
       expect(
-          (await test.test(good.sublist(0, good.length ~/ 2),
-                  vaultTitleIds: {}))
+          (await test
+                  .test(good.sublist(0, good.length ~/ 2), vaultTitleIds: {}))
               .opens,
           isFalse);
     });
@@ -240,7 +237,9 @@ void main() {
 
     test('saves progress without readable numbers', () async {
       await NumberChange(
-          oldNumber: '9876543210', newNumber: '9123456780', done: {'t1'}).save();
+          oldNumber: '9876543210',
+          newNumber: '9123456780',
+          done: {'t1'}).save();
       expect(LocalData.getText(SharedKey.numberChange),
           isNot(contains('9876543210')));
       expect(NumberChange.load()!.done, {'t1'});
@@ -372,6 +371,25 @@ void main() {
         'tool_business': 'native business_vault_screen',
         'tool_simple': 'banner simple_mode_setup_screen',
       });
+      await finish(tester);
+    });
+
+    testWidgets('the number list counts records without a number',
+        (tester) async {
+      final vault = Get.find<HomeScreenController>();
+      vault.titles.add(_title('t9', 'Savings Bank Account'));
+      await pump(
+          tester,
+          NumberListScreen(
+              change: NumberChange(
+                  oldNumber: '98765 43210', newNumber: '9123456780')));
+      final count = NumberChange.withoutNumber(
+              vault.titles, vault.descriptions, vault.categoryNameFor)
+          .length;
+      expect(count, greaterThan(0));
+      expect(
+          find.textContaining('$count bank and card record'), findsOneWidget);
+      expect(find.textContaining('Instance of'), findsNothing);
       await finish(tester);
     });
 

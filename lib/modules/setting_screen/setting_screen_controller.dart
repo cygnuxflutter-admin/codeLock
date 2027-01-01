@@ -1,3 +1,7 @@
+import 'package:code_lock/app_database/app_database.dart';
+import 'package:code_lock/backup/clear_appdirectory.dart';
+import 'package:code_lock/premium/premium_service.dart';
+import 'package:code_lock/services/theme_controller.dart';
 import 'package:code_lock/premium/module_access.dart';
 import 'dart:async';
 
@@ -136,6 +140,21 @@ class SettingScreenController extends GetxController {
           colorText: Colors.white,
           backgroundColor: Colors.redAccent.withOpacity(0.8));
     }
+  }
+
+  Future<void> resetAllData() async {
+    SingletonTimer().stopTimer();
+    // Records go first and the passcode last, so a stopped reset never
+    // leaves records without a lock.
+    await AppDataBase().resetDataBase();
+    await clearImageFolder();
+    await deleteFiles();
+    await clearSharedCopies();
+    await clearPickedPhotos();
+    await LocalData.clear();
+    unawaited(PremiumService.instance.start());
+    await ThemeController.instance.resetToDefault();
+    Get.offAllNamed(AppRoutes.SplashScreen);
   }
 
   @override

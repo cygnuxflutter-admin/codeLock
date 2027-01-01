@@ -1,3 +1,4 @@
+import 'package:code_lock/app_urls.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/modules/safety/safety_widgets.dart';
@@ -201,8 +202,7 @@ class _PrivacyAdsScreenState extends State<PrivacyAdsScreen> {
           SafetyButton(
             'How Google uses this data',
             isPrimary: false,
-            onPressed: () => openOutside(context,
-                'https://policies.google.com/technologies/partner-sites'),
+            onPressed: () => openOutside(context, AppUrls.googleAdData),
           ),
       ],
     );

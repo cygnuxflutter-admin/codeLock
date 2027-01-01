@@ -4,6 +4,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../preferences/shared_pref.dart';
 import 'ad_placement_policy.dart';
 import 'ad_service.dart';
+import 'ad_click_guard.dart';
 import 'ad_logger.dart';
 import 'ad_unit_validator.dart';
 import 'analytics_service.dart';
@@ -215,6 +216,7 @@ class InterstitialAdManager {
       onAdClicked: (_) {
         wasClicked = true;
         AdLogger.logClick('INTERSTITIAL');
+        AdClickGuard.instance.recordClick('interstitial');
         AnalyticsService.instance.logAdClicked(
             adType: 'interstitial', unitId: unitId, screenName: screenName);
       },

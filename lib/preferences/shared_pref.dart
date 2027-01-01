@@ -574,6 +574,7 @@ class SharedKey {
   static String premiumStatus = 'premiumStatus';
   static String installId = 'installId';
   static String moduleUse = 'moduleUse';
+  static String adClicks = 'adClicks';
   static String paywallShownAt = 'paywallShownAt';
   static String testPurchase = 'testPurchase';
   static String simpleMode = 'simpleMode';

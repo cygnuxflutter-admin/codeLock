@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/custom/extension/extension.dart';
-import 'package:code_lock/custom/image/code_lock_image.dart';
 import 'package:code_lock/widget/field_look.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';

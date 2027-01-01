@@ -1,13 +1,8 @@
 import 'package:code_lock/app_database/app_database.dart';
 import 'package:code_lock/app_database/database_helper/database_helper.dart';
-import 'package:code_lock/app_routes.dart';
 import 'package:code_lock/custom/image/code_lock_image.dart';
-import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/models/get_database/get_catmain.dart';
 import 'package:code_lock/models/get_database/get_subcat.dart';
-import 'package:code_lock/models/insert_database/cat_main_insert.dart';
-import 'package:code_lock/models/insert_database/sub_cat_insert.dart';
-import 'package:code_lock/modules/edit_field_screen/edit_field_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

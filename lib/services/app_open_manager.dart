@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'ad_service.dart';
+import 'ad_click_guard.dart';
 import 'ad_logger.dart';
 import 'ad_unit_validator.dart';
 import 'interstitial_ad_manager.dart';
@@ -212,6 +213,7 @@ class AppOpenManager {
       onAdClicked: (_) {
         wasClicked = true;
         AdLogger.logClick('APP_OPEN');
+        AdClickGuard.instance.recordClick('app_open');
         AnalyticsService.instance.logAdClicked(
             adType: 'app_open', unitId: unitId, screenName: screenName);
       },

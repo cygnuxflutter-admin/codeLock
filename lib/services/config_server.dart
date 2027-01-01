@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:code_lock/app_urls.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
 import 'package:code_lock/services/api_log.dart';
 import 'package:code_lock/services/network_log.dart';
@@ -10,13 +11,6 @@ import 'package:http/http.dart' as http;
 ///
 /// Nothing about the user or their records is sent.
 class ConfigServer {
-  /// Set for a build with `--dart-define=CODELOCK_SERVER=https://...`. A debug
-  /// build uses the server on this computer, which a phone on USB reaches after
-  /// `adb reverse tcp:4100 tcp:4100`. A release build without an address does
-  /// not ask a server and uses Firebase alone.
-  static const String _address = String.fromEnvironment('CODELOCK_SERVER',
-      defaultValue: kDebugMode ? 'http://127.0.0.1:4100' : '');
-
   static const Duration _timeout = Duration(seconds: 5);
 
   @visibleForTesting
@@ -25,7 +19,7 @@ class ConfigServer {
   /// The address of [path] on the server [address], or null if it may not be used.
   @visibleForTesting
   static Uri? configUri(String address,
-      {bool isDebug = kDebugMode, String path = '/v1/config'}) {
+      {bool isDebug = kDebugMode, String path = AppUrls.config}) {
     final uri = Uri.tryParse(address.trim());
     if (uri == null || uri.host.isEmpty) return null;
     // Ad units and the update link must not be changeable on the way.
@@ -35,11 +29,11 @@ class ConfigServer {
   }
 
   /// Null when this build has no server.
-  static Uri? addressOf(String path) => configUri(_address, path: path);
+  static Uri? addressOf(String path) => configUri(AppUrls.baseUrl, path: path);
 
   /// The settings that were fetched last, for when the server cannot be reached.
   static Map<String, dynamic> get saved {
-    if (configUri(_address) == null) return {};
+    if (addressOf(AppUrls.config) == null) return {};
     try {
       return _configIn(LocalData.getText(SharedKey.serverConfig)) ?? {};
     } catch (_) {
@@ -49,7 +43,7 @@ class ConfigServer {
 
   /// The settings that are live now, or null if the server gave none.
   static Future<Map<String, dynamic>?> fetch() async {
-    final uri = configUri(_address);
+    final uri = addressOf(AppUrls.config);
     if (uri == null) return null;
     final client = clientForTesting ?? http.Client();
     try {

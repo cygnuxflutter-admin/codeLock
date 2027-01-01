@@ -1,7 +1,6 @@
 import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/modules/language_select/language_screen_controller.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
-import 'package:code_lock/custom/image/code_lock_image.dart';
 import 'package:code_lock/widget/code_lock_native_ad.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
