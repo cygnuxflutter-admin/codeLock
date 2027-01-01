@@ -9,6 +9,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
+// ignore: implementation_imports
+import 'package:google_mobile_ads/src/ad_instance_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _TestEnabledAdService extends GetxService implements AdService {
@@ -120,6 +123,50 @@ void main() {
     });
   });
 
+  testWidgets('a native ad far down the page is requested only when near',
+      (WidgetTester tester) async {
+    Widget page(double above) => GetMaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: Column(children: [
+                SizedBox(height: above),
+                const CodeLockNativeAd(
+                  screenName: 'setting_screen',
+                  layoutType: NativeLayout.compact,
+                ),
+              ]),
+            ),
+          ),
+        );
+    bool requested() => AdRequestGuard.instance
+        .remainingCooldownSeconds('native', 'setting_screen') > 0;
+
+    await tester.pumpWidget(page(2000));
+    await tester.pump(const Duration(seconds: 5));
+    expect(requested(), isFalse);
+
+    await tester.drag(
+        find.byType(SingleChildScrollView), const Offset(0, -600));
+    await tester.pump();
+    expect(requested(), isFalse);
+
+    await tester.drag(
+        find.byType(SingleChildScrollView), const Offset(0, -600));
+    await tester.pump();
+    expect(requested(), isTrue);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 250));
+    AdRequestGuard.instance.resetForTesting();
+
+    // Already on the screen: nothing to wait for.
+    await tester.pumpWidget(page(100));
+    await tester.pump();
+    expect(requested(), isTrue);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 250));
+  });
+
   group('CodeLockBannerAd and CodeLockNativeAd rapid navigation protection', () {
     testWidgets(
         'CodeLockBannerAd suppresses duplicate requests when re-entering the same screen rapidly and when keyboard opens',
@@ -186,6 +233,84 @@ void main() {
       await tester.pump();
       expect(recordedMessages.length, greaterThan(countWhileWaiting));
 
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(milliseconds: 250));
+    });
+
+    testWidgets('a shown banner stays after a failed refresh, and lets go '
+        'while another screen covers it', (tester) async {
+      final messenger = tester.binding.defaultBinaryMessenger;
+      final channel = instanceManager.channel;
+      int? id;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        if (call.method == 'loadBannerAd') id = call.arguments['adId'];
+        return call.method.contains('Size') ? 50 : null;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      Future<void> tell(String event, [LoadAdError? error]) =>
+          messenger.handlePlatformMessage(
+              channel.name,
+              channel.codec.encodeMethodCall(MethodCall('onAdEvent',
+                  {'adId': id, 'eventName': event, 'loadAdError': error})),
+              (_) {});
+
+      await tester.pumpWidget(const GetMaterialApp(
+        home: Scaffold(
+            bottomNavigationBar: CodeLockBannerAd(screenName: 'theme_screen')),
+      ));
+      await tester.pump();
+      expect(id, isNotNull);
+      await tell('onAdLoaded');
+      await tester.pump();
+      expect(find.byType(AdWidget), findsOneWidget);
+      await tell('onAdFailedToLoad', LoadAdError(3, 'test', 'No fill', null));
+      await tester.pump(const Duration(seconds: 2));
+      expect(find.byType(AdWidget), findsOneWidget);
+
+      Get.to(() => const Scaffold());
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(AdWidget, skipOffstage: false), findsNothing);
+      Get.back();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(AdWidget), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(milliseconds: 250));
+    });
+
+    testWidgets('no ad is asked for behind another screen, or while away',
+        (tester) async {
+      final ads = AdRequestGuard.instance;
+      ads.tryConsumeSlot('banner', 'theme_screen');
+      ads.tryConsumeSlot('native', 'language_screen');
+      await tester.pumpWidget(const GetMaterialApp(
+        home: Scaffold(
+          body: CodeLockNativeAd(
+              screenName: 'language_screen', layoutType: NativeLayout.compact),
+          bottomNavigationBar: CodeLockBannerAd(screenName: 'theme_screen'),
+        ),
+      ));
+      Get.to(() => const Scaffold());
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      ads.nowProviderForTesting =
+          () => DateTime.now().add(const Duration(seconds: 16));
+      await tester.pump(const Duration(seconds: 15));
+      await tester.pump(const Duration(seconds: 30));
+      expect(recordedMessages, isEmpty, reason: 'another screen covers both');
+
+      Get.back();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pump(const Duration(seconds: 10));
+      expect(recordedMessages, isEmpty, reason: 'the app is not in front');
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump();
+      expect(recordedMessages, isNotEmpty);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(milliseconds: 250));
     });

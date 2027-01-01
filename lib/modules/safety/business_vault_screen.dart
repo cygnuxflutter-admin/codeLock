@@ -1,3 +1,5 @@
+import 'package:code_lock/premium/module_access.dart';
+import 'package:code_lock/premium/module_gate.dart';
 import 'package:code_lock/app_routes.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
@@ -134,8 +136,12 @@ class _BusinessVaultScreenState extends State<BusinessVaultScreen> {
     if (mounted) setState(() {});
   }
 
-  Future<void> _add() async {
+  void _add() {
     detectOnTap();
+    openModule(context, AppModule.business, onAllowed: _chooseType);
+  }
+
+  Future<void> _chooseType() async {
     final type = await showModalBottomSheet<BusinessType>(
       context: context,
       isScrollControlled: true,
@@ -249,6 +255,7 @@ class _BusinessVaultScreenState extends State<BusinessVaultScreen> {
           'CodeLock does not know government due dates. It uses the dates you '
           'enter, so check them on the GST portal.',
         ),
+        const SafetyNativeAd('business_vault_screen'),
       ],
     );
   }
@@ -321,9 +328,9 @@ class _BusinessAddScreenState extends State<BusinessAddScreen> {
     setState(() => _isSaving = true);
     try {
       final vault = Get.find<HomeScreenController>();
-      final catId =
-          await vault.ensureCategoryForTemplate(BusinessVault.category,
-              needsFields: false);
+      final catId = await vault.ensureCategoryForTemplate(
+          BusinessVault.category,
+          needsFields: false);
       final base = DateTime.now().microsecondsSinceEpoch;
       final title = TitleData(
           catId: catId!, titleId: 'F_$base', titleName: name, openedCount: 0);
@@ -340,6 +347,7 @@ class _BusinessAddScreenState extends State<BusinessAddScreen> {
           value: _values[i].text.trim(),
         ).insertDescriptionData();
       }
+      await ModuleAccess.use(AppModule.business, ids: [title.titleId]);
       await vault.getTitleData();
       Get.back();
     } catch (_) {

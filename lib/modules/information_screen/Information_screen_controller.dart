@@ -27,6 +27,7 @@ class InformationScreenController extends GetxController {
 
   int _retryCount = 0;
   void getTitleData({String? catId}) {
+    final shown = catIdData;
     if (catId != null) {
       catIdData = catId;
     } else if (Get.arguments is Map && Get.arguments['catId'] != null) {
@@ -35,11 +36,17 @@ class InformationScreenController extends GetxController {
       catIdData = Get.arguments;
     }
 
-    _changeStatus(Status.loading);
+    // A list on screen stays there while it is read again. Otherwise it would
+    // jump to the top and ask for a new ad after every record.
+    if (status.value != Status.done || catIdData != shown) {
+      _changeStatus(Status.loading);
+    }
     _appDataBase.query(Tables.titles).then((value) {
       titles = value.map((map) => TitleModel.fromMap(map)).toList();
       getTitleDataContain();
-      _changeStatus(Status.done);
+      status.value == Status.done
+          ? status.refresh()
+          : _changeStatus(Status.done);
       _retryCount = 0;
     }).catchError((error, stackTrace) {
       if (_retryCount < 2) {

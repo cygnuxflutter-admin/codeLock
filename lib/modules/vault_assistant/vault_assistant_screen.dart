@@ -1,3 +1,5 @@
+import 'package:code_lock/premium/module_access.dart';
+import 'package:code_lock/premium/module_gate.dart';
 import 'dart:async';
 
 import 'package:code_lock/app_routes.dart';
@@ -846,12 +848,22 @@ class _VaultAssistantScreenState extends State<VaultAssistantScreen>
       typeId = await _vault.ensureCategoryForTemplate(newType);
     }
     if (typeId == null || !mounted) return;
+    final typeName = type?.catName ?? newType?.categoryName;
+    await openModule(context, AppModule.lockedCategory,
+        scope: typeId,
+        name: typeName ?? '',
+        onAllowed: () => _fillForm(entry, draft, typeId!, typeName,
+            type?.imgId ?? newType?.imgId));
+  }
+
+  Future<void> _fillForm(_ChatEntry entry, _Draft draft, String typeId,
+      String? typeName, String? imgId) async {
     final isSaved = await Get.toNamed(
       AppRoutes.Infoaddvalue,
       arguments: {
         'catId': typeId,
-        'catName': type?.catName ?? newType?.categoryName,
-        'imgId': type?.imgId ?? newType?.imgId,
+        'catName': typeName,
+        'imgId': imgId,
         if (!draft.isBlank) 'prefill': draft.prefill,
       },
     );

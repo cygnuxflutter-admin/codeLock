@@ -50,6 +50,7 @@ class _PrivacyProofScreenState extends State<PrivacyProofScreen> {
     return SettingsScaffold(
       title: 'Privacy proof',
       onBack: safetyBack,
+      bottomBar: const SafetyBanner('privacy_proof_screen'),
       children: [
         SafetyHeading(
           _bytes != null
@@ -82,9 +83,24 @@ class _PrivacyProofScreenState extends State<PrivacyProofScreen> {
             ),
             SafetyRow(
               icon: Icons.tune_rounded,
-              title: 'App settings, by Firebase',
+              title: 'App settings, such as where ads show',
               subtitle: _times(NetworkLog.count(NetworkUse.appSettings)),
             ),
+            if (NetworkLog.count(NetworkUse.premium) > 0)
+              SafetyRow(
+                icon: Icons.workspace_premium_outlined,
+                title: 'Checking your Premium purchase',
+                subtitle: '${_times(NetworkLog.count(NetworkUse.premium))}. '
+                    'Sends the receipt from Google Play and a random number, '
+                    'never your records.',
+              ),
+            if (NetworkLog.count(NetworkUse.adBlocker) > 0)
+              SafetyRow(
+                icon: Icons.block_rounded,
+                title: 'Looking for an ad blocker',
+                subtitle: '${_times(NetworkLog.count(NetworkUse.adBlocker))}. '
+                    'Only tries whether Google\'s ad addresses answer.',
+              ),
             const SafetyRow(
               icon: Icons.insights_rounded,
               title: 'App statistics and crash reports, by Firebase',
@@ -134,6 +150,7 @@ class _PrivacyAdsScreenState extends State<PrivacyAdsScreen> {
     return SettingsScaffold(
       title: 'Ads, by Google',
       onBack: safetyBack,
+      bottomBar: const SafetyBanner('privacy_ads_screen'),
       children: [
         const SafetyHeading(
           'Ads pay for CodeLock',
@@ -240,6 +257,7 @@ class _PrivacyTestScreenState extends State<PrivacyTestScreen> {
           'Everything in your vault should.',
         ),
         const SafetyButton('Done', onPressed: safetyBack),
+        const SafetyNativeAd('privacy_test_screen'),
       ],
     );
   }

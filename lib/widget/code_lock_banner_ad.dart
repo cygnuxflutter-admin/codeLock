@@ -1,3 +1,4 @@
+import 'package:code_lock/premium/premium_service.dart';
 import 'package:code_lock/widget/assistant_button.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -52,6 +53,12 @@ class _CodeLockBannerAdState extends State<CodeLockBannerAd>
   void initState() {
     super.initState();
     AdConsentService.instance.canRequestAds.addListener(_onConsentChanged);
+    PremiumService.instance.isActive.addListener(_onPremiumChanged);
+  }
+
+  /// Buying Premium takes the ad away at once.
+  void _onPremiumChanged() {
+    if (mounted) setState(() {});
   }
 
   void _onConsentChanged() {
@@ -71,9 +78,12 @@ class _CodeLockBannerAdState extends State<CodeLockBannerAd>
   void _retryAfter(Duration delay) {
     _retryTimer?.cancel();
     _retryTimer = Timer(delay, () {
-      if (mounted && _bannerAd == null && !_isLoading) {
-        _loadAdaptiveBanner(isRetry: true);
+      if (!mounted || _bannerAd != null || _isLoading) return;
+      if (!AdRequestGuard.isOnScreen(context)) {
+        _retryAfter(AdRequestGuard.hiddenPause);
+        return;
       }
+      _loadAdaptiveBanner(isRetry: true);
     });
   }
 
@@ -164,6 +174,9 @@ class _CodeLockBannerAdState extends State<CodeLockBannerAd>
         },
         onAdFailedToLoad: (ad, error) {
           _isLoading = false;
+          // AdMob could not replace the ad on screen. That one stays, and AdMob
+          // tries again by itself.
+          if (_isLoaded) return;
           final elapsed = _loadStopwatch?.elapsed ?? Duration.zero;
           AdLogger.logFailed(
             "BANNER",
@@ -225,6 +238,7 @@ class _CodeLockBannerAdState extends State<CodeLockBannerAd>
   @override
   void dispose() {
     AdConsentService.instance.canRequestAds.removeListener(_onConsentChanged);
+    PremiumService.instance.isActive.removeListener(_onPremiumChanged);
     _touchGateTimer?.cancel();
     _retryTimer?.cancel();
     final adToDispose = _bannerAd;
@@ -256,6 +270,14 @@ class _CodeLockBannerAdState extends State<CodeLockBannerAd>
     }
 
     if (_isLoaded && _bannerAd != null) {
+      // AdMob replaces a banner about once a minute, also behind another screen,
+      // as long as it is attached.
+      if (!TickerMode.valuesOf(context).enabled) {
+        return Padding(
+          padding: widget.padding,
+          child: SizedBox(height: _bannerAd!.size.height.toDouble()),
+        );
+      }
       return Padding(
         padding: widget.padding,
         child: AbsorbPointer(

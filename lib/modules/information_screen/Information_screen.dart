@@ -1,3 +1,4 @@
+import 'package:code_lock/widget/code_lock_banner_ad.dart';
 import 'package:code_lock/widget/assistant_button.dart';
 import 'package:code_lock/app_database/app_database.dart';
 import 'package:code_lock/custom/extension/extension.dart';
@@ -274,29 +275,38 @@ class _InformationScreenState extends State<InformationScreen>
                             .toList();
 
                     if (allData.isEmpty) {
-                      return Center(
-                        child: SingleChildScrollView(
-                          physics: const BouncingScrollPhysics(),
-                          padding: const EdgeInsets.symmetric(vertical: 24),
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 520),
-                            child: CodeLockEmptyState(
-                              categoryName: catName,
-                              imgId: imgId,
-                              onAddTap: _openAddValueScreen,
-                              secondaryHint:
-                                  "Need extra fields like PIN, Notes, or Photo?",
-                              secondaryLabel: "Customize Category Fields",
-                              onSecondaryTap: () async {
-                                detectOnTap();
-                                await Get.toNamed(AppRoutes.EditFieldScreen,
-                                    arguments: {'catId': args['catId']});
-                                controller.getTitleData(
-                                    catId: args['catId']?.toString());
-                              },
+                      return Column(
+                        children: [
+                          Expanded(
+                            child: Center(
+                              child: SingleChildScrollView(
+                                physics: const BouncingScrollPhysics(),
+                                padding: const EdgeInsets.symmetric(vertical: 24),
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(maxWidth: 520),
+                                  child: CodeLockEmptyState(
+                                    categoryName: catName,
+                                    imgId: imgId,
+                                    onAddTap: _openAddValueScreen,
+                                    secondaryHint:
+                                        "Need extra fields like PIN, Notes, or Photo?",
+                                    secondaryLabel: "Customize Category Fields",
+                                    onSecondaryTap: () async {
+                                      detectOnTap();
+                                      await Get.toNamed(AppRoutes.EditFieldScreen,
+                                          arguments: {'catId': args['catId']});
+                                      controller.getTitleData(
+                                          catId: args['catId']?.toString());
+                                    },
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
-                        ),
+                          // A list with records has its own ads.
+                          const CodeLockBannerAd(
+                              screenName: 'empty_category_screen'),
+                        ],
                       );
                     }
 
@@ -616,7 +626,10 @@ class _InformationScreenState extends State<InformationScreen>
                                               .showsListAdAfter(
                                             index,
                                             filtered.length,
-                                            RemoteConfigService.instance
+                                            first: RemoteConfigService
+                                                .instance.nativeFirstAfter,
+                                            interval: RemoteConfigService
+                                                .instance
                                                 .getScreenNativeInterval(
                                                     'information_screen'),
                                           ))

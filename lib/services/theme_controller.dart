@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:code_lock/premium/premium_service.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
 import 'package:flutter/material.dart';
@@ -276,6 +277,7 @@ class ThemeController extends GetxController with WidgetsBindingObserver {
       math.min(textBackgroundContrast, textCardContrast);
 
   bool get isProThemesUnlocked =>
+      PremiumService.instance.isActive.value ||
       proThemesUnlockedUntilMs.value > nowProvider().millisecondsSinceEpoch;
 
   Duration get proThemesRemaining {

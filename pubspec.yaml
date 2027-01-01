@@ -70,6 +70,8 @@ dependencies:
   share_plus: ^10.0.0
   firebase_analytics: ^10.10.7
   url_launcher: ^6.1.10
+  in_app_purchase: ^3.3.2
+  in_app_purchase_android: ^0.5.5
 
 flutter_launcher_icons:
   android: true

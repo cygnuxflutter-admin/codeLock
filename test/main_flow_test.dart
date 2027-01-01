@@ -1,0 +1,221 @@
+import 'package:code_lock/app_database/app_database.dart';
+import 'package:code_lock/app_database/database_helper/database_helper.dart';
+import 'package:code_lock/app_routes.dart';
+import 'package:code_lock/custom/timer_method.dart';
+import 'package:code_lock/get_page.dart';
+import 'package:code_lock/modules/home_screen/home_screen.dart';
+import 'package:code_lock/modules/home_screen/home_screen_controller.dart';
+import 'package:code_lock/modules/language_select/language_screen_controller.dart';
+import 'package:code_lock/modules/safety/safety_tools_screen.dart';
+import 'package:code_lock/modules/setting_screen/Setting_screen.dart';
+import 'package:code_lock/modules/setting_screen/sub_screen/backup_settings_screen.dart';
+import 'package:code_lock/preferences/shared_pref.dart';
+import 'package:code_lock/premium/paywall.dart';
+import 'package:code_lock/premium/premium_screen.dart';
+import 'package:code_lock/premium/premium_service.dart';
+import 'package:code_lock/services/analytics_service.dart';
+import 'package:code_lock/services/remote_config_service.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _Vault implements AppDataBase {
+  @override
+  Future<List<Map<String, dynamic>>> query(String table) async => [
+        if (table == Tables.catMain) ...[
+          {'CAT_ID': 'F_1504088646698269', 'CAT_IMG': '', 'CAT_NAME': 'Cars', 'OPENED_COUNT': '3'},
+          {'CAT_ID': 'F_1504089494579229', 'CAT_IMG': '', 'CAT_NAME': 'Tax', 'OPENED_COUNT': '2'},
+          {'CAT_ID': 'F_1504089740577283', 'CAT_IMG': '', 'CAT_NAME': 'Passport', 'OPENED_COUNT': '1'},
+        ],
+        if (table == Tables.titles)
+          {'CAT_ID': 'F_1504089740577283', 'TITLE_ID': 't', 'TITLE_NAME': 'Mine', 'OPENED_COUNT': '1'},
+      ];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    await LocalData.init();
+    await LanguageScreenController().getLanguages();
+  });
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({
+      SharedKey.isQuickGuideDismissed: true,
+      SharedKey.isHomeCoachDone: true,
+    });
+    await LocalData.init();
+    RemoteConfigService.instance.clearFallbackForTesting();
+    Paywall.now = DateTime.now;
+  });
+
+  tearDown(() async {
+    SingletonTimer().stopTimer();
+    PremiumService.instance.isActive.value = false;
+    RemoteConfigService.instance.clearFallbackForTesting();
+    Paywall.now = DateTime.now;
+    await Get.deleteAll(force: true);
+    Get.clearRouteTree();
+    Get.reset();
+  });
+
+  Future<void> settle(WidgetTester tester) async {
+    for (int i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    SingletonTimer().stopTimer();
+  }
+
+  Future<void> start(WidgetTester tester,
+      {Size size = const Size(390, 844), double text = 1}) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Get.put(HomeScreenController(appDataBase: _Vault()));
+    await tester.pumpWidget(GetMaterialApp(
+      initialRoute: '/unlock',
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(text)),
+        child: child!,
+      ),
+      getPages: [
+        ...getpages.where((page) => page.name != AppRoutes.SplashScreen),
+        GetPage(name: '/unlock', page: () => const Scaffold(body: Text('Lock'))),
+      ],
+    ));
+    await tester.pump();
+  }
+
+  test('the Premium screen comes back after the days of the panel', () async {
+    final day = DateTime(2026, 12, 31);
+    Paywall.now = () => day;
+    expect(Paywall.isDue, isTrue);
+    await LocalData.setText(
+        SharedKey.paywallShownAt, '${day.millisecondsSinceEpoch}');
+    Paywall.now = () => day.add(const Duration(days: 2, hours: 23));
+    expect(Paywall.isDue, isFalse);
+    Paywall.now = () => day.add(const Duration(days: 3));
+    expect(Paywall.isDue, isTrue);
+    void panel(String json) =>
+        RemoteConfigService.instance.setFallbackJsonForTesting(json);
+    panel('{"paywall_every_days": 7}');
+    expect(Paywall.isDue, isFalse);
+    panel('{"is_paywall_enabled": false, "paywall_every_days": 1}');
+    expect(Paywall.isDue, isFalse);
+    panel('{"is_premium_visible": false, "paywall_every_days": 1}');
+    expect(Paywall.isDue, isFalse);
+    RemoteConfigService.instance.clearFallbackForTesting();
+    PremiumService.instance.isActive.value = true;
+    expect(Paywall.isDue, isFalse);
+  });
+
+  testWidgets('unlocking leads over the Premium screen to Home',
+      (tester) async {
+    await start(tester);
+    Paywall.openHome();
+    await settle(tester);
+    expect(find.byType(PremiumScreen), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.byType(PremiumScreen), findsNothing);
+    Paywall.openHome();
+    await settle(tester);
+    expect(find.byType(PremiumScreen), findsNothing);
+    // Google Play never tells a price in a test.
+    await tester.pump(const Duration(seconds: 11));
+  });
+
+  for (final small in [false, true]) {
+    testWidgets('the bar opens the main screens, small phone: $small',
+        (tester) async {
+      await start(tester,
+          size: small ? const Size(320, 568) : const Size(390, 844),
+          text: small ? 1.6 : 1);
+      Get.offAllNamed(AppRoutes.HomeScreen);
+      await settle(tester);
+      Future<void> tap(String tab) async {
+        await tester.tap(find.byKey(Key('nav_$tab')).last);
+        await settle(tester);
+        expect(tester.takeException(), isNull);
+      }
+
+      await tap('safety');
+      expect(find.byType(SafetyToolsScreen), findsOneWidget);
+      await tap('backup');
+      expect(find.byType(BackupSettingsScreen), findsOneWidget);
+      expect(find.byType(SafetyToolsScreen), findsNothing);
+      await tap('settings');
+      expect(find.byType(Settingscreen), findsOneWidget);
+      final premium = tester.getTopLeft(find.byKey(const Key('premium_setting')));
+      expect(premium.dy, lessThan(small ? 200 : 160), reason: 'it comes first');
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+      expect(find.byType(Settingscreen), findsNothing);
+      expect(find.byType(HomeScreen), findsOneWidget);
+      await tap('settings');
+      await tap('home');
+      expect(find.byType(Settingscreen), findsNothing);
+      for (final from in ['home', 'settings']) {
+        if (from != 'home') await tap(from);
+        await tap('add');
+        expect(find.text('What would you like to add?'), findsOneWidget);
+        expect(find.byType(Settingscreen), findsNothing);
+        await tester.binding.handlePopRoute();
+        await settle(tester);
+        expect(find.text('What would you like to add?'), findsNothing);
+      }
+      await tester.tap(find.byKey(const Key('home_premium')));
+      await settle(tester);
+      expect(find.byType(PremiumScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      // Google Play never tells a price in a test.
+      await tester.pump(const Duration(seconds: 11));
+    });
+  }
+
+  testWidgets('a locked category asks, one with records opens',
+      (tester) async {
+    final events = <String>[];
+    AnalyticsService.onEventForTesting = events.add;
+    addTearDown(() => AnalyticsService.onEventForTesting = null);
+    await start(tester, size: const Size(390, 2000));
+    Get.offAllNamed(AppRoutes.HomeScreen);
+    await settle(tester);
+    expect(find.byKey(const Key('category_lock'), skipOffstage: false),
+        findsOneWidget);
+    expect(find.text('Passport'), findsOneWidget);
+    await tester.tap(find.text('Tax'));
+    // The vault is asked for records in real time.
+    await tester.runAsync(() => Future.delayed(const Duration(seconds: 1)));
+    await settle(tester);
+    expect(find.text('Tax is locked'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('gate_not_now')));
+    await settle(tester);
+    expect(events, ['locked_category_prompt', 'locked_category_not_now']);
+    PremiumService.instance.isActive.value = true;
+    await settle(tester);
+    expect(find.byKey(const Key('category_lock'), skipOffstage: false),
+        findsNothing);
+  });
+
+  testWidgets('with Premium hidden nothing of it is seen', (tester) async {
+    RemoteConfigService.instance
+        .setFallbackJsonForTesting('{"is_premium_visible": false}');
+    await start(tester);
+    Paywall.openHome();
+    await settle(tester);
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.byKey(const Key('home_premium')), findsNothing);
+    await tester.tap(find.byKey(const Key('nav_settings')));
+    await settle(tester);
+    expect(find.byKey(const Key('premium_setting')), findsNothing);
+  });
+}

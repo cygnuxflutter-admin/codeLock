@@ -1,3 +1,4 @@
+import 'package:code_lock/premium/premium_service.dart';
 import 'package:code_lock/widget/assistant_button.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -113,14 +114,64 @@ class _CodeLockNativeAdState extends State<CodeLockNativeAd>
     _shimmerController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1400),
-    )..repeat();
+    );
 
     _shimmerAnimation = Tween<double>(begin: -1.0, end: 2.0).animate(
       CurvedAnimation(parent: _shimmerController, curve: Curves.easeInOutSine),
     );
 
     AdConsentService.instance.canRequestAds.addListener(_onConsentChanged);
+    PremiumService.instance.isActive.addListener(_onPremiumChanged);
+    if (_mayRequestNow) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _loadWhenNear());
+    } else {
+      _loadAd(); // Hides the card, and tries again after a cooldown.
+    }
+  }
+
+  /// How far below the screen an ad is requested, so it is ready on arrival.
+  static const double _preloadDistance = 250;
+
+  ScrollPosition? _watchedScroll;
+
+  bool get _mayRequestNow =>
+      _isAdAvailable &&
+      !AdService.to.isNativeCircuitBreakerActive &&
+      AdRequestGuard.instance.remainingCooldownSeconds('native', _guardKey) <= 0;
+
+  /// Requests the ad once the user has scrolled near it. An ad that nobody
+  /// reaches would be a request without a view.
+  void _loadWhenNear() {
+    if (!mounted || _isLoaded || _isLoading) return;
+    if (!_isNear) {
+      if (_watchedScroll == null) {
+        _watchedScroll = Scrollable.maybeOf(context)?.position;
+        _watchedScroll?.addListener(_loadWhenNear);
+      }
+      return;
+    }
+    _stopWatchingScroll();
     _loadAd();
+    if (_hasFailed) setState(() {});
+  }
+
+  bool get _isNear {
+    if (Scrollable.maybeOf(context) == null) return true;
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return true;
+    final top = box.localToGlobal(Offset.zero).dy;
+    return top < MediaQuery.sizeOf(context).height + _preloadDistance &&
+        top > -adHeight - _preloadDistance;
+  }
+
+  void _stopWatchingScroll() {
+    _watchedScroll?.removeListener(_loadWhenNear);
+    _watchedScroll = null;
+  }
+
+  /// Buying Premium takes the ad away at once.
+  void _onPremiumChanged() {
+    if (mounted) setState(() {});
   }
 
   void _onConsentChanged() {
@@ -131,15 +182,19 @@ class _CodeLockNativeAdState extends State<CodeLockNativeAd>
       return;
     }
     setState(() => _hasFailed = false);
-    _loadAd();
+    _loadWhenNear();
   }
 
   void _retryAfter(Duration delay) {
     _retryTimer?.cancel();
     _retryTimer = Timer(delay, () {
       if (!mounted || _isLoaded || _isLoading) return;
+      if (!AdRequestGuard.isOnScreen(context)) {
+        _retryAfter(AdRequestGuard.hiddenPause);
+        return;
+      }
       setState(() => _hasFailed = false);
-      _loadAd();
+      _loadWhenNear();
     });
   }
 
@@ -323,7 +378,9 @@ class _CodeLockNativeAdState extends State<CodeLockNativeAd>
   @override
   void dispose() {
     AdConsentService.instance.canRequestAds.removeListener(_onConsentChanged);
+    PremiumService.instance.isActive.removeListener(_onPremiumChanged);
     _retryTimer?.cancel();
+    _stopWatchingScroll();
     _shimmerController.dispose();
     final adToDispose = _nativeAd;
     _nativeAd = null;
@@ -376,7 +433,9 @@ class _CodeLockNativeAdState extends State<CodeLockNativeAd>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    // Runs only while its card is on the screen: it would use the battery.
     if (!_isAdAvailable || _hasFailed) {
+      _shimmerController.stop();
       return const SizedBox.shrink();
     }
 
@@ -398,6 +457,7 @@ class _CodeLockNativeAdState extends State<CodeLockNativeAd>
     }
 
     // While loading: Display Shimmer Skeleton
+    if (!_shimmerController.isAnimating) _shimmerController.repeat();
     return _buildAdCardContainer(
       margin: effectiveMargin,
       shadowOpacity: 0.04,

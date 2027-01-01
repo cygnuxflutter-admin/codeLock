@@ -1,3 +1,9 @@
+import 'package:code_lock/widget/code_lock_nav_bar.dart';
+import 'dart:async';
+
+import 'package:code_lock/premium/module_access.dart';
+import 'package:code_lock/premium/module_gate.dart';
+import 'package:code_lock/premium/premium_service.dart';
 import 'package:code_lock/app_database/app_database.dart';
 import 'package:code_lock/app_routes.dart';
 import 'package:code_lock/backup/backup_password.dart';
@@ -61,6 +67,11 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
     );
   }
 
+  void _openBackup(VoidCallback start) {
+    detectOnTap();
+    openModule(context, AppModule.backup, onAllowed: start);
+  }
+
   void _backUpToDrive() {
     _confirm(
       title: "Back Up Your Data",
@@ -121,6 +132,7 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
         await clearSharedCopies();
         await clearPickedPhotos();
         await LocalData.clear();
+        unawaited(PremiumService.instance.start());
         await ThemeController.instance.resetToDefault();
         Get.offAllNamed(AppRoutes.SplashScreen);
       },
@@ -133,6 +145,7 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
       ThemeController.instance.themeVersion.value;
       return SettingsScaffold(
         title: "Backup & Data",
+        tab: HomeTab.backup,
         onBack: () {
           detectOnTap();
           Get.back();
@@ -143,7 +156,7 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
             children: [
               SettingButton(
                 key: const Key('drive_backup_setting'),
-                onTap: _backUpToDrive,
+                onTap: () => _openBackup(_backUpToDrive),
                 icons: const AssetImage(CodeLockImages.backup),
                 text: allLanguages!.backUp,
                 subtitle: BackupSettingsScreen.lastBackupLabel(),
@@ -167,7 +180,7 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
             children: [
               SettingButton(
                 key: const Key('export_encrypted_backup_setting'),
-                onTap: _exportBackup,
+                onTap: () => _openBackup(_exportBackup),
                 iconData: Icons.file_upload_outlined,
                 text: "Export Backup File",
                 subtitle: "Save a .cdlk file, locked with your backup password",
@@ -177,7 +190,9 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
                 key: const Key('import_backup_setting'),
                 onTap: () {
                   detectOnTap();
-                  OfflineBackupService.instance.importBackup(context);
+                  openModule(context, AppModule.restore,
+                      onAllowed: () => OfflineBackupService.instance
+                          .importBackup(context));
                 },
                 iconData: Icons.file_download_outlined,
                 text: "Restore from Local File",

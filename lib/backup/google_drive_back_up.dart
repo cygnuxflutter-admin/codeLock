@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:code_lock/services/ad_service.dart';
@@ -11,6 +12,7 @@ import 'package:path_provider/path_provider.dart';
 import 'backup_zip.dart';
 import 'clear_appdirectory.dart';
 import 'extract_zip.dart';
+import 'restore_check.dart';
 
 /// What to tell the user when Google Drive did not do what was asked.
 class DriveProblem implements Exception {
@@ -23,6 +25,17 @@ class DriveProblem implements Exception {
     if (error is RestoreProblem) return error.message;
     if (error is String) return error;
     final text = '$error';
+    if (text.contains(RegExp(r'ApiException: 10\b')) ||
+        text.contains('has not been used in project') ||
+        text.contains('Access Not Configured')) {
+      return 'Google Drive backup is not set up for this version of the app. '
+          'Use Export Backup File instead.';
+    }
+    if (text.contains('insufficient authentication scopes') ||
+        text.contains('insufficientPermissions')) {
+      return 'CodeLock is not allowed to save in your Google Drive. Try again '
+          'and allow it when Google asks.';
+    }
     if (text.contains('SocketException') ||
         text.contains('Failed host lookup') ||
         text.contains('ClientException') ||
@@ -79,6 +92,7 @@ class DriveBackUP {
     required void Function(String message) done,
     required String id,
     required Future<Uint8List?> Function(Uint8List bytes) open,
+    required Future<bool> Function(RestoreChange change) confirm,
     void Function(Object err)? error,
   }) async {
     try {
@@ -116,7 +130,7 @@ class DriveBackUP {
         return;
       }
       await fileExist.writeAsBytes(opened);
-      done(await extractZipFile());
+      done(await extractZipFile(confirm: confirm));
     } catch (exception) {
       if (error != null) error(exception);
     } finally {
@@ -180,7 +194,9 @@ class DriveBackUP {
       rethrow;
     } finally {
       Future.delayed(const Duration(seconds: 2), () {
-        AdService.to.isIntentSuppressed = false;
+        if (Get.isRegistered<AdService>()) {
+          AdService.to.isIntentSuppressed = false;
+        }
       });
     }
   }

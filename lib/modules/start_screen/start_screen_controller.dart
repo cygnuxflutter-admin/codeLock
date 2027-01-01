@@ -1,4 +1,4 @@
-import 'package:code_lock/app_routes.dart';
+import 'package:code_lock/premium/paywall.dart';
 import 'package:code_lock/custom/timer_method.dart';
 import 'package:code_lock/modules/policy/policy_screen.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
@@ -111,7 +111,7 @@ class StartScreenController extends GetxController {
     }
     // Home comes first. The fingerprint is offered at a later opening.
     BiometricService.instance.markSetupSuggestionPromptedThisSession();
-    Get.offAllNamed(AppRoutes.HomeScreen);
+    await Paywall.openHome();
     SingletonTimer().startTimer();
   }
 

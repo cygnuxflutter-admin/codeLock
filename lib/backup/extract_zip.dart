@@ -1,8 +1,10 @@
+import 'package:code_lock/premium/module_access.dart';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
 import 'package:code_lock/app_database/database_helper/database_helper.dart';
 import 'package:code_lock/backup/backup_zip.dart';
+import 'package:code_lock/backup/restore_check.dart';
 import 'package:code_lock/custom/encryption_helper.dart';
 import 'package:code_lock/services/vault_key_service.dart';
 import 'package:flutter/foundation.dart';
@@ -22,12 +24,19 @@ class RestoreProblem implements Exception {
   String toString() => message;
 }
 
+class RestoreCancelled extends RestoreProblem {
+  const RestoreCancelled()
+      : super('Restore was cancelled. Your vault was not changed.');
+}
+
 /// Replaces the vault with the backup in `restore.zip`.
 ///
 /// The backup is unpacked and checked next to the vault first. The vault is
 /// swapped only when the backup opens, and comes back if the swap fails.
-/// Returns what to tell the user.
-Future<String> extractZipFile() async {
+/// With [confirm], a backup that the vault already matches changes nothing, and
+/// [confirm] is asked before the swap. Returns what to tell the user.
+Future<String> extractZipFile(
+    {Future<bool> Function(RestoreChange change)? confirm}) async {
   final appDir = await getApplicationDocumentsDirectory();
   final source = File('${appDir.path}/restore.zip');
   final ready = Directory('${appDir.path}/restore_new');
@@ -40,6 +49,16 @@ Future<String> extractZipFile() async {
     final isComplete =
         await _checkDatabase(File('${ready.path}/$_databaseName'));
 
+    final change = confirm == null ? null : await _compare(appDir, ready);
+    if (change != null) {
+      if (isComplete && change.isSame) {
+        return 'Your vault already has everything in this backup. Nothing was '
+            'changed.';
+      }
+      if (!await confirm!(change)) throw const RestoreCancelled();
+    }
+
+    final hadRecords = await ModuleAccess.vaultHasRecords();
     await DataBaseHelper().close();
     swapInVault(appDir);
     try {
@@ -51,6 +70,7 @@ Future<String> extractZipFile() async {
     }
     final old = Directory('${appDir.path}/app_data_old');
     if (await old.exists()) await old.delete(recursive: true);
+    if (hadRecords) await ModuleAccess.use(AppModule.restore);
     return isComplete
         ? 'Backup restored.'
         : 'Backup restored, but its newest records could not be read and may '
@@ -58,6 +78,25 @@ Future<String> extractZipFile() async {
   } finally {
     if (await ready.exists()) await ready.delete(recursive: true);
     if (await source.exists()) await source.delete();
+  }
+}
+
+/// Null when the vault cannot be read: a restore is then the way to repair it.
+Future<RestoreChange?> _compare(Directory appDir, Directory ready) async {
+  Database? backup;
+  try {
+    backup = await openDatabase('${ready.path}/$_databaseName',
+        singleInstance: false);
+    return await compareWithVault(
+      vault: await DataBaseHelper().dataBase,
+      vaultFolder: Directory('${appDir.path}/app_data'),
+      backup: backup,
+      backupFolder: ready,
+    );
+  } catch (_) {
+    return null;
+  } finally {
+    await backup?.close();
   }
 }
 

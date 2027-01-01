@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:code_lock/app_routes.dart';
 import 'package:code_lock/modules/master_password/master_password_screen.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
+import 'package:code_lock/services/ad_service.dart';
 import 'package:code_lock/services/biometric_service.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
@@ -17,6 +18,20 @@ class SingletonTimer {
 
   Timer? _timer;
 
+  /// How long an open ad may hold off the lock. After this the phone was
+  /// probably put down.
+  static const Duration _adLimit = Duration(minutes: 2);
+
+  /// Watching a full-screen ad takes no taps, but the user is still there.
+  bool get _isWatchingAd {
+    if (!Get.isRegistered<AdService>() || !AdService.to.isShowingAd) {
+      return false;
+    }
+    final shown = DateTime.now().difference(
+        DateTime.fromMillisecondsSinceEpoch(LocalData.getActiveAdStartTime));
+    return !shown.isNegative && shown < _adLimit;
+  }
+
   void _lockAppIfNeeded() {
     // Before the first passcode there is nothing to unlock with.
     if (LocalData.getIsLogin != true) return;
@@ -24,7 +39,7 @@ class SingletonTimer {
       stopTimer();
       return;
     }
-    if (BiometricService.instance.isAuthenticating) {
+    if (BiometricService.instance.isAuthenticating || _isWatchingAd) {
       resetTimer(LocalData.getIsSec.toInt());
       return;
     }
@@ -60,6 +75,11 @@ class SingletonTimer {
     _timer?.cancel();
     if (!LocalData.getIsAutoLockEnabled) return;
     _timer = Timer(Duration(seconds: value), _lockAppIfNeeded);
+  }
+
+  /// Gives the full time again once an ad closes, unless the app is locked.
+  void restartAfterAd() {
+    if (_timer?.isActive ?? false) startTimer();
   }
 
   void stopTimer() {

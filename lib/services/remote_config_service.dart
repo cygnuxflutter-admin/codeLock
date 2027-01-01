@@ -1,3 +1,4 @@
+import 'package:code_lock/premium/premium_service.dart';
 import 'package:code_lock/services/network_log.dart';
 import 'dart:convert';
 import 'dart:io';
@@ -7,6 +8,7 @@ import 'ad_consent_service.dart';
 import 'ad_logger.dart';
 import 'ad_placement_policy.dart';
 import 'ad_unit_validator.dart';
+import 'config_server.dart';
 import 'install_source.dart';
 
 class RemoteConfigService {
@@ -29,6 +31,7 @@ class RemoteConfigService {
   static const String keyIsRewardedEnabled = 'is_rewarded_enabled';
 
   static const String keyNativeAdInterval = 'native_ad_interval';
+  static const String keyNativeFirstAfter = 'native_first_after';
   static const String keySplashTimeoutSec = 'splash_timeout_seconds';
   static const String keyForegroundAppOpen = 'foreground_app_open';
   static const String keySplashScreenAdsManage = 'splash_screen_ads_manage';
@@ -49,6 +52,7 @@ class RemoteConfigService {
 
   /// When true, the app refuses to open without internet or with an ad blocker.
   /// Off by default: a vault has to open offline.
+  static const String keyAdBlockerCheck = 'is_ad_blocker_check_enabled';
   static const String keyRequireInternetAndAds = 'require_internet_and_ads';
 
   static const String keyBannerGateTier1 = 'banner_touch_gate_tier1';
@@ -83,6 +87,7 @@ class RemoteConfigService {
     keyIsAppOpenEnabled,
     keyIsRewardedEnabled,
     keyNativeAdInterval,
+    keyNativeFirstAfter,
     keySplashTimeoutSec,
     keySplashScreenAdsManage,
     keyForegroundAppOpen,
@@ -205,8 +210,21 @@ class RemoteConfigService {
   bool _isInitialized = false;
   bool get isInitialized => _isInitialized;
 
-  Future<void> init() async {
+  Future<void>? _loading;
+
+  /// The start screen and the ads both ask for this; it runs once for both.
+  Future<void> init() =>
+      _loading ??= _load().whenComplete(() => _loading = null);
+
+  /// How long Firebase may hold up the start. Without a working network its own
+  /// time limit is not kept: it took 50 seconds on a phone. The values that were
+  /// fetched last are used then, and a late answer counts for the next start.
+  static const Duration _firebaseLimit = Duration(seconds: 5);
+
+  Future<void> _load() async {
     final bool useTestDefaults = !AdUnitValidator.isReleaseBuild;
+    // Both are asked at once, so that Firebase does not delay the server.
+    final fromServer = ConfigServer.fetch();
     try {
       await _remoteConfig.setDefaults({
         keyIsAdsEnabledAndroid: true,
@@ -217,6 +235,7 @@ class RemoteConfigService {
         keyIsAppOpenEnabled: true,
         keyIsRewardedEnabled: true,
         keyNativeAdInterval: 2,
+        keyNativeFirstAfter: 2,
         keySplashTimeoutSec: 4,
         keySplashScreenAdsManage: 1,
         keyForegroundAppOpen: jsonEncode({
@@ -235,6 +254,7 @@ class RemoteConfigService {
         keyAppOpenCapNew: 1,
         keyInterMinIntervalSec: 180,
         keyAppOpenMinIntervalMin: 120,
+        keyAdBlockerCheck: false,
         keyRequireInternetAndAds: false,
         keyPaidOverrides: '{}',
         keyBannerGateTier1: 1,
@@ -268,21 +288,17 @@ class RemoteConfigService {
       ));
 
       NetworkLog.record(NetworkUse.appSettings);
-      await _remoteConfig.fetchAndActivate();
-      _parseFallbackJsonConfig();
-      _parseScreenAdsConfig();
-      _parseForceUpdateConfig();
-      _isInitialized = true;
-      _logReleaseAdConfigSummary();
+      await _remoteConfig.fetchAndActivate().timeout(_firebaseLimit);
       debugPrint('[RemoteConfigService] Initialized & activated successfully.');
     } catch (e) {
-      _parseFallbackJsonConfig();
-      _parseScreenAdsConfig();
-      _parseForceUpdateConfig();
-      _isInitialized = true; // Still initialized with defaults
-      _logReleaseAdConfigSummary();
       debugPrint('[RemoteConfigService] Fetch warning (using defaults): $e');
     }
+    _serverParams = await fromServer ?? ConfigServer.saved;
+    _parseFallbackJsonConfig();
+    _parseScreenAdsConfig();
+    _parseForceUpdateConfig();
+    _isInitialized = true; // Also when only the defaults are there
+    _logReleaseAdConfigSummary();
   }
 
   void _logReleaseAdConfigSummary() {
@@ -296,6 +312,10 @@ class RemoteConfigService {
       "Rewarded=${rewardedAdUnitId.isNotEmpty ? 'LIVE' : 'DISABLED'}",
     );
   }
+
+  /// Settings from the admin panel. They win over everything in Firebase, which
+  /// only fills in what they do not have.
+  Map<String, dynamic> _serverParams = {};
 
   Map<String, dynamic> _fallbackJsonParams = {};
 
@@ -330,6 +350,7 @@ class RemoteConfigService {
     } catch (e) {
       debugPrint('[RemoteConfigService] Error parsing code_lock_config JSON: $e');
     }
+    _fallbackJsonParams = {..._fallbackJsonParams, ..._serverParams};
   }
 
   @visibleForTesting
@@ -350,7 +371,8 @@ class RemoteConfigService {
 
   @visibleForTesting
   void clearFallbackForTesting() {
-    _fallbackJsonParams.clear();
+    _serverParams = {};
+    _fallbackJsonParams = {};
     _parseScreenAdsConfig();
     _forceUpdateConfig.clear();
   }
@@ -497,8 +519,19 @@ class RemoteConfigService {
   }
 
   // Getters with platform awareness & test fallbacks
-  bool get isAdsEnabled {
-    if (!AdConsentService.instance.canRequestAds.value) return false;
+  bool get isAdsEnabled =>
+      !PremiumService.instance.isActive.value &&
+      AdConsentService.instance.canRequestAds.value &&
+      _isAdsSwitchOn;
+
+  /// Whether to look for an ad blocker. It does not wait for the consent form,
+  /// because a blocker can stop that form too.
+  bool get isAdBlockerCheckOn =>
+      !PremiumService.instance.isActive.value &&
+      _isAdsSwitchOn &&
+      _getBoolConfig(keyAdBlockerCheck, defaultValue: false);
+
+  bool get _isAdsSwitchOn {
     if (Platform.isIOS) {
       final fb = _getFallbackValue(keyIsAdsEnabledIOS);
       if (fb != null) return fb.trim().toLowerCase() == 'true';
@@ -537,6 +570,9 @@ class RemoteConfigService {
   }
 
   int get nativeAdInterval => _getIntConfig(keyNativeAdInterval, defaultValue: 2);
+
+  /// Records above the first native ad of a list.
+  int get nativeFirstAfter => _getIntConfig(keyNativeFirstAfter, defaultValue: 2);
   int get splashTimeoutSeconds => _getIntConfig(keySplashTimeoutSec, defaultValue: 4);
   int get splashScreenAdsManage => _getLimit(keySplashScreenAdsManage, 1);
   int get interstitialMinIntervalSeconds =>
@@ -565,7 +601,19 @@ class RemoteConfigService {
   int get appOpenCapNew => _getLimit(keyAppOpenCapNew, 1);
   int get appOpenMinIntervalMinutes =>
       _getIntConfig(keyAppOpenMinIntervalMin, defaultValue: 120);
+  /// Who may use which module, as published in the admin panel.
+  String get moduleAccessRaw => _getStringConfig('module_access');
+
+  /// IDs of the categories with a lock, as JSON. Empty when not published.
+  String get lockedCategoriesRaw => _getStringConfig('locked_categories');
+
+  /// Whether the app offers Premium at all, and shows its screen at the start.
+  bool get isPremiumVisible => _getStringConfig('is_premium_visible') != 'false';
+  bool get isPaywallEnabled => _getStringConfig('is_paywall_enabled') != 'false';
+  int get paywallEveryDays => _getIntConfig('paywall_every_days', defaultValue: 3);
+
   bool get requireInternetAndAds =>
+      !PremiumService.instance.isActive.value &&
       _getBoolConfig(keyRequireInternetAndAds, defaultValue: false);
 
   int get bannerGateTier1 => _getIntConfig(keyBannerGateTier1, defaultValue: 1);
@@ -580,8 +628,17 @@ class RemoteConfigService {
         _paidValue(keyForegroundAppOpen) == null) {
       return '';
     }
+    // So would the one in Firebase over the one from the admin panel.
+    if (_serverAdUnitId(paidUnitKey, 'APP_OPEN').isNotEmpty) return '';
     return _getStringConfig(keyForegroundAppOpen);
   }
+
+  String _serverAdUnitId(String key, String adFormat) =>
+      AdUnitValidator.resolveLiveAdUnitId(
+        (_serverParams[key] ?? '').toString().trim(),
+        adFormat: adFormat,
+        configKey: key,
+      );
 
   String _resolveAdUnitId({
     required String adFormat,
@@ -601,6 +658,8 @@ class RemoteConfigService {
       configKey: key,
     );
     if (paidId.isNotEmpty) return paidId;
+    final serverId = _serverAdUnitId(key, adFormat);
+    if (serverId.isNotEmpty) return serverId;
     String remoteId = '';
     try {
       remoteId = _remoteConfig.getString(key).trim();

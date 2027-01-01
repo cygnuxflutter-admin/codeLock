@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import '../custom/timer_method.dart';
 import '../custom/colors/code_lock_color.dart';
 import '../preferences/shared_pref.dart';
+import 'ad_block_guard.dart';
 import 'ad_consent_service.dart';
 import 'app_open_manager.dart';
 import 'interstitial_ad_manager.dart';
@@ -60,6 +62,18 @@ class AdRequestGuard {
     return (remaining.inMilliseconds / 1000).ceil();
   }
 
+  /// Whether the user can see the screen of [context]. An ad asked for behind
+  /// another screen, or while the app is away, is a request nobody sees.
+  /// Flutter stops the tickers of a screen that another one covers completely.
+  static bool isOnScreen(BuildContext context) {
+    final state = WidgetsBinding.instance.lifecycleState;
+    return (state == null || state == AppLifecycleState.resumed) &&
+        TickerMode.getNotifier(context).value;
+  }
+
+  /// How soon to look again whether the user is back.
+  static const Duration hiddenPause = Duration(seconds: 5);
+
   @visibleForTesting
   void resetForTesting() {
     _lastRequestAt.clear();
@@ -85,6 +99,7 @@ class AdService extends GetxService {
 
   void markAdDismissed() {
     _lastAdDismissedTime = DateTime.now();
+    SingletonTimer().restartAfterAd();
     SystemChrome.restoreSystemUIOverlays();
     SystemChrome.setSystemUIOverlayStyle(
       CodeLockColor.currentSystemUiOverlayStyle,
@@ -163,6 +178,7 @@ class AdService extends GetxService {
         AdConsentService.instance.gather(),
         RemoteConfigService.instance.init(),
       ]);
+      unawaited(AdBlockGuard.instance.check());
       // 2. Enforce empty testDeviceIds in release builds before initializing SDK
       if (AdUnitValidator.isReleaseBuild) {
         await MobileAds.instance.updateRequestConfiguration(
@@ -228,6 +244,11 @@ class AdService extends GetxService {
         .onNaturalBreak(screenName: screenName, onProceed: onProceed);
   }
 
+  static void onPaywallClosed({required VoidCallback onProceed}) =>
+      Get.isRegistered<AdService>()
+          ? InterstitialAdManager.instance.onPaywallClosed(onProceed: onProceed)
+          : onProceed();
+
   /// 100% On-Demand Rewarded Video Ad (0% preload, 8s safety timeout)
   void showRewardedAd({
     String? screenName,
@@ -253,6 +274,7 @@ class AdService extends GetxService {
       onRewardEarned();
       return;
     }
+    InterstitialAdManager.instance.count();
 
     final targetScreen = screenName ?? AnalyticsService.instance.currentScreen;
     final loadStopwatch = AdLogger.startTimer();

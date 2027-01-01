@@ -84,6 +84,7 @@ void main() {
       'theme_screen',
       'safety_tools_screen',
       'policy_screen',
+      'help_about_screen',
     ];
     for (final screen in nativeScreens) {
       expect(AdPlacementPolicy.isAllowed(screen, 'native'), isTrue,
@@ -92,6 +93,38 @@ void main() {
     for (final screen in bannerScreens) {
       expect(AdPlacementPolicy.isAllowed(screen, 'banner'), isTrue,
           reason: screen);
+    }
+  });
+
+  test('the panel switches each new ad off on its own', () {
+    const ads = {
+      'empty_category_screen': 'banner',
+      'lost_phone_screen': 'banner',
+      'number_change_screen': 'banner',
+      'number_list_screen': 'banner',
+      'privacy_proof_screen': 'banner',
+      'privacy_ads_screen': 'banner',
+      'simple_mode_setup_screen': 'banner',
+      'backup_test_screen': 'native',
+      'backup_test_result_screen': 'native',
+      'privacy_test_screen': 'native',
+      'business_vault_screen': 'native',
+    };
+    for (final off in ads.keys) {
+      config.setFallbackJsonForTesting(jsonEncode({
+        'screen_ads_config': {
+          'screens': {
+            for (final ad in ads.entries)
+              ad.key: {
+                ad.value: {'show': ad.key != off}
+              }
+          }
+        }
+      }));
+      for (final ad in ads.entries) {
+        expect(config.isScreenAdEnabled(ad.key, ad.value), ad.key != off,
+            reason: '${ad.key} while $off is off');
+      }
     }
   });
 
@@ -158,17 +191,30 @@ void main() {
     expect(AppOpenManager.instance.isEligibleForColdStart, isFalse);
   });
 
+  test('the records above the first list ad come from the panel', () {
+    expect(config.nativeFirstAfter, 2);
+    config.setFallbackJsonForTesting(jsonEncode({'native_first_after': 5}));
+    expect(config.nativeFirstAfter, 5);
+  });
+
   test('list ads keep their distance and stop at the cap', () {
-    List<int> slots(int count, int interval) => [
+    // The records an ad follows, counted from 1.
+    List<int> after(int count, {int first = 2, int interval = 6}) => [
           for (int i = 0; i < count; i++)
-            if (AdPlacementPolicy.showsListAdAfter(i, count, interval)) i
+            if (AdPlacementPolicy.showsListAdAfter(i, count,
+                first: first, interval: interval))
+              i + 1
         ];
-    expect(slots(0, 2), isEmpty);
-    expect(slots(1, 2), [0]);
-    expect(slots(4, 2), [3]);
-    expect(slots(6, 2), [5]);
-    expect(slots(50, 2), [5, 11]);
-    expect(slots(50, 10), [9, 19]);
+    expect(after(0), isEmpty);
+    expect(after(1), [1]);
+    expect(after(2), [2]);
+    expect(after(7), [2]);
+    expect(after(8), [2, 8]);
+    expect(after(50), [2, 8]);
+    expect(after(50, first: 4, interval: 10), [4, 14]);
+    expect(after(3, first: 4), [3]);
+    // Never closer than the app allows.
+    expect(after(50, first: 0, interval: 1), [2, 8]);
   });
 
   test('interstitials follow the days since install and the daily cap',

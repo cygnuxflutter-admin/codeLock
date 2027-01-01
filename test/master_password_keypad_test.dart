@@ -45,6 +45,7 @@ void main() {
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({
+      SharedKey.paywallShownAt: '${DateTime.now().millisecondsSinceEpoch}',
       SharedKey.password: '1234',
       SharedKey.pass: false,
       SharedKey.isBiometric: false,

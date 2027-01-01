@@ -194,6 +194,64 @@ void main() {
     expect(find.text('Vault Locked'), findsOneWidget);
   });
 
+  testWidgets('a full-screen ad holds off the lock, but not for ever',
+      (WidgetTester tester) async {
+    await LocalData.setIsSec(10.0);
+    final ads = Get.put<AdService>(_SilentAdService());
+    await tester.pumpWidget(
+      GetMaterialApp(
+        initialRoute: AppRoutes.HomeScreen,
+        getPages: [
+          GetPage(
+            name: AppRoutes.HomeScreen,
+            page: () => const Scaffold(body: Text('Inside Vault')),
+          ),
+          GetPage(
+            name: AppRoutes.MasterPassword,
+            page: () => const Scaffold(body: Text('Vault Locked')),
+          ),
+        ],
+      ),
+    );
+    await tester.pump();
+
+    ads.isShowingAd = true;
+    await LocalData.markAdShowing(
+        adType: 'rewarded', screenName: 'theme_screen', unitId: 'x');
+    SingletonTimer().startTimer();
+    await tester.pump(const Duration(seconds: 28));
+    expect(find.text('Vault Locked'), findsNothing);
+
+    // The user gets the full time again after the ad, and no more than that.
+    ads.isShowingAd = false;
+    SingletonTimer().restartAfterAd();
+    await tester.pump(const Duration(seconds: 9));
+    expect(find.text('Vault Locked'), findsNothing);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.text('Vault Locked'), findsOneWidget);
+
+    // Closing an ad over the lock starts nothing.
+    SingletonTimer().restartAfterAd();
+    Get.back();
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 30));
+    expect(find.text('Vault Locked'), findsNothing);
+
+    // A phone left with an ad open still locks.
+    ads.isShowingAd = true;
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(
+        SharedKey.activeAdStartTime,
+        DateTime.now()
+            .subtract(const Duration(minutes: 3))
+            .millisecondsSinceEpoch);
+    SingletonTimer().startTimer();
+    await tester.pump(const Duration(seconds: 11));
+    await tester.pumpAndSettle();
+    expect(find.text('Vault Locked'), findsOneWidget);
+  });
+
   testWidgets(
       'AppLifecycleObserver still locks on background and resume when auto-lock timer is OFF',
       (WidgetTester tester) async {

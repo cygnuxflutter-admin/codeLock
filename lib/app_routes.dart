@@ -14,6 +14,7 @@ class AppRoutes {
   static String HomeScreen = '/Home_Screen';
   static String MasterPassword = '/MasterPassword';
   static String SettingScreen = '/SettingScreen';
+  static String PremiumScreen = '/PremiumScreen';
   static String BackupSettingsScreen = '/BackupSettingsScreen';
   static String HelpAboutScreen = '/HelpAboutScreen';
 

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../preferences/shared_pref.dart';
+import 'ad_placement_policy.dart';
 import 'ad_service.dart';
 import 'ad_logger.dart';
 import 'ad_unit_validator.dart';
@@ -21,6 +22,17 @@ class InterstitialAdManager {
   DateTime? _loadedAt;
   bool _isLoading = false;
   int _breakCount = 0;
+
+  /// AdMob advises against asking again right after a failure.
+  static const Duration failurePause = Duration(minutes: 1);
+  DateTime? _failedAt;
+
+  bool get _hasJustFailed {
+    final failedAt = _failedAt;
+    if (failedAt == null) return false;
+    final age = nowProvider().difference(failedAt);
+    return !age.isNegative && age < failurePause;
+  }
 
   @visibleForTesting
   DateTime Function() nowProvider = DateTime.now;
@@ -87,29 +99,51 @@ class InterstitialAdManager {
     required String screenName,
     required VoidCallback onProceed,
   }) {
-    if (!_isPlacementAvailable(screenName)) {
-      onProceed();
-      return;
-    }
-
-    _breakCount++;
-    final target = targetClicks;
-
-    if (_breakCount >= target && isWithinFrequencyLimits && isCached) {
+    count();
+    if (_breakCount >= targetClicks &&
+        _isPlacementAvailable(screenName) &&
+        isWithinFrequencyLimits &&
+        isCached) {
       _breakCount = 0;
       _show(screenName: screenName, onProceed: onProceed);
       return;
     }
-
-    // Load one break ahead, and only if the ad could actually be shown.
-    if (_breakCount >= target - 1 && isWithinFrequencyLimits) {
-      preload();
-    }
     onProceed();
   }
 
+  /// One step towards the next interstitial, on a button where none may
+  /// follow: Google Play does not allow a full-screen ad right after a tap that
+  /// opens something else.
+  void count() {
+    // The Premium screen at the start loads its own.
+    if (!AdPlacementPolicy.interstitialScreens.any((screen) =>
+        screen != 'premium_screen' && _isPlacementAvailable(screen))) {
+      return;
+    }
+    _breakCount++;
+    // Load one break ahead, and only if the ad could actually be shown.
+    if (_breakCount >= targetClicks - 1 && isWithinFrequencyLimits) preload();
+  }
+
+  /// Closing the Premium screen that came after unlocking. AdMob allows no
+  /// interstitial at the first opening of the app.
+  bool get _mayFollowPaywall =>
+      LocalData.getAppLaunchCount > 1 &&
+      _isPlacementAvailable('premium_screen') &&
+      isWithinFrequencyLimits;
+
+  void preloadForPaywall() {
+    if (_mayFollowPaywall) preload();
+  }
+
+  void onPaywallClosed({required VoidCallback onProceed}) {
+    _mayFollowPaywall && isCached
+        ? _show(screenName: 'premium_screen', onProceed: onProceed)
+        : onProceed();
+  }
+
   void preload() {
-    if (_isLoading || isCached) return;
+    if (_isLoading || isCached || _hasJustFailed) return;
     final adUnitId = RemoteConfigService.instance.interstitialAdUnitId;
     if (!RemoteConfigService.instance.isInterstitialEnabled ||
         !AdUnitValidator.isAllowedAdUnitIdForBuild(adUnitId)) {
@@ -134,6 +168,7 @@ class InterstitialAdManager {
         onAdFailedToLoad: (error) {
           AdLogger.logFailed('INTERSTITIAL',
               unitId: adUnitId, loadTime: stopwatch.elapsed, error: error);
+          _failedAt = nowProvider();
           _isLoading = false;
         },
       ),
@@ -227,6 +262,7 @@ class InterstitialAdManager {
     _cachedInterstitial = null;
     _loadedAt = null;
     _isLoading = false;
+    _failedAt = null;
     _breakCount = 0;
     nowProvider = DateTime.now;
   }

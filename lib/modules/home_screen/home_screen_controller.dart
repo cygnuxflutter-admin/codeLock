@@ -62,6 +62,9 @@ class HomeScreenController extends GetxController {
   Rx<Status> status = Status.loading.obs;
   bool hasLoadedCategories = false;
 
+  /// Opens the Add sheet. Set while Home exists.
+  void Function()? openAdd;
+
   @override
   void onInit() {
     super.onInit();

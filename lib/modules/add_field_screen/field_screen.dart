@@ -1,3 +1,5 @@
+import 'package:code_lock/premium/module_access.dart';
+import 'package:code_lock/premium/module_gate.dart';
 import 'package:code_lock/app_database/app_database.dart';
 import 'package:code_lock/widget/code_lock_toast.dart';
 import 'package:code_lock/app_routes.dart';
@@ -32,6 +34,23 @@ class FieldScreen extends StatefulWidget {
 class _FieldScreenState extends State<FieldScreen> {
   FieldScreenController controller = FieldScreenController();
   final _formKey = GlobalKey<FormState>();
+
+  void _addField(String name, int type) => openModule(
+        context,
+        AppModule.newField,
+        scope: ModuleAccess.unsaved,
+        pending: controller.multipleField.length,
+        onAllowed: () => setState(() {
+          controller.multipleField.add(
+            CustomFieldController(
+              controller: TextEditingController(text: name),
+              keyboardTye: TextInputType.text,
+              fieldController: controller,
+              selectedIndex: type,
+            ),
+          );
+        }),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -518,17 +537,7 @@ class _FieldScreenState extends State<FieldScreen> {
                                       ),
                                       onPressed: () {
                                         detectOnTap();
-                                        setState(() {
-                                          controller.multipleField.add(
-                                            CustomFieldController(
-                                              controller: TextEditingController(
-                                                  text: preset.key),
-                                              keyboardTye: TextInputType.text,
-                                              fieldController: controller,
-                                              selectedIndex: preset.value,
-                                            ),
-                                          );
-                                        });
+                                        _addField(preset.key, preset.value);
                                       },
                                     ),
                                 ],
@@ -543,19 +552,10 @@ class _FieldScreenState extends State<FieldScreen> {
                                   highlightColor: CodeLockColor.accentVibrant
                                       .withOpacity(0.1),
                                   onTap: () {
-                                    setState(() {
-                                      detectOnTap();
-                                      if (_formKey.currentState!.validate()) {
-                                        controller.multipleField.add(
-                                          CustomFieldController(
-                                            controller: TextEditingController(),
-                                            keyboardTye: TextInputType.text,
-                                            fieldController: controller,
-                                            selectedIndex: 0,
-                                          ),
-                                        );
-                                      }
-                                    });
+                                    detectOnTap();
+                                    if (_formKey.currentState!.validate()) {
+                                      _addField('', 0);
+                                    }
                                   },
                                   child: Padding(
                                     padding: const EdgeInsets.symmetric(
@@ -647,6 +647,15 @@ class _FieldScreenState extends State<FieldScreen> {
                                           await subCategoryData
                                               .insertSubCatData();
                                         }
+                                        await ModuleAccess.categorySaved(
+                                            catId, [
+                                          for (int i = 0;
+                                              i <
+                                                  controller
+                                                      .multipleField.length;
+                                              i++)
+                                            'F_${baseMicros}_$i',
+                                        ]);
 
                                         if (Get.isRegistered<
                                             HomeScreenController>()) {

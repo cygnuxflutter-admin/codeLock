@@ -78,6 +78,7 @@ class _LostPhoneScreenState extends State<LostPhoneScreen> {
     return SettingsScaffold(
       title: 'Lost phone plan',
       onBack: safetyBack,
+      bottomBar: const SafetyBanner('lost_phone_screen'),
       children: [
         const SafetyHeading(
           'If your phone is lost, secure these first',

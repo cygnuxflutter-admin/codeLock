@@ -1,3 +1,4 @@
+import 'package:code_lock/premium/premium_service.dart';
 import 'dart:async';
 
 import 'package:code_lock/backup/clear_appdirectory.dart';
@@ -19,10 +20,12 @@ import 'modules/vault_key_error_screen.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/services/ad_service.dart';
 import 'package:code_lock/services/analytics_service.dart';
+import 'package:code_lock/services/break_observer.dart';
 import 'package:code_lock/services/security_service.dart';
 import 'package:code_lock/services/shortcut_service.dart';
 import 'package:code_lock/services/theme_controller.dart';
 import 'package:code_lock/services/vault_key_service.dart';
+import 'package:code_lock/widget/ad_block_gate.dart';
 import 'package:code_lock/widget/assistant_button.dart';
 
 void main() async {
@@ -53,6 +56,7 @@ void main() async {
   if (!Get.isRegistered<AdService>()) {
     Get.put(AdService());
   }
+  unawaited(PremiumService.instance.start());
   await SecurityService.instance.init();
   await ShortcutService.instance.init();
   ThemeController.instance.init();
@@ -77,6 +81,7 @@ class MyApp extends StatelessWidget {
 
   final SingletonTimer time = SingletonTimer();
   final AssistantButtonObserver _openScreens = AssistantButtonObserver();
+  final BreakObserver _breaks = BreakObserver();
 
   static ThemeData buildTheme() {
     return ThemeController.instance.buildThemeData(
@@ -102,6 +107,7 @@ class MyApp extends StatelessWidget {
           navigatorObservers: [
             AnalyticsService.routeObserver,
             _openScreens,
+            _breaks,
           ],
           theme: themeController.buildThemeData(
             brightnessOverride: Brightness.light,
@@ -122,9 +128,12 @@ class MyApp extends StatelessWidget {
                 child: AnimatedTheme(
                   data: activeTheme,
                   duration: const Duration(milliseconds: 220),
-                  child: AssistantButton(
+                  child: AdBlockGate(
                     observer: _openScreens,
-                    child: child ?? const SizedBox.shrink(),
+                    child: AssistantButton(
+                      observer: _openScreens,
+                      child: child ?? const SizedBox.shrink(),
+                    ),
                   ),
                 ),
               ),

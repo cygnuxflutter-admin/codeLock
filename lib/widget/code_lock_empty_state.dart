@@ -35,6 +35,8 @@ class CodeLockEmptyState extends StatelessWidget {
     }
     
     String lower = categoryName.toLowerCase();
+    // By whole words: "card" also starts with "car".
+    final kind = CategoryVisualSpec.resolve(categoryName, imgId: imgId).kind;
     
     if (lower.contains('passport')) {
       return EmptyStateDetails(
@@ -64,7 +66,14 @@ class CodeLockEmptyState extends StatelessWidget {
         'Keep your email account details organized.',
         'Tap the + button below to add your first email account.',
       );
-    } else if (lower.contains('car')) {
+    } else if (kind == CategoryCardKind.creditCard) {
+      return EmptyStateDetails(
+        Icons.credit_card_outlined,
+        'No Cards Added',
+        'Keep your card details safe and organized.',
+        'Tap the + button below to add your first card.',
+      );
+    } else if (kind == CategoryCardKind.car) {
       return EmptyStateDetails(
         Icons.directions_car_outlined,
         'No Cars Added',

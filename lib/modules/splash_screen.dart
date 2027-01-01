@@ -35,9 +35,9 @@ class _SplashScreenState extends State<SplashScreen> {
     Future.delayed(const Duration(milliseconds: 600), () async {
       if (!mounted) return;
 
-      // Verify network connectivity and ad blocker status
+      // Verify network connectivity
       await NetworkSecurityService.instance
-          .ensureConnectionAndNoAdBlocker(context);
+          .ensureConnection(context);
       if (!mounted) return;
 
       // Consent, Remote Config and the ad SDK have to be settled before the

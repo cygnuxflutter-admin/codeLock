@@ -567,6 +567,15 @@ class SharedKey {
   static String lostPhonePlan = 'lostPhonePlan';
   static String numberChange = 'numberChange';
   static String networkLog = 'networkLog';
+  static String adBlockerNoticed = 'adBlockerNoticed';
+  static String serverConfig = 'serverConfig';
+  static String premiumActive = 'premiumActive';
+  static String premiumReported = 'premiumReported';
+  static String premiumStatus = 'premiumStatus';
+  static String installId = 'installId';
+  static String moduleUse = 'moduleUse';
+  static String paywallShownAt = 'paywallShownAt';
+  static String testPurchase = 'testPurchase';
   static String simpleMode = 'simpleMode';
   static String simpleVeryBig = 'simpleVeryBig';
   static String simpleHideEdit = 'simpleHideEdit';

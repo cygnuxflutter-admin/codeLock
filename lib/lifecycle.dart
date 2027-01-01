@@ -2,6 +2,7 @@
 import 'package:code_lock/custom/timer_method.dart';
 import 'package:code_lock/modules/master_password/master_password_screen.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
+import 'package:code_lock/services/ad_block_guard.dart';
 import 'package:code_lock/services/ad_service.dart';
 import 'package:code_lock/services/analytics_service.dart';
 import 'package:code_lock/services/biometric_service.dart';
@@ -128,8 +129,9 @@ class AppLifecycleObserver extends WidgetsBindingObserver {
   }
 
   void onResume() {
+    AdBlockGuard.instance.check();
     if (Get.context != null) {
-      NetworkSecurityService.instance.ensureConnectionAndNoAdBlocker(Get.context!);
+      NetworkSecurityService.instance.ensureConnection(Get.context!);
     }
 
     if (isFirstTime == true) {

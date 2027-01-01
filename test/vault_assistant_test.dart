@@ -363,7 +363,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(example);
     await tester.pumpAndSettle();
-    expect(find.textContaining('Tap + at the top of Home'), findsOneWidget);
+    expect(find.textContaining('Tap + at the bottom of Home'), findsOneWidget);
 
     // Nothing was typed that a lock would have to clear.
     MasterPassword.timesShown.value++;

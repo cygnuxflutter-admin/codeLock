@@ -135,6 +135,7 @@ class _BackupTestScreenState extends State<BackupTestScreen> {
                 'File on this phone', 'Pick a CodeLock backup file'),
           ],
         ),
+        const SafetyNativeAd('backup_test_screen'),
         const SettingsGroup(
           title: 'What the test does',
           children: [
@@ -257,6 +258,7 @@ class BackupTestResultScreen extends StatelessWidget {
       SafetyButton('Done',
           isPrimary: !result.isDamaged && result.missingRecords == 0,
           onPressed: safetyBack),
+      if (!result.isDamaged) const SafetyNativeAd('backup_test_result_screen'),
     ];
   }
 

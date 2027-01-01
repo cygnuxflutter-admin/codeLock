@@ -1,3 +1,5 @@
+import 'package:code_lock/modules/safety/simple_mode.dart';
+import 'package:code_lock/widget/code_lock_nav_bar.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:flutter/material.dart';
 
@@ -61,6 +63,7 @@ class SettingsScaffold extends StatelessWidget {
     required this.onBack,
     required this.children,
     this.bottomBar,
+    this.tab,
   }) : super(key: key);
 
   final String title;
@@ -70,11 +73,31 @@ class SettingsScaffold extends StatelessWidget {
   /// Shown under the scroll area, for example a banner ad.
   final Widget? bottomBar;
 
+  /// Set for a main screen, which has the navigation bar.
+  final HomeTab? tab;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       extendBodyBehindAppBar: true,
-      bottomNavigationBar: bottomBar,
+      bottomNavigationBar: tab == null
+          ? bottomBar
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (bottomBar != null)
+                  MediaQuery.removePadding(
+                    context: context,
+                    removeBottom: !SimpleMode.isOn,
+                    // Space between an ad and the buttons below it.
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: bottomBar,
+                    ),
+                  ),
+                CodeLockNavBar(current: tab!),
+              ],
+            ),
       appBar: AppBar(
         elevation: 0,
         backgroundColor: Colors.transparent,

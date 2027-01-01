@@ -1,9 +1,11 @@
+import 'package:code_lock/premium/module_access.dart';
 import 'dart:io';
 import 'package:archive/archive.dart';
 import 'package:code_lock/backup/backup_password.dart';
 import 'package:code_lock/backup/backup_zip.dart';
 import 'package:code_lock/backup/clear_appdirectory.dart';
 import 'package:code_lock/backup/extract_zip.dart';
+import 'package:code_lock/backup/restore_check.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/modules/home_screen/home_screen_controller.dart';
 import 'package:code_lock/modules/master_password/master_password_screen.dart';
@@ -15,7 +17,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 
 class OfflineBackupService {
   OfflineBackupService._internal();
@@ -64,35 +65,39 @@ class OfflineBackupService {
       }
 
       final dateStr = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
-      final exportPath = '${appDir.path}/CodeLock_Backup_$dateStr.cdlk';
-      final exportFile = await sourceZip.rename(exportPath);
-
+      final bytes = await sourceZip.readAsBytes();
       progress.close();
 
-      // Share or save via share sheet
-      final shared = await Share.shareXFiles(
-        [XFile(exportFile.path)],
-        subject: 'CodeLock Backup ($dateStr)',
-        text: 'CodeLock backup made on $dateStr. It opens with your backup password.',
+      // The phone's own save window. It offers folders on this phone, and
+      // Google Drive when that is installed. The share window has no "save".
+      final savedAs = await FilePicker.platform.saveFile(
+        fileName: 'CodeLock_Backup_$dateStr.cdlk',
+        bytes: bytes,
       );
-      // Closing the share window without choosing leaves no backup anywhere.
-      if (shared.status != ShareResultStatus.success) {
+      // Coming back from the save window locks the vault. The message waits.
+      await Future.delayed(const Duration(milliseconds: 400));
+      await MasterPassword.waitUntilUnlocked();
+      if (savedAs == null) {
         if (context.mounted) {
           _showErrorSnackBar(context, "Export cancelled. No backup was saved.");
         }
         return;
       }
+      await ModuleAccess.use(AppModule.backup);
       await LocalData.setLastBackupTimestamp(
         DateTime.now().millisecondsSinceEpoch,
       );
       if (Get.isRegistered<HomeScreenController>()) {
         Get.find<HomeScreenController>().refreshVaultInsights();
       }
+      if (context.mounted) {
+        _showMessage(context, "Backup saved. Keep a copy outside this phone too.");
+      }
     } catch (e) {
       progress.close();
       if (context.mounted) _showErrorSnackBar(context, "Backup export failed: $e");
     } finally {
-      // The share window has its own copy. None stays in the app's folder.
+      // The user has the saved file. No copy stays in the app's folder.
       await deleteFiles();
     }
   }
@@ -160,7 +165,10 @@ class OfflineBackupService {
       await restoreTarget.writeAsBytes(bytes);
 
       // Extract zip
-      final message = await extractZipFile();
+      final message = await extractZipFile(
+        confirm: (change) =>
+            confirmRestoreLoss(context.mounted ? context : null, change),
+      );
 
       if (Get.isRegistered<HomeScreenController>()) {
         final homeCtrl = Get.find<HomeScreenController>();
@@ -171,26 +179,33 @@ class OfflineBackupService {
       progress.close();
 
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            behavior: SnackBarBehavior.floating,
-            backgroundColor: CodeLockColor.accentGradientEnd,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            duration: const Duration(seconds: 6),
-            content: Text(
-              message,
-              style: const TextStyle(
-                  color: Colors.white, fontWeight: FontWeight.bold),
-            ),
-          ),
-        );
+        _showMessage(context, message);
       }
     } catch (e) {
       progress?.close();
-      if (context.mounted) _showErrorSnackBar(context, "Restore failed: $e");
+      if (context.mounted) {
+        _showErrorSnackBar(
+            context, e is RestoreCancelled ? '$e' : "Restore failed: $e");
+      }
     } finally {
       await clearSharedCopies();
     }
+  }
+
+  void _showMessage(BuildContext context, String msg) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: CodeLockColor.accentGradientEnd,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        duration: const Duration(seconds: 6),
+        content: Text(
+          msg,
+          style: const TextStyle(
+              color: Colors.white, fontWeight: FontWeight.bold),
+        ),
+      ),
+    );
   }
 
   void _showErrorSnackBar(BuildContext context, String msg) {

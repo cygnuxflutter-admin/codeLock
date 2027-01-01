@@ -91,7 +91,9 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({
+      SharedKey.paywallShownAt: '${DateTime.now().millisecondsSinceEpoch}',
+    });
     await LocalData.init();
     await LanguageScreenController().getLanguages();
     await ThemeController.instance.resetToDefault();

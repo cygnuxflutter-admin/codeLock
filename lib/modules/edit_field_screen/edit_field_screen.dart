@@ -1,3 +1,5 @@
+import 'package:code_lock/premium/module_access.dart';
+import 'package:code_lock/premium/module_gate.dart';
 import 'package:code_lock/app_database/app_database.dart';
 import 'package:code_lock/widget/code_lock_toast.dart';
 import 'package:code_lock/app_routes.dart';
@@ -33,6 +35,24 @@ class _EditFieldScreenState extends State<EditFieldScreen> {
   final EditFieldScreenController controller =
       Get.put(EditFieldScreenController());
   final _formKey = GlobalKey<FormState>();
+
+  void _addField() => openModule(
+        context,
+        AppModule.newField,
+        scope: controller.catIdData,
+        pending: controller.newFields.length,
+        removed: controller.fieldsToDelete,
+        onAllowed: () => setState(() {
+          controller.newFields.add(
+            EditFieldController(
+              controller: TextEditingController(),
+              fieldController: controller,
+              selectedIndex: 0,
+              isExisting: false,
+            ),
+          );
+        }),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -425,19 +445,10 @@ class _EditFieldScreenState extends State<EditFieldScreen> {
                               highlightColor:
                                   CodeLockColor.accentVibrant.withOpacity(0.1),
                               onTap: () {
-                                setState(() {
-                                  detectOnTap();
-                                  if (_formKey.currentState!.validate()) {
-                                    controller.newFields.add(
-                                      EditFieldController(
-                                        controller: TextEditingController(),
-                                        fieldController: controller,
-                                        selectedIndex: 0,
-                                        isExisting: false,
-                                      ),
-                                    );
-                                  }
-                                });
+                                detectOnTap();
+                                if (_formKey.currentState!.validate()) {
+                                  _addField();
+                                }
                               },
                               child: Padding(
                                 padding:
@@ -540,6 +551,16 @@ class _EditFieldScreenState extends State<EditFieldScreen> {
                                         isMandatory: element.isMandatory,
                                       );
                                       await subCategoryData.insertSubCatData();
+                                    }
+                                    if (controller.newFields.isNotEmpty) {
+                                      await ModuleAccess.use(AppModule.newField,
+                                          scope: controller.catIdData,
+                                          ids: [
+                                            for (int i = 0;
+                                                i < controller.newFields.length;
+                                                i++)
+                                              'F_${baseMicros}_$i',
+                                          ]);
                                     }
 
                                     if (Get.isRegistered<

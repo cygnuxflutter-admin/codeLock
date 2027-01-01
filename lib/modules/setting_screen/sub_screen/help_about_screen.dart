@@ -7,6 +7,7 @@ import 'package:code_lock/preferences/shared_pref.dart';
 import 'package:code_lock/services/ad_consent_service.dart';
 import 'package:code_lock/services/theme_controller.dart';
 import 'package:code_lock/services/update_service.dart';
+import 'package:code_lock/widget/code_lock_banner_ad.dart';
 import 'package:code_lock/widget/code_lock_force_update_dialog.dart';
 import 'package:code_lock/widget/code_lock_settingbutton.dart';
 import 'package:code_lock/widget/code_lock_tost.dart';
@@ -71,6 +72,10 @@ class _HelpAboutScreenState extends State<HelpAboutScreen> {
           detectOnTap();
           Get.back();
         },
+        bottomBar: const SafeArea(
+          top: false,
+          child: CodeLockBannerAd(screenName: 'help_about_screen'),
+        ),
         children: [
           SettingsGroup(
             title: "Help",

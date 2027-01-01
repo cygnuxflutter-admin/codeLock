@@ -5,6 +5,7 @@ import 'package:code_lock/modules/language_select/language_screen_controller.dar
 import 'package:code_lock/modules/policy/policy_screen.dart';
 import 'package:code_lock/modules/start_screen/Start_Screen.dart';
 import 'package:code_lock/preferences/shared_pref.dart';
+import 'package:code_lock/premium/premium_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
@@ -56,6 +57,17 @@ Future<void> _tapStart(WidgetTester tester) async {
   SingletonTimer().stopTimer();
 }
 
+/// Between the first passcode and Home.
+Future<void> _closePremium(WidgetTester tester) async {
+  expect(find.byType(PremiumScreen), findsOneWidget);
+  expect(find.text('Home'), findsNothing);
+  await tester.tap(find.byKey(const Key('premium_close')));
+  await _settle(tester);
+  SingletonTimer().stopTimer();
+  // Google Play never tells a price in a test.
+  await tester.pump(const Duration(seconds: 11));
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -102,6 +114,7 @@ void main() {
       expect(LocalData.getIsLogin, isNot(true));
 
       await _tapStart(tester);
+      await _closePremium(tester);
       expect(find.text('Home'), findsOneWidget);
       expect(PolicyScreen.isAccepted, isTrue);
       expect(LocalData.getIsLogin, isTrue);
@@ -180,6 +193,7 @@ void main() {
 
     await tester.enterText(fields.at(1), 'secret1');
     await _tapStart(tester);
+    await _closePremium(tester);
     expect(find.text('Home'), findsOneWidget);
     expect(LocalData.getIsPass, isTrue);
     expect(LocalData.getPasswordData, 'secret1');

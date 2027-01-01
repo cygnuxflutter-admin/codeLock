@@ -1,5 +1,5 @@
+import 'package:code_lock/premium/paywall.dart';
 import 'dart:async';
-import 'package:code_lock/app_routes.dart';
 import 'package:code_lock/custom/string/code_lock_string.dart';
 import 'package:code_lock/custom/timer_method.dart';
 import 'package:code_lock/modules/language_select/language_screen_controller.dart';
@@ -254,7 +254,7 @@ class MasterPasswordScreenController extends GetxController {
       Get.back(result: true);
       return;
     }
-    Get.offAllNamed(AppRoutes.HomeScreen);
+    await Paywall.openHome();
   }
 
   passwordToast(BuildContext context) async {

@@ -21,13 +21,14 @@ class AssistantButtonObserver extends NavigatorObserver {
   /// Goes up each time another screen, sheet or dialog comes to the top.
   final ValueNotifier<int> changes = ValueNotifier<int>(0);
 
-  /// Screens that come before the lock is open, that ask for a passcode or
-  /// that replace the whole vault.
+  /// Screens that come before the lock is open or before Home, that ask for a
+  /// passcode or that replace the whole vault.
   static final Set<String> _without = {
     AppRoutes.SplashScreen,
     AppRoutes.LoadingScreen,
     AppRoutes.PolicyScreen,
     AppRoutes.StartScreen,
+    AppRoutes.PremiumScreen,
     AppRoutes.MasterPassword,
     AppRoutes.ChangeCodeLockScreen,
     AppRoutes.restoreScreen,
@@ -43,6 +44,14 @@ class AssistantButtonObserver extends NavigatorObserver {
         !_without.contains(top.settings.name) &&
         !_routes.any(
             (route) => route.settings.name == AppRoutes.VaultAssistantScreen);
+  }
+
+  /// The screen the user is on, also when a dialog is open over it.
+  String? get topScreen {
+    for (final route in _routes.reversed) {
+      if (route is PageRoute) return route.settings.name;
+    }
+    return null;
   }
 
   void _changed() {

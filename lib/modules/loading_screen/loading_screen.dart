@@ -26,7 +26,7 @@ class _LoadingScreenState extends State<LoadingScreen> {
   Future<void> _continue() async {
     if (!mounted) return;
     await NetworkSecurityService.instance
-        .ensureConnectionAndNoAdBlocker(context);
+        .ensureConnection(context);
     if (!mounted) return;
 
     if (LocalData.getIsLogin == true) {

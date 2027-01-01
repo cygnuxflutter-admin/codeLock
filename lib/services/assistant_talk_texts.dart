@@ -57,7 +57,7 @@ const assistantTalkTexts = <String, Map<TalkText, List<String>>>{
           'languages.'
     ],
     TalkText.howToAdd: [
-      '1. Tap + at the top of Home.\n'
+      '1. Tap + at the bottom of Home.\n'
           '2. Choose the type of record.\n'
           '3. Fill in the form and tap Save.\n\n'
           'Or start here with the button below. You can also type it in one '
@@ -166,7 +166,7 @@ const assistantTalkTexts = <String, Map<TalkText, List<String>>>{
           'samju chhu.'
     ],
     TalkText.howToAdd: [
-      '1. Home par upar + dabavo.\n'
+      '1. Home par niche + dabavo.\n'
           '2. Record no prakar pasand karo.\n'
           '3. Form bharo ane Save dabavo.\n\n'
           'Athva niche na button thi ahi thi j sharu karo. Ek line ma pan '

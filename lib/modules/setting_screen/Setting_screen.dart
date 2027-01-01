@@ -1,3 +1,7 @@
+import 'package:code_lock/widget/code_lock_nav_bar.dart';
+import 'package:code_lock/premium/premium_screen.dart';
+import 'package:code_lock/premium/premium_service.dart';
+import 'package:code_lock/premium/premium_store.dart';
 import 'package:code_lock/widget/assistant_button.dart';
 import 'package:code_lock/app_database/app_database.dart';
 import 'package:code_lock/app_database/database_helper/database_helper.dart';
@@ -444,11 +448,31 @@ class _SettingscreenState extends State<Settingscreen>
       themeController.themeVersion.value;
       return SettingsScaffold(
         title: "Settings",
+        tab: HomeTab.settings,
         onBack: () {
           detectOnTap();
           Navigator.maybePop(context);
         },
         children: [
+          if (PremiumService.isShown)
+            SettingsGroup(
+              children: [
+                SettingButton(
+                  key: const Key('premium_setting'),
+                  onTap: () async {
+                    detectOnTap();
+                    await PremiumScreen.open();
+                    if (mounted) setState(() {});
+                  },
+                  iconData: Icons.workspace_premium_outlined,
+                  text: "Premium",
+                  subtitle: PremiumService.instance.isActive.value
+                      ? "Active. No ads, no limits."
+                      : "No ads, no limits.",
+                  iconcolor: CodeLockColor.accentAmber,
+                ),
+              ],
+            ),
           if (kDebugMode)
             SettingsGroup(
               title: "Test build only",
@@ -469,6 +493,21 @@ class _SettingscreenState extends State<Settingscreen>
                   subtitle: "Only the made-up records",
                   iconcolor: CodeLockColor.accentRose,
                 ),
+                if (PremiumService.instance.isTestStore &&
+                    PremiumService.instance.isActive.value)
+                  SettingButton(
+                    key: const Key('undo_test_purchase'),
+                    onTap: () async {
+                      detectOnTap();
+                      await TestStore.forget();
+                      await PremiumService.instance.restore();
+                      if (mounted) setState(() {});
+                    },
+                    iconData: Icons.undo_rounded,
+                    text: "Undo test purchase",
+                    subtitle: "Be a free user again",
+                    iconcolor: CodeLockColor.accentRose,
+                  ),
               ],
             ),
           _buildProtectionStatus(),
@@ -602,6 +641,13 @@ class _SettingscreenState extends State<Settingscreen>
               ),
             ],
           ),
+          // Between the groups, where more people see it than at the end. Clear
+          // of the rows, so a tap meant for one cannot land on the ad.
+          const CodeLockNativeAd(
+            screenName: 'setting_screen',
+            layoutType: NativeLayout.compact,
+            margin: EdgeInsets.only(top: 24, bottom: 8),
+          ),
           SettingsGroup(
             title: "App",
             children: [
@@ -636,12 +682,6 @@ class _SettingscreenState extends State<Settingscreen>
               ),
             ],
           ),
-          // Clear of the last row, so a tap meant for it cannot land on the ad.
-          const CodeLockNativeAd(
-            screenName: 'setting_screen',
-            layoutType: NativeLayout.compact,
-            margin: EdgeInsets.only(top: 24),
-          ),
         ],
       );
     }));
@@ -650,6 +690,7 @@ class _SettingscreenState extends State<Settingscreen>
   Widget _buildProtectionStatus() {
     if (VaultKeyService.usesSharedKey) return const SharedKeyNote();
     return Container(
+      margin: const EdgeInsets.only(top: 14),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: CodeLockColor.accentVibrant.withValues(alpha: 0.12),

@@ -12,7 +12,20 @@
           "package_name": "com.neev.codelock"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "938034752911-72tnu8vjd36s5r2g0cgjat9rqcrfsvuv.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.neev.codelock",
+            "certificate_hash": "42fa90b34ec30bce44d2c2a81ad0db81c174069a"
+          }
+        },
+        {
+          "client_id": "938034752911-203b6spbqtuo7e6ve76rq535bmv67t5m.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCKHk2ha02rw-5Sx68D2CK6i7Q7TYvzOR4"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "938034752911-203b6spbqtuo7e6ve76rq535bmv67t5m.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

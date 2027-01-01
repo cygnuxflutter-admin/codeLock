@@ -481,11 +481,15 @@ class AnalyticsService extends GetxService {
     }
   }
 
+  @visibleForTesting
+  static void Function(String name)? onEventForTesting;
+
   /// Log generic custom analytics event safely
   Future<void> logCustomEvent({
     required String name,
     Map<String, Object>? parameters,
   }) async {
+    onEventForTesting?.call(name);
     if (!_isInitialized) return;
     try {
       await _analytics.logEvent(name: name, parameters: parameters);

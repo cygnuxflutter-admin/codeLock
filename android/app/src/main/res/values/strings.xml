@@ -13,7 +13,7 @@
     <string name="autofill_service_label">CodeLock Autofill</string>
     <string name="google_app_id" translatable="false">1:938034752911:android:69015b62dfb9c51aa92ffa</string>
     <string name="gcm_defaultSenderId" translatable="false">938034752911</string>
-    <string name="default_web_client_id" translatable="false">938034752911</string>
+    <string name="default_web_client_id" translatable="false">938034752911-203b6spbqtuo7e6ve76rq535bmv67t5m.apps.googleusercontent.com</string>
     <string name="project_id" translatable="false">poster-maker-neev</string>
     <string name="google_api_key" translatable="false">AIzaSyCKHk2ha02rw-5Sx68D2CK6i7Q7TYvzOR4</string>
     <string name="google_storage_bucket" translatable="false">poster-maker-neev.firebasestorage.app</string>

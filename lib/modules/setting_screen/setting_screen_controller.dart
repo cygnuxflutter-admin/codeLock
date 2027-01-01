@@ -1,3 +1,4 @@
+import 'package:code_lock/premium/module_access.dart';
 import 'dart:async';
 
 import 'package:code_lock/app_routes.dart';
@@ -9,6 +10,7 @@ import 'package:code_lock/widget/progress_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:code_lock/backup/backup_password.dart';
 import 'package:code_lock/backup/google_drive_back_up.dart';
+import 'package:code_lock/backup/restore_check.dart';
 import 'package:code_lock/custom/timer_method.dart';
 import 'package:get/get.dart';
 import 'package:logger/logger.dart';
@@ -45,6 +47,7 @@ class SettingScreenController extends GetxController {
       password: password,
       done: () async {
         Logger().i("================ BACKUP SUCCESSFUL ================");
+        await ModuleAccess.use(AppModule.backup);
         await LocalData.setLastBackupTimestamp(
           DateTime.now().millisecondsSinceEpoch,
         );
@@ -60,12 +63,7 @@ class SettingScreenController extends GetxController {
       error: (err) {
         Logger().e("================ BACKUP FAILED: $err ================");
         _closeLoadingDialog();
-        String message = DriveProblem.textFor(err);
-        if (message.contains("ApiException: 10")) {
-          message =
-              "Google Sign-In Error: Please ensure Keystore/CodeLock.jks is used or add your Debug SHA-1 to Firebase.";
-        }
-        Get.snackbar("Backup Failed", message,
+        Get.snackbar("Backup Failed", DriveProblem.textFor(err),
             colorText: Colors.white,
             backgroundColor: Colors.redAccent.withValues(alpha: 0.9),
             duration: const Duration(seconds: 4));
@@ -81,6 +79,7 @@ class SettingScreenController extends GetxController {
         final context = Get.key.currentContext;
         return context == null ? null : BackupPassword.open(context, bytes);
       },
+      confirm: (change) => confirmRestoreLoss(Get.key.currentContext, change),
       done: (message) async {
         Logger().i("================ RESTORE SUCCESSFUL ================");
         if (Get.isRegistered<HomeScreenController>()) {

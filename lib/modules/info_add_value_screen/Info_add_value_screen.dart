@@ -1,3 +1,5 @@
+import 'package:code_lock/premium/module_access.dart';
+import 'package:code_lock/premium/module_gate.dart';
 import 'package:code_lock/widget/code_lock_toast.dart';
 import 'package:code_lock/modules/home_screen/home_screen_controller.dart'
     hide Status;
@@ -50,10 +52,18 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
       return;
     }
 
+    await openModule(context, AppModule.newRecord,
+        onAllowed: () => _store(context, tell));
+  }
+
+  Future<void> _store(
+      BuildContext context, void Function(String message) tell) async {
+    if (controller.isSaving.value) return;
     if (!await controller.saveRecord()) {
       if (context.mounted) tell('Saving failed. Please try again.');
       return;
     }
+    await ModuleAccess.use(AppModule.newRecord);
     if (Get.isRegistered<HomeScreenController>()) {
       final home = Get.find<HomeScreenController>();
       await home.getCatMainData();

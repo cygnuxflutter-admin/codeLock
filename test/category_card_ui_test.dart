@@ -178,6 +178,22 @@ void main() {
       }
     });
 
+    testWidgets('an empty card category does not talk about cars',
+        (WidgetTester tester) async {
+      const titles = {
+        'Credit Cards': 'No Cards Added',
+        'Cars': 'No Cars Added',
+      };
+      for (final category in titles.keys) {
+        await tester.pumpWidget(MaterialApp(
+          home: Scaffold(body: CodeLockEmptyState(categoryName: category)),
+        ));
+        await tester.pumpAndSettle();
+        expect(find.text(titles[category]!), findsOneWidget,
+            reason: category);
+      }
+    });
+
     testWidgets(
         'Inside widgets (CategoryHeroCard, InfoCell, CodeLockEmptyState) apply category UI',
         (WidgetTester tester) async {

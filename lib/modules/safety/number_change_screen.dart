@@ -1,3 +1,5 @@
+import 'package:code_lock/premium/module_access.dart';
+import 'package:code_lock/premium/module_gate.dart';
 import 'package:code_lock/app_database/app_database.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
@@ -61,6 +63,7 @@ class _NumberChangeScreenState extends State<NumberChangeScreen> {
     return SettingsScaffold(
       title: 'Changing my number',
       onBack: safetyBack,
+      bottomBar: const SafetyBanner('number_change_screen'),
       children: [
         const SafetyHeading(
           'Move your accounts before the old SIM stops',
@@ -117,6 +120,7 @@ class _NumberListScreenState extends State<NumberListScreen> {
     return SettingsScaffold(
       title: 'Accounts to update',
       onBack: safetyBack,
+      bottomBar: const SafetyBanner('number_list_screen'),
       children: [
         SafetyHeading(
           _hits.isEmpty
@@ -160,7 +164,9 @@ class _NumberListScreenState extends State<NumberListScreen> {
             key: const Key('number_next'),
             onPressed: () {
               detectOnTap();
-              Get.to(() => NumberUpdateScreen(change: change, hits: _hits));
+              openModule(context, AppModule.numberChange,
+                  onAllowed: () => Get.to(
+                      () => NumberUpdateScreen(change: change, hits: _hits)));
             },
           ),
       ],
@@ -192,6 +198,7 @@ class _NumberUpdateScreenState extends State<NumberUpdateScreen> {
     final vault = Get.find<HomeScreenController>();
     try {
       final count = await widget.change.apply(widget.hits, AppDataBase());
+      await ModuleAccess.use(AppModule.numberChange);
       await NumberChange.clear();
       await vault.getTitleData();
       if (!mounted) return;

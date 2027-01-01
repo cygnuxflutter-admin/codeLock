@@ -4,7 +4,7 @@ import 'package:code_lock/preferences/shared_pref.dart';
 import 'package:intl/intl.dart';
 
 /// Why CodeLock itself went online. Stored by name, so do not rename.
-enum NetworkUse { ads, drive, appSettings }
+enum NetworkUse { ads, drive, appSettings, premium, adBlocker }
 
 /// Counts CodeLock's own internet requests for the Privacy proof screen.
 ///

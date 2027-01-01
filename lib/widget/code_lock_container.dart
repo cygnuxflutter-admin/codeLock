@@ -703,6 +703,7 @@ class CategoryHeroCard extends StatelessWidget {
 }
 
 Widget _buildCategoryCountPill({
+  required bool isLocked,
   required CategoryCardPalette palette,
   required IconData icon,
   required int count,
@@ -721,16 +722,23 @@ Widget _buildCategoryCountPill({
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: iconSize, color: palette.pillFg),
-        const SizedBox(width: 4),
-        Text(
-          count.toString(),
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: fontSize,
-            color: palette.pillFg,
+        if (isLocked)
+          Icon(Icons.lock_rounded,
+              key: const Key('category_lock'),
+              size: iconSize + 5,
+              color: palette.pillFg)
+        else ...[
+          Icon(icon, size: iconSize, color: palette.pillFg),
+          const SizedBox(width: 4),
+          Text(
+            count.toString(),
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: fontSize,
+              color: palette.pillFg,
+            ),
           ),
-        ),
+        ],
       ],
     ),
   );
@@ -742,6 +750,7 @@ class Home_container extends StatelessWidget {
     required this.CountNo,
     required this.MenuIcon,
     this.imgId,
+    this.isLocked = false,
     Key? key,
   }) : super(key: key);
 
@@ -749,6 +758,7 @@ class Home_container extends StatelessWidget {
   final int CountNo;
   final AssetImage MenuIcon;
   final String? imgId;
+  final bool isLocked;
 
   @override
   Widget build(BuildContext context) {
@@ -824,7 +834,9 @@ class Home_container extends StatelessWidget {
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            CountNo == 0
+                            isLocked
+                                ? "Locked"
+                                : CountNo == 0
                                 ? "Tap to add"
                                 : "$CountNo ${CountNo == 1 ? 'record' : 'records'} stored",
                             style: TextStyle(
@@ -838,6 +850,7 @@ class Home_container extends StatelessWidget {
                     ),
                     const SizedBox(width: 12),
                     _buildCategoryCountPill(
+                      isLocked: isLocked,
                       palette: palette,
                       icon: Icons.lock_outline_rounded,
                       count: CountNo,
@@ -873,6 +886,7 @@ class HomeGridContainer extends StatelessWidget {
     required this.CountNo,
     required this.MenuIcon,
     this.imgId,
+    this.isLocked = false,
     Key? key,
   }) : super(key: key);
 
@@ -880,6 +894,7 @@ class HomeGridContainer extends StatelessWidget {
   final int CountNo;
   final AssetImage MenuIcon;
   final String? imgId;
+  final bool isLocked;
 
   @override
   Widget build(BuildContext context) {
@@ -947,6 +962,7 @@ class HomeGridContainer extends StatelessWidget {
                               radius: isTight ? 13 : 15,
                             ),
                             _buildCategoryCountPill(
+                              isLocked: isLocked,
                               palette: palette,
                               icon: Icons.shield_outlined,
                               count: CountNo,
@@ -989,7 +1005,9 @@ class HomeGridContainer extends StatelessWidget {
                                 const SizedBox(width: 5),
                                 Flexible(
                                   child: Text(
-                                    CountNo == 0
+                                    isLocked
+                                        ? "Locked"
+                                        : CountNo == 0
                                         ? "Tap to add"
                                         : "$CountNo saved",
                                     maxLines: 1,

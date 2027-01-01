@@ -19,6 +19,8 @@ import 'package:code_lock/services/lost_phone_plan.dart';
 import 'package:code_lock/services/network_log.dart';
 import 'package:code_lock/services/number_change_service.dart';
 import 'package:code_lock/services/vault_insights_service.dart';
+import 'package:code_lock/widget/code_lock_banner_ad.dart';
+import 'package:code_lock/widget/code_lock_native_ad.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -331,6 +333,45 @@ void main() {
         Get.back();
         await tester.pumpAndSettle();
       }
+      await finish(tester);
+    });
+
+    testWidgets('each tool has its ad, but not while being scammed',
+        (tester) async {
+      await pump(tester, const SafetyToolsScreen());
+      final seen = <String, String>{};
+      for (final key in [
+        'tool_scam',
+        'tool_lost',
+        'tool_backup',
+        'tool_number',
+        'tool_privacy',
+        'tool_business',
+        'tool_simple',
+      ]) {
+        await tester.ensureVisible(find.byKey(Key(key)));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(Key(key)));
+        await tester.pumpAndSettle();
+        final banners = tester
+            .widgetList<CodeLockBannerAd>(find.byType(CodeLockBannerAd))
+            .map((ad) => 'banner ${ad.screenName}');
+        final natives = tester
+            .widgetList<CodeLockNativeAd>(find.byType(CodeLockNativeAd))
+            .map((ad) => 'native ${ad.screenName}');
+        seen[key] = [...banners, ...natives].join(', ');
+        Get.back();
+        await tester.pumpAndSettle();
+      }
+      expect(seen, {
+        'tool_scam': '',
+        'tool_lost': 'banner lost_phone_screen',
+        'tool_backup': 'native backup_test_screen',
+        'tool_number': 'banner number_change_screen',
+        'tool_privacy': 'banner privacy_proof_screen',
+        'tool_business': 'native business_vault_screen',
+        'tool_simple': 'banner simple_mode_setup_screen',
+      });
       await finish(tester);
     });
 

@@ -50,6 +50,13 @@ class PolicyScreen extends StatelessWidget {
           'details. We do not send them your saved records.',
     ),
     _PolicyPoint(
+      Icons.workspace_premium_outlined,
+      'Premium is paid through Google Play',
+      'We never see your card or bank details. If you buy it, our server gets '
+          'the receipt from Google Play, a random number for this install, the '
+          'app version and whether an ad led you to the app.',
+    ),
+    _PolicyPoint(
       Icons.key_outlined,
       'Remember your passcode',
       'We cannot recover a forgotten passcode or records that were never backed '

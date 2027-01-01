@@ -1,3 +1,10 @@
+import 'package:code_lock/premium/module_access.dart';
+import 'package:code_lock/premium/module_gate.dart';
+import 'package:code_lock/premium/premium_art.dart';
+import 'package:code_lock/services/ad_block_guard.dart';
+import 'package:code_lock/premium/premium_screen.dart';
+import 'package:code_lock/premium/premium_service.dart';
+import 'package:code_lock/widget/code_lock_nav_bar.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:code_lock/app_database/app_database.dart';
@@ -81,6 +88,10 @@ class _HomeScreenState extends State<HomeScreen> {
     homeScreen = Get.isRegistered<HomeScreenController>()
         ? Get.find<HomeScreenController>()
         : Get.put(HomeScreenController());
+    homeScreen.openAdd = _openQuickAddSheet;
+    // A new user accepted the privacy terms only just now.
+    AdBlockGuard.instance.check();
+    PremiumService.instance.isActive.addListener(_onPremiumChanged);
     _forceTourFromArgs =
         Get.arguments is Map && (Get.arguments as Map)['startTour'] == true;
     ShortcutService.instance.onPendingActionReceived = () {
@@ -88,11 +99,20 @@ class _HomeScreenState extends State<HomeScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _consumePendingShortcutIfReady();
       });
+      // A still screen draws no frame by itself.
+      WidgetsBinding.instance.ensureVisualUpdate();
     };
+  }
+
+  /// Locks and the Premium button depend on it.
+  void _onPremiumChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
+    if (homeScreen.openAdd == _openQuickAddSheet) homeScreen.openAdd = null;
+    PremiumService.instance.isActive.removeListener(_onPremiumChanged);
     if (ShortcutService.instance.onPendingActionReceived != null) {
       ShortcutService.instance.onPendingActionReceived = null;
     }
@@ -280,8 +300,15 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Future<void> _openQuickAddForCategory(CatMainModel cat) async {
+  void _openQuickAddForCategory(CatMainModel cat) {
     detectOnTap();
+    openModule(context, AppModule.lockedCategory,
+        scope: cat.catId ?? '',
+        name: cat.catName ?? '',
+        onAllowed: () => _addTo(cat));
+  }
+
+  Future<void> _addTo(CatMainModel cat) async {
     await Get.toNamed(
       AppRoutes.Infoaddvalue,
       arguments: {
@@ -300,17 +327,20 @@ class _HomeScreenState extends State<HomeScreen> {
     detectOnTap();
     final catId = await homeScreen.ensureCategoryForTemplate(preset);
     if (!mounted || catId == null) return;
-    await Get.toNamed(
-      AppRoutes.Infoaddvalue,
-      arguments: {
-        'catId': catId,
-        'catName': preset.categoryName,
-      },
-    );
-    if (mounted) {
-      await homeScreen.getCatMainData();
-      await homeScreen.getTitleData();
-    }
+    await openModule(context, AppModule.lockedCategory,
+        scope: catId, name: preset.categoryName, onAllowed: () async {
+      await Get.toNamed(
+        AppRoutes.Infoaddvalue,
+        arguments: {
+          'catId': catId,
+          'catName': preset.categoryName,
+        },
+      );
+      if (mounted) {
+        await homeScreen.getCatMainData();
+        await homeScreen.getTitleData();
+      }
+    });
   }
 
   void _consumePendingShortcutIfReady() {
@@ -396,16 +426,20 @@ class _HomeScreenState extends State<HomeScreen> {
       categories: homeScreen.catMainTable,
       onSelectCategory: _openQuickAddForCategory,
       onSelectTemplate: _openQuickTemplate,
-      onCreateCategory: () async {
+      onCreateCategory: () {
         detectOnTap();
-        await Get.toNamed(AppRoutes.FieldScreen);
-        if (mounted) {
-          await homeScreen.getCatMainData();
-          await homeScreen.getTitleData();
-        }
+        _createCategory();
       },
     );
   }
+
+  void _createCategory() =>
+      openModule(context, AppModule.newCategory, onAllowed: () async {
+        await Get.toNamed(AppRoutes.FieldScreen);
+        if (!mounted) return;
+        await homeScreen.getCatMainData();
+        await homeScreen.getTitleData();
+      });
 
   void _openHowItWorksSheet() {
     detectOnTap();
@@ -426,6 +460,14 @@ class _HomeScreenState extends State<HomeScreen> {
         },
         child: SimpleMode.isOn ? const SimpleHomeScreen() : Scaffold(
           extendBodyBehindAppBar: true,
+          bottomNavigationBar: CodeLockNavBar(
+            current: HomeTab.home,
+            addKey: _addButtonKey,
+            settingsKey: _settingsButtonKey,
+            settingsBadgeKey: homeScreen.shouldShowBiometricBadge
+                ? const Key('home_settings_biometric_badge')
+                : null,
+          ),
           appBar: AppBar(
             backgroundColor: Colors.transparent,
             elevation: 0,
@@ -439,13 +481,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             actions: [
               IconButton(
-                key: _addButtonKey,
-                tooltip: 'Add',
-                onPressed: _openQuickAddSheet,
-                icon: Icon(Icons.add_rounded,
-                    size: 26, color: CodeLockColor.white),
-              ),
-              IconButton(
                 key: _lockButtonKey,
                 tooltip: 'Lock vault',
                 onPressed: () {
@@ -456,27 +491,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 icon: Icon(Icons.lock_outline_rounded,
                     size: 23, color: CodeLockColor.white),
               ),
-              IconButton(
-                key: _settingsButtonKey,
-                tooltip: 'Settings',
-                onPressed: () async {
-                  detectOnTap();
-                  await Get.toNamed(AppRoutes.SettingScreen);
-                  if (mounted) {
-                    homeScreen.refreshVaultInsights();
-                  }
-                },
-                icon: Badge(
-                  key: homeScreen.shouldShowBiometricBadge
-                      ? const Key('home_settings_biometric_badge')
-                      : null,
-                  isLabelVisible: homeScreen.shouldShowBiometricBadge,
-                  smallSize: 9,
-                  backgroundColor: CodeLockColor.accentAmber,
-                  child: Icon(Icons.settings_outlined,
-                      size: 24, color: CodeLockColor.white),
+              if (PremiumService.isShown)
+                IconButton(
+                  key: const Key('home_premium'),
+                  tooltip: 'Premium',
+                  onPressed: () {
+                    detectOnTap();
+                    PremiumScreen.open();
+                  },
+                  icon: const PremiumBadge(),
                 ),
-              ),
               const SizedBox(width: 8),
             ],
           ),
@@ -526,7 +550,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       onQuickAddCategory: _openQuickAddForCategory,
                       onCreateCategory: () {
                         detectOnTap();
-                        Get.toNamed(AppRoutes.FieldScreen);
+                        _createCategory();
                       },
                       onCategoriesShown: _startRequestedTour,
                       scrollController: _scrollController,
@@ -581,8 +605,18 @@ class CatMainDashboard extends GetView<HomeScreenController> {
 
   final AppDataBase _appDataBase = AppDataBase();
 
-  Future<void> _openCategory(CatMainModel catMain) async {
+  bool _isLocked(CatMainModel catMain, int count) =>
+      ModuleAccess.isCategoryLocked(catMain.catId, hasRecords: count > 0);
+
+  void _openCategory(BuildContext context, CatMainModel catMain) {
     detectOnTap();
+    openModule(context, AppModule.lockedCategory,
+        scope: catMain.catId ?? '',
+        name: catMain.catName ?? '',
+        onAllowed: () => _showCategory(catMain));
+  }
+
+  Future<void> _showCategory(CatMainModel catMain) async {
     int openCount = int.tryParse(catMain.openedCount ?? '0') ?? 0;
     final updateCount = CatMainModel(
       catId: catMain.catId,
@@ -1413,6 +1447,9 @@ class CatMainDashboard extends GetView<HomeScreenController> {
                           // for the guide to finish so it is never shown under a dim layer.
                           if (LocalData.getIsHomeCoachDone || totalItems > 0)
                           SliverToBoxAdapter(
+                            // Sections above come and go. Without a key the ad
+                            // would be made anew each time.
+                            key: const ValueKey('home_ad'),
                             child: Padding(
                               padding: const EdgeInsets.only(top: 8, bottom: 4),
                               child: CodeLockNativeAd(
@@ -1479,12 +1516,7 @@ class CatMainDashboard extends GetView<HomeScreenController> {
                                   ),
                                   const SizedBox(width: 8),
                                   InkWell(
-                                    onTap: () async {
-                                      detectOnTap();
-                                      await Get.toNamed(AppRoutes.FieldScreen);
-                                      await controller.getCatMainData();
-                                      await controller.getTitleData();
-                                    },
+                                    onTap: onCreateCategory,
                                     borderRadius: BorderRadius.circular(10),
                                     child: Container(
                                       padding: const EdgeInsets.symmetric(
@@ -1568,10 +1600,12 @@ class CatMainDashboard extends GetView<HomeScreenController> {
 
                                     return GestureDetector(
                                       key: index == 0 ? firstCategoryKey : null,
-                                      onTap: () => _openCategory(catMain),
+                                      onTap: () =>
+                                          _openCategory(context, catMain),
                                       onLongPress: () => _confirmDeleteCategory(
                                           context, catMain),
                                       child: HomeGridContainer(
+                                        isLocked: _isLocked(catMain, count),
                                         Label: catMain.catName.toString(),
                                         CountNo: count,
                                         imgId: catMain.imgId,
@@ -1645,8 +1679,10 @@ class CatMainDashboard extends GetView<HomeScreenController> {
                                           key: index == 0
                                               ? firstCategoryKey
                                               : null,
-                                          onTap: () => _openCategory(catMain),
+                                          onTap: () =>
+                                              _openCategory(context, catMain),
                                           child: Home_container(
+                                            isLocked: _isLocked(catMain, count),
                                             Label: catMain.catName.toString(),
                                             CountNo: count,
                                             imgId: catMain.imgId,

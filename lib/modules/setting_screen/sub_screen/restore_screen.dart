@@ -1,3 +1,5 @@
+import 'package:code_lock/premium/module_access.dart';
+import 'package:code_lock/premium/module_gate.dart';
 import 'package:code_lock/custom/image/code_lock_image.dart';
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
@@ -33,6 +35,23 @@ class _RestoreScreenState extends State<RestoreScreen> {
     controller.close();
     super.dispose();
   }
+
+  void _askRestore(String id) => CodeLockAlertDialogbox(
+        context,
+        titletext: allLanguages!.restore,
+        text: allLanguages!.byRestoringDataYou,
+        first: allLanguages!.cancel,
+        second: allLanguages!.restore,
+        NoOnPressed: () {
+          detectOnTap();
+          Get.back();
+        },
+        YesOnPressed: () {
+          detectOnTap();
+          Get.back();
+          controller.restore(id);
+        },
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -284,23 +303,9 @@ class _RestoreScreenState extends State<RestoreScreen> {
                                 child: ElevatedButton.icon(
                                   onPressed: () {
                                     detectOnTap();
-                                    CodeLockAlertDialogbox(
-                                      context,
-                                      titletext: allLanguages!.restore,
-                                      text: allLanguages!.byRestoringDataYou,
-                                      first: allLanguages!.cancel,
-                                      second: allLanguages!.restore,
-                                      NoOnPressed: () {
-                                        detectOnTap();
-                                        Get.back();
-                                      },
-                                      YesOnPressed: () {
-                                        detectOnTap();
-                                        Get.back();
-                                        controller
-                                            .restore(element.id.toString());
-                                      },
-                                    );
+                                    openModule(context, AppModule.restore,
+                                        onAllowed: () => _askRestore(
+                                            element.id.toString()));
                                   },
                                   icon: const Icon(Icons.restore,
                                       color: Colors.white, size: 20),

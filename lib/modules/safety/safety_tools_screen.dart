@@ -9,6 +9,7 @@ import 'package:code_lock/modules/safety/scam_guard.dart';
 import 'package:code_lock/modules/safety/simple_mode.dart';
 import 'package:code_lock/services/backup_test_service.dart';
 import 'package:code_lock/widget/code_lock_banner_ad.dart';
+import 'package:code_lock/widget/code_lock_nav_bar.dart';
 import 'package:code_lock/widget/code_lock_settingbutton.dart';
 import 'package:code_lock/widget/settings_group.dart';
 import 'package:flutter/material.dart';
@@ -54,6 +55,7 @@ class _SafetyToolsScreenState extends State<SafetyToolsScreen> {
   Widget build(BuildContext context) {
     return SettingsScaffold(
       title: 'Safety tools',
+      tab: HomeTab.safety,
       onBack: () {
         detectOnTap();
         Navigator.maybePop(context);

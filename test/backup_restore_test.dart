@@ -6,6 +6,7 @@ import 'package:code_lock/app_database/database_helper/database_helper.dart';
 import 'package:code_lock/backup/backup_lock.dart';
 import 'package:code_lock/backup/backup_zip.dart';
 import 'package:code_lock/backup/extract_zip.dart';
+import 'package:code_lock/backup/restore_check.dart';
 import 'package:code_lock/custom/encryption_helper.dart';
 import 'package:code_lock/services/backup_test_service.dart';
 import 'package:code_lock/services/vault_key_service.dart';
@@ -171,6 +172,76 @@ void main() {
     await file('restore.zip').writeAsBytes(bytes);
     expect(await extractZipFile(), 'Backup restored.');
     expect(await secrets(await vault()), {'1': 'first', '2': 'newest'});
+  });
+
+  /// Makes a backup, restores it, and returns the message.
+  Future<List<int>> backupNow() async {
+    await createZipFile(password: 'my backup');
+    return (await BackupLock.unlock(
+        await file('backup.zip').readAsBytes(), 'my backup'))!;
+  }
+
+  Future<String> restore(List<int> bytes, List<RestoreChange> asked,
+      {bool answer = true}) async {
+    await file('restore.zip').writeAsBytes(bytes);
+    return extractZipFile(confirm: (change) async {
+      asked.add(change);
+      return answer;
+    });
+  }
+
+  test('restoring the same backup from both places changes nothing', () async {
+    EncryptionHelper.useVaultKey(phoneA);
+    await add(await vault(), '1', 'first');
+    await file('app_data/photo.jpg').writeAsString('photo');
+    final fromFile = await backupNow(), fromDrive = await backupNow();
+    await (await vault()).update(Tables.titles, {'OPENED_COUNT': '5'});
+    final asked = <RestoreChange>[];
+    for (final bytes in [fromFile, fromDrive, fromFile]) {
+      expect(await restore(bytes, asked), contains('Nothing was changed'));
+    }
+    expect(asked, isEmpty);
+    expect(await secrets(await vault()), {'1': 'first'});
+    expect(await (await vault()).query(Tables.titles), hasLength(1));
+
+    // A photo that the vault lost still comes back.
+    await file('app_data/photo.jpg').delete();
+    expect(await restore(fromFile, asked), 'Backup restored.');
+    expect(asked.single.losesSomething, isFalse);
+    expect(file('app_data/photo.jpg').readAsStringSync(), 'photo');
+  });
+
+  test('an older backup asks before it deletes or changes records', () async {
+    EncryptionHelper.useVaultKey(phoneA);
+    await add(await vault(), '1', 'first');
+    await add(await vault(), '2', 'second');
+    final older = await backupNow();
+    await (await vault()).update(
+        Tables.descriptions, {'VALUE': EncryptionHelper.encryptText('edited')},
+        where: 'TITLE_ID = ?', whereArgs: ['2']);
+    await add(await vault(), '3', 'new');
+    await (await vault()).insert(Tables.catMain, {
+      'CAT_ID': 'own', 'CAT_IMG': 'i', 'CAT_NAME': 'Own', 'OPENED_COUNT': '0',
+    });
+    final newer = await backupNow();
+    const everything = {'1': 'first', '2': 'edited', '3': 'new'};
+
+    final asked = <RestoreChange>[];
+    await expectLater(restore(older, asked, answer: false),
+        throwsA(isA<RestoreCancelled>()));
+    expect(asked.single.removedRecords, 1);
+    expect(asked.single.changedRecords, 1);
+    expect(asked.single.removedCategories, 1);
+    expect(await secrets(await vault()), everything);
+    expect(Directory('${folder.path}/restore_new').existsSync(), isFalse);
+
+    // The other way round, the newer one brings everything back.
+    expect(await restore(older, asked), 'Backup restored.');
+    expect(await secrets(await vault()), {'1': 'first', '2': 'second'});
+    asked.clear();
+    expect(await restore(newer, asked), 'Backup restored.');
+    expect(asked.single.removedRecords, 0);
+    expect(await secrets(await vault()), everything);
   });
 
   test('a cut write-ahead log is reported', () async {

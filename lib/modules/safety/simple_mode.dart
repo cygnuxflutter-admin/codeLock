@@ -84,6 +84,7 @@ class _SimpleModeSetupScreenState extends State<SimpleModeSetupScreen> {
     return SettingsScaffold(
       title: 'Simple mode',
       onBack: safetyBack,
+      bottomBar: const SafetyBanner('simple_mode_setup_screen'),
       children: [
         const SafetyHeading(
           'Easier for parents and grandparents',

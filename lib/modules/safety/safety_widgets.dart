@@ -1,6 +1,8 @@
 import 'package:code_lock/custom/colors/code_lock_color.dart';
 import 'package:code_lock/custom/detectTimer.dart';
 import 'package:code_lock/widget/field_look.dart';
+import 'package:code_lock/widget/code_lock_banner_ad.dart';
+import 'package:code_lock/widget/code_lock_native_ad.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -361,4 +363,34 @@ class NameNotEncryptedNote extends StatelessWidget {
       style: TextStyle(fontSize: 12.5, color: CodeLockColor.infoText),
     );
   }
+}
+
+/// The ad of a safety screen with little room, below the scrolling part.
+class SafetyBanner extends StatelessWidget {
+  const SafetyBanner(this.screenName, {Key? key}) : super(key: key);
+
+  /// The name the admin panel uses.
+  final String screenName;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+        top: false,
+        child: CodeLockBannerAd(screenName: screenName),
+      );
+}
+
+/// The ad of a safety screen with room for one. Clear of the buttons, so a tap
+/// meant for one cannot land on the ad.
+class SafetyNativeAd extends StatelessWidget {
+  const SafetyNativeAd(this.screenName, {Key? key}) : super(key: key);
+
+  /// The name the admin panel uses.
+  final String screenName;
+
+  @override
+  Widget build(BuildContext context) => CodeLockNativeAd(
+        screenName: screenName,
+        layoutType: NativeLayout.compact,
+        margin: const EdgeInsets.only(top: 28, bottom: 8),
+      );
 }
