@@ -7,7 +7,7 @@ import 'package:code_lock/app/modules/passcode/master_password_screen.dart';
 import 'package:code_lock/app/data/services/storage/shared_pref.dart';
 import 'package:code_lock/app/data/services/config/analytics_service.dart';
 import 'package:code_lock/app/data/services/security/biometric_service.dart';
-import 'package:code_lock/app/core/widgets/code_lock_tost.dart';
+import 'package:code_lock/app/core/widgets/code_lock_message.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -90,7 +90,7 @@ class MasterPasswordScreenController extends GetxController {
   }) async {
     if (isLocked.value) {
       if (!isAutoPrompt && context.mounted) {
-        CodeLockToast(
+        showCodeLockToast(
           context,
           text: "App is locked. Try again in $formattedLockoutTime",
         );
@@ -122,35 +122,35 @@ class MasterPasswordScreenController extends GetxController {
           case BiometricAuthStatus.alreadyInProgress:
             break;
           case BiometricAuthStatus.lockedOut:
-            CodeLockToast(
+            showCodeLockToast(
               context,
               text:
                   "Too many biometric attempts. Unlock using your master code.",
             );
             break;
           case BiometricAuthStatus.permanentlyLockedOut:
-            CodeLockToast(
+            showCodeLockToast(
               context,
               text:
                   "Biometrics locked by device. Unlock using your master code.",
             );
             break;
           case BiometricAuthStatus.notEnrolled:
-            CodeLockToast(
+            showCodeLockToast(
               context,
               text:
                   "No biometrics enrolled on this device. Unlock using your master code.",
             );
             break;
           case BiometricAuthStatus.notAvailable:
-            CodeLockToast(
+            showCodeLockToast(
               context,
               text:
                   "Biometrics unavailable on this device. Unlock using your master code.",
             );
             break;
           case BiometricAuthStatus.failed:
-            CodeLockToast(
+            showCodeLockToast(
               context,
               text: "Biometric verification failed. Please try again.",
             );
@@ -224,14 +224,14 @@ class MasterPasswordScreenController extends GetxController {
       isLocked.value = true;
       _startLockoutCountdown();
       if (!context.mounted || !showToast) return;
-      CodeLockToast(
+      showCodeLockToast(
         context,
         text: "Too many failed attempts! App locked for 2 minutes.",
       );
     } else if (showToast) {
       int remaining = maxFailedAttempts - current;
       String attemptWord = remaining == 1 ? "attempt" : "attempts";
-      CodeLockToast(
+      showCodeLockToast(
         context,
         text: "Incorrect code. $remaining $attemptWord remaining.",
       );
@@ -261,7 +261,7 @@ class MasterPasswordScreenController extends GetxController {
     await refreshLockout();
     if (!context.mounted) return;
     if (isLocked.value) {
-      CodeLockToast(
+      showCodeLockToast(
         context,
         text: "App is locked. Try again in $formattedLockoutTime",
       );
@@ -269,7 +269,7 @@ class MasterPasswordScreenController extends GetxController {
     }
 
     if (password.text.isEmpty) {
-      CodeLockToast(context, text: allLanguages!.entersomething);
+      showCodeLockToast(context, text: allLanguages!.entersomething);
     } else if (password.text == LocalData.getPasswordData) {
       await _completeUnlock();
     } else {
@@ -284,7 +284,7 @@ class MasterPasswordScreenController extends GetxController {
     }
 
     if (CodeLockString.pas3.isEmpty) {
-      CodeLockToast(
+      showCodeLockToast(
         context,
         text: allLanguages?.entersomething ?? 'Please enter passcode',
       );

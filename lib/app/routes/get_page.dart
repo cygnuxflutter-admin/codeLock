@@ -16,10 +16,8 @@ import 'package:code_lock/app/modules/record_detail/description_screen.dart';
 import 'package:code_lock/app/modules/record_detail/description_screen_binding.dart';
 import 'package:code_lock/app/modules/disclaimer/disclaimer_screen.dart';
 import 'package:code_lock/app/modules/disclaimer/disclaimer_screen_binding.dart';
-import 'package:code_lock/app/modules/add_field/field_screen.dart';
-import 'package:code_lock/app/modules/add_field/field_screen_binding.dart';
-import 'package:code_lock/app/modules/edit_field/edit_field_screen.dart';
-import 'package:code_lock/app/modules/edit_field/edit_field_screen_binding.dart';
+import 'package:code_lock/app/modules/category/field_screen.dart';
+import 'package:code_lock/app/modules/category/edit_field_screen.dart';
 import 'package:code_lock/app/modules/change_passcode/change_codelock.dart';
 import 'package:code_lock/app/modules/change_passcode/change_codelock_binding.dart';
 import 'package:code_lock/app/modules/language/language_screen.dart';
@@ -117,7 +115,6 @@ List<GetPage> getpages = [
   GetPage(
     name: AppRoutes.FieldScreen,
     page: () => const FieldScreen(),
-    binding: FieldScreenBiding(),
   ),
   GetPage(
     name: AppRoutes.InformationScreen,
@@ -149,6 +146,5 @@ List<GetPage> getpages = [
   GetPage(
     name: AppRoutes.EditFieldScreen,
     page: () => const EditFieldScreen(),
-    binding: EditFieldScreenBiding(),
   ),
 ];

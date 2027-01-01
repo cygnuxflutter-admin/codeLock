@@ -1,3 +1,5 @@
+import 'package:code_lock/app/core/widgets/code_lock_message.dart';
+import 'package:code_lock/app/core/widgets/code_lock_button.dart';
 import 'package:code_lock/app/core/values/code_lock_color.dart';
 import 'package:code_lock/app/core/utils/detect_timer.dart';
 import 'package:code_lock/app/core/widgets/field_look.dart';
@@ -15,10 +17,7 @@ void safetyBack() {
 void showSafetyMessage(BuildContext context, String message) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(
-      behavior: SnackBarBehavior.floating,
-      content: Text(message),
-    ));
+    ..showSnackBar(snackBar(context: context, msg: message));
 }
 
 /// Opens the dialer or browser. The dialer only shows the number: the user
@@ -111,6 +110,7 @@ class SafetyNote extends StatelessWidget {
   }
 }
 
+/// A [CodeLockButton] with the space the safety pages keep above it.
 class SafetyButton extends StatelessWidget {
   const SafetyButton(
     this.label, {
@@ -127,39 +127,10 @@ class SafetyButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shape =
-        RoundedRectangleBorder(borderRadius: BorderRadius.circular(16));
-    final child = Text(
-      label,
-      textAlign: TextAlign.center,
-      style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700),
-    );
     return Padding(
       padding: const EdgeInsets.only(top: 12),
-      child: SizedBox(
-        width: double.infinity,
-        child: isPrimary
-            ? FilledButton(
-                onPressed: onPressed,
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size(0, FieldLook.buttonHeight),
-                  backgroundColor: color ?? CodeLockColor.accentGradientEnd,
-                  foregroundColor: Colors.white,
-                  shape: shape,
-                ),
-                child: child,
-              )
-            : OutlinedButton(
-                onPressed: onPressed,
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(0, FieldLook.buttonHeight),
-                  foregroundColor: color ?? CodeLockColor.white,
-                  side: BorderSide(color: CodeLockColor.glassBorder),
-                  shape: shape,
-                ),
-                child: child,
-              ),
-      ),
+      child: CodeLockButton(label,
+          onPressed: onPressed, isPrimary: isPrimary, color: color),
     );
   }
 }

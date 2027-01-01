@@ -1,11 +1,9 @@
 import 'package:code_lock/app/core/widgets/code_lock_banner_ad.dart';
 import 'package:code_lock/app/core/widgets/assistant_button.dart';
-import 'package:code_lock/app/data/database/app_database.dart';
 import 'package:code_lock/app/core/utils/extension.dart';
 import 'package:code_lock/app/data/services/storage/shared_pref.dart';
 import 'package:code_lock/app/modules/home/home_screen_controller.dart'
     hide Status;
-import 'package:code_lock/app/data/database/database_helper.dart';
 import 'package:code_lock/app/routes/app_routes.dart';
 import 'package:code_lock/app/core/utils/detect_timer.dart';
 import 'package:code_lock/app/core/values/code_lock_string.dart';
@@ -17,10 +15,9 @@ import 'package:code_lock/app/data/services/config/remote_config_service.dart';
 import 'package:code_lock/app/core/widgets/code_lock_native_ad.dart';
 import 'package:code_lock/app/core/widgets/code_lock_container.dart';
 import 'package:code_lock/app/modules/record_list/widgets/code_lock_infocell.dart';
-import 'package:code_lock/app/core/widgets/code_lock_toast.dart';
+import 'package:code_lock/app/core/widgets/code_lock_message.dart';
 import 'package:code_lock/app/core/widgets/natural_break_scope.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import 'package:code_lock/app/core/widgets/code_lock_empty_state.dart';
 import 'package:code_lock/app/core/widgets/code_lock_alertdialogbox.dart';
@@ -39,7 +36,6 @@ class _InformationScreenState extends State<InformationScreen>
     with RefreshesAfterAssistant {
   final InformationScreenController controller =
       Get.find<InformationScreenController>();
-  final AppDataBase _appDataBase = AppDataBase();
   late final Map<String, dynamic> args;
 
   final TextEditingController _searchController = TextEditingController();
@@ -93,14 +89,8 @@ class _InformationScreenState extends State<InformationScreen>
         Get.back();
         String? catIdToDelete = data.titleId;
         if (catIdToDelete != null) {
-          await _appDataBase.deleteTitleDatabase(catIdToDelete, Tables.titles);
-          await _appDataBase.deleteTitleDatabase(
-              catIdToDelete, Tables.descriptions);
-          if (Get.isRegistered<HomeScreenController>()) {
-            Get.find<HomeScreenController>().getCatMainData();
-            Get.find<HomeScreenController>().getTitleData();
-          }
-          controller.getTitleData(catId: args['catId']?.toString());
+          await controller.deleteRecord(catIdToDelete);
+          if (!context.mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
             snackBar(
               context: context,
@@ -281,9 +271,11 @@ class _InformationScreenState extends State<InformationScreen>
                             child: Center(
                               child: SingleChildScrollView(
                                 physics: const BouncingScrollPhysics(),
-                                padding: const EdgeInsets.symmetric(vertical: 24),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 24),
                                 child: ConstrainedBox(
-                                  constraints: const BoxConstraints(maxWidth: 520),
+                                  constraints:
+                                      const BoxConstraints(maxWidth: 520),
                                   child: CodeLockEmptyState(
                                     categoryName: catName,
                                     imgId: imgId,
@@ -293,7 +285,8 @@ class _InformationScreenState extends State<InformationScreen>
                                     secondaryLabel: "Customize Category Fields",
                                     onSecondaryTap: () async {
                                       detectOnTap();
-                                      await Get.toNamed(AppRoutes.EditFieldScreen,
+                                      await Get.toNamed(
+                                          AppRoutes.EditFieldScreen,
                                           arguments: {'catId': args['catId']});
                                       controller.getTitleData(
                                           catId: args['catId']?.toString());
@@ -545,24 +538,8 @@ class _InformationScreenState extends State<InformationScreen>
                                                   onTap: () async {
                                                     detectOnTap();
 
-                                                    final updateCount =
-                                                        TitleModel(
-                                                      catId: data.catId,
-                                                      titleId: data.titleId,
-                                                      titleName: data.titleName,
-                                                      openedCount: (int.parse(
-                                                                  data.openedCount ??
-                                                                      '0') +
-                                                              1)
-                                                          .toString(),
-                                                    );
-
-                                                    _appDataBase
-                                                        .updateTitleCount(
-                                                            updateCount.toMap(),
-                                                            Tables.titles,
-                                                            data.titleId
-                                                                .toString());
+                                                    controller
+                                                        .countOpened(data);
 
                                                     await Get.toNamed(
                                                       AppRoutes

@@ -17,7 +17,7 @@ import 'package:code_lock/app/modules/language/language_screen_controller.dart';
 import 'package:code_lock/app/modules/settings/backup_settings_screen.dart';
 import 'package:code_lock/app/core/widgets/code_lock_native_ad.dart';
 import 'package:code_lock/app/core/widgets/password_generator_dialog.dart';
-import 'package:code_lock/app/core/widgets/code_lock_tost.dart';
+import 'package:code_lock/app/core/widgets/code_lock_message.dart';
 import 'package:code_lock/app/core/widgets/setting_focus.dart';
 import 'package:code_lock/app/core/widgets/settings_group.dart';
 import 'package:code_lock/app/modules/safety/safety_widgets.dart';
@@ -47,7 +47,7 @@ class _SettingscreenState extends State<Settingscreen>
   Future<void> _openAutofillSettings() async {
     detectOnTap();
     if (await controller.openAutofillSettings() || !mounted) return;
-    CodeLockToast(
+    showCodeLockToast(
       context,
       text: "Autofill requires Android 8.0+ or device support",
     );
@@ -83,7 +83,7 @@ class _SettingscreenState extends State<Settingscreen>
   Future<void> _toggleBiometricUnlock(bool enable) async {
     final message =
         await controller.setBiometricUnlock(enable, isStillOpen: () => mounted);
-    if (message != null && mounted) CodeLockToast(context, text: message);
+    if (message != null && mounted) showCodeLockToast(context, text: message);
   }
 
   Future<void> _runSecurityAudit() async {

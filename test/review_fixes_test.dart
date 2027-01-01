@@ -1,3 +1,4 @@
+import 'package:code_lock/app/core/widgets/code_lock_button.dart';
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -373,7 +374,7 @@ void main() {
     db.wait = Completer();
     await tester.tap(find.text('Save'));
     await tester.pump();
-    await tester.tap(find.text('Save'));
+    await tester.tap(find.byType(CodeLockButton));
     await tester.pump();
     db.wait!.complete();
     await tester.pumpAndSettle();

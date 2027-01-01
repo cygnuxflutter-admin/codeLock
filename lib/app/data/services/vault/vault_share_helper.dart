@@ -2,7 +2,7 @@ import 'package:code_lock/app/data/services/security/encryption_helper.dart';
 import 'package:code_lock/app/core/utils/field_validation_helper.dart';
 import 'package:code_lock/app/data/models/get_description.dart';
 import 'package:code_lock/app/data/services/security/clipboard_service.dart';
-import 'package:code_lock/app/core/widgets/code_lock_toast.dart';
+import 'package:code_lock/app/core/widgets/code_lock_message.dart';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 

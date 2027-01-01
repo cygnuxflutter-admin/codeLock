@@ -1,8 +1,8 @@
 import 'package:code_lock/app/data/database/app_database.dart';
 import 'package:code_lock/app/data/database/database_helper.dart';
 import 'package:code_lock/app/core/utils/timer_method.dart';
-import 'package:code_lock/app/modules/add_field/field_screen.dart';
-import 'package:code_lock/app/modules/add_field/field_screen_controller.dart';
+import 'package:code_lock/app/modules/category/field_screen.dart';
+import 'package:code_lock/app/modules/category/field_screen_controller.dart';
 import 'package:code_lock/app/modules/home/home_screen.dart';
 import 'package:code_lock/app/modules/home/home_screen_controller.dart';
 import 'package:code_lock/app/modules/record_list/information_screen.dart';

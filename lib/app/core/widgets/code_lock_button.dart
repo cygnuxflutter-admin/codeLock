@@ -2,73 +2,70 @@ import 'package:code_lock/app/core/values/code_lock_color.dart';
 import 'package:code_lock/app/core/widgets/field_look.dart';
 import 'package:flutter/material.dart';
 
+/// The wide button for the main action of a page, and the outlined one next to
+/// it. Short choices inside a dialog or a line of text use a [TextButton].
 class CodeLockButton extends StatelessWidget {
-  const CodeLockButton({
+  const CodeLockButton(
+    this.label, {
     Key? key,
-    this.size,
-    this.color = Colors.white,
-    required this.buttonText,
-    this.fontWeight = FontWeight.w700,
     required this.onPressed,
-    this.buttonColor,
-    this.icon,
+    this.isPrimary = true,
+    this.isBusy = false,
+    this.color,
   }) : super(key: key);
 
-  final Size? size;
+  final String label;
+
+  /// Null turns the button off.
+  final VoidCallback? onPressed;
+  final bool isPrimary;
+
+  /// Shows a spinner and takes no taps, so nothing is saved twice.
+  final bool isBusy;
   final Color? color;
-  final Color? buttonColor;
-  final String buttonText;
-  final FontWeight? fontWeight;
-  final VoidCallback onPressed;
-  final Widget? icon;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: size?.width,
-      height: size?.height ?? FieldLook.buttonHeight,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        gradient: buttonColor != null
-            ? null
-            : LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-                colors: [
-                  CodeLockColor.accentGradientStart,
-                  CodeLockColor.accentGradientEnd,
-                ],
+    final fill = color ?? CodeLockColor.accentGradientEnd;
+    final shape =
+        RoundedRectangleBorder(borderRadius: BorderRadius.circular(16));
+    const size = Size(0, FieldLook.buttonHeight);
+    final child = isBusy
+        ? const SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(
+                strokeWidth: 2.5, color: Colors.white),
+          )
+        : Text(
+            label,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700),
+          );
+    return SizedBox(
+      width: double.infinity,
+      child: isPrimary
+          ? FilledButton(
+              onPressed: isBusy ? null : onPressed,
+              style: FilledButton.styleFrom(
+                minimumSize: size,
+                backgroundColor: fill,
+                foregroundColor: Colors.white,
+                disabledBackgroundColor: isBusy ? fill : null,
+                shape: shape,
               ),
-        color: buttonColor,
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: onPressed,
-          child: Center(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (icon != null) ...[
-                  icon!,
-                  const SizedBox(width: 8),
-                ],
-                Text(
-                  buttonText,
-                  style: TextStyle(
-                    color: color,
-                    fontWeight: fontWeight,
-                    fontSize: 16,
-                    letterSpacing: 0.1,
-                  ),
-                ),
-              ],
+              child: child,
+            )
+          : OutlinedButton(
+              onPressed: isBusy ? null : onPressed,
+              style: OutlinedButton.styleFrom(
+                minimumSize: size,
+                foregroundColor: color ?? CodeLockColor.white,
+                side: BorderSide(color: CodeLockColor.glassBorder),
+                shape: shape,
+              ),
+              child: child,
             ),
-          ),
-        ),
-      ),
     );
   }
 }

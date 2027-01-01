@@ -4,7 +4,7 @@ import 'package:code_lock/app/data/services/storage/shared_pref.dart';
 import 'package:code_lock/app/data/services/config/analytics_service.dart';
 import 'package:code_lock/app/data/services/security/biometric_service.dart';
 import 'package:code_lock/app/core/theme/theme_controller.dart';
-import 'package:code_lock/app/core/widgets/code_lock_tost.dart';
+import 'package:code_lock/app/core/widgets/code_lock_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -76,7 +76,7 @@ class _BiometricSuggestionSheetState extends State<BiometricSuggestionSheet> {
         widget.onEnabled?.call();
         Navigator.of(context).pop(true);
         if (widget.hostContext.mounted) {
-          CodeLockToast(
+          showCodeLockToast(
             widget.hostContext,
             text: '${widget.availability.unlockName} enabled successfully',
           );
@@ -86,7 +86,7 @@ class _BiometricSuggestionSheetState extends State<BiometricSuggestionSheet> {
 
       final message = BiometricService.errorMessageFor(result.status);
       if (message != null && mounted) {
-        CodeLockToast(context, text: message);
+        showCodeLockToast(context, text: message);
       }
     } finally {
       if (mounted) {
@@ -482,7 +482,7 @@ class _BiometricReminderBannerState extends State<BiometricReminderBanner> {
 
       if (result.isSuccess) {
         widget.onEnabled();
-        CodeLockToast(
+        showCodeLockToast(
           context,
           text: '${widget.availability.unlockName} enabled successfully',
         );
@@ -491,7 +491,7 @@ class _BiometricReminderBannerState extends State<BiometricReminderBanner> {
 
       final message = BiometricService.errorMessageFor(result.status);
       if (message != null) {
-        CodeLockToast(context, text: message);
+        showCodeLockToast(context, text: message);
       }
     } finally {
       if (mounted) {

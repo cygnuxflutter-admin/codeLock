@@ -646,6 +646,16 @@ void main() {
       store.pricesNow = {PremiumPlan.lifetime: '₹999.00'};
       await tap(tester, 'Not available now. Try again');
       expect(find.text('Get Lifetime for ₹999.00'), findsOneWidget);
+      // The letters tests are drawn with are twice as wide as real ones, so the
+      // message would be taller than the phone.
+      await tester.runAsync(() async {
+        final font = File('${Platform.environment['FLUTTER_ROOT']}'
+            '/bin/cache/artifacts/material_fonts/Roboto-Regular.ttf');
+        final bytes = await font.readAsBytes();
+        await (FontLoader('Roboto')
+              ..addFont(Future.value(ByteData.view(bytes.buffer))))
+            .load();
+      });
       await tap(tester, const Key('premium_restore'));
       expect(find.textContaining('No purchase was found'), findsOneWidget);
     });

@@ -1,3 +1,6 @@
+import 'package:code_lock/app/data/services/vault/opening_count.dart';
+import 'package:code_lock/app/modules/home/home_screen_controller.dart'
+    hide Status;
 import 'package:code_lock/app/data/database/app_database.dart';
 import 'package:code_lock/app/data/database/database_helper.dart';
 import 'package:code_lock/app/data/models/get_titles.dart';
@@ -51,13 +54,27 @@ class InformationScreenController extends GetxController {
     }).catchError((error, stackTrace) {
       if (_retryCount < 2) {
         _retryCount++;
-        Future.delayed(const Duration(milliseconds: 300), () => getTitleData(catId: catId));
+        Future.delayed(const Duration(milliseconds: 300),
+            () => getTitleData(catId: catId));
       } else {
         print("Error in Information getTitleData: $error");
         _changeStatus(Status.error);
         _retryCount = 0;
       }
     });
+  }
+
+  void countOpened(TitleModel record) =>
+      OpeningCount.record(_appDataBase, record);
+
+  /// Deletes a record with its values.
+  Future<void> deleteRecord(String titleId) async {
+    await _appDataBase.deleteTitleDatabase(titleId, Tables.titles);
+    await _appDataBase.deleteTitleDatabase(titleId, Tables.descriptions);
+    if (Get.isRegistered<HomeScreenController>()) {
+      Get.find<HomeScreenController>().reload();
+    }
+    getTitleData(catId: catIdData);
   }
 
   List<TitleModel> getTitleDataContain() {

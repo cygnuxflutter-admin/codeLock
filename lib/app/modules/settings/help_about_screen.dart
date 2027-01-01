@@ -10,7 +10,7 @@ import 'package:code_lock/app/data/services/config/update_service.dart';
 import 'package:code_lock/app/core/widgets/code_lock_banner_ad.dart';
 import 'package:code_lock/app/core/widgets/code_lock_force_update_dialog.dart';
 import 'package:code_lock/app/core/widgets/code_lock_settingbutton.dart';
-import 'package:code_lock/app/core/widgets/code_lock_tost.dart';
+import 'package:code_lock/app/core/widgets/code_lock_message.dart';
 import 'package:code_lock/app/core/widgets/first_time_guide.dart';
 import 'package:code_lock/app/core/widgets/settings_group.dart';
 import 'package:flutter/material.dart';
@@ -58,7 +58,7 @@ class _HelpAboutScreenState extends State<HelpAboutScreen> {
     if (details.hasUpdate) {
       await CodeLockForceUpdateDialog.show(context, details: details);
     } else {
-      CodeLockToast(context, text: "App is up to date (v$_appVersion)");
+      showCodeLockToast(context, text: "App is up to date (v$_appVersion)");
     }
   }
 

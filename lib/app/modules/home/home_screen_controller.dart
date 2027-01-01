@@ -1,3 +1,4 @@
+import 'package:code_lock/app/data/services/vault/opening_count.dart';
 import 'dart:async';
 import 'dart:io';
 import 'package:code_lock/app/data/database/app_database.dart';
@@ -89,6 +90,31 @@ class HomeScreenController extends GetxController {
     } catch (_) {}
   }
 
+  Future<void> reload() async {
+    await getCatMainData();
+    await getTitleData();
+  }
+
+  /// The starred records.
+  List<TitleModel> get favorites =>
+      titles.where((t) => LocalData.isTitleFavorite(t.titleId)).toList();
+
+  void countOpened(CatMainModel category) =>
+      OpeningCount.category(_appDataBase, category);
+
+  void countRecordOpened(TitleModel record) =>
+      OpeningCount.record(_appDataBase, record);
+
+  /// Deletes a category with its fields and records.
+  Future<void> deleteCategory(String catId) async {
+    for (final table in const [
+      Tables.catMain, Tables.subCat, Tables.titles, Tables.descriptions, //
+    ]) {
+      await _appDataBase.deleteDatabase(catId, table);
+    }
+    await reload();
+  }
+
   int _retryCatCount = 0;
   Future<void> getCatMainData() async {
     await _appDataBase.query(Tables.catMain).then((value) {
@@ -178,7 +204,8 @@ class HomeScreenController extends GetxController {
     if (normalized.isEmpty) return const [];
     final matches = titles.where((t) {
       final titleMatch = (t.titleName ?? '').toLowerCase().contains(normalized);
-      final catMatch = categoryNameFor(t.catId).toLowerCase().contains(normalized);
+      final catMatch =
+          categoryNameFor(t.catId).toLowerCase().contains(normalized);
       return titleMatch || catMatch;
     }).toList();
     matches.sort((a, b) {

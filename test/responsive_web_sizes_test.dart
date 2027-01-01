@@ -2,7 +2,7 @@ import 'package:code_lock/app/data/database/app_database.dart';
 import 'package:code_lock/app/data/database/database_helper.dart';
 import 'package:code_lock/app/core/utils/extension.dart';
 import 'package:code_lock/app/core/utils/timer_method.dart';
-import 'package:code_lock/app/modules/add_field/field_screen.dart';
+import 'package:code_lock/app/modules/category/field_screen.dart';
 import 'package:code_lock/app/modules/change_passcode/change_codelock.dart';
 import 'package:code_lock/app/modules/change_passcode/change_codelock_controller.dart';
 import 'package:code_lock/app/modules/record_detail/description_screen.dart';

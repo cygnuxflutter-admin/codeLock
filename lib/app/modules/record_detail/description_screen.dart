@@ -1,3 +1,4 @@
+import 'package:code_lock/app/core/widgets/code_lock_button.dart';
 import 'package:code_lock/app/core/values/code_lock_color.dart';
 import 'package:code_lock/app/core/utils/detect_timer.dart';
 import 'package:code_lock/app/core/utils/field_validation_helper.dart';
@@ -14,9 +15,8 @@ import 'package:code_lock/app/modules/record_detail/widgets/code_lock_imageviewe
 import 'package:code_lock/app/core/widgets/code_lock_info_textfield.dart';
 import 'package:code_lock/app/core/widgets/code_lock_passtextfield.dart';
 import 'package:code_lock/app/core/widgets/code_lock_timepicker.dart';
-import 'package:code_lock/app/core/widgets/code_lock_toast.dart';
+import 'package:code_lock/app/core/widgets/code_lock_message.dart';
 import 'package:code_lock/app/core/widgets/code_lock_totp_field.dart';
-import 'package:code_lock/app/core/widgets/field_look.dart';
 import 'package:code_lock/app/modules/safety/simple_mode.dart';
 import 'package:code_lock/app/core/widgets/code_lock_banner_ad.dart';
 import 'package:flutter/material.dart';
@@ -551,48 +551,7 @@ class DescriptionScreen extends GetView<DescriptionScreenController> {
                                               padding:
                                                   const EdgeInsets.symmetric(
                                                       horizontal: 20),
-                                              child: GestureDetector(
-                                                key: const Key(
-                                                    'description_save_edits_button'),
-                                                onTap: () =>
-                                                    _onSaveEdits(context),
-                                                child: Container(
-                                                  width: double.infinity,
-                                                  height: FieldLook.buttonHeight,
-                                                  decoration: BoxDecoration(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            16),
-                                                    color: CodeLockColor
-                                                        .accentGradientEnd,
-                                                  ),
-                                                  child: Center(
-                                                    child: controller
-                                                            .isSaving.value
-                                                        ? const SizedBox(
-                                                            width: 22,
-                                                            height: 22,
-                                                            child:
-                                                                CircularProgressIndicator(
-                                                              strokeWidth: 2.5,
-                                                              color:
-                                                                  Colors.white,
-                                                            ),
-                                                          )
-                                                        : const Text(
-                                                            "Save changes",
-                                                            style: TextStyle(
-                                                              color:
-                                                                  Colors.white,
-                                                              fontSize: 16,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .bold,
-                                                            ),
-                                                          ),
-                                                  ),
-                                                ),
-                                              ),
+                                              child: CodeLockButton('Save changes', key: const Key('description_save_edits_button'), isBusy: controller.isSaving.value, onPressed: () => _onSaveEdits(context)),
                                             ),
                                           const SizedBox(height: 36),
                                         ],

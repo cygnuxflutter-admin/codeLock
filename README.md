@@ -6,10 +6,10 @@ Offline password and document vault, made with Flutter and GetX.
 
 | Part | Folder | Work |
 |---|---|---|
-| Model | `lib/models`, `lib/app_database`, `lib/preferences` | Records, database, saved settings |
-| View | `lib/modules/<feature>/*_screen.dart`, `lib/widget` | Only what the user sees |
+| Model | `lib/app/data/models`, `lib/app/data/database`, `lib/app/data/services/storage` | Records, database, saved settings |
+| View | `lib/app/modules/<feature>/*_screen.dart` and its `widgets`, `lib/app/core/widgets` | Only what the user sees |
 | Controller | `*_controller.dart` next to its screen | Data of the screen and its work |
-| Service | `lib/services`, `lib/backup`, `lib/premium` | Rules and outside systems: ads, Google Drive, Google Play |
+| Service | `lib/app/data/services` | Rules and outside systems: ads, Google Drive, Google Play |
 
 Rules for new code:
 
@@ -17,9 +17,9 @@ Rules for new code:
 - A controller calls `update()` after a change. The screen shows messages and
   opens other screens.
 - A screen that can be open twice uses `OwnsController`
-  (`lib/custom/owns_controller.dart`). Others get their controller from the
-  binding in `lib/get_page.dart`.
-- Every web address is in `lib/app_urls.dart`. For another server, change only
+  (`lib/app/core/utils/owns_controller.dart`). Others get their controller from the
+  binding in `lib/app/routes/get_page.dart`.
+- Every web address is in `lib/app/core/values/app_urls.dart`. For another server, change only
   `liveServer` there.
 
 ## Checks

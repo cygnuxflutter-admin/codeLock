@@ -1,6 +1,7 @@
+import 'package:code_lock/app/core/widgets/code_lock_button.dart';
 import 'package:code_lock/app/data/services/premium/module_access.dart';
 import 'package:code_lock/app/modules/premium/module_gate.dart';
-import 'package:code_lock/app/core/widgets/code_lock_toast.dart';
+import 'package:code_lock/app/core/widgets/code_lock_message.dart';
 import 'package:code_lock/app/modules/home/home_screen_controller.dart'
     hide Status;
 import 'package:code_lock/app/core/utils/detect_timer.dart';
@@ -420,30 +421,7 @@ class Infoaddvalue extends GetView<InfoAddValueScreenController> {
                                   Padding(
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 20),
-                                    child: GestureDetector(
-                                      onTap: () => _save(context),
-                                      child: Obx(() => Opacity(opacity: controller.isSaving.value ? 0.5 : 1, child: Container(
-                                        width: double.infinity,
-                                        height: FieldLook.buttonHeight,
-                                        decoration: BoxDecoration(
-                                          borderRadius:
-                                              BorderRadius.circular(16),
-                                          color:
-                                              CodeLockColor.accentGradientEnd,
-                                        ),
-                                        child: Center(
-                                          child: Text(
-                                            allLanguages?.saveSubValue ??
-                                                'Save',
-                                            style: const TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                        ),
-                                      ))),
-                                    ),
+                                    child: Obx(() => CodeLockButton(allLanguages?.saveSubValue ?? 'Save', isBusy: controller.isSaving.value, onPressed: () => _save(context))),
                                   ),
                                   const SizedBox(height: 36),
                                 ],

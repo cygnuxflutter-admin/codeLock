@@ -1,3 +1,4 @@
+import 'package:code_lock/app/core/widgets/code_lock_button.dart';
 import 'dart:math' as math;
 import 'package:code_lock/app/core/values/code_lock_image.dart';
 import 'package:code_lock/app/core/utils/detect_timer.dart';
@@ -7,7 +8,6 @@ import 'package:code_lock/app/modules/language/language_screen_controller.dart';
 import 'package:code_lock/app/core/values/code_lock_color.dart';
 import 'package:code_lock/app/data/services/storage/shared_pref.dart';
 import 'package:code_lock/app/core/widgets/code_lock_textfield.dart';
-import 'package:code_lock/app/core/widgets/field_look.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:otp_text_field/otp_field.dart';
@@ -20,9 +20,7 @@ class ChangeCodeLockScreen extends GetView<ChangeCodeLockScreenController> {
 
   String? _lengthProblem(String pin) {
     if (pin.isEmpty) return allLanguages!.entersomething;
-    return pin.length < 4
-        ? allLanguages!.passcodelenghthshouldbe4digit
-        : null;
+    return pin.length < 4 ? allLanguages!.passcodelenghthshouldbe4digit : null;
   }
 
   Widget _passcodeField(
@@ -94,8 +92,7 @@ class ChangeCodeLockScreen extends GetView<ChangeCodeLockScreenController> {
                       padding: const EdgeInsets.only(top: 8.0),
                       child: Text(
                         state.errorText!,
-                        style:
-                            const TextStyle(color: Colors.red, fontSize: 12),
+                        style: const TextStyle(color: Colors.red, fontSize: 12),
                       ),
                     ),
                 ],
@@ -299,37 +296,12 @@ class ChangeCodeLockScreen extends GetView<ChangeCodeLockScreenController> {
                                     ),
                                   ),
                                   const SizedBox(height: 40),
-                                  Container(
-                                    width: double.infinity,
-                                    height: FieldLook.buttonHeight,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(18),
-                                      color: CodeLockColor.accentGradientEnd,
-                                    ),
-                                    child: ElevatedButton(
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: Colors.transparent,
-                                        shadowColor: Colors.transparent,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(18),
-                                        ),
-                                      ),
+                                  CodeLockButton('Change Password',
                                       onPressed: () {
-                                        detectOnTap();
-                                        FocusScope.of(context).unfocus();
-                                        controller.password(context);
-                                      },
-                                      child: const Text(
-                                        "Change Password",
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
-                                  )
+                                    detectOnTap();
+                                    FocusScope.of(context).unfocus();
+                                    controller.password(context);
+                                  })
                                 ],
                               ),
                             )
@@ -387,37 +359,12 @@ class ChangeCodeLockScreen extends GetView<ChangeCodeLockScreenController> {
                                             : 'Hide passcodes'),
                                       )),
                                   const SizedBox(height: 24),
-                                  Container(
-                                    width: double.infinity,
-                                    height: FieldLook.buttonHeight,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(18),
-                                      color: CodeLockColor.accentGradientEnd,
-                                    ),
-                                    child: ElevatedButton(
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: Colors.transparent,
-                                        shadowColor: Colors.transparent,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(18),
-                                        ),
-                                      ),
+                                  CodeLockButton('Change Passcode',
                                       onPressed: () {
-                                        detectOnTap();
-                                        FocusScope.of(context).unfocus();
-                                        controller.newPasswordToast(context);
-                                      },
-                                      child: const Text(
-                                        "Change Passcode",
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
-                                  )
+                                    detectOnTap();
+                                    FocusScope.of(context).unfocus();
+                                    controller.newPasswordToast(context);
+                                  })
                                 ],
                               ),
                             )

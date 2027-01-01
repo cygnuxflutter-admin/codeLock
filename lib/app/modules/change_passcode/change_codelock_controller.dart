@@ -2,7 +2,7 @@ import 'package:code_lock/app/core/values/code_lock_string.dart';
 import 'package:code_lock/app/modules/language/language_screen_controller.dart';
 import 'package:code_lock/app/modules/passcode/master_password_screen.dart';
 import 'package:code_lock/app/data/services/storage/shared_pref.dart';
-import 'package:code_lock/app/core/widgets/code_lock_tost.dart';
+import 'package:code_lock/app/core/widgets/code_lock_message.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 
@@ -66,7 +66,7 @@ class ChangeCodeLockScreenController extends GetxController {
       if (left == 0) {
         await MasterPassword.ask();
       } else if (context.mounted) {
-        CodeLockToast(context,
+        showCodeLockToast(context,
             text: '${allLanguages!.oldpwdiswrong}. '
                 '$left ${left == 1 ? 'try' : 'tries'} left.');
       }
@@ -75,7 +75,7 @@ class ChangeCodeLockScreenController extends GetxController {
     await LocalData.clearLockout();
     await LocalData.setPasswordData(updated);
     if (!context.mounted) return;
-    CodeLockToast(context, text: "Passcode changed successfully");
+    showCodeLockToast(context, text: "Passcode changed successfully");
     Get.back();
   }
 }
