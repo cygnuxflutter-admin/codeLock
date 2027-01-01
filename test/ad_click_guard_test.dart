@@ -1,10 +1,10 @@
 import 'dart:convert';
 
-import 'package:code_lock/preferences/shared_pref.dart';
-import 'package:code_lock/services/ad_click_guard.dart';
-import 'package:code_lock/services/ad_consent_service.dart';
-import 'package:code_lock/services/analytics_service.dart';
-import 'package:code_lock/services/remote_config_service.dart';
+import 'package:code_lock/app/data/services/storage/shared_pref.dart';
+import 'package:code_lock/app/data/services/ads/ad_click_guard.dart';
+import 'package:code_lock/app/data/services/ads/ad_consent_service.dart';
+import 'package:code_lock/app/data/services/config/analytics_service.dart';
+import 'package:code_lock/app/data/services/config/remote_config_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

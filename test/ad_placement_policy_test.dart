@@ -1,14 +1,14 @@
 import 'dart:convert';
 
-import 'package:code_lock/preferences/shared_pref.dart';
-import 'package:code_lock/services/ad_consent_service.dart';
-import 'package:code_lock/services/ad_placement_policy.dart';
-import 'package:code_lock/services/ad_service.dart';
-import 'package:code_lock/services/ad_unit_validator.dart';
-import 'package:code_lock/services/app_open_manager.dart';
-import 'package:code_lock/services/interstitial_ad_manager.dart';
-import 'package:code_lock/services/remote_config_service.dart';
-import 'package:code_lock/widget/natural_break_scope.dart';
+import 'package:code_lock/app/data/services/storage/shared_pref.dart';
+import 'package:code_lock/app/data/services/ads/ad_consent_service.dart';
+import 'package:code_lock/app/data/services/ads/ad_placement_policy.dart';
+import 'package:code_lock/app/data/services/ads/ad_service.dart';
+import 'package:code_lock/app/data/services/ads/ad_unit_validator.dart';
+import 'package:code_lock/app/data/services/ads/app_open_manager.dart';
+import 'package:code_lock/app/data/services/ads/interstitial_ad_manager.dart';
+import 'package:code_lock/app/data/services/config/remote_config_service.dart';
+import 'package:code_lock/app/core/widgets/natural_break_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';

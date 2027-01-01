@@ -1,6 +1,6 @@
-import 'package:code_lock/app_routes.dart';
-import 'package:code_lock/preferences/shared_pref.dart';
-import 'package:code_lock/services/analytics_service.dart';
+import 'package:code_lock/app/routes/app_routes.dart';
+import 'package:code_lock/app/data/services/storage/shared_pref.dart';
+import 'package:code_lock/app/data/services/config/analytics_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

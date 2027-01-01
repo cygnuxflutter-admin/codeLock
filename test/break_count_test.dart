@@ -1,15 +1,15 @@
 import 'dart:convert';
 
-import 'package:code_lock/app_routes.dart';
-import 'package:code_lock/preferences/shared_pref.dart';
-import 'package:code_lock/premium/premium_screen.dart';
-import 'package:code_lock/custom/timer_method.dart';
-import 'package:code_lock/services/ad_consent_service.dart';
-import 'package:code_lock/services/analytics_service.dart';
-import 'package:code_lock/services/break_observer.dart';
-import 'package:code_lock/services/interstitial_ad_manager.dart';
-import 'package:code_lock/services/remote_config_service.dart';
-import 'package:code_lock/widget/code_lock_nav_bar.dart';
+import 'package:code_lock/app/routes/app_routes.dart';
+import 'package:code_lock/app/data/services/storage/shared_pref.dart';
+import 'package:code_lock/app/modules/premium/premium_screen.dart';
+import 'package:code_lock/app/core/utils/timer_method.dart';
+import 'package:code_lock/app/data/services/ads/ad_consent_service.dart';
+import 'package:code_lock/app/data/services/config/analytics_service.dart';
+import 'package:code_lock/app/data/services/ads/break_observer.dart';
+import 'package:code_lock/app/data/services/ads/interstitial_ad_manager.dart';
+import 'package:code_lock/app/data/services/config/remote_config_service.dart';
+import 'package:code_lock/app/core/widgets/code_lock_nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

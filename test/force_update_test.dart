@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
-import 'package:code_lock/services/remote_config_service.dart';
-import 'package:code_lock/services/update_service.dart';
-import 'package:code_lock/widget/code_lock_force_update_dialog.dart';
+import 'package:code_lock/app/data/services/config/remote_config_service.dart';
+import 'package:code_lock/app/data/services/config/update_service.dart';
+import 'package:code_lock/app/core/widgets/code_lock_force_update_dialog.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

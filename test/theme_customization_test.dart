@@ -1,9 +1,9 @@
-import 'package:code_lock/custom/colors/code_lock_color.dart';
-import 'package:code_lock/custom/timer_method.dart';
-import 'package:code_lock/modules/theme_screen/theme_screen.dart';
-import 'package:code_lock/preferences/shared_pref.dart';
-import 'package:code_lock/services/theme_controller.dart';
-import 'package:code_lock/widget/code_lock_color_picker_sheet.dart';
+import 'package:code_lock/app/core/values/code_lock_color.dart';
+import 'package:code_lock/app/core/utils/timer_method.dart';
+import 'package:code_lock/app/modules/theme/theme_screen.dart';
+import 'package:code_lock/app/data/services/storage/shared_pref.dart';
+import 'package:code_lock/app/core/theme/theme_controller.dart';
+import 'package:code_lock/app/modules/theme/widgets/code_lock_color_picker_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';

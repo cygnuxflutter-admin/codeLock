@@ -1,8 +1,8 @@
-import 'package:code_lock/models/get_database/get_catmain.dart';
-import 'package:code_lock/models/get_database/get_subcat.dart';
-import 'package:code_lock/services/record_drafter.dart';
-import 'package:code_lock/services/record_reader.dart';
-import 'package:code_lock/services/secret_words.dart';
+import 'package:code_lock/app/data/models/get_catmain.dart';
+import 'package:code_lock/app/data/models/get_subcat.dart';
+import 'package:code_lock/app/data/services/assistant/record_drafter.dart';
+import 'package:code_lock/app/data/services/assistant/record_reader.dart';
+import 'package:code_lock/app/data/services/assistant/secret_words.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // All names and numbers here are invented or are public test numbers.

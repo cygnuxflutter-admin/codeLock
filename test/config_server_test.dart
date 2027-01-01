@@ -1,11 +1,11 @@
 import 'dart:convert';
 
-import 'package:code_lock/preferences/shared_pref.dart';
-import 'package:code_lock/services/ad_consent_service.dart';
-import 'package:code_lock/services/ad_unit_validator.dart';
-import 'package:code_lock/services/app_open_manager.dart';
-import 'package:code_lock/services/config_server.dart';
-import 'package:code_lock/services/remote_config_service.dart';
+import 'package:code_lock/app/data/services/storage/shared_pref.dart';
+import 'package:code_lock/app/data/services/ads/ad_consent_service.dart';
+import 'package:code_lock/app/data/services/ads/ad_unit_validator.dart';
+import 'package:code_lock/app/data/services/ads/app_open_manager.dart';
+import 'package:code_lock/app/data/services/config/config_server.dart';
+import 'package:code_lock/app/data/services/config/remote_config_service.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;

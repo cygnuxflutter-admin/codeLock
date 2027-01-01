@@ -1,9 +1,9 @@
 import 'dart:typed_data';
 
-import 'package:code_lock/custom/encryption_helper.dart';
-import 'package:code_lock/lifecycle.dart';
-import 'package:code_lock/preferences/shared_pref.dart';
-import 'package:code_lock/services/vault_key_service.dart';
+import 'package:code_lock/app/data/services/security/encryption_helper.dart';
+import 'package:code_lock/app/core/utils/lifecycle.dart';
+import 'package:code_lock/app/data/services/storage/shared_pref.dart';
+import 'package:code_lock/app/data/services/security/vault_key_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

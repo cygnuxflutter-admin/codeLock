@@ -1,16 +1,16 @@
 import 'dart:io';
 
-import 'package:code_lock/app_database/app_database.dart';
-import 'package:code_lock/app_database/database_helper/database_helper.dart';
-import 'package:code_lock/custom/encryption_helper.dart';
-import 'package:code_lock/custom/timer_method.dart';
-import 'package:code_lock/models/get_database/get_titles.dart';
-import 'package:code_lock/modules/home_screen/home_screen_controller.dart';
-import 'package:code_lock/modules/vault_assistant/vault_assistant_screen.dart';
-import 'package:code_lock/preferences/shared_pref.dart';
-import 'package:code_lock/services/assistant_command.dart';
-import 'package:code_lock/services/assistant_language.dart';
-import 'package:code_lock/services/theme_controller.dart';
+import 'package:code_lock/app/data/database/app_database.dart';
+import 'package:code_lock/app/data/database/database_helper.dart';
+import 'package:code_lock/app/data/services/security/encryption_helper.dart';
+import 'package:code_lock/app/core/utils/timer_method.dart';
+import 'package:code_lock/app/data/models/get_titles.dart';
+import 'package:code_lock/app/modules/home/home_screen_controller.dart';
+import 'package:code_lock/app/modules/assistant/vault_assistant_screen.dart';
+import 'package:code_lock/app/data/services/storage/shared_pref.dart';
+import 'package:code_lock/app/data/services/assistant/assistant_command.dart';
+import 'package:code_lock/app/data/services/assistant/assistant_language.dart';
+import 'package:code_lock/app/core/theme/theme_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,5 +1,5 @@
-import 'package:code_lock/app_database/app_database.dart';
-import 'package:code_lock/modules/information_screen/Information_screen_controller.dart';
+import 'package:code_lock/app/data/database/app_database.dart';
+import 'package:code_lock/app/modules/record_list/information_screen_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Vault implements AppDataBase {

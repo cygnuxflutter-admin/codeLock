@@ -1,10 +1,10 @@
-import 'package:code_lock/custom/colors/code_lock_color.dart';
-import 'package:code_lock/custom/image/code_lock_image.dart';
-import 'package:code_lock/models/get_database/get_catmain.dart';
-import 'package:code_lock/preferences/shared_pref.dart';
-import 'package:code_lock/widget/code_lock_container.dart';
-import 'package:code_lock/widget/code_lock_empty_state.dart';
-import 'package:code_lock/widget/first_time_guide.dart';
+import 'package:code_lock/app/core/values/code_lock_color.dart';
+import 'package:code_lock/app/core/values/code_lock_image.dart';
+import 'package:code_lock/app/data/models/get_catmain.dart';
+import 'package:code_lock/app/data/services/storage/shared_pref.dart';
+import 'package:code_lock/app/core/widgets/code_lock_container.dart';
+import 'package:code_lock/app/core/widgets/code_lock_empty_state.dart';
+import 'package:code_lock/app/core/widgets/first_time_guide.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

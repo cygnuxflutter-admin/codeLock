@@ -1,5 +1,5 @@
-import 'package:code_lock/modules/master_password/master_password_screen_controller.dart';
-import 'package:code_lock/preferences/shared_pref.dart';
+import 'package:code_lock/app/modules/passcode/master_password_screen_controller.dart';
+import 'package:code_lock/app/data/services/storage/shared_pref.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';

@@ -1,15 +1,15 @@
 import 'dart:io';
 
-import 'package:code_lock/app_routes.dart';
-import 'package:code_lock/custom/timer_method.dart';
-import 'package:code_lock/modules/policy/policy_screen.dart';
-import 'package:code_lock/preferences/shared_pref.dart';
-import 'package:code_lock/premium/premium_service.dart';
-import 'package:code_lock/services/ad_block_guard.dart';
-import 'package:code_lock/services/analytics_service.dart';
-import 'package:code_lock/services/remote_config_service.dart';
-import 'package:code_lock/widget/ad_block_gate.dart';
-import 'package:code_lock/widget/assistant_button.dart';
+import 'package:code_lock/app/routes/app_routes.dart';
+import 'package:code_lock/app/core/utils/timer_method.dart';
+import 'package:code_lock/app/modules/policy/policy_screen.dart';
+import 'package:code_lock/app/data/services/storage/shared_pref.dart';
+import 'package:code_lock/app/data/services/premium/premium_service.dart';
+import 'package:code_lock/app/data/services/ads/ad_block_guard.dart';
+import 'package:code_lock/app/data/services/config/analytics_service.dart';
+import 'package:code_lock/app/data/services/config/remote_config_service.dart';
+import 'package:code_lock/app/core/widgets/ad_block_gate.dart';
+import 'package:code_lock/app/core/widgets/assistant_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';

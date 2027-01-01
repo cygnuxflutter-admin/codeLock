@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:code_lock/services/remote_config_service.dart';
+import 'package:code_lock/app/data/services/config/remote_config_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

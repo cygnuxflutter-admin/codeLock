@@ -1,22 +1,22 @@
 import 'dart:io';
 
-import 'package:code_lock/models/get_database/get_catmain.dart';
-import 'package:code_lock/modules/master_password/master_password_screen.dart';
-import 'package:code_lock/services/record_drafter.dart';
-import 'package:code_lock/services/secret_words.dart';
-import 'package:code_lock/app_database/app_database.dart';
-import 'package:code_lock/app_routes.dart';
-import 'package:code_lock/custom/timer_method.dart';
-import 'package:code_lock/get_page.dart';
-import 'package:code_lock/models/get_database/get_description.dart';
-import 'package:code_lock/models/get_database/get_titles.dart';
-import 'package:code_lock/modules/home_screen/home_screen_controller.dart';
-import 'package:code_lock/modules/policy/policy_screen.dart';
-import 'package:code_lock/modules/vault_assistant/vault_assistant_screen.dart';
-import 'package:code_lock/preferences/shared_pref.dart';
-import 'package:code_lock/services/vault_assistant_service.dart';
-import 'package:code_lock/widget/home_quick_actions.dart';
-import 'package:code_lock/services/vault_insights_service.dart';
+import 'package:code_lock/app/data/models/get_catmain.dart';
+import 'package:code_lock/app/modules/passcode/master_password_screen.dart';
+import 'package:code_lock/app/data/services/assistant/record_drafter.dart';
+import 'package:code_lock/app/data/services/assistant/secret_words.dart';
+import 'package:code_lock/app/data/database/app_database.dart';
+import 'package:code_lock/app/routes/app_routes.dart';
+import 'package:code_lock/app/core/utils/timer_method.dart';
+import 'package:code_lock/app/routes/get_page.dart';
+import 'package:code_lock/app/data/models/get_description.dart';
+import 'package:code_lock/app/data/models/get_titles.dart';
+import 'package:code_lock/app/modules/home/home_screen_controller.dart';
+import 'package:code_lock/app/modules/policy/policy_screen.dart';
+import 'package:code_lock/app/modules/assistant/vault_assistant_screen.dart';
+import 'package:code_lock/app/data/services/storage/shared_pref.dart';
+import 'package:code_lock/app/data/services/assistant/vault_assistant_service.dart';
+import 'package:code_lock/app/modules/home/widgets/home_quick_actions.dart';
+import 'package:code_lock/app/data/services/vault/vault_insights_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
@@ -206,20 +206,20 @@ void main() {
 
   test('assistant has no network, storage, analytics, ad or logging code', () {
     for (final path in [
-      'lib/services/vault_assistant_service.dart',
-      'lib/modules/vault_assistant/vault_assistant_screen.dart',
-      'lib/modules/vault_assistant/vault_assistant_controller.dart',
-      'lib/modules/vault_assistant/chat_entry.dart',
-      'lib/modules/info_add_value_screen/prefill_note.dart',
-      'lib/services/record_reader.dart',
-      'lib/services/record_drafter.dart',
-      'lib/services/secret_words.dart',
-      'lib/services/assistant_language.dart',
-      'lib/services/assistant_talk.dart',
-      'lib/services/assistant_talk_texts.dart',
-      'lib/services/folded_text.dart',
-      'lib/services/plain_text.dart',
-      'lib/services/name_sound.dart',
+      'lib/app/data/services/assistant/vault_assistant_service.dart',
+      'lib/app/modules/assistant/vault_assistant_screen.dart',
+      'lib/app/modules/assistant/vault_assistant_controller.dart',
+      'lib/app/modules/assistant/chat_entry.dart',
+      'lib/app/modules/add_record/prefill_note.dart',
+      'lib/app/data/services/assistant/record_reader.dart',
+      'lib/app/data/services/assistant/record_drafter.dart',
+      'lib/app/data/services/assistant/secret_words.dart',
+      'lib/app/data/services/assistant/assistant_language.dart',
+      'lib/app/data/services/assistant/assistant_talk.dart',
+      'lib/app/data/services/assistant/assistant_talk_texts.dart',
+      'lib/app/data/services/assistant/folded_text.dart',
+      'lib/app/data/services/assistant/plain_text.dart',
+      'lib/app/data/services/assistant/name_sound.dart',
     ]) {
       final source = File(path).readAsStringSync();
       for (final banned in [

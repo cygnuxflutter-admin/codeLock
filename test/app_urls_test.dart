@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:code_lock/app_urls.dart';
-import 'package:code_lock/services/config_server.dart';
+import 'package:code_lock/app/core/values/app_urls.dart';
+import 'package:code_lock/app/data/services/config/config_server.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

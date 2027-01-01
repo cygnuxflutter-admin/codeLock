@@ -1,4 +1,4 @@
-import 'package:code_lock/widget/code_lock_no_internet_dialog.dart';
+import 'package:code_lock/app/core/widgets/code_lock_no_internet_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';

@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:code_lock/app_database/database_helper/database_helper.dart';
-import 'package:code_lock/backup/backup_lock.dart';
-import 'package:code_lock/backup/google_drive_back_up.dart';
-import 'package:code_lock/preferences/shared_pref.dart';
-import 'package:code_lock/services/ad_service.dart';
+import 'package:code_lock/app/data/database/database_helper.dart';
+import 'package:code_lock/app/data/services/backup/backup_lock.dart';
+import 'package:code_lock/app/data/services/backup/google_drive_back_up.dart';
+import 'package:code_lock/app/data/services/storage/shared_pref.dart';
+import 'package:code_lock/app/data/services/ads/ad_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';

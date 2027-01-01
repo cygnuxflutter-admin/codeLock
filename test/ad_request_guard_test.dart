@@ -1,10 +1,10 @@
-import 'package:code_lock/modules/language_select/language_screen.dart';
-import 'package:code_lock/preferences/shared_pref.dart';
-import 'package:code_lock/services/ad_service.dart';
-import 'package:code_lock/services/ad_unit_validator.dart';
-import 'package:code_lock/services/remote_config_service.dart';
-import 'package:code_lock/widget/code_lock_banner_ad.dart';
-import 'package:code_lock/widget/code_lock_native_ad.dart';
+import 'package:code_lock/app/modules/language/language_screen.dart';
+import 'package:code_lock/app/data/services/storage/shared_pref.dart';
+import 'package:code_lock/app/data/services/ads/ad_service.dart';
+import 'package:code_lock/app/data/services/ads/ad_unit_validator.dart';
+import 'package:code_lock/app/data/services/config/remote_config_service.dart';
+import 'package:code_lock/app/core/widgets/code_lock_banner_ad.dart';
+import 'package:code_lock/app/core/widgets/code_lock_native_ad.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

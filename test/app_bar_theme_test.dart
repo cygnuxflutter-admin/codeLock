@@ -1,6 +1,6 @@
-import 'package:code_lock/custom/colors/code_lock_color.dart';
+import 'package:code_lock/app/core/values/code_lock_color.dart';
 import 'package:code_lock/main.dart';
-import 'package:code_lock/widget/full_screen_image_viewer.dart';
+import 'package:code_lock/app/modules/record_detail/widgets/full_screen_image_viewer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
