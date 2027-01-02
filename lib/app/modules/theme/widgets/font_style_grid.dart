@@ -32,7 +32,8 @@ class FontStyleGrid extends StatelessWidget {
             crossAxisCount: columns,
             crossAxisSpacing: 12,
             mainAxisSpacing: 12,
-            mainAxisExtent: 104,
+            // The app's own text size makes the lines in a card taller.
+            mainAxisExtent: 40 + MediaQuery.textScalerOf(context).scale(78),
           ),
           itemBuilder: (context, index) {
             final option = options[index];
@@ -121,7 +122,7 @@ class FontStyleGrid extends StatelessWidget {
                         ),
                         Text(
                           ThemeController.fontStyleSubtitle(option),
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 10.5,

@@ -427,6 +427,38 @@ void main() {
       expect(locked(tax), isFalse);
     });
 
+    test('a locked category can ask for its videos at each opening', () async {
+      const tax = 'F_1504089494579229';
+      bool locked({bool hasRecords = false}) =>
+          ModuleAccess.isCategoryLocked(tax, hasRecords: hasRecords);
+      Map<String, dynamic> rule(bool isEveryTime, [String unlock = 'both']) => {
+            'locked_category': {
+              'access': 'limited', 'free': 0, 'per_ad': 1, 'ads_needed': 2,
+              'unlock': unlock, 'every_time': isEveryTime, 'reset_days': 1,
+            }
+          };
+      publish(rule(true));
+      expect(locked(), isTrue);
+      expect(locked(hasRecords: true), isFalse, reason: 'from before the lock');
+      await ModuleAccess.categoryOpened(tax);
+      expect(locked(hasRecords: true), isFalse, reason: 'and it stays so');
+      for (int time = 0; time < 2; time++) {
+        await ModuleAccess.adWatched(AppModule.lockedCategory, scope: tax);
+        expect(locked(), isTrue);
+        await ModuleAccess.adWatched(AppModule.lockedCategory, scope: tax);
+        expect(locked(), isFalse);
+        await ModuleAccess.categoryOpened(tax);
+        expect([locked(), locked(hasRecords: true)], [true, true]);
+      }
+      publish(rule(true, 'premium'));
+      expect(locked(hasRecords: true), isFalse);
+      publish(rule(false));
+      expect(locked(), isFalse, reason: 'watched once is enough again');
+      publish(rule(true));
+      premium.isActive.value = true;
+      expect(locked(), isFalse);
+    });
+
     test('are not used on iPhone, where Lifetime is not sold', () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       expect(await may(AppModule.numberChange), isTrue);
@@ -454,6 +486,10 @@ void main() {
       expect(await may(AppModule.business), isTrue);
       await DataBaseHelper().close();
       await folder.delete(recursive: true);
+      // The next test must not look for a vault in the deleted folder.
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+              const MethodChannel('plugins.flutter.io/path_provider'), null);
     });
   });
 
@@ -504,6 +540,114 @@ void main() {
       await tap(tester, watch);
       expect(opened, 2);
       expect(ads.shown, 2);
+    });
+
+    testWidgets('with a video every time, each opening asks again',
+        (tester) async {
+      publish({
+        'locked_category': {
+          'access': 'limited', 'free': 0, 'per_ad': 1, 'every_time': true,
+        }
+      });
+      const tax = 'F_1504089494579229';
+      opened = 0;
+      await tester.pumpWidget(GetMaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => openModule(context, AppModule.lockedCategory,
+                  scope: tax, name: 'Tax', onAllowed: () => opened++),
+              child: const Text('go'),
+            ),
+          ),
+        ),
+      ));
+      // The vault is asked for records in real time.
+      Future<void> tapUntil(Object what, bool Function() isDone) async {
+        await tap(tester, what);
+        for (int i = 0; i < 100 && !isDone(); i++) {
+          await tester.runAsync(
+              () => Future.delayed(const Duration(milliseconds: 50)));
+          await tester.pumpAndSettle();
+        }
+      }
+
+      bool isAsked() => find.byKey(watch).evaluate().isNotEmpty;
+      for (int time = 1; time <= 3; time++) {
+        await tapUntil('go', isAsked);
+        expect(find.textContaining('each time you open it'), findsOneWidget);
+        await tapUntil(watch, () => opened == time);
+        expect([opened, ads.shown], [time, time]);
+      }
+      await tapUntil('go', isAsked);
+      await tap(tester, const Key('gate_not_now'));
+      expect(opened, 3);
+    });
+
+    testWidgets('without internet saved records are not kept from the user',
+        (tester) async {
+      publish({
+        'locked_category': {
+          'access': 'limited', 'free': 0, 'per_ad': 1, 'every_time': true,
+        }
+      });
+      const tax = 'F_1504089494579229';
+      late Directory folder;
+      await tester.runAsync(() async {
+        folder = await Directory.systemTemp.createTemp('records');
+        await Directory('${folder.path}/app_data').create();
+        await File('assets/Pocket.sqlite')
+            .copy('${folder.path}/app_data/Pocket.sqlite');
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(
+                const MethodChannel('plugins.flutter.io/path_provider'),
+                (_) async => folder.path);
+        await (await DataBaseHelper().dataBase).insert(Tables.titles, {
+          'TITLE_ID': 'mine', 'CAT_ID': tax, 'TITLE_NAME': 'Mine',
+          'OPENED_COUNT': '0',
+        });
+        await ModuleAccess.adWatched(AppModule.lockedCategory, scope: tax);
+        await ModuleAccess.categoryOpened(tax);
+        final check =
+            await ModuleAccess.check(AppModule.lockedCategory, scope: tax);
+        expect([check.isAllowed, check.hasRecords], [false, true]);
+      });
+      int opens = 0;
+      await tester.pumpWidget(GetMaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => openModule(context, AppModule.lockedCategory,
+                  scope: tax, name: 'Tax', onAllowed: () => opens++),
+              child: const Text('go'),
+            ),
+          ),
+        ),
+      ));
+      Future<void> waitFor(bool Function() isDone) async {
+        for (int i = 0; i < 100 && !isDone(); i++) {
+          await tester.runAsync(
+              () => Future.delayed(const Duration(milliseconds: 50)));
+          await tester.pumpAndSettle();
+        }
+      }
+
+      ads.isWatched = false;
+      await tap(tester, 'go');
+      await waitFor(() => find.byKey(watch).evaluate().isNotEmpty);
+      await tap(tester, watch);
+      expect(opens, 1, reason: 'the video could not be loaded');
+      ads.isOn = false;
+      await tap(tester, 'go');
+      await waitFor(() => opens == 2);
+      expect(opens, 2, reason: 'not only for money');
+      await tester.runAsync(() async {
+        await DataBaseHelper().close();
+        await folder.delete(recursive: true);
+      });
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+              const MethodChannel('plugins.flutter.io/path_provider'), null);
     });
 
     testWidgets('two videos are counted one by one', (tester) async {

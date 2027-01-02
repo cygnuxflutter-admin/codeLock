@@ -427,7 +427,8 @@ class _LiveTotpSheetState extends State<LiveTotpSheet> {
             const SizedBox(height: 12),
             Divider(color: CodeLockColor.glassBorder, height: 1),
             if (widget.items.isEmpty)
-              Padding(
+              Flexible(
+                  child: SingleChildScrollView(
                 padding: const EdgeInsets.all(24),
                 child: Column(
                   children: [
@@ -439,6 +440,7 @@ class _LiveTotpSheetState extends State<LiveTotpSheet> {
                     const SizedBox(height: 10),
                     Text(
                       'No 2FA Secrets Saved Yet',
+                      textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 15.5,
                         fontWeight: FontWeight.w700,
@@ -474,7 +476,7 @@ class _LiveTotpSheetState extends State<LiveTotpSheet> {
                     ],
                   ],
                 ),
-              )
+              ))
             else
               Flexible(
                 child: ListView.separated(

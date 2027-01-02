@@ -58,14 +58,15 @@ class HomeQuickActions extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 7),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w500,
-                  color: CodeLockColor.infoText,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                    color: CodeLockColor.infoText,
+                  ),
                 ),
               ),
             ],

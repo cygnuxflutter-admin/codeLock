@@ -28,6 +28,9 @@ Future<void> openModule(
   Future<ModuleCheck> check() => ModuleAccess.check(module,
       scope: scope, pending: pending, removed: removed);
   final now = await check();
+  if (now.isAllowed && module == AppModule.lockedCategory) {
+    await ModuleAccess.categoryOpened(scope);
+  }
   if (!context.mounted) return;
   if (now.isAllowed) return onAllowed();
 
@@ -35,8 +38,8 @@ Future<void> openModule(
   // Without videos, Premium is offered also where a video should open it.
   final canBuy = RemoteConfigService.instance.isPremiumVisible &&
       (!canShowAd || ModuleRule.of(module).unlockWith != UnlockWith.ad);
-  // Nothing could ever open it.
-  if (!canShowAd && !canBuy) return onAllowed();
+  // Nothing could ever open it, or only money the user's own records.
+  if (!canShowAd && (!canBuy || now.hasRecords)) return onAllowed();
 
   // Never which category: its name is the user's own.
   void report(String step) {
@@ -77,6 +80,8 @@ Future<void> openModule(
       },
       onFailed: () {
         if (!context.mounted) return;
+        // Without internet the user still needs the records saved in it.
+        if (now.hasRecords) return onAllowed();
         showSafetyMessage(context,
             'No video could be loaded. Check your internet and try again.');
       },
@@ -112,9 +117,11 @@ class _LimitSheet extends StatelessWidget {
     final needed = rule.adsNeeded;
     final watched = needed - check.adsLeft;
     final videos = needed == 1 ? 'a short video' : '$needed short videos';
-    final gives = isLock
-        ? 'to open it${rule.resetDays == null ? '' : ' for ${rule.resetDays} ${rule.resetDays == 1 ? 'day' : 'days'}'}'
-        : 'to get ${module.count(rule.perAd, more: rule.free! > 0)}';
+    final gives = rule.isEveryTime
+        ? 'each time you open it'
+        : isLock
+            ? 'to open it${rule.resetDays == null ? '' : ' for ${rule.resetDays} ${rule.resetDays == 1 ? 'day' : 'days'}'}'
+            : 'to get ${module.count(rule.perAd, more: rule.free! > 0)}';
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
@@ -142,7 +149,9 @@ class _LimitSheet extends StatelessWidget {
                       '${rule.free == 1 ? module.one : module.count(rule.free!)} '
                       '${rule.free == 1 ? 'comes' : 'come'} back in '
                       '$days ${days == 1 ? 'day' : 'days'}.',
-                'Everything you already saved stays open.',
+                rule.isEveryTime
+                    ? 'What you save in it stays yours and safe.'
+                    : 'Everything you already saved stays open.',
               ].join('\n\n'),
             ),
             if (showAd)

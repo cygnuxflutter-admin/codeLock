@@ -28,14 +28,16 @@ class SurfaceColorCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              Flexible(
+                  child: Text(
                 'Screen Background',
                 style: TextStyle(
                   fontSize: 14.5,
                   fontWeight: FontWeight.w700,
                   color: CodeLockColor.white,
                 ),
-              ),
+              )),
+              const SizedBox(width: 8),
               Text(
                 activeBg == null
                     ? 'Auto (${_tc.modeSummary})'
@@ -71,14 +73,16 @@ class SurfaceColorCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              Flexible(
+                  child: Text(
                 'Card & Panel Surface',
                 style: TextStyle(
                   fontSize: 14.5,
                   fontWeight: FontWeight.w700,
                   color: CodeLockColor.white,
                 ),
-              ),
+              )),
+              const SizedBox(width: 8),
               Text(
                 activeCard == null
                     ? 'Auto (${_tc.modeSummary})'

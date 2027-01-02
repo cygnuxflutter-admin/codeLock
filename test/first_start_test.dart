@@ -110,6 +110,9 @@ void main() {
       expect(tester.widget<FilledButton>(_start).enabled, isFalse);
       await _type(tester, '2468');
       expect(find.text('Your passcode is ready'), findsOneWidget);
+      await _settle(tester);
+      expect(_start.hitTestable(), findsOneWidget,
+          reason: 'the button must come into view by itself');
       expect(PolicyScreen.isAccepted, isFalse);
       expect(LocalData.getIsLogin, isNot(true));
 
@@ -166,6 +169,9 @@ void main() {
     // Delete after both entries starts again.
     await _type(tester, '1111');
     await _type(tester, '1111');
+    await _settle(tester);
+    await tester.ensureVisible(find.byKey(const ValueKey('start_key_delete')));
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('start_key_delete')));
     await tester.pump();
     expect(find.text('Make a 4-digit passcode'), findsOneWidget);

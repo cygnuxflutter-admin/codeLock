@@ -619,7 +619,14 @@ class RemoteConfigService {
   /// Whether the app offers Premium at all, and shows its screen at the start.
   bool get isPremiumVisible => _getStringConfig('is_premium_visible') != 'false';
   bool get isPaywallEnabled => _getStringConfig('is_paywall_enabled') != 'false';
+  /// A small offer on Home. Off until the panel turns it on.
+  bool get isPremiumPopupEnabled =>
+      _getStringConfig('is_premium_popup_enabled') == 'true';
   int get paywallEveryDays => _getIntConfig('paywall_every_days', defaultValue: 3);
+
+  bool get isRatingEnabled => _getStringConfig('is_rating_enabled') == 'true';
+  int get ratingAfterVisits =>
+      _getIntConfig('rating_after_visits', defaultValue: 3);
 
   bool get requireInternetAndAds =>
       !PremiumService.instance.isActive.value &&

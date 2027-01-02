@@ -39,6 +39,7 @@ class StartScreen extends GetView<StartScreenController> {
           body: SafeArea(
             child: LayoutBuilder(
               builder: (context, box) => SingleChildScrollView(
+                controller: controller.scroll,
                 child: Center(
                   child: ConstrainedBox(
                     constraints:

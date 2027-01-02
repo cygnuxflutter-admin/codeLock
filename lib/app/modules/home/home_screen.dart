@@ -4,6 +4,8 @@ import 'package:code_lock/app/data/services/premium/module_access.dart';
 import 'package:code_lock/app/modules/premium/module_gate.dart';
 import 'package:code_lock/app/modules/premium/premium_art.dart';
 import 'package:code_lock/app/data/services/ads/ad_block_guard.dart';
+import 'package:code_lock/app/modules/premium/paywall.dart';
+import 'package:code_lock/app/modules/premium/premium_popup.dart';
 import 'package:code_lock/app/modules/premium/premium_screen.dart';
 import 'package:code_lock/app/data/services/premium/premium_service.dart';
 import 'package:code_lock/app/core/widgets/code_lock_nav_bar.dart';
@@ -25,6 +27,7 @@ import 'package:code_lock/app/core/widgets/code_lock_exit_dialog.dart';
 import 'package:code_lock/app/modules/safety/simple_mode.dart';
 import 'package:code_lock/app/data/services/config/analytics_service.dart';
 import 'package:code_lock/app/data/services/security/biometric_service.dart';
+import 'package:code_lock/app/data/services/rating/rating_service.dart';
 import 'package:code_lock/app/data/services/vault/shortcut_service.dart';
 import 'package:code_lock/app/core/theme/theme_controller.dart';
 import 'package:code_lock/app/data/services/vault/vault_insights_service.dart';
@@ -63,6 +66,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _tourAutoTriggered = false;
   bool _biometricSuggestionScheduled = false;
   bool _forceTourFromArgs = false;
+  final HomeOffer? _offer = Paywall.takeOffer();
 
   @override
   void initState() {
@@ -163,6 +167,15 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
     if (ModalRoute.of(context)?.isCurrent != true) return;
+
+    // Only one of them at an opening, and a wanted fingerprint goes first.
+    if (_offer != null &&
+        homeScreen.titles.isNotEmpty &&
+        !BiometricService.instance.pendingSetupAfterUnlock) {
+      return _offer == HomeOffer.premium
+          ? PremiumPopup.show(context)
+          : RatingService.ask();
+    }
 
     final bool requestedFromLockScreen =
         BiometricService.instance.consumeSetupAfterUnlock();

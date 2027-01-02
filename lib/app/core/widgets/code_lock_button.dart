@@ -49,6 +49,8 @@ class CodeLockButton extends StatelessWidget {
               onPressed: isBusy ? null : onPressed,
               style: FilledButton.styleFrom(
                 minimumSize: size,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                 backgroundColor: fill,
                 foregroundColor: Colors.white,
                 disabledBackgroundColor: isBusy ? fill : null,
@@ -60,6 +62,8 @@ class CodeLockButton extends StatelessWidget {
               onPressed: isBusy ? null : onPressed,
               style: OutlinedButton.styleFrom(
                 minimumSize: size,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                 foregroundColor: color ?? CodeLockColor.white,
                 side: BorderSide(color: CodeLockColor.glassBorder),
                 shape: shape,

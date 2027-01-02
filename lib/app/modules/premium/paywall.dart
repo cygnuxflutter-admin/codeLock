@@ -5,24 +5,33 @@ import 'package:code_lock/app/data/services/storage/shared_pref.dart';
 import 'package:code_lock/app/data/services/premium/premium_service.dart';
 import 'package:code_lock/app/data/services/ads/ad_service.dart';
 import 'package:code_lock/app/data/services/config/remote_config_service.dart';
+import 'package:code_lock/app/data/services/rating/rating_service.dart';
 import 'package:code_lock/app/data/services/vault/shortcut_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
+/// What Home may ask for by itself after an unlock. Never two at once.
+enum HomeOffer { premium, rating }
+
 /// The Premium screen between the passcode and Home: once after the first
-/// passcode, then again after the days set in the admin panel.
+/// passcode, then again after the days set in the admin panel. With the screen
+/// turned off there, a popup on Home can take its place.
 class Paywall {
   Paywall._();
 
   @visibleForTesting
   static DateTime Function() now = DateTime.now;
 
-  static bool get isDue {
+  static HomeOffer? _offer;
+
+  static bool get isDue =>
+      RemoteConfigService.instance.isPaywallEnabled && _isTime;
+
+  static bool get _isTime {
     final config = RemoteConfigService.instance;
     if (!PremiumService.isSold ||
         PremiumService.instance.isActive.value ||
         !config.isPremiumVisible ||
-        !config.isPaywallEnabled ||
         SimpleMode.isOn ||
         // A shortcut on the phone's home screen goes straight to its place.
         ShortcutService.instance.pendingAction != null) {
@@ -34,14 +43,33 @@ class Paywall {
     return age.isNegative || age.inDays >= config.paywallEveryDays;
   }
 
-  /// Goes on after the passcode.
-  static Future<void> openHome() async {
+  static Future<void> markShown() => LocalData.setText(
+      SharedKey.paywallShownAt, '${now().millisecondsSinceEpoch}');
+
+  /// What this opening of Home may show. Given out once per unlock.
+  static HomeOffer? takeOffer() {
+    final offer = _offer;
+    _offer = null;
+    return offer;
+  }
+
+  static HomeOffer? get _dueOffer {
+    if (RemoteConfigService.instance.isPremiumPopupEnabled && _isTime) {
+      return HomeOffer.premium;
+    }
+    return RatingService.isDue ? HomeOffer.rating : null;
+  }
+
+  /// Goes on after the passcode. A new user, who has just chosen it, sees the
+  /// app before any offer.
+  static Future<void> openHome({bool isNewUser = false}) async {
+    await RatingService.countVisit();
+    _offer = isNewUser || isDue ? null : _dueOffer;
     if (!isDue) {
       Get.offAllNamed(AppRoutes.HomeScreen);
       return;
     }
-    await LocalData.setText(
-        SharedKey.paywallShownAt, '${now().millisecondsSinceEpoch}');
+    await markShown();
     Get.offAllNamed(AppRoutes.PremiumScreen);
   }
 

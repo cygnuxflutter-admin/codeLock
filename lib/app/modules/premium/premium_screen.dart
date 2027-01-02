@@ -29,6 +29,22 @@ class PremiumScreen extends StatefulWidget {
         routeName: AppRoutes.PremiumScreen);
   }
 
+  /// What Premium adds now. The panel can make any of it free for everybody.
+  static Map<IconData, String> get benefits => {
+        Icons.block_rounded: 'No ads anywhere',
+        if (_isLimited(AppModule.lockedCategory))
+          Icons.lock_open_rounded: 'Every locked category opens',
+        if (_isLimited(AppModule.newCategory) || _isLimited(AppModule.newField))
+          Icons.all_inclusive_rounded: 'No limit on new categories and fields',
+        if (_isLimited(AppModule.restore))
+          Icons.settings_backup_restore_rounded: 'Restore backups at any time',
+        if (_isLimited(AppModule.numberChange))
+          Icons.sim_card_outlined: 'Change a phone number in all records',
+      };
+
+  static bool _isLimited(AppModule module) =>
+      ModuleRule.of(module).free != null;
+
   @override
   State<PremiumScreen> createState() => _PremiumScreenState();
 }
@@ -72,7 +88,10 @@ class _PremiumScreenState extends State<PremiumScreen>
     final rule = ModuleRule.of(module);
     final hasVideos = rule.unlockWith != UnlockWith.premium;
     if (module == AppModule.lockedCategory) {
-      return hasVideos ? 'Locked, open with a video' : 'Locked';
+      if (!hasVideos) return 'Locked';
+      return rule.isEveryTime
+          ? 'A video each time'
+          : 'Locked, open with a video';
     }
     final free = rule.free!;
     final days = rule.resetDays;
@@ -84,22 +103,6 @@ class _PremiumScreenState extends State<PremiumScreen>
     if (free == 0) return hasVideos ? 'With videos' : 'No';
     return hasVideos ? '$free$every, more with videos' : '$free$every';
   }
-
-  static bool _isLimited(AppModule module) =>
-      ModuleRule.of(module).free != null;
-
-  /// What Premium adds now. The panel can make any of it free for everybody.
-  static Map<IconData, String> get _benefits => {
-        Icons.block_rounded: 'No ads anywhere',
-        if (_isLimited(AppModule.lockedCategory))
-          Icons.lock_open_rounded: 'Every locked category opens',
-        if (_isLimited(AppModule.newCategory) || _isLimited(AppModule.newField))
-          Icons.all_inclusive_rounded: 'No limit on new categories and fields',
-        if (_isLimited(AppModule.restore))
-          Icons.settings_backup_restore_rounded: 'Restore backups at any time',
-        if (_isLimited(AppModule.numberChange))
-          Icons.sim_card_outlined: 'Change a phone number in all records',
-      };
 
   Widget _title(bool isActive) => Column(
         children: [
@@ -128,7 +131,7 @@ class _PremiumScreenState extends State<PremiumScreen>
         padding: const EdgeInsets.only(top: 18),
         child: Column(
           children: [
-            for (final benefit in _benefits.entries)
+            for (final benefit in PremiumScreen.benefits.entries)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 7),
                 child: Row(
@@ -201,7 +204,7 @@ class _PremiumScreenState extends State<PremiumScreen>
     final rows = [
       ['Ads', 'Yes', 'None'],
       for (final module in AppModule.values)
-        if (_isLimited(module))
+        if (PremiumScreen._isLimited(module))
           [
             module.label,
             _freeText(module),

@@ -327,12 +327,16 @@ class ExpiringRecordsSheet {
                   ),
                 ),
                 const SizedBox(height: 14),
-                Text(
-                  'Upcoming & Recent Expiries',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    color: CodeLockColor.white,
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Text(
+                    'Upcoming & Recent Expiries',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: CodeLockColor.white,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -449,18 +453,26 @@ class QuickDocumentsSheet {
                   ),
                 ),
                 const SizedBox(height: 14),
-                Text(
-                  'Quick IDs & Photo Documents',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    color: CodeLockColor.white,
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Text(
+                    'Quick IDs & Photo Documents',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: CodeLockColor.white,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  'Instant offline access to saved document photos',
-                  style: TextStyle(fontSize: 12.5, color: CodeLockColor.gray),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Text(
+                    'Instant offline access to saved document photos',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 12.5, color: CodeLockColor.gray),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 Divider(color: CodeLockColor.glassBorder, height: 1),

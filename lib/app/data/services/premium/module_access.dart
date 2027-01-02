@@ -39,14 +39,14 @@ enum UnlockWith { both, ad, premium }
 /// What a free user gets of one module.
 class ModuleRule {
   const ModuleRule.free() : this.limited(null);
-  const ModuleRule.premium()
-      : this.limited(0, unlockWith: UnlockWith.premium);
+  const ModuleRule.premium() : this.limited(0, unlockWith: UnlockWith.premium);
   const ModuleRule.limited(this.free,
       {this.unlockWith = UnlockWith.both,
       this.adsNeeded = 1,
       this.perAd = 1,
       this.maxAds,
-      this.resetDays});
+      this.resetDays,
+      this.isEveryTime = false});
 
   /// Null for no limit.
   final int? free;
@@ -62,6 +62,9 @@ class ModuleRule {
 
   /// Counting starts again after this many days. Null for never.
   final int? resetDays;
+
+  /// A locked category asks for its videos at each opening, not only once.
+  final bool isEveryTime;
 
   static const Map<AppModule, ModuleRule> _defaults = {
     AppModule.newRecord: ModuleRule.free(),
@@ -85,7 +88,8 @@ class ModuleRule {
         unlockWith: UnlockWith.ad,
         adsNeeded: rule.adsNeeded,
         perAd: rule.perAd,
-        resetDays: rule.resetDays);
+        resetDays: rule.resetDays,
+        isEveryTime: rule.isEveryTime);
   }
 
   static ModuleRule _published(AppModule module) {
@@ -99,14 +103,20 @@ class ModuleRule {
         case 'premium':
           return const ModuleRule.premium();
         case 'limited':
+          final unlockWith = UnlockWith.values.firstWhere(
+              (way) => way.name == rule['unlock'],
+              orElse: () => UnlockWith.both);
+          // Without videos there is nothing to ask for again.
+          final isEveryTime = module == AppModule.lockedCategory &&
+              rule['every_time'] == true &&
+              unlockWith != UnlockWith.premium;
           return ModuleRule.limited(number('free')!,
-              unlockWith: UnlockWith.values.firstWhere(
-                  (way) => way.name == rule['unlock'],
-                  orElse: () => UnlockWith.both),
+              isEveryTime: isEveryTime,
+              unlockWith: unlockWith,
               adsNeeded: max(1, number('ads_needed') ?? 1),
               perAd: number('per_ad')!,
               maxAds: number('max_ads'),
-              resetDays: number('reset_days'));
+              resetDays: isEveryTime ? null : number('reset_days'));
       }
     } catch (_) {
       // Not published yet, or not readable.
@@ -117,18 +127,26 @@ class ModuleRule {
 
 class ModuleCheck {
   const ModuleCheck(
-      {required this.isAllowed, this.adsLeft = 0, this.freeAgainInDays});
+      {required this.isAllowed,
+      this.adsLeft = 0,
+      this.freeAgainInDays,
+      this.hasRecords = false});
 
   final bool isAllowed;
 
   /// Videos until the next unlock. 0 when no video gives one.
   final int adsLeft;
   final int? freeAgainInDays;
+
+  /// The locked category has records of the user in it.
+  final bool hasRecords;
 }
 
 /// Counts what a free user added since limits came. What was in the vault
 /// before is not counted, and no saved record is ever locked: a limit only
-/// stops adding more, and a category with records in it stays open.
+/// stops adding more, and a category with records in it stays open. Only when
+/// the panel asks for a video every time, a category that was opened with one
+/// asks again, also with records in it.
 class ModuleAccess {
   ModuleAccess._();
 
@@ -204,21 +222,25 @@ class ModuleAccess {
       rule.free != null;
 
   static int _unlocked(ModuleRule rule, Map<String, dynamic> entry) =>
-      rule.free! +
-      (entry['ads'] as int? ?? 0) ~/ rule.adsNeeded * rule.perAd;
+      rule.free! + (entry['ads'] as int? ?? 0) ~/ rule.adsNeeded * rule.perAd;
 
   /// Whether a category shows a lock.
   static bool isCategoryLocked(String? catId, {required bool hasRecords}) {
     final rule = ModuleRule.of(AppModule.lockedCategory);
-    if (catId == null || hasRecords || !_hasLimits(rule)) return false;
+    if (catId == null || !_hasLimits(rule)) return false;
+    if (hasRecords && !rule.isEveryTime) return false;
     List locked = _lockedAtFirst;
     try {
       locked = jsonDecode(RemoteConfigService.instance.lockedCategoriesRaw);
     } catch (_) {
       // Not published yet, or not readable.
     }
-    return locked.contains(catId) &&
-        _unlocked(rule, _entry(AppModule.lockedCategory, catId)) == 0;
+    if (!locked.contains(catId)) return false;
+    final entry = _entry(AppModule.lockedCategory, catId);
+    final unlocked = _unlocked(rule, entry);
+    // Its records were there before the lock.
+    if (hasRecords && unlocked == 0) return false;
+    return (rule.isEveryTime ? entry['used'] as int? ?? 0 : 0) >= unlocked;
   }
 
   /// Whether one more is allowed. [pending] are added on screen but not saved
@@ -228,19 +250,20 @@ class ModuleAccess {
       int pending = 0,
       Iterable<String> removed = const []}) async {
     final rule = ModuleRule.of(module);
+    final isLock = module == AppModule.lockedCategory;
+    final hasRecords = isLock &&
+        isCategoryLocked(scope, hasRecords: false) &&
+        await vaultHasRecords(catId: scope);
     if (!_hasLimits(rule) ||
         module == AppModule.restore && !await vaultHasRecords() ||
-        module == AppModule.lockedCategory &&
-            (!isCategoryLocked(scope, hasRecords: false) ||
-                await vaultHasRecords(catId: scope))) {
+        isLock && !isCategoryLocked(scope, hasRecords: hasRecords)) {
       return const ModuleCheck(isAllowed: true);
     }
     final entry = _entry(module, scope);
     final ids = {...?(entry['ids'] as List?)?.cast<String>()}
       ..removeAll(removed);
-    final used = (entry['used'] as int? ?? 0) +
-        await _stillThere(module, ids) +
-        pending;
+    final used =
+        (entry['used'] as int? ?? 0) + await _stillThere(module, ids) + pending;
     final ads = entry['ads'] as int? ?? 0;
     final adsLeft = rule.adsNeeded - ads % rule.adsNeeded;
     final mayWatch = rule.unlockWith != UnlockWith.premium &&
@@ -249,6 +272,7 @@ class ModuleAccess {
     return ModuleCheck(
       isAllowed: used < _unlocked(rule, entry),
       adsLeft: mayWatch ? adsLeft : 0,
+      hasRecords: hasRecords,
       freeAgainInDays: days == null || entry['since'] == null
           ? null
           : ((Duration(days: days) -
@@ -274,6 +298,15 @@ class ModuleAccess {
       entry['ids'] = [...?(entry['ids'] as List?), ...ids];
     }
     await _save(module, scope, entry);
+  }
+
+  /// Uses up the videos watched for a category that asks every time.
+  static Future<void> categoryOpened(String catId) async {
+    if (!ModuleRule.of(AppModule.lockedCategory).isEveryTime ||
+        _entry(AppModule.lockedCategory, catId)['ads'] == null) {
+      return;
+    }
+    await use(AppModule.lockedCategory, scope: catId);
   }
 
   static Future<void> adWatched(AppModule module, {String scope = ''}) {

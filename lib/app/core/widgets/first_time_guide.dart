@@ -1253,11 +1253,14 @@ class HowItWorksSheet {
                           ),
                         ),
                         icon: const Icon(Icons.auto_awesome_rounded, size: 20),
-                        label: const Text(
-                          "Start Interactive Home Tour",
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
+                        label: const FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            "Start Interactive Home Tour",
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ),

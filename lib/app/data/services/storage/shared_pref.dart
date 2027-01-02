@@ -576,6 +576,8 @@ class SharedKey {
   static String moduleUse = 'moduleUse';
   static String adClicks = 'adClicks';
   static String paywallShownAt = 'paywallShownAt';
+  static String ratingVisits = 'ratingVisits';
+  static String ratingAskedAt = 'ratingAskedAt';
   static String testPurchase = 'testPurchase';
   static String simpleMode = 'simpleMode';
   static String simpleVeryBig = 'simpleVeryBig';

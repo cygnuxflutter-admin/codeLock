@@ -180,13 +180,18 @@ class _CodeLockNoInternetDialogState extends State<CodeLockNoInternetDialog> {
                             Icon(Icons.refresh_rounded,
                                 size: 20, color: Colors.white),
                             SizedBox(width: 8),
-                            Text(
-                              "Retry Connection",
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 0.4,
+                            Flexible(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  "Retry Connection",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                    letterSpacing: 0.4,
+                                  ),
+                                ),
                               ),
                             ),
                           ],

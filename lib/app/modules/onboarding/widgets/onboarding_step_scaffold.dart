@@ -128,30 +128,33 @@ class _OnboardingStepScaffoldState extends State<OnboardingStepScaffold> {
                   ),
                 )
               : const SizedBox(width: 36),
-          RichText(
-            text: TextSpan(
-              children: [
-                TextSpan(
-                  text: "CODE",
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 2.0,
-                    color: CodeLockColor.white,
-                  ),
-                ),
-                TextSpan(
-                  text: "LOCK",
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 2.0,
-                    color: CodeLockColor.accentVibrant,
-                  ),
-                ),
-              ],
-            ),
-          ),
+          Flexible(
+              child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: RichText(
+                    text: TextSpan(
+                      children: [
+                        TextSpan(
+                          text: "CODE",
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 2.0,
+                            color: CodeLockColor.white,
+                          ),
+                        ),
+                        TextSpan(
+                          text: "LOCK",
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 2.0,
+                            color: CodeLockColor.accentVibrant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ))),
           _isFromSettings
               ? InkWell(
                   onTap: _controller.launchLiveHomeTour,
@@ -192,24 +195,24 @@ class _OnboardingStepScaffoldState extends State<OnboardingStepScaffold> {
               : OnboardingController.totalPages == 1
                   ? const SizedBox(width: 36)
                   : Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: CodeLockColor.glassBg,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: CodeLockColor.glassBorder,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 9, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: CodeLockColor.glassBg,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: CodeLockColor.glassBorder,
+                        ),
+                      ),
+                      child: Text(
+                        "${widget.stepIndex + 1}/${OnboardingController.totalPages}",
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: CodeLockColor.gray,
+                        ),
+                      ),
                     ),
-                  ),
-                  child: Text(
-                    "${widget.stepIndex + 1}/${OnboardingController.totalPages}",
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: CodeLockColor.gray,
-                    ),
-                  ),
-                ),
         ],
       ),
     );
@@ -351,44 +354,44 @@ class _OnboardingStepScaffoldState extends State<OnboardingStepScaffold> {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (OnboardingController.totalPages > 1) ...[
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: List.generate(OnboardingController.totalPages, (index) {
-              final isActive = widget.stepIndex == index;
-              return GestureDetector(
-                key: ValueKey('onboarding_dot_$index'),
-                onTap: () => _controller.goToStep(
-                  index,
-                  currentStepIndex: widget.stepIndex,
-                  arguments: _routeArguments,
-                ),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.easeOutCubic,
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  width: isActive ? 28 : 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    gradient: isActive
-                        ? LinearGradient(
-                            colors: [
-                              CodeLockColor.accentGradientStart,
-                              CodeLockColor.accentGradientEnd,
-                            ],
-                          )
-                        : null,
-                    color: isActive
-                        ? null
-                        : (CodeLockColor.isDark
-                            ? const Color(0xFF1E293B)
-                            : const Color(0xFFCBD5E1)),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(OnboardingController.totalPages, (index) {
+                final isActive = widget.stepIndex == index;
+                return GestureDetector(
+                  key: ValueKey('onboarding_dot_$index'),
+                  onTap: () => _controller.goToStep(
+                    index,
+                    currentStepIndex: widget.stepIndex,
+                    arguments: _routeArguments,
                   ),
-                ),
-              );
-            }),
-          ),
-          const SizedBox(height: 20),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeOutCubic,
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                    width: isActive ? 28 : 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      gradient: isActive
+                          ? LinearGradient(
+                              colors: [
+                                CodeLockColor.accentGradientStart,
+                                CodeLockColor.accentGradientEnd,
+                              ],
+                            )
+                          : null,
+                      color: isActive
+                          ? null
+                          : (CodeLockColor.isDark
+                              ? const Color(0xFF1E293B)
+                              : const Color(0xFFCBD5E1)),
+                    ),
+                  ),
+                );
+              }),
+            ),
+            const SizedBox(height: 20),
           ],
           _isLastStep
               ? (_isFromSettings

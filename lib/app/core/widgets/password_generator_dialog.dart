@@ -384,7 +384,8 @@ class _PasswordGeneratorSheetState extends State<PasswordGeneratorSheet> {
                     Expanded(
                       child: OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 14),
                           side: BorderSide(
                               color: CodeLockColor.glassBorder, width: 1.4),
                           shape: RoundedRectangleBorder(
@@ -394,12 +395,15 @@ class _PasswordGeneratorSheetState extends State<PasswordGeneratorSheet> {
                         ),
                         icon: Icon(Icons.copy_rounded,
                             size: 18, color: CodeLockColor.white),
-                        label: Text(
-                          "Copy Password",
-                          style: TextStyle(
-                            color: CodeLockColor.white,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
+                        label: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            "Copy Password",
+                            style: TextStyle(
+                              color: CodeLockColor.white,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                         onPressed: () {

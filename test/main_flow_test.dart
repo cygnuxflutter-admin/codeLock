@@ -11,13 +11,16 @@ import 'package:code_lock/app/modules/settings/setting_screen.dart';
 import 'package:code_lock/app/modules/settings/backup_settings_screen.dart';
 import 'package:code_lock/app/data/services/storage/shared_pref.dart';
 import 'package:code_lock/app/modules/premium/paywall.dart';
+import 'package:code_lock/app/modules/premium/premium_popup.dart';
 import 'package:code_lock/app/modules/premium/premium_screen.dart';
 import 'package:code_lock/app/data/services/premium/premium_service.dart';
+import 'package:code_lock/app/data/services/rating/rating_service.dart';
 import 'package:code_lock/app/data/services/config/analytics_service.dart';
 import 'package:code_lock/app/data/services/config/remote_config_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import 'package:in_app_review/in_app_review.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _Vault implements AppDataBase {
@@ -31,6 +34,19 @@ class _Vault implements AppDataBase {
         if (table == Tables.titles)
           {'CAT_ID': 'F_1504089740577283', 'TITLE_ID': 't', 'TITLE_NAME': 'Mine', 'OPENED_COUNT': '1'},
       ];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Store implements InAppReview {
+  int asked = 0;
+
+  @override
+  Future<bool> isAvailable() async => true;
+
+  @override
+  Future<void> requestReview() async => asked++;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -204,6 +220,133 @@ void main() {
     await settle(tester);
     expect(find.byKey(const Key('category_lock'), skipOffstage: false),
         findsNothing);
+  });
+
+  testWidgets('the popup replaces the Premium screen, never for a new user',
+      (tester) async {
+    final events = <String>[];
+    AnalyticsService.onEventForTesting = events.add;
+    addTearDown(() => AnalyticsService.onEventForTesting = null);
+    final popup = find.byType(PremiumPopup);
+    void panel({bool screen = false, bool popup = true}) =>
+        RemoteConfigService.instance.setFallbackJsonForTesting(
+            '{"is_paywall_enabled": $screen, '
+            '"is_premium_popup_enabled": $popup}');
+    Future<void> unlock({bool isNewUser = false}) async {
+      Get.offAllNamed('/unlock');
+      await settle(tester);
+      Paywall.openHome(isNewUser: isNewUser);
+      await settle(tester);
+    }
+
+    final day = DateTime(2026, 12, 31);
+    Paywall.now = () => day;
+    panel();
+    await start(tester, size: const Size(360, 640), text: 1.3);
+    await unlock(isNewUser: true);
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(popup, findsNothing);
+    final home = Get.find<HomeScreenController>();
+    final records = [...home.titles];
+    expect(records, isNotEmpty);
+
+    home.titles.clear();
+    await unlock();
+    expect(popup, findsNothing, reason: 'no record yet');
+    home.titles.addAll(records);
+    panel(popup: false);
+    await unlock();
+    expect(popup, findsNothing);
+
+    panel();
+    await unlock();
+    expect(popup, findsOneWidget);
+    expect(find.byType(PremiumScreen), findsNothing);
+    await tester.ensureVisible(find.byKey(const Key('popup_not_now')));
+    await tester.tap(find.byKey(const Key('popup_not_now')));
+    await settle(tester);
+    expect(popup, findsNothing);
+    Paywall.now = () => day.add(const Duration(days: 2));
+    await unlock();
+    expect(popup, findsNothing);
+
+    Paywall.now = () => day.add(const Duration(days: 3));
+    await unlock();
+    expect(popup, findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('popup_premium')));
+    await tester.tap(find.byKey(const Key('popup_premium')));
+    await settle(tester);
+    expect(find.byType(PremiumScreen), findsOneWidget);
+    expect(events.where((event) => event.startsWith('premium_popup')), [
+      'premium_popup_shown', 'premium_popup_not_now', //
+      'premium_popup_shown', 'premium_popup_open',
+    ]);
+
+    Paywall.now = () => day.add(const Duration(days: 6));
+    panel(screen: true);
+    await unlock();
+    expect(find.byType(PremiumScreen), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(popup, findsNothing, reason: 'never both');
+    Paywall.now = () => day.add(const Duration(days: 9));
+    panel();
+    PremiumService.instance.isActive.value = true;
+    await unlock();
+    expect(popup, findsNothing);
+    await tester.pump(const Duration(seconds: 11));
+  });
+
+  testWidgets('a rating is asked at the visit of the panel', (tester) async {
+    final store = _Store();
+    RatingService.store = store;
+    final day = DateTime(2026, 12, 31);
+    Paywall.now = RatingService.now = () => day;
+    addTearDown(() {
+      RatingService.store = InAppReview.instance;
+      RatingService.now = DateTime.now;
+    });
+    void panel({bool isOn = true, bool popup = false, int visits = 3}) =>
+        RemoteConfigService.instance.setFallbackJsonForTesting(
+            '{"is_paywall_enabled": false, "is_rating_enabled": $isOn, '
+            '"is_premium_popup_enabled": $popup, '
+            '"rating_after_visits": $visits}');
+    Future<int> visit({bool isNewUser = false}) async {
+      Get.offAllNamed('/unlock');
+      await settle(tester);
+      Paywall.openHome(isNewUser: isNewUser);
+      await settle(tester);
+      await tester.pump(const Duration(seconds: 1));
+      SingletonTimer().stopTimer();
+      return store.asked;
+    }
+
+    panel();
+    await start(tester);
+    expect(await visit(isNewUser: true), 0);
+    expect(await visit(), 0);
+    final home = Get.find<HomeScreenController>();
+    final records = [...home.titles];
+    home.titles.clear();
+    expect(await visit(), 0, reason: 'no record yet');
+    home.titles.addAll(records);
+    panel(isOn: false);
+    expect(await visit(), 0);
+    panel(visits: 9);
+    expect(await visit(), 0);
+    panel(popup: true);
+    expect(await visit(), 0);
+    expect(find.byType(PremiumPopup), findsOneWidget);
+    await tester.tap(find.byKey(const Key('popup_not_now')));
+    await settle(tester);
+    expect(await visit(), 1, reason: 'the popup had its turn');
+    expect(await visit(), 1);
+    RatingService.now = () => day.add(const Duration(days: 29));
+    expect(await visit(), 1);
+    RatingService.now = () => day.add(const Duration(days: 30));
+    expect(await visit(), 2);
+    await tester.pump(const Duration(seconds: 11));
   });
 
   testWidgets('with Premium hidden nothing of it is seen', (tester) async {

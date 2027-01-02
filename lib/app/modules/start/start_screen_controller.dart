@@ -14,6 +14,8 @@ class StartScreenController extends GetxController {
   final TextEditingController otp1 = TextEditingController();
   final TextEditingController otp2 = TextEditingController();
 
+  final ScrollController scroll = ScrollController();
+
   final RxBool usePassword = false.obs;
   final RxString entered = ''.obs;
 
@@ -68,10 +70,21 @@ class StartScreenController extends GetxController {
       early.split('').forEach(addDigit);
     } else if (first.value == entered.value) {
       isReady.value = true;
+      _showAgreement();
     } else {
       startOver();
       error.value = 'The passcodes did not match. Please start again.';
     }
+  }
+
+  /// On a small phone the button is below the keypad, out of sight.
+  void _showAgreement() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (isClosed || !scroll.hasClients) return;
+      if (scroll.position.extentAfter <= 0) return;
+      scroll.animateTo(scroll.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+    });
   }
 
   void removeDigit() {
@@ -111,7 +124,7 @@ class StartScreenController extends GetxController {
     }
     // Home comes first. The fingerprint is offered at a later opening.
     BiometricService.instance.markSetupSuggestionPromptedThisSession();
-    await Paywall.openHome();
+    await Paywall.openHome(isNewUser: true);
     SingletonTimer().startTimer();
   }
 
@@ -119,6 +132,7 @@ class StartScreenController extends GetxController {
   void onClose() {
     otp1.dispose();
     otp2.dispose();
+    scroll.dispose();
     super.onClose();
   }
 }

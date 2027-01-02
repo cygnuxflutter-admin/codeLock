@@ -113,12 +113,14 @@ class _SettingscreenState extends State<Settingscreen>
               Icon(Icons.health_and_safety_rounded,
                   color: CodeLockColor.accentVibrant, size: 26),
               const SizedBox(width: 10),
-              Text(
-                "Security Health Audit",
-                style: TextStyle(
-                    color: CodeLockColor.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold),
+              Expanded(
+                child: Text(
+                  "Security Health Audit",
+                  style: TextStyle(
+                      color: CodeLockColor.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold),
+                ),
               ),
             ],
           ),
@@ -272,16 +274,14 @@ class _SettingscreenState extends State<Settingscreen>
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6.0),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              Icon(icon, color: color, size: 18),
-              const SizedBox(width: 8),
-              Text(label,
-                  style: TextStyle(color: CodeLockColor.white, fontSize: 14)),
-            ],
+          Icon(icon, color: color, size: 18),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(label,
+                style: TextStyle(color: CodeLockColor.white, fontSize: 14)),
           ),
+          const SizedBox(width: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
             decoration: BoxDecoration(

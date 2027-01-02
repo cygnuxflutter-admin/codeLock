@@ -612,14 +612,15 @@ class _QuickSummaryActionButton extends StatelessWidget {
               Icon(icon, size: 17, color: accent),
               const SizedBox(width: 7),
               Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: CodeLockColor.white,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: CodeLockColor.white,
+                    ),
                   ),
                 ),
               ),
